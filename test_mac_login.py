@@ -3,6 +3,7 @@ import json
 import os
 from contextlib import redirect_stderr
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import asyncssh
@@ -36,6 +37,57 @@ class Tests(unittest.IsolatedAsyncioTestCase):
     async def test_no_exec(self):
         with self.assertRaises(asyncssh.ChannelOpenError):
             await self.conn.run("true",timeout=3)
+
+    async def test_replaced_parent(self):
+        folder = self.root / "folder"
+        folder.mkdir()
+        outside = self.root.parent / "outside"
+        outside.mkdir()
+        (outside / "file").write_text("protected")
+        original_open = os.open
+
+        def swap_before_open(name, *args, **kwargs):
+            if name == b"file" and not folder.is_symlink():
+                folder.rename(self.root / "original")
+                folder.symlink_to(outside)
+            return original_open(name, *args, **kwargs)
+
+        async with self.conn.start_sftp_client() as sftp:
+            with patch("mac_login.os.open", side_effect=swap_before_open):
+                async with sftp.open("folder/file", "w") as file:
+                    await file.write("safe")
+            self.assertEqual((self.root / "original/file").read_text(), "safe")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.open("folder/file", "w")
+        self.assertEqual((outside / "file").read_text(), "protected")
+
+    async def test_project_operations(self):
+        async with self.conn.start_sftp_client() as sftp:
+            self.assertEqual(await sftp.realpath("."), "/")
+            await sftp.mkdir("/src")
+            async with sftp.open("/src/new", "x") as file:
+                await file.write("é")
+                await file.chmod(0o600)
+            await sftp.rename("/src/new", "/src/file")
+            (self.root / "src/new").write_text("replacement")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename("/src/new", "/src/file")
+            self.assertEqual((self.root / "src/file").read_text(), "é")
+            await sftp.posix_rename("/src/new", "/src/file")
+            self.assertEqual(await sftp.listdir("src"), ["file"])
+            async with sftp.open("src/file", "r") as file:
+                self.assertEqual(await file.read(), "replacement")
+            await sftp.remove("src/file")
+            await sftp.rmdir("src")
+
+    async def test_hardlink_before_truncation(self):
+        original = self.root.parent / "outside"
+        original.write_text("protected")
+        os.link(original, self.root / "link")
+        async with self.conn.start_sftp_client() as sftp:
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.open("link", "w")
+        self.assertEqual(original.read_text(), "protected")
 
     async def test_isolation(self):
         outside=self.root.parent/"outside"

@@ -1,5 +1,8 @@
 """Loopback SFTP for one simulator and a disposable copy of a Zed crate."""
 import asyncio
+from contextlib import contextmanager
+import ctypes
+import stat
 import fcntl
 import json
 import os
@@ -14,31 +17,161 @@ from import_hosts import app_data, save
 BASE = Path(__file__).resolve().parent
 TTL = 3600
 
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+def components(path):
+    parts = [part for part in path.split(b"/") if part not in (b"", b".")]
+    if b".." in parts or b"\0" in path:
+        raise asyncssh.SFTPPermissionDenied("Invalid project path")
+    return parts
+
+
+def check_file(info):
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise asyncssh.SFTPPermissionDenied("No links or special files")
+    return info
+
+
+def metadata(parent, name):
+    info = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    return info if stat.S_ISDIR(info.st_mode) else check_file(info)
+
+
 class Files(asyncssh.SFTPServer):
-    def __init__(self, channel, root):
-        if root.is_symlink() or not root.is_dir():
-            raise ValueError("Invalid SFTP root")
-        self.root = root.resolve()
-        super().__init__(channel, chroot=os.fsencode(self.root))
+    def __init__(self, channel, root, identity):
+        super().__init__(channel)
+        self.root = os.open(root, DIRECTORY)
+        if not os.path.samestat(identity, os.fstat(self.root)):
+            os.close(self.root)
+            raise asyncssh.SFTPPermissionDenied("Project changed")
+
+    def exit(self):
+        os.close(self.root)
 
     def map_path(self, path):
-        mapped = super().map_path(path)
-        location = Path(os.fsdecode(mapped))
-        if not location.resolve().is_relative_to(self.root):
-            raise asyncssh.SFTPPermissionDenied("Outside project")
-        for p in (location, *location.parents):
-            if p == self.root:
-                break
-            if p.is_symlink() or (p.exists() and not p.is_dir() and
-                                  (not p.is_file() or p.stat().st_nlink != 1)):
-                raise asyncssh.SFTPPermissionDenied("No links or special files")
-        return mapped
+        # Never let inherited operations reopen a validated path by name.
+        raise asyncssh.SFTPPermissionDenied("Unsupported project operation")
+
+    @contextmanager
+    def parent(self, path):
+        parts = components(path)
+        name = parts.pop() if parts else b"."
+        directory = os.dup(self.root)
+        try:
+            for part in parts:
+                child = os.open(part, DIRECTORY, dir_fd=directory)
+                os.close(directory)
+                directory = child
+            yield directory, name
+        finally:
+            os.close(directory)
+
+    def open(self, path, pflags, attrs):
+        reading = pflags & asyncssh.FXF_READ
+        writing = pflags & asyncssh.FXF_WRITE
+        flags = os.O_RDWR if reading and writing else os.O_WRONLY if writing else os.O_RDONLY
+        for request, flag in ((asyncssh.FXF_CREAT, os.O_CREAT),
+                              (asyncssh.FXF_EXCL, os.O_EXCL),
+                              (asyncssh.FXF_APPEND, os.O_APPEND)):
+            if pflags & request:
+                flags |= flag
+        with self.parent(path) as (parent, name):
+            descriptor = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=parent)
+        try:
+            # O_TRUNC would modify a hard-linked target before fstat can reject it.
+            check_file(os.fstat(descriptor))
+            if pflags & asyncssh.FXF_TRUNC:
+                os.ftruncate(descriptor, 0)
+            mode = "r+b" if reading and writing else "wb" if writing else "rb"
+            return os.fdopen(descriptor, mode, buffering=0)
+        except BaseException:
+            os.close(descriptor)
+            raise
+
+    def read(self, file_obj, offset, size):
+        check_file(os.fstat(file_obj.fileno()))
+        return super().read(file_obj, offset, size)
+
+    def write(self, file_obj, offset, data):
+        check_file(os.fstat(file_obj.fileno()))
+        return super().write(file_obj, offset, data)
+
+    def fsetstat(self, file_obj, attrs):
+        check_file(os.fstat(file_obj.fileno()))
+        return super().fsetstat(file_obj, attrs)
+
+    def stat(self, path):
+        with self.parent(path) as (parent, name):
+            return metadata(parent, name)
+
+    lstat = stat
+
+    def realpath(self, path):
+        self.stat(path)
+        return b"/" + b"/".join(components(path))
+
+    async def scandir(self, path):
+        with self.parent(path) as (parent, name):
+            directory = os.open(name, DIRECTORY, dir_fd=parent)
+        try:
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    try:
+                        info = metadata(directory, entry.name)
+                    except (FileNotFoundError, asyncssh.SFTPPermissionDenied):
+                        continue
+                    yield asyncssh.SFTPName(os.fsencode(entry.name),
+                                            attrs=asyncssh.SFTPAttrs.from_local(info))
+        finally:
+            os.close(directory)
+
+    def mkdir(self, path, attrs):
+        with self.parent(path) as (parent, name):
+            os.mkdir(name, 0o700, dir_fd=parent)
+
+    def rmdir(self, path):
+        with self.parent(path) as (parent, name):
+            os.rmdir(name, dir_fd=parent)
+
+    def remove(self, path):
+        with self.parent(path) as (parent, name):
+            metadata(parent, name)
+            os.unlink(name, dir_fd=parent)
+
+    def move(self, oldpath, newpath, replace):
+        with self.parent(oldpath) as (source, old), self.parent(newpath) as (target, new):
+            metadata(source, old)
+            if replace:
+                try:
+                    metadata(target, new)
+                except FileNotFoundError:
+                    pass
+                os.replace(old, new, src_dir_fd=source, dst_dir_fd=target)
+            else:
+                # macOS renameatx_np with RENAME_EXCL preserves SFTP v3 no-clobber semantics.
+                libc = ctypes.CDLL(None, use_errno=True)
+                if libc.renameatx_np(source, old, target, new, 0x00000004):
+                    error = ctypes.get_errno()
+                    raise OSError(error, os.strerror(error))
+
+    def rename(self, oldpath, newpath):
+        self.move(oldpath, newpath, False)
+
+    def posix_rename(self, oldpath, newpath):
+        self.move(oldpath, newpath, True)
 
     def symlink(self, *args):
         raise asyncssh.SFTPPermissionDenied("No links")
+
     link = symlink
 
+
 async def start(root, allowed, host):
+    identity = root.lstat()
+    if not stat.S_ISDIR(identity.st_mode):
+        raise ValueError("Invalid SFTP root")
+
     class Login(asyncssh.SSHServer):
         def public_key_auth_supported(self):
             return True
@@ -48,7 +181,7 @@ async def start(root, allowed, host):
 
     return await asyncssh.create_server(
         Login, "127.0.0.1", 0, server_host_keys=[host],
-        sftp_factory=lambda chan: Files(chan, root), encoding=None,
+        sftp_factory=lambda chan: Files(chan, root, identity), sftp_version=3, encoding=None,
         login_timeout=8, allow_pty=False, agent_forwarding=False, config=None)
 
 async def main():
