@@ -46,3 +46,26 @@ chmod +x package.sh bin/*
 SKIP_BUILD=1 bash run.sh 2> warning
 grep -q 'Import SSH' warning
 grep -q '^simctl launch ' calls
+
+# Start after the tool and simulator setup. Never clone or fetch in this fixture.
+mkdir retry
+(
+    cd retry
+    git clone -q --local ../zed zed
+    git -C zed checkout -q --detach "$base"
+    sed -n '/^base=/,$p' "$source_dir/setup.sh" | sed "s/07bdb60c87f89c437caf2064da241397e8ed1c3a/$base/g" > setup.sh
+    printf '#!/bin/bash\nexit 0\n' > ../bin/npm
+    chmod +x ../bin/npm
+    : > zed-ios.patch
+    if bash -eu setup.sh 2>/dev/null; then exit 1; fi
+    cp ../expected zed-ios.patch
+    echo personal > zed/local
+    if bash -eu setup.sh 2>/dev/null; then exit 1; fi
+    [[ ! -e zed/crates && $(cat zed/local) == personal ]]
+    mv zed/local .
+    bash -eu setup.sh
+    grep -qx committed zed/crates/zed_ios/html/service.js
+    echo local > zed/crates/zed_ios/Cargo.toml
+    bash -eu setup.sh
+    grep -qx local zed/crates/zed_ios/Cargo.toml
+)

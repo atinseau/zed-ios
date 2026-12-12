@@ -15,9 +15,18 @@ uv pip install --python .venv/bin/python cmake==3.31.10 ninja==1.13.2 asyncssh==
 if [[ ! -s duo.id ]]; then
     xcrun simctl create "Zed – iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo com.apple.CoreSimulator.SimRuntime.iOS-27-1 > duo.id
 fi
-if [[ ! -d zed/.git ]]; then
-    git clone --revision=07bdb60c87f89c437caf2064da241397e8ed1c3a --depth 1 https://github.com/zed-industries/zed.git zed
+base=07bdb60c87f89c437caf2064da241397e8ed1c3a
+if [[ ! -e zed/.git ]]; then
+    git clone --revision="$base" --depth 1 https://github.com/zed-industries/zed.git zed
     git -C zed switch -c ios/duo
+fi
+if [[ "$(git -C zed rev-parse HEAD)" == "$base" && ! -e zed/crates/zed_ios/Cargo.toml ]]; then
+    changes=$(git -C zed status --porcelain --untracked-files=normal)
+    if [[ -n "$changes" ]]; then
+        echo "Modifications locales dans zed/. Vérifiez-les avant d’appliquer le patch." >&2
+        exit 1
+    fi
+    git -C zed apply --check ../zed-ios.patch
     git -C zed apply ../zed-ios.patch
 fi
 

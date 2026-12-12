@@ -60,7 +60,7 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 ./qa.sh
 ```
 
-`setup.sh` clone la révision épinglée et applique `zed-ios.patch` lors de la création du clone. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
+`setup.sh` clone la révision épinglée et applique `zed-ios.patch` au clone neuf. Si cette étape échoue, corriger le patch et relancer le script sur le clone propre à la révision épinglée. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
 
 | Artefact local | Usage |
 | --- | --- |
