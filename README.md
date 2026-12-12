@@ -1,0 +1,77 @@
+# Zed sur iPhone Duo
+
+Ce port iOS indépendant utilise le composant Rust `editor::Editor`, les buffers, les commandes, les grammaires et le rendu GPUI de [Zed 07bdb60](https://github.com/zed-industries/zed/tree/07bdb60c87f89c437caf2064da241397e8ed1c3a). Le point d’entrée iOS et les panneaux pour le Duo vivent dans [crates/zed_ios](zed/crates/zed_ios). Les sources restent sur la branche locale `ios/duo`.
+
+[Déplié en paysage](captures/duo-ouvert-paysage.png) · [Déplié en portrait](captures/duo-ouvert-portrait.png) · [Plié en paysage](captures/duo-plie-paysage.png) · [Plié en portrait](captures/duo-plie-portrait.png)
+
+## Utilisation
+
+Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne application Zed Lab conserve ses données dans un autre conteneur. Le projet local `clock` présent sur ce simulateur contient une copie des sources de la crate de Zed. Une installation neuve démarre avec la liste de projets vide.
+
+- **Projets → Nouveau projet** crée un dossier dans Documents. Sur iOS, les projets sont accessibles dans Fichiers sous Sur mon iPhone → Zed. Utiliser **+** et l’icône du dossier pour créer des fichiers et des sous-dossiers.
+- **Fichiers** affiche le dossier courant. La flèche remonte d’un niveau. Un point marque les onglets modifiés. Enregistrer avant de quitter. Une relance restaure jusqu’à douze onglets du dernier projet local à partir des fichiers enregistrés. Les modifications en mémoire sont perdues si iOS termine l’application.
+- Le [menu du fichier](captures/duo-menu.png) porte le nom du langage actif, par exemple **HTML ⌄** ou **Rust ⌄**. Il donne accès au chemin, à **Enregistrer sous…**, aux outils de langage disponibles et à **Annuler** et **Rétablir** quand le clavier est fermé. Le menu s’ouvre par-dessus le code. Toucher ailleurs ou appuyer sur Échap pour le refermer.
+- **Actions** regroupe la sélection, les opérations sur les lignes, les commentaires, l’indentation et le pliage. **Chercher** sélectionne l’occurrence suivante dans le fichier actif. Quand le clavier logiciel apparaît, le bandeau de saisie affiche annulation, rétablissement, tabulation, ponctuation et fermeture du clavier.
+- **Projets, Fichiers, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
+- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte. Les documents acceptés sont des fichiers UTF-8 de 2 Mio au maximum.
+
+## Extensions
+
+[Autocomplétion sur le Duo](captures/duo-auto.png) · [Résultats du test](logs/marketplace.txt)
+
+**Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
+
+### HTML 0.3.2
+
+Installer [HTML](https://zed.dev/extensions/html) et ouvrir un fichier .html, .htm ou .shtml. La coloration emploie la grammaire Tree-sitter fournie avec le port et les requêtes de l’extension. Ouvrir **HTML ⌄** en haut à droite. Les trois commandes analysent le document sur l’appareil.
+
+- **Compléter** suggère des balises, attributs et fermetures à la position du curseur. Après `<`, les suggestions apparaissent automatiquement dans les fichiers de 64 Kio ou moins. Toucher une proposition pour l’insérer.
+- **Vérifier** recherche certaines erreurs de syntaxe et balises non fermées. Toucher un diagnostic pour aller à la ligne indiquée. Cette vérification ne couvre pas toute la norme HTML.
+- **Formater** reformate le document entier avec une indentation de deux espaces. Le changement est annulable. Utiliser **Enregistrer** pour l’écrire sur disque.
+
+Les commandes manuelles acceptent jusqu’à 512 Kio. Le port vérifie les empreintes SHA-256 de l’archive et du composant. Il interprète le module de cette version avec wasmi pour initialiser l’extension et déterminer la commande et les options du serveur. Un adaptateur appelle localement vscode-html-languageservice et parse5 dans JavaScriptCore. Aucun processus Node n’est lancé sur iOS. L’adaptateur couvre cette version de HTML uniquement. Les autres modules WebAssembly et les versions futures requièrent un portage ou une validation.
+
+Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, seules les extensions de thèmes JSON compatibles sont admises. Les limites sont de 4 Mio compressés et 12 Mio décompressés. Les mises à jour automatiques restent à intégrer.
+
+Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh`. Le script utilise uniquement le Duo QA. Il installe Catppuccin, Tokyo Night et HTML, applique les thèmes, vérifie le module HTML et les commandes locales. Il relance l’application, désinstalle ces trois extensions puis les réinstalle et contrôle la restauration.
+
+## Serveurs SSH
+
+**SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. Pour un serveur classique, utiliser **Copier la clé publique** pour autoriser la clé Ed25519 de l’installation sur le compte distant. La clé privée est générée dans le trousseau de l’application. Comparer l’empreinte affichée à celle communiquée par l’administrateur avant d’accepter une première connexion. Un changement d’empreinte bloque la connexion.
+
+Le lanceur du simulateur principal importe les hôtes littéraux de `~/.ssh/config` et les entrées simples de `ssh_connections` dans `~/.config/zed/settings.json`. Le script lit les noms, utilisateurs, ports et chemins. Il ignore les clés, les jokers, Include, ProxyJump, les commandes et les règles Match. Un utilisateur omis prend le nom du compte Mac. Utiliser `IMPORT_HOSTS=0 ./run.sh` pour ignorer l’import et conserver la liste existante. Sur un appareil physique, saisir les profils dans l’application. La synchronisation automatique des profils avec le Mac reste à faire.
+
+Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fichier avant de remplacer sa version distante via l’extension de renommage POSIX. Si le serveur refuse cette extension, l’enregistrement échoue. En cas de conflit, enregistrer une copie. La comparaison et le renommage ne constituent pas une transaction distribuée. Un changement concurrent reste possible entre les deux. L’authentification par mot de passe, les bastions et les agents SSH restent à intégrer.
+
+### Essai avec ce Mac
+
+Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Actualiser le panneau s’il était déjà ouvert. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS. La session expire après une heure ou s’arrête avec Ctrl+C. Relancer le script puis sélectionner le nouveau profil pour reprendre.
+
+Un téléphone physique nécessite un serveur SFTP accessible sur le réseau. Le serveur local d’essai reste inaccessible depuis le téléphone.
+
+## Construction
+
+Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime iOS 27.1 pour iPhone Duo, Git prenant en charge `clone --revision` ainsi que Node.js, npm et uv. Le script installe dans le dossier du projet Rust 1.100.0 et les outils Python nécessaires. Depuis une extraction neuve de l’archive source, utiliser les commandes suivantes.
+
+```bash
+./setup.sh
+./run.sh
+./device.sh
+./qa.sh
+```
+
+`setup.sh` clone la révision épinglée et applique `zed-ios.patch` lors de la création du clone. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
+
+| Artefact local | Usage |
+| --- | --- |
+| `build/Zed.app` | Simulateur, signature locale ad hoc |
+| `build/iphoneos/Zed.app` | Appareil physique, avant signature de développement |
+| `build/Zed-Duo-Development.ipa` | Archive locale signée avec le profil de développement du Mac |
+
+Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python sign-development.py` après `./device.sh`. Le script cherche un unique certificat avec profil iOS compatible, signe une copie dans un dossier temporaire, puis vérifie la signature, les droits et le profil après extraction. Aucune soumission à Apple. L’IPA contient un profil personnel avec les identifiants des appareils enregistrés. Le conserver privé. L’archive source ne contient ni certificat, ni profil, ni IPA, ni configuration de serveur personnelle.
+
+## Vérification et limites
+
+`./qa.sh` utilise un second Duo, une identité de test séparée et une copie de travail sous `logs/qa-project/`. Le test ouvre une fenêtre, construit les commandes, charge les dix grammaires, vérifie les sélections UTF-16, annule et rétablit une modification. Il crée des dossiers et fichiers locaux et distants, vérifie l’écriture et la relecture Unicode, la copie, les doublons, les conflits et le refus d’une mauvaise empreinte. Quatre tests Python couvrent l’import, le confinement des fichiers, le refus des commandes et une clé non autorisée. [Résultats de la dernière exécution](logs/verification.txt)
+
+Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). Git intégré, services de langage génériques et complétion sémantique, débogueur, autres extensions exécutables, agent IA, collaboration, terminal et exécution de projets restent à porter. Sur le Duo QA, Annuler dans le menu fonctionne. Le raccourci ⌘Z envoyé par Device Hub n’a pas annulé la saisie lors de l’essai. La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.
