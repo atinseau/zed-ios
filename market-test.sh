@@ -2,12 +2,8 @@
 set -euo pipefail
 unset CDPATH
 cd "$(dirname "$0")"
-if [[ ! -s qa.id ]]; then
-    xcrun simctl create "Zed – Duo QA" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo com.apple.CoreSimulator.SimRuntime.iOS-27-1 > qa.id
-fi
-device=$(cat qa.id)
-primary=$(cat duo.id)
-[[ -n "$device" && -n "$primary" && "$device" != "$primary" ]] || exit 1
+source ./qa-device.sh
+device=$(qa_device create)
 mkdir -p logs
 app=org.local.zed.ios
 xcrun simctl bootstatus "$device" -b || xcrun simctl bootstatus "$device" -b

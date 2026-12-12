@@ -54,7 +54,9 @@ for script in dev.sh desktop.sh release.sh; do
     [[ $(cat cargo-directory) == "$fixture/zed" ]] || exit 1
 done
 
-echo simulated > duo.id
+primary_id=AAAAAAAA-1111-2222-3333-444444444444
+qa_id=BBBBBBBB-1111-2222-3333-444444444444
+echo "$primary_id" > duo.id
 cp "$source_dir/run.sh" .
 printf '#!/bin/bash\nexit 0\n' > package.sh
 printf '#!/bin/bash\nexit 1\n' > bin/uv
@@ -63,7 +65,7 @@ printf '#!/bin/bash\necho "$*" >> calls\n' > bin/xcrun
 chmod +x package.sh bin/*
 SKIP_BUILD=1 bash run.sh 2> warning
 grep -q 'Import SSH' warning
-grep -q '^simctl launch ' calls
+grep -qx "simctl launch --terminate-running-process $primary_id org.local.zed.ios" calls
 
 # Start after the tool and simulator setup. Never clone or fetch in this fixture.
 mkdir retry
@@ -113,11 +115,57 @@ grep 'PlistBuddy' "$source_dir/package.sh" > merge.sh
 stage="$stage" bash merge.sh
 [[ $(plutil -extract test raw "$stage/Zed.app/Info.plist") == merged ]] || exit 1
 
-cp "$source_dir/market-test.sh" .
-echo qa > qa.id
+cp "$source_dir"/{market-test,smoke,qa,qa-device}.sh .
+cat > bin/codesign <<'STUB'
+#!/bin/bash
+echo codesign >> calls
+[[ $scenario == success ]]
+STUB
+chmod +x bin/codesign
+cat > bin/xcrun <<'STUB'
+#!/bin/bash
+echo "$*" >> calls
+case "$2" in
+    launch)
+        echo "$$" > console.pid
+        printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL WINDOW
+        exec /bin/sleep 15
+        ;;
+    terminate) kill "$(cat console.pid)" ;;
+esac
+STUB
+: > calls
+if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
+[[ ! -s calls ]] || exit 1
+for invalid in '' "$primary_id" aaaaaaaa-1111-2222-3333-444444444444 booted; do
+    echo "$invalid" > qa.id
+    for script in smoke.sh qa.sh market-test.sh; do
+        if scenario=invalid bash "$script" 2> warning; then exit 1; fi
+        [[ ! -s calls ]] || exit 1
+    done
+done
+echo "$qa_id" > qa.id
+if scenario=invalid bash smoke.sh duo.id 2> warning; then exit 1; fi
+mv duo.id primary.id
+if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
+: > duo.id
+if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
+mv primary.id duo.id
+[[ ! -s calls ]] || exit 1
+for selector in '' qa.id; do
+    : > calls
+    scenario=success bash smoke.sh ${selector:+"$selector"} >/dev/null 2> warning
+    grep -qx "simctl bootstatus $qa_id -b" calls
+    grep -qx "simctl install $qa_id $fixture/build/Zed.app" calls
+    grep -qx "simctl launch --console --terminate-running-process $qa_id org.local.zed.ios" calls
+    grep -qx "simctl terminate $qa_id org.local.zed.ios" calls
+    if grep -q "$primary_id" calls; then exit 1; fi
+done
+
 cat > bin/xcrun <<'STUB'
 #!/bin/bash
 case "$2" in
+    create) echo "$qa_id" ;;
     launch)
         case "$SIMCTL_CHILD_ZED_IOS_MARKET_CHECK" in
             install) marker=INSTALL ;;
@@ -134,9 +182,10 @@ STUB
 for scenario in wrong panic failure; do
     if scenario="$scenario" bash market-test.sh >/dev/null 2>&1; then exit 1; fi
 done
-scenario=success bash market-test.sh >/dev/null
+rm qa.id
+qa_id="$qa_id" scenario=success bash market-test.sh >/dev/null
+grep -qx "$qa_id" qa.id
 
-cp "$source_dir/qa.sh" .
 cat > bin/xcrun <<'STUB'
 #!/bin/bash
 echo "$2" >> calls
@@ -160,15 +209,15 @@ chmod +x bin/sleep mac-ssh.sh smoke.sh
 : > calls
 rm duo.id
 if scenario=ready bash qa.sh 2> warning; then exit 1; fi
-for primary in '' qa; do
+for primary in '' "$qa_id"; do
     echo "$primary" > duo.id
     if scenario=ready bash qa.sh 2> warning; then exit 1; fi
 done
-echo simulated > duo.id
+echo "$primary_id" > duo.id
 echo > qa.id
 if scenario=ready bash qa.sh 2> warning; then exit 1; fi
 [[ ! -s calls ]] || exit 1
-echo qa > qa.id
+echo "$qa_id" > qa.id
 if scenario=empty_container bash qa.sh 2> warning; then exit 1; fi
 grep -q 'conteneur' warning
 key="container/Library/Application Support/Zed/id_ed25519.pub"

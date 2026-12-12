@@ -89,6 +89,8 @@ Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python si
 
 ## Vérification et limites
 
+Avant de relancer `./run.sh`, enregistrer les modifications sur le Duo principal. Le script réinstalle et redémarre l’application. Les scripts `./qa.sh` et `./market-test.sh` créent un Duo QA distinct au besoin. Pour rejouer les contrôles locaux sans serveur SSH, utiliser `./smoke.sh`. Il exige un Duo QA déjà configuré dans `qa.id` et ne relance Zed que sur ce simulateur.
+
 `./qa.sh` utilise un second Duo, une identité de test séparée et une copie de travail temporaire sous `logs/qa-project-*/`. Le test ouvre une fenêtre, construit les commandes, charge les dix grammaires, vérifie les sélections UTF-16, annule et rétablit une modification. Il crée des dossiers et fichiers locaux et distants, vérifie l’écriture et la relecture Unicode, la copie, les doublons, les conflits et le refus d’une mauvaise empreinte. Les tests Python couvrent l’import, le confinement des fichiers, le refus des commandes et une clé non autorisée. [Résultats de la dernière exécution](logs/verification.txt)
 
 Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). Git intégré, services de langage génériques et complétion sémantique, débogueur, autres extensions exécutables, agent IA, collaboration, terminal et exécution de projets restent à porter.

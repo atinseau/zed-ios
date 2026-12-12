@@ -2,7 +2,12 @@
 set -euo pipefail
 unset CDPATH
 cd "$(dirname "$0")"
-device=$(cat "${1:-duo.id}")
+source ./qa-device.sh
+if [[ $# != 0 && ( $# != 1 || $1 != qa.id ) ]]; then
+    echo "Usage: ./smoke.sh [qa.id]" >&2
+    exit 1
+fi
+device=$(qa_device)
 app="$PWD/build/Zed.app"
 mkdir -p logs
 log="$PWD/logs/test-$device.log"
