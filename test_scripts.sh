@@ -84,3 +84,12 @@ if fail=1 bash stage.sh iphoneos; then exit 1; fi
 [[ -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
 fail=0 bash stage.sh iphoneos
 [[ -e build/iphoneos/Zed.app/new && ! -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
+
+stage="$fixture/Mac d'essai"
+mkdir -p "$stage/Zed.app"
+plutil -create xml1 "$stage/icon.plist"
+plutil -insert test -string merged "$stage/icon.plist"
+plutil -create xml1 "$stage/Zed.app/Info.plist"
+grep 'PlistBuddy' "$source_dir/package.sh" > merge.sh
+stage="$stage" bash merge.sh
+[[ $(plutil -extract test raw "$stage/Zed.app/Info.plist") == merged ]] || exit 1

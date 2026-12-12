@@ -34,7 +34,7 @@ JSON
 partial="$stage/icon.plist"
 xcrun actool "$catalog" --compile "$app" --app-icon AppIcon --output-partial-info-plist "$partial" --platform "$platform" --minimum-deployment-target 17.0 --target-device iphone --output-format human-readable-text > "logs/icon-$platform.log"
 cp zed/crates/zed_ios/Info.plist "$app/"
-/usr/libexec/PlistBuddy -c "Merge '$partial'" "$app/Info.plist"
+(cd "$stage" && /usr/libexec/PlistBuddy -c 'Merge icon.plist' Zed.app/Info.plist)
 device_platform=iPhoneOS
 if [[ "$platform" == iphonesimulator ]]; then device_platform=iPhoneSimulator; fi
 plutil -insert CFBundleSupportedPlatforms -json "[\"$device_platform\"]" "$app/Info.plist"
