@@ -25,10 +25,38 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.conn.wait_closed)
         self.addCleanup(self.conn.close)
 
-    def connect(self,key):
-        return asyncssh.connect("127.0.0.1", self.server.get_port(), username="duo",
+    def connect(self, key, username="duo"):
+        return asyncssh.connect("127.0.0.1", self.server.get_port(), username=username,
             known_hosts=([self.host.convert_to_public()],[],[]), client_keys=[key],
             config=None,agent_path=None)
+
+    async def test_other_username(self):
+        with self.assertRaises(asyncssh.PermissionDenied):
+            await self.connect(self.client, "other")
+
+    async def test_link_mutations(self):
+        outside = self.root.parent / "outside"
+        outside.mkdir()
+        (outside / "file").write_text("protected")
+        (self.root / "linked").symlink_to(outside)
+        (self.root / "source").write_text("keep")
+        async with self.conn.start_sftp_client() as sftp:
+            with self.assertRaises(asyncssh.SFTPPermissionDenied):
+                await sftp.link("source", "hardlink")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.open("linked/file", "w")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.mkdir("linked/new")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.remove("linked/file")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename("linked/file", "target")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.posix_rename("source", "linked/file")
+        self.assertEqual((outside / "file").read_text(), "protected")
+        self.assertEqual(list(outside.iterdir()), [outside / "file"])
+        self.assertEqual((self.root / "source").read_text(), "keep")
+        self.assertFalse((self.root / "hardlink").exists())
 
     async def test_unrelated_key(self):
         with self.assertRaises(asyncssh.PermissionDenied):
