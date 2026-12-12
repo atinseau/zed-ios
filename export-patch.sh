@@ -1,10 +1,21 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-export GIT_INDEX_FILE="$PWD/logs/patch-index"
+base=07bdb60c87f89c437caf2064da241397e8ed1c3a
+temporary=$(mktemp -d "$PWD/.export.XXXXXXXX")
+trap 'rm -rf "$temporary"' EXIT
 cd zed
-git read-tree HEAD
-git add Cargo.toml Cargo.lock README.md crates/{client/Cargo.toml,client/src/telemetry.rs,editor/src/input.rs,fs/Cargo.toml,fs/src/fs.rs,settings/src/settings.rs,settings/src/vscode_import.rs,zed_ios}
-git diff --cached --check
-git diff --cached --binary >../zed-ios.patch
-git apply --cached --reverse --check ../zed-ios.patch
+git merge-base --is-ancestor "$base" HEAD
+cp "$(git rev-parse --git-path index)" "$temporary/index"
+export GIT_INDEX_FILE="$temporary/index"
+git add -u
+git add -- crates/zed_ios
+git diff --cached --check "$base"
+patch="$temporary/zed-ios.patch"
+git diff --cached --binary --no-ext-diff --no-textconv "$base" > "$patch"
+[[ -s "$patch" ]] || { echo "Empty iOS patch" >&2; exit 1; }
+expected=$(git write-tree)
+git read-tree "$base"
+git apply --cached "$patch"
+[[ "$(git write-tree)" == "$expected" ]]
+mv "$patch" ../zed-ios.patch

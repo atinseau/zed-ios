@@ -1,0 +1,35 @@
+#!/bin/bash
+# Exercise launcher and source scripts in isolated, local fixtures.
+set -euo pipefail
+cd "$(dirname "$0")"
+source_dir=$PWD
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+cd "$fixture"
+mkdir zed
+git -C zed init -q
+git -C zed config user.name Fixture
+git -C zed config user.email fixture@example.test
+echo base > zed/README.md
+git -C zed add README.md
+git -C zed commit -qm base
+base=$(git -C zed rev-parse HEAD)
+sed "s/07bdb60c87f89c437caf2064da241397e8ed1c3a/$base/g" "$source_dir/export-patch.sh" > export-patch.sh
+mkdir -p zed/crates/zed_ios/html
+echo committed > zed/crates/zed_ios/html/service.js
+git -C zed add crates/zed_ios/html/service.js
+git -C zed commit -qm port
+bash export-patch.sh
+git -C zed diff --binary "$base" HEAD | cmp - zed-ios.patch
+echo pending >> zed/README.md
+echo new > zed/crates/zed_ios/test.rs
+bash export-patch.sh
+grep -qx '+pending' zed-ios.patch
+grep -qx '+new' zed-ios.patch
+git -C zed diff --cached --exit-code
+cp zed-ios.patch expected
+bash export-patch.sh
+cmp expected zed-ios.patch
+echo 'invalid whitespace ' >> zed/README.md
+if bash export-patch.sh >/dev/null 2>&1; then exit 1; fi
+cmp expected zed-ios.patch
