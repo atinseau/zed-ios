@@ -7,7 +7,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import asyncssh
-from mac_login import project_root, start
+from mac_login import project_root, selected_device, start
 from import_hosts import profiles, refresh
 
 class Tests(unittest.IsolatedAsyncioTestCase):
@@ -106,6 +106,21 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(outside.read_text(),"external")
 
 class ProjectTests(unittest.TestCase):
+    def test_simulator_arguments(self):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            for arguments in (["qa", "extra"], ["other"], [""], ["../other"]):
+                with self.assertRaises(SystemExit):
+                    selected_device(base, arguments)
+            (base / "duo.id").write_text("primary")
+            (base / "qa.id").write_text("secondary")
+            self.assertEqual(selected_device(base, []), ("duo", "primary"))
+            self.assertEqual(selected_device(base, ["duo"]), ("duo", "primary"))
+            self.assertEqual(selected_device(base, ["qa"]), ("qa", "secondary"))
+            (base / "qa.id").write_text("primary")
+            with self.assertRaises(SystemExit):
+                selected_device(base, ["qa"])
+
     def test_disposable_qa_project(self):
         with TemporaryDirectory() as folder:
             base = Path(folder)

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import subprocess
 import sys
 import time
 from tempfile import TemporaryDirectory
@@ -200,17 +201,27 @@ def project_root(base, name):
         yield root
 
 
+def selected_device(base, arguments):
+    if arguments not in ([], ["duo"], ["qa"]):
+        raise SystemExit("Usage: ./mac-ssh.sh [duo|qa]")
+    name = arguments[0] if arguments else "duo"
+    device = (base / f"{name}.id").read_text().strip()
+    if not device or (name == "qa" and device == (base / "duo.id").read_text().strip()):
+        raise SystemExit("Identifiant de simulateur invalide.")
+    return name, device
+
+
 async def main():
     os.umask(0o077)
-    name = "qa" if sys.argv[1:] == ["qa"] else "duo"
+    name, device = selected_device(BASE, sys.argv[1:])
+    subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True)
     lock = (BASE / f"logs/{name}-sftp.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with project_root(BASE, name) as root:
-        await serve(name, root)
+        await serve(device, root)
 
 
-async def serve(name, root):
-    device = (BASE / f"{name}.id").read_text().strip()
+async def serve(device, root):
     data = app_data(device)
     allowed = asyncssh.read_public_key(data / "id_ed25519.pub")
     host = asyncssh.generate_private_key("ssh-ed25519")
