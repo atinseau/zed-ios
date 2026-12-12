@@ -76,8 +76,10 @@ echo stale > build/iphoneos/Zed.app/obsolete.txt
 cp "$source_dir/env.sh" .
 {
     sed '/^cp zed/,$d' "$source_dir/package.sh"
-    echo 'echo fresh > "$app/new"'
-    echo 'if [[ $fail == 1 ]]; then exit 1; fi'
+    cat <<'STUB'
+echo fresh > "$app/new"
+if [[ $fail == 1 ]]; then exit 1; fi
+STUB
     sed -n '/^if .*destination/,$p' "$source_dir/package.sh"
 } > stage.sh
 if fail=1 bash stage.sh iphoneos; then exit 1; fi
@@ -129,4 +131,11 @@ mkdir private
     [[ -z "$(git ls-files --others --exclude-standard)" ]] || exit 1
     touch source.sh
     [[ "$(git ls-files --others --exclude-standard)" == source.sh ]] || exit 1
+)
+
+(
+    export CARGO_HOME=unchanged
+    cd() { return 1; }
+    if source ./env.sh; then exit 1; fi
+    [[ "$CARGO_HOME" == unchanged ]] || exit 1
 )

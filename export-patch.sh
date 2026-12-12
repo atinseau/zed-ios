@@ -17,5 +17,6 @@ git diff --cached --binary --no-ext-diff --no-textconv "$base" > "$patch"
 expected=$(git write-tree)
 git read-tree "$base"
 git apply --cached "$patch"
-[[ "$(git write-tree)" == "$expected" ]]
+actual=$(git write-tree)
+[[ "$actual" == "$expected" ]] || { echo "Patch verification failed" >&2; exit 1; }
 mv "$patch" ../zed-ios.patch
