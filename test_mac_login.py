@@ -7,7 +7,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import asyncssh
-from mac_login import project_root, selected_device, start
+from mac_login import project_id, project_root, selected_device, start
 from import_hosts import profiles, refresh
 
 class Tests(unittest.IsolatedAsyncioTestCase):
@@ -159,6 +159,20 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(outside.read_text(),"external")
 
 class ProjectTests(unittest.TestCase):
+    def test_pairing_renewal_tracks_the_directory(self):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            (base / "zed/crates/clock").mkdir(parents=True)
+            with project_root(base, "duo") as root:
+                original = project_id(root.lstat())
+                (root / "edit").touch()
+            with project_root(base, "duo") as root:
+                self.assertEqual(project_id(root.lstat()), original)
+                root.rename(base / "previous")
+            with project_root(base, "duo") as root:
+                self.assertNotEqual(project_id(root.lstat()), original)
+                self.assertEqual(list(root.iterdir()), [])
+
     def test_simulator_arguments(self):
         with TemporaryDirectory() as folder:
             base = Path(folder)

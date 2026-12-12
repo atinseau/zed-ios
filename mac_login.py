@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import ctypes
 import stat
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -54,7 +55,7 @@ class Files(asyncssh.SFTPServer):
     def __init__(self, channel, root, identity):
         super().__init__(channel)
         self.root = os.open(root, DIRECTORY)
-        if not os.path.samestat(identity, os.fstat(self.root)):
+        if project_id(identity) != project_id(os.fstat(self.root)):
             os.close(self.root)
             raise asyncssh.SFTPPermissionDenied("Project changed")
 
@@ -188,8 +189,16 @@ class Files(asyncssh.SFTPServer):
     link = symlink
 
 
-async def start(root, allowed, host):
-    identity = root.lstat()
+def project_id(identity):
+    # Bind renewals to the directory itself without exporting its path or
+    # placing a marker in the project served over SFTP.
+    key = f"{identity.st_dev}:{identity.st_ino}:{identity.st_birthtime}"
+    return hashlib.sha256(key.encode("ascii")).hexdigest()
+
+
+async def start(root, allowed, host, identity=None):
+    if identity is None:
+        identity = root.lstat()
     if not stat.S_ISDIR(identity.st_mode):
         raise ValueError("Invalid SFTP root")
 
@@ -247,8 +256,10 @@ async def serve(device, root):
     stop = asyncio.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)
-    async with await start(root, allowed, host) as server:
-        config = dict(server=dict(host="127.0.0.1",port=server.get_port(),
+    identity = root.lstat()
+    async with await start(root, allowed, host, identity) as server:
+        config = dict(project_id=project_id(identity),
+                      server=dict(host="127.0.0.1",port=server.get_port(),
                                   user="duo",label="Ce Mac",root="/"),
                       pin=host.get_fingerprint("sha256"), expires=int(time.time())+TTL)
         try:
