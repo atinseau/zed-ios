@@ -61,7 +61,7 @@ mkdir retry
     cp ../expected zed-ios.patch
     echo personal > zed/local
     if bash -eu setup.sh 2>/dev/null; then exit 1; fi
-    [[ ! -e zed/crates && $(cat zed/local) == personal ]]
+    [[ ! -e zed/crates && $(cat zed/local) == personal ]] || exit 1
     mv zed/local .
     bash -eu setup.sh
     grep -qx committed zed/crates/zed_ios/html/service.js
@@ -69,3 +69,18 @@ mkdir retry
     bash -eu setup.sh
     grep -qx local zed/crates/zed_ios/Cargo.toml
 )
+
+# Exercise only the staging and replacement steps with placeholder contents.
+mkdir -p build/iphoneos/Zed.app
+echo stale > build/iphoneos/Zed.app/obsolete.txt
+cp "$source_dir/env.sh" .
+{
+    sed '/^cp zed/,$d' "$source_dir/package.sh"
+    echo 'echo fresh > "$app/new"'
+    echo 'if [[ $fail == 1 ]]; then exit 1; fi'
+    sed -n '/^if .*destination/,$p' "$source_dir/package.sh"
+} > stage.sh
+if fail=1 bash stage.sh iphoneos; then exit 1; fi
+[[ -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
+fail=0 bash stage.sh iphoneos
+[[ -e build/iphoneos/Zed.app/new && ! -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1

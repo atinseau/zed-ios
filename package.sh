@@ -5,22 +5,33 @@ source env.sh
 platform=${1:-iphonesimulator}
 if [[ "$platform" == iphoneos ]]; then
     target=aarch64-apple-ios
-    app="$ROOT/build/iphoneos/Zed.app"
+    output="$ROOT/build/iphoneos"
 else
     target=aarch64-apple-ios-sim
-    app="$ROOT/build/Zed.app"
+    output="$ROOT/build"
 fi
 binary="$ROOT/target/$target/release-fast/zed_ios"
 if [[ "${MODE:-}" == debug && "$platform" == iphonesimulator ]]; then
     binary="$ROOT/target-dev/$target/debug/zed_ios"
 fi
-catalog="$ROOT/build/Icons.xcassets"
+mkdir -p "$output" logs
+stage=$(mktemp -d "$output/.package.XXXXXXXX")
+destination="$output/Zed.app"
+cleanup() {
+    if [[ -e "$stage/previous" && ! -e "$destination" ]]; then
+        mv "$stage/previous" "$destination" || return 1
+    fi
+    rm -rf "$stage"
+}
+trap cleanup EXIT
+app="$stage/Zed.app"
+catalog="$stage/Icons.xcassets"
 mkdir -p "$app" "$catalog/AppIcon.appiconset"
 cp zed/crates/zed/resources/app-icon@2x.png "$catalog/AppIcon.appiconset/Zed.png"
 cat > "$catalog/AppIcon.appiconset/Contents.json" <<'JSON'
 {"images":[{"filename":"Zed.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"xcode"}}
 JSON
-partial="$ROOT/build/$platform-icon.plist"
+partial="$stage/icon.plist"
 xcrun actool "$catalog" --compile "$app" --app-icon AppIcon --output-partial-info-plist "$partial" --platform "$platform" --minimum-deployment-target 17.0 --target-device iphone --output-format human-readable-text > "logs/icon-$platform.log"
 cp zed/crates/zed_ios/Info.plist "$app/"
 /usr/libexec/PlistBuddy -c "Merge '$partial'" "$app/Info.plist"
@@ -38,3 +49,7 @@ if [[ "$platform" == iphonesimulator ]]; then
     codesign --verify --strict "$app"
 fi
 xcrun vtool -show-build "$app/zed_ios"
+if [[ -e "$destination" || -L "$destination" ]]; then
+    mv "$destination" "$stage/previous"
+fi
+mv "$app" "$destination"
