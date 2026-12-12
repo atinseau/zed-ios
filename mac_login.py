@@ -11,6 +11,7 @@ import shutil
 import signal
 import sys
 import time
+from tempfile import TemporaryDirectory
 import asyncssh
 from import_hosts import app_data, save
 
@@ -184,16 +185,31 @@ async def start(root, allowed, host):
         sftp_factory=lambda chan: Files(chan, root, identity), sftp_version=3, encoding=None,
         login_timeout=8, allow_pty=False, agent_forwarding=False, config=None)
 
+@contextmanager
+def project_root(base, name):
+    source = base / "zed/crates/clock"
+    if name == "qa":
+        with TemporaryDirectory(prefix="qa-project-", dir=base / "logs") as directory:
+            yield Path(shutil.copytree(source, Path(directory) / "clock", symlinks=True))
+    else:
+        root = base / "mac-project"
+        if not root.exists():
+            shutil.copytree(source, root, symlinks=True)
+        if root.is_symlink():
+            raise ValueError("No links")
+        yield root
+
+
 async def main():
     os.umask(0o077)
     name = "qa" if sys.argv[1:] == ["qa"] else "duo"
     lock = (BASE / f"logs/{name}-sftp.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    root = BASE / ("mac-project" if name=="duo" else "logs/qa-project")
-    if not root.exists():
-        shutil.copytree(BASE / "zed/crates/clock", root, symlinks=True)
-    if root.is_symlink():
-        raise ValueError("No links")
+    with project_root(BASE, name) as root:
+        await serve(name, root)
+
+
+async def serve(name, root):
     device = (BASE / f"{name}.id").read_text().strip()
     data = app_data(device)
     allowed = asyncssh.read_public_key(data / "id_ed25519.pub")

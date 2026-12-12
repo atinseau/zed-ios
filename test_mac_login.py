@@ -7,7 +7,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import asyncssh
-from mac_login import start
+from mac_login import project_root, start
 from import_hosts import profiles, refresh
 
 class Tests(unittest.IsolatedAsyncioTestCase):
@@ -104,6 +104,26 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await f.write("é 🦀")
             self.assertEqual((self.root/"main.rs").read_text(),"é 🦀")
             self.assertEqual(outside.read_text(),"external")
+
+class ProjectTests(unittest.TestCase):
+    def test_disposable_qa_project(self):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            (base / "logs").mkdir()
+            (base / "zed/crates/clock").mkdir(parents=True)
+            with project_root(base, "duo") as persistent:
+                (persistent / "saved").write_text("keep")
+            with self.assertRaises(RuntimeError):
+                with project_root(base, "qa") as first:
+                    (first / "test-uuid").mkdir()
+                    raise RuntimeError("interrupted")
+            self.assertFalse(first.exists())
+            with project_root(base, "qa") as second:
+                self.assertNotEqual(first, second)
+                self.assertFalse((second / "test-uuid").exists())
+            self.assertFalse(second.exists())
+            self.assertEqual((persistent / "saved").read_text(), "keep")
+
 
 class ImportTests(unittest.TestCase):
     def setUp(self):
