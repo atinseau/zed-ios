@@ -93,3 +93,26 @@ plutil -create xml1 "$stage/Zed.app/Info.plist"
 grep 'PlistBuddy' "$source_dir/package.sh" > merge.sh
 stage="$stage" bash merge.sh
 [[ $(plutil -extract test raw "$stage/Zed.app/Info.plist") == merged ]] || exit 1
+
+cp "$source_dir/market-test.sh" .
+echo qa > qa.id
+cat > bin/xcrun <<'STUB'
+#!/bin/bash
+case "$2" in
+    launch)
+        case "$SIMCTL_CHILD_ZED_IOS_MARKET_CHECK" in
+            install) marker=INSTALL ;;
+            verify) marker=RESTART ;;
+            remove-test) marker=REMOVE ;;
+        esac
+        if [[ "$scenario" == wrong ]]; then marker=INSTALL; fi
+        echo "ZED_MARKET_${marker}_OK"
+        if [[ "$scenario" == panic ]]; then echo "thread panicked"; fi
+        if [[ "$scenario" == failure ]]; then echo "MARKET_FAILED"; fi
+        ;;
+esac
+STUB
+for scenario in wrong panic failure; do
+    if scenario="$scenario" bash market-test.sh >/dev/null 2>&1; then exit 1; fi
+done
+scenario=success bash market-test.sh >/dev/null
