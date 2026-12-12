@@ -9,7 +9,9 @@ fi
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$PWD/build/Zed.app"
 if [[ ${IMPORT_HOSTS:-1} == 1 && ${1:-duo.id} == duo.id ]]; then
-    uv run --managed-python --python "$PWD/.venv/bin/python" python import_hosts.py "$device"
+    if ! uv run --managed-python --python "$PWD/.venv/bin/python" python import_hosts.py "$device"; then
+        echo "Import SSH ignoré. Démarrage de Zed." >&2
+    fi
 fi
 xcrun simctl launch --terminate-running-process "$device" org.local.zed.ios
 hub="$(xcode-select -p)/../Applications/DeviceHub.app"

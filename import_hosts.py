@@ -1,5 +1,6 @@
 """Export only literal connection metadata to one simulator. Never execute SSH config."""
 from pathlib import Path
+import json5
 import getpass
 import json
 import shlex
@@ -20,54 +21,131 @@ def save(path, values):
         json.dump(values, out, ensure_ascii=False)
     os.replace(out.name, path)
 
-def profiles(home):
+def read_optional(path):
+    try:
+        return path.read_text()
+    except FileNotFoundError:
+        return ""
+
+
+def ssh_aliases(text, errors):
     aliases = {}
     groups = []
-    config = home / ".ssh/config"
-    if config.is_file():
-        for line in config.read_text().splitlines():
-            try:
-                words = shlex.split(re.sub(r"^(\s*\w+)\s*=\s*", r"\1 ", line), comments=True)
-            except ValueError:
-                continue
-            if len(words) < 2:
-                continue
-            key, value = words[0].lower(), words[1]
-            if key == "match":
-                groups = []
-            elif key == "host":
-                groups = [aliases.setdefault(n, {}) for n in words[1:] if re.fullmatch(r"[a-zA-Z0-9._:-]+", n)]
-            elif key in ("hostname", "user", "port"):
-                for group in groups:
-                    group.setdefault(key, value)
+    for line in text.splitlines():
+        try:
+            words = shlex.split(re.sub(r"^(\s*\w+)\s*=\s*", r"\1 ", line), comments=True)
+        except ValueError:
+            errors.append("SSH")
+            groups = []
+            continue
+        if len(words) < 2:
+            continue
+        key, value = words[0].lower(), words[1]
+        if key == "match":
+            groups = []
+        elif key == "host":
+            groups = [aliases.setdefault(name, {}) for name in words[1:]
+                      if re.fullmatch(r"[a-zA-Z0-9._:-]+", name)]
+        elif key in ("hostname", "user", "port"):
+            for group in groups:
+                group.setdefault(key, value)
+    return aliases
+
+
+def connections(text):
+    settings = json5.loads(text) if text.strip() else {}
+    if not isinstance(settings, dict):
+        raise ValueError("Invalid settings")
+    entries = settings.get("ssh_connections")
+    if entries is None:
+        return []
+    if not isinstance(entries, list):
+        raise ValueError("Invalid connections")
+    return entries
+
+
+def profiles(home, errors=None):
+    if errors is None:
+        errors = []
+    try:
+        aliases = ssh_aliases(read_optional(home / ".ssh/config"), errors)
+    except (OSError, ValueError):
+        aliases = {}
+        errors.append("SSH")
+    try:
+        entries = connections(read_optional(home / ".config/zed/settings.json"))
+    except (OSError, ValueError, RecursionError):
+        entries = []
+        errors.append("Zed")
+
     result = []
     def add(alias, user=None, port=None, root=".", label=None):
-        opts = aliases.get(alias, {})
-        host = opts.get("hostname", alias)
-        user = user or opts.get("user", getpass.getuser())
-        try:
-            port = int(port or opts.get("port", 22))
-        except (ValueError,TypeError):
-            return
-        if not (0 < port <= 65535 and re.fullmatch(r"[a-zA-Z0-9._:-]+", host) and re.fullmatch(r"[a-zA-Z0-9._-]+",user)):
-            return
-        entry = dict(label=label or alias,user=user,host=host,port=port,root=root)
+        options = aliases.get(alias, {})
+        host = options.get("hostname", alias)
+        if user is None:
+            user = options.get("user") or getpass.getuser()
+        if port is None:
+            port = options.get("port", 22)
+        if isinstance(port, str) and port.isdecimal():
+            port = int(port)
+        if not (type(port) is int and 0 < port <= 65535
+                and re.fullmatch(r"[a-zA-Z0-9._:-]+", host)
+                and isinstance(user, str) and re.fullmatch(r"[a-zA-Z0-9._-]+", user)
+                and (label is None or isinstance(label, str))):
+            raise ValueError("Invalid profile")
+        entry = dict(label=label or alias, user=user, host=host, port=port, root=root)
+        # Reject unpaired surrogates before they can invalidate the whole export.
+        for value in (entry["label"], root):
+            value.encode("utf-8")
         if entry not in result:
             result.append(entry)
+
     for name in aliases:
-        add(name)
-    zed = home / ".config/zed/settings.json"
-    if zed.is_file():
-        import json5
-        for connection in json5.loads(zed.read_text()).get("ssh_connections",[]) or []:
-            if not isinstance(connection,dict) or not isinstance(connection.get("host"),str):
+        try:
+            add(name)
+        except ValueError:
+            errors.append("profil")
+    for connection in entries:
+        try:
+            if not isinstance(connection, dict) or not isinstance(connection.get("host"), str):
+                raise ValueError("Invalid host")
+            projects = connection.get("projects")
+            if projects is not None and not isinstance(projects, list):
+                raise ValueError("Invalid projects")
+            folders = []
+            for project in projects or []:
+                paths = project.get("paths") if isinstance(project, dict) else None
+                if not isinstance(paths, list):
+                    errors.append("profil")
+                    continue
+                for path in paths:
+                    if isinstance(path, str) and path and "\0" not in path:
+                        folders.append(path)
+                    else:
+                        errors.append("profil")
+            if projects and not folders:
                 continue
-            folders = [p for pr in connection.get("projects",[]) if isinstance(pr,dict) for p in pr.get("paths",[]) if isinstance(p,str)]
             for folder in folders or ["."]:
-                add(connection["host"],connection.get("username"),connection.get("port"),folder,connection.get("nickname"))
+                add(connection["host"], connection.get("username"), connection.get("port"),
+                    folder, connection.get("nickname"))
+        except ValueError:
+            errors.append("profil")
     return result
 
-if __name__=="__main__":
-    entries = profiles(Path.home())
-    save(app_data(sys.argv[1]) / "imported.json",entries)
+
+def refresh(home, destination):
+    errors = []
+    entries = profiles(home, errors)
+    if errors:
+        print("Import SSH incomplet. Vérifiez les profils SSH et Zed.", file=sys.stderr)
+        if not entries or (destination.exists() and ("Zed" in errors or "SSH" in errors)):
+            return
+    save(destination, entries)
     print(f"{len(entries)} profil(s) importé(s)")
+
+
+if __name__ == "__main__":
+    try:
+        refresh(Path.home(), app_data(sys.argv[1]) / "imported.json")
+    except (OSError, subprocess.SubprocessError, ValueError):
+        sys.exit("Import SSH indisponible.")

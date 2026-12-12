@@ -33,3 +33,16 @@ cmp expected zed-ios.patch
 echo 'invalid whitespace ' >> zed/README.md
 if bash export-patch.sh >/dev/null 2>&1; then exit 1; fi
 cmp expected zed-ios.patch
+
+mkdir bin
+export PATH="$PWD/bin:$PATH"
+echo simulated > duo.id
+cp "$source_dir/run.sh" .
+printf '#!/bin/bash\nexit 0\n' > package.sh
+printf '#!/bin/bash\nexit 1\n' > bin/uv
+printf '#!/bin/bash\necho /missing\n' > bin/xcode-select
+printf '#!/bin/bash\necho "$*" >> calls\n' > bin/xcrun
+chmod +x package.sh bin/*
+SKIP_BUILD=1 bash run.sh 2> warning
+grep -q 'Import SSH' warning
+grep -q '^simctl launch ' calls

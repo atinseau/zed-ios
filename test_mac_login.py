@@ -1,10 +1,13 @@
+import io
+import json
 import os
+from contextlib import redirect_stderr
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import asyncssh
 from mac_login import start
-from import_hosts import profiles
+from import_hosts import profiles, refresh
 
 class Tests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -51,6 +54,45 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(outside.read_text(),"external")
 
 class ImportTests(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.settings = self.home / ".config/zed/settings.json"
+        self.settings.parent.mkdir(parents=True)
+        self.destination = self.home / "imported.json"
+
+    def test_empty_settings(self):
+        for text in ("", "  ", "{}", "{ssh_connections: null}"):
+            self.settings.write_text(text)
+            self.assertEqual(profiles(self.home), [])
+
+    def test_bad_source(self):
+        (self.home / ".ssh").mkdir()
+        (self.home / ".ssh/config").write_text("Host valid\n User bob")
+        self.settings.write_text("{private-unfinished")
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+            self.assertEqual(json.loads(self.destination.read_text())[0]["host"], "valid")
+            self.destination.write_text("previous")
+            refresh(self.home, self.destination)
+        self.assertEqual(self.destination.read_text(), "previous")
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertNotIn("private", warning.getvalue())
+
+    def test_mixed_profiles(self):
+        self.settings.write_text("""{ssh_connections: [
+            {host:"bad", username:5}, {host:"bad", nickname:3},
+            {host:"bad", port:true}, {host:"bad", projects:"code"},
+            {host:"first", username:"bob", projects:null},
+            {host:"second", username:"bob", projects:[{paths:[1, "/code"]}]}
+        ]}""")
+        with redirect_stderr(io.StringIO()):
+            refresh(self.home, self.destination)
+        self.assertEqual([(entry["host"], entry["root"])
+                          for entry in json.loads(self.destination.read_text())],
+                         [("first", "."), ("second", "/code")])
+
     def test_metadata(self):
         with TemporaryDirectory() as home:
             folder=Path(home)
