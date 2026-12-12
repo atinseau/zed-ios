@@ -1,0 +1,30 @@
+# Separate Zed checkout and local toolchains
+/zed/
+/.cargo/
+/.rustup/
+/.venv/
+/rustup-init
+/target/
+/target-dev/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local bundles, captures, logs and source exports
+/build/
+/captures/
+/logs/
+/zed-ios.patch
+/.export.*/
+*.ipa
+*.mobileprovision
+*.p12
+
+# Simulator identities, pairing and local project data
+/duo.id
+/qa.id
+/mac-project/
+/mac.json
+/imported.json
+/id_ed25519*

@@ -116,3 +116,17 @@ for scenario in wrong panic failure; do
     if scenario="$scenario" bash market-test.sh >/dev/null 2>&1; then exit 1; fi
 done
 scenario=success bash market-test.sh >/dev/null
+
+mkdir private
+(
+    cd private
+    git init -q
+    cp "$source_dir/.gitignore" .
+    mkdir build mac-project logs captures .venv .cargo target zed
+    touch build/Zed-Duo-Development.ipa mac-project/persistent.rs logs/qa.log duo.id qa.id \
+        mac.json imported.json captures/screen.png .venv/test .cargo/test target/test zed/test
+    git add .gitignore
+    [[ -z "$(git ls-files --others --exclude-standard)" ]] || exit 1
+    touch source.sh
+    [[ "$(git ls-files --others --exclude-standard)" == source.sh ]] || exit 1
+)
