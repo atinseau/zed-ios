@@ -13,7 +13,20 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - Le [menu du fichier](captures/duo-menu.png) porte le nom du langage actif, par exemple **HTML ⌄** ou **Rust ⌄**. Il donne accès au chemin, à **Enregistrer sous…**, aux outils de langage disponibles et à **Annuler** et **Rétablir** quand le clavier est fermé. Le menu s’ouvre par-dessus le code. Toucher en dehors du menu pour le refermer.
 - **Actions** regroupe la sélection, les opérations sur les lignes, les commentaires, l’indentation et le pliage. **Chercher** sélectionne l’occurrence suivante dans le fichier actif. Quand le clavier logiciel apparaît, le bandeau de saisie affiche annulation, rétablissement, tabulation, ponctuation et fermeture du clavier.
 - **Projets, Fichiers, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
-- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte. Les documents acceptés sont des fichiers UTF-8 de 2 Mio au maximum.
+- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
+
+### Enregistrer et annuler
+
+- **Enregistrer** — Toucher la flèche bleue dans l’en-tête du document. Avant de quitter, vérifier que la coche apparaît et que le point de l’onglet disparaît.
+- **Annuler ou rétablir** — Clavier fermé, toucher le nom du langage (par exemple **HTML ⌄**), puis **Annuler** ou **Rétablir**. Clavier ouvert, utiliser les flèches du bandeau de saisie.
+
+Dans Device Hub, ⌘S a laissé le point de modification visible. L’écriture sur disque par ce raccourci reste incertaine. ⌘Z a laissé le texte inchangé. L’enregistrement au toucher et les deux commandes du menu ont fonctionné. Ces raccourcis restent à vérifier sur un iPhone avec clavier physique.
+
+### Limites des fichiers
+
+Les projets locaux et SFTP acceptent les fichiers texte UTF-8 de 2 Mio au maximum, sans octet nul. Au-delà de **512 entrées** dans un dossier, Zed refuse d’en afficher le contenu. Les entrées masquées ou non prises en charge comptent dans cette limite.
+
+Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de version 4, sans distinction de casse. Il masque ces entrées et refuse de les créer. Un nom comme `.zed-notes` reste utilisable.
 
 ## Extensions
 
@@ -37,6 +50,8 @@ Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh
 
 ## Serveurs SSH
 
+Le client SSH sert uniquement à éditer des fichiers distants via SFTP. Il ne fournit ni terminal ni exécution de commandes sur le serveur. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
+
 **SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. Pour un serveur classique, utiliser **Copier la clé publique** pour autoriser la clé Ed25519 de l’installation sur le compte distant. La clé privée est générée dans le trousseau de l’application. Comparer l’empreinte affichée à celle communiquée par l’administrateur avant d’accepter une première connexion. Un changement d’empreinte bloque la connexion.
 
 Le lanceur du simulateur principal importe les hôtes littéraux de `~/.ssh/config` et les entrées simples de `ssh_connections` dans `~/.config/zed/settings.json`. Le script lit les noms, utilisateurs, ports et chemins. Il ignore les clés, les jokers, Include, ProxyJump, les commandes et les règles Match. Un utilisateur omis prend le nom du compte Mac. Utiliser `IMPORT_HOSTS=0 ./run.sh` pour ignorer l’import et conserver la liste existante. Sur un appareil physique, saisir les profils dans l’application. La synchronisation automatique des profils avec le Mac reste à faire.
@@ -45,7 +60,9 @@ Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fi
 
 ### Essai avec ce Mac
 
-Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS. La session expire après une heure ou s’arrête avec Ctrl+C. Relancer le script puis sélectionner le nouveau profil pour reprendre.
+Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS.
+
+La session expire après une heure ou s’arrête avec Ctrl+C. Relancer `./mac-ssh.sh`. Si le projet **Ce Mac** est encore ouvert, toucher à nouveau **Enregistrer** ou **Enregistrer sous…** sans fermer les onglets modifiés. Zed vérifie le nouveau jumelage et contrôle toujours les conflits à l’enregistrement. Si le projet est fermé, ouvrir **SSH → Ce Mac** avec le nouveau profil.
 
 Un téléphone physique nécessite un serveur SFTP accessible sur le réseau. Le serveur local d’essai reste inaccessible depuis le téléphone.
 
@@ -74,4 +91,6 @@ Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python si
 
 `./qa.sh` utilise un second Duo, une identité de test séparée et une copie de travail temporaire sous `logs/qa-project-*/`. Le test ouvre une fenêtre, construit les commandes, charge les dix grammaires, vérifie les sélections UTF-16, annule et rétablit une modification. Il crée des dossiers et fichiers locaux et distants, vérifie l’écriture et la relecture Unicode, la copie, les doublons, les conflits et le refus d’une mauvaise empreinte. Les tests Python couvrent l’import, le confinement des fichiers, le refus des commandes et une clé non autorisée. [Résultats de la dernière exécution](logs/verification.txt)
 
-Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). Git intégré, services de langage génériques et complétion sémantique, débogueur, autres extensions exécutables, agent IA, collaboration, terminal et exécution de projets restent à porter. Sur le Duo QA, Annuler dans le menu fonctionne. La saisie de texte passe par UIKit. Les raccourcis matériels de Zed, notamment Échap et ⌘Z, ne sont pas pris en charge par ce port. Utiliser les commandes tactiles pour fermer les menus, valider les formulaires et annuler une modification. La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.
+Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). Git intégré, services de langage génériques et complétion sémantique, débogueur, autres extensions exécutables, agent IA, collaboration, terminal et exécution de projets restent à porter.
+
+La saisie de texte passe par UIKit. Ce port ne prend pas en charge les raccourcis matériels de Zed. Utiliser les commandes tactiles pour fermer les menus sans Échap, valider les formulaires, [enregistrer et annuler](#enregistrer-et-annuler). La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.
