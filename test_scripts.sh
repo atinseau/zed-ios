@@ -119,6 +119,63 @@ for scenario in wrong panic failure; do
 done
 scenario=success bash market-test.sh >/dev/null
 
+cp "$source_dir/qa.sh" .
+cat > bin/xcrun <<'STUB'
+#!/bin/bash
+echo "$2" >> calls
+if [[ "$2" == get_app_container ]]; then
+    if [[ "$scenario" == empty_container ]]; then exit 0; fi
+    echo "$PWD/container"
+    if [[ "$scenario" == failed_lookup ]]; then exit 1; fi
+fi
+STUB
+printf '#!/bin/bash\nexit 0\n' > bin/sleep
+cat > mac-ssh.sh <<'STUB'
+#!/bin/bash
+echo host >> calls
+if [[ "$scenario" == stopped ]]; then exit 1; fi
+if [[ "$scenario" == ready ]]; then echo "SFTP 127.0.0.1 1234"; fi
+exec /bin/sleep 10
+STUB
+printf '#!/bin/bash\necho smoke >> calls\n' > smoke.sh
+printf '#!/bin/bash\necho tests >> calls\n' > bin/uv
+chmod +x bin/sleep mac-ssh.sh smoke.sh
+: > calls
+rm duo.id
+if scenario=ready bash qa.sh 2> warning; then exit 1; fi
+for primary in '' qa; do
+    echo "$primary" > duo.id
+    if scenario=ready bash qa.sh 2> warning; then exit 1; fi
+done
+echo simulated > duo.id
+echo > qa.id
+if scenario=ready bash qa.sh 2> warning; then exit 1; fi
+[[ ! -s calls ]] || exit 1
+echo qa > qa.id
+if scenario=empty_container bash qa.sh 2> warning; then exit 1; fi
+grep -q 'conteneur' warning
+key="container/Library/Application Support/Zed/id_ed25519.pub"
+mkdir -p "$(dirname "$key")"
+touch "$key"
+if scenario=ready bash qa.sh 2> warning; then exit 1; fi
+grep -q 'id_ed25519.pub' warning
+if grep -Eq '^(host|smoke|tests)$' calls; then exit 1; fi
+
+echo public > "$key"
+if scenario=failed_lookup bash qa.sh 2> warning; then exit 1; fi
+if grep -qx host calls; then exit 1; fi
+for scenario in stopped timeout; do
+    : > calls
+    echo 'SFTP 127.0.0.1 4321' > logs/qa-host.log
+    if scenario="$scenario" bash qa.sh 2> warning; then exit 1; fi
+    grep -q 'SFTP' warning
+    grep -qx host calls
+    if grep -Eq '^(smoke|tests)$' calls; then exit 1; fi
+done
+scenario=ready bash qa.sh
+grep -qx smoke calls
+grep -qx tests calls
+
 mkdir private
 (
     cd private
