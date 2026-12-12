@@ -45,7 +45,7 @@ Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fi
 
 ### Essai avec ce Mac
 
-Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Actualiser le panneau s’il était déjà ouvert. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS. La session expire après une heure ou s’arrête avec Ctrl+C. Relancer le script puis sélectionner le nouveau profil pour reprendre.
+Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS. La session expire après une heure ou s’arrête avec Ctrl+C. Relancer le script puis sélectionner le nouveau profil pour reprendre.
 
 Un téléphone physique nécessite un serveur SFTP accessible sur le réseau. Le serveur local d’essai reste inaccessible depuis le téléphone.
 
