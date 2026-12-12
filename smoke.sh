@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
 device=$(cat "${1:-duo.id}")
 app="$PWD/build/Zed.app"

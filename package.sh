@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
-source env.sh
+source ./env.sh
 platform=${1:-iphonesimulator}
 if [[ "$platform" == iphoneos ]]; then
     target=aarch64-apple-ios

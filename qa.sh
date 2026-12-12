@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
 primary=$(cat duo.id)
 [[ -n "$primary" ]] || exit 1

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Exercise launcher and source scripts in isolated, local fixtures.
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
 source_dir=$PWD
 fixture=$(mktemp -d)
@@ -19,7 +20,11 @@ mkdir -p zed/crates/zed_ios/html
 echo committed > zed/crates/zed_ios/html/service.js
 git -C zed add crates/zed_ios/html/service.js
 git -C zed commit -qm port
-bash export-patch.sh
+mkdir other
+git clone -q --local zed other/zed
+echo unrelated > other/zed/crates/zed_ios/html/service.js
+CDPATH="$fixture/other" bash export-patch.sh
+[[ ! -e other/zed-ios.patch ]] || exit 1
 git -C zed diff --binary "$base" HEAD | cmp - zed-ios.patch
 echo pending >> zed/README.md
 echo new > zed/crates/zed_ios/test.rs
@@ -36,6 +41,19 @@ cmp expected zed-ios.patch
 
 mkdir bin
 export PATH="$PWD/bin:$PATH"
+cp "$source_dir"/{dev,desktop,release,env}.sh .
+echo 'return 19' > bin/env.sh
+cat > bin/cargo <<'STUB'
+#!/bin/bash
+pwd > "$ROOT/cargo-directory"
+STUB
+chmod +x bin/cargo
+for script in dev.sh desktop.sh release.sh; do
+    : > cargo-directory
+    CDPATH="$fixture/other" bash "$script"
+    [[ $(cat cargo-directory) == "$fixture/zed" ]] || exit 1
+done
+
 echo simulated > duo.id
 cp "$source_dir/run.sh" .
 printf '#!/bin/bash\nexit 0\n' > package.sh
@@ -73,7 +91,6 @@ mkdir retry
 # Exercise only the staging and replacement steps with placeholder contents.
 mkdir -p build/iphoneos/Zed.app
 echo stale > build/iphoneos/Zed.app/obsolete.txt
-cp "$source_dir/env.sh" .
 {
     sed '/^cp zed/,$d' "$source_dir/package.sh"
     cat <<'STUB'

@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
-source env.sh
+source ./env.sh
 mkdir -p logs captures
 if [[ ! -x "$CARGO_HOME/bin/rustup" ]]; then
     curl -fsSL https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init -o rustup-init

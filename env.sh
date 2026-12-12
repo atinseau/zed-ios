@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || return 1
+ROOT="$(unset CDPATH; cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || return 1
 export ROOT
 export RUSTUP_HOME="$ROOT/.rustup" CARGO_HOME="$ROOT/.cargo" CARGO_TARGET_DIR="$ROOT/target"
 export PATH="$CARGO_HOME/bin:$PATH"

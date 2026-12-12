@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+unset CDPATH
 cd "$(dirname "$0")"
 device=$(cat "${1:-duo.id}")
 if [[ ${SKIP_BUILD:-0} != 1 ]]; then
