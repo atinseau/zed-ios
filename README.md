@@ -51,7 +51,7 @@ Un téléphone physique nécessite un serveur SFTP accessible sur le réseau. Le
 
 ## Construction
 
-Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime iOS 27.1 pour iPhone Duo, Git prenant en charge `clone --revision` ainsi que Node.js, npm et uv. Le script installe dans le dossier du projet Rust 1.100.0 et les outils Python nécessaires. Depuis une extraction neuve de l’archive source, utiliser les commandes suivantes.
+Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime iOS 27.1 pour iPhone Duo, Git prenant en charge `clone --revision` ainsi que Node.js 20.19.0 ou ultérieur, npm et uv. Le script installe dans le dossier du projet Rust 1.100.0 et les outils Python nécessaires. Depuis une extraction neuve de l’archive source, utiliser les commandes suivantes.
 
 ```bash
 ./setup.sh
