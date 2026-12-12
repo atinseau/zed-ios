@@ -7,6 +7,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -18,6 +19,8 @@ from import_hosts import app_data, save
 
 BASE = Path(__file__).resolve().parent
 TTL = 3600
+MAX_ENTRIES = 512
+STAGING = re.compile(rb"\.zed-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
@@ -38,6 +41,13 @@ def check_file(info):
 def metadata(parent, name):
     info = os.stat(name, dir_fd=parent, follow_symlinks=False)
     return info if stat.S_ISDIR(info.st_mode) else check_file(info)
+
+
+def check_capacity(parent):
+    with os.scandir(parent) as entries:
+        for count, _ in enumerate(entries, 1):
+            if count >= MAX_ENTRIES:
+                raise asyncssh.SFTPFailure(f"Limite de {MAX_ENTRIES} entrées atteinte")
 
 
 class Files(asyncssh.SFTPServer):
@@ -79,6 +89,12 @@ class Files(asyncssh.SFTPServer):
             if pflags & request:
                 flags |= flag
         with self.parent(path) as (parent, name):
+            # Saves and rescue copies use exclusive staging even at capacity.
+            if flags & os.O_CREAT and not (flags & os.O_EXCL and STAGING.fullmatch(name)):
+                try:
+                    metadata(parent, name)
+                except FileNotFoundError:
+                    check_capacity(parent)
             descriptor = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=parent)
         try:
             # O_TRUNC would modify a hard-linked target before fstat can reject it.
@@ -118,7 +134,9 @@ class Files(asyncssh.SFTPServer):
             directory = os.open(name, DIRECTORY, dir_fd=parent)
         try:
             with os.scandir(directory) as entries:
-                for entry in entries:
+                for count, entry in enumerate(entries, 1):
+                    if count > MAX_ENTRIES:
+                        raise asyncssh.SFTPFailure(f"Dossier trop volumineux (limite de {MAX_ENTRIES} entrées)")
                     try:
                         info = metadata(directory, entry.name)
                     except (FileNotFoundError, asyncssh.SFTPPermissionDenied):
@@ -130,6 +148,7 @@ class Files(asyncssh.SFTPServer):
 
     def mkdir(self, path, attrs):
         with self.parent(path) as (parent, name):
+            check_capacity(parent)
             os.mkdir(name, 0o700, dir_fd=parent)
 
     def rmdir(self, path):

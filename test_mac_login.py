@@ -89,6 +89,31 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.open("folder/file", "w")
         self.assertEqual((outside / "file").read_text(), "protected")
 
+    async def test_full_directory_with_unsupported_entries(self):
+        for index in range(510):
+            (self.root / str(index)).touch()
+        (self.root / "linked").symlink_to(self.root / "0")
+        async with self.conn.start_sftp_client() as sftp:
+            await sftp.mkdir("last")
+            self.assertEqual(len(await sftp.listdir(".")), 511)
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.mkdir("overflow")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.open("overflow", "x")
+            self.assertEqual(len(await sftp.listdir(".")), 511)
+            temporary = ".zed-01234567-89ab-4cde-8123-456789abcdef"
+            async with sftp.open(temporary, "x") as file:
+                await file.write("saved")
+            await sftp.posix_rename(temporary, "0")
+            async with sftp.open(temporary, "x") as file:
+                await file.write("draft")
+            await sftp.rename(temporary, "rescue")
+            self.assertEqual((self.root / "rescue").read_text(), "draft")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.listdir(".")
+            await sftp.remove("rescue")
+            self.assertEqual(len(await sftp.listdir(".")), 511)
+
     async def test_project_operations(self):
         async with self.conn.start_sftp_client() as sftp:
             self.assertEqual(await sftp.realpath("."), "/")
