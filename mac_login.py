@@ -46,6 +46,7 @@ def metadata(parent, name):
 
 
 METADATA_ERROR = "Métadonnées non conservées. Utilisez Enregistrer sous…"
+UF_TRACKED = 0x40
 LIBC = ctypes.CDLL(None, use_errno=True)
 LIBC.acl_get_fd_np.restype = ctypes.c_void_p
 LIBC.flistxattr.restype = LIBC.fgetxattr.restype = ctypes.c_ssize_t
@@ -245,7 +246,8 @@ class Files(asyncssh.SFTPServer):
                 if not original.st_mode & stat.S_IWUSR:
                     raise asyncssh.SFTPPermissionDenied(
                         "Fichier en lecture seule. Utilisez Enregistrer sous…")
-                if (original.st_mode & 0o7000 or original.st_flags
+                # Darwin transfers the tracked document ID during atomic replacement.
+                if (original.st_mode & 0o7000 or original.st_flags & ~UF_TRACKED
                         or original.st_mode != staged.st_mode
                         or original.st_uid != staged.st_uid or original.st_gid != staged.st_gid):
                     raise asyncssh.SFTPFailure(METADATA_ERROR)

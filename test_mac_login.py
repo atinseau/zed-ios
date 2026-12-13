@@ -3,6 +3,7 @@ import io
 import json
 import os
 import plistlib
+import stat
 from contextlib import redirect_stderr
 import unittest
 from unittest.mock import patch
@@ -162,6 +163,38 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.listdir(".")
             await sftp.remove("rescue")
             self.assertEqual(len(await sftp.listdir(".")), 511)
+
+    async def test_tracked_document(self):
+        target = self.root / "note"
+        target.write_text("original")
+        stage = self.root / "stage"
+        stage.write_text("edited")
+        tracked = 0x40  # UF_TRACKED
+
+        def document_id():
+            # Darwin attrlist with ATTR_CMN_DOCUMENT_ID and FSOPT_ATTR_CMN_EXTENDED.
+            attributes = (ctypes.c_uint32 * 6)(5, 0x00100000)
+            result = (ctypes.c_uint32 * 2)()
+            with target.open("rb") as file:
+                status = ctypes.CDLL(None).fgetattrlist(
+                    file.fileno(), attributes, result, ctypes.sizeof(result), 0x20)
+            self.assertEqual(status, 0)
+            self.assertEqual(result[0], ctypes.sizeof(result))
+            self.assertNotEqual(result[1], 0)
+            return result[1]
+
+        os.chflags(target, tracked | stat.UF_NODUMP)
+        async with self.conn.start_sftp_client() as sftp:
+            with self.assertRaisesRegex(asyncssh.SFTPFailure, "Enregistrer sous"):
+                await sftp.posix_rename("stage", "note")
+            self.assertEqual(target.read_text(), "original")
+            os.chflags(target, tracked)
+            original_id = document_id()
+            self.assertEqual(target.stat().st_flags, tracked)
+            await sftp.posix_rename("stage", "note")
+            self.assertEqual(target.read_text(), "edited")
+            self.assertEqual(target.stat().st_flags, tracked)
+            self.assertEqual(document_id(), original_id)
 
     async def test_document_attributes(self):
         target = self.root / "note"
