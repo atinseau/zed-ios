@@ -42,7 +42,12 @@ plutil -insert CFBundleSupportedPlatforms -json "[\"$device_platform\"]" "$app/I
 plutil -insert UIDeviceFamily -json '[1]' "$app/Info.plist"
 plutil -insert LSRequiresIPhoneOS -bool true "$app/Info.plist"
 plutil -insert DTPlatformName -string "$platform" "$app/Info.plist"
-plutil -insert DTSDKName -string "$platform$(xcrun --sdk "$platform" --show-sdk-version)" "$app/Info.plist"
+sdk_version=$(xcrun --sdk "$platform" --show-sdk-version)
+if [[ ! "$sdk_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+    echo "Version du SDK $platform invalide." >&2
+    exit 1
+fi
+plutil -insert DTSDKName -string "$platform$sdk_version" "$app/Info.plist"
 cp "$binary" "$app/zed_ios"
 plutil -lint "$app/Info.plist"
 if [[ "$platform" == iphonesimulator ]]; then

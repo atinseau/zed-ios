@@ -90,21 +90,32 @@ mkdir retry
     grep -qx local zed/crates/zed_ios/Cargo.toml
 )
 
-# Exercise only the staging and replacement steps with placeholder contents.
+# Exercise staging and SDK metadata without building or signing an app.
+cat > bin/xcrun <<'STUB'
+#!/bin/bash
+[[ "$*" == "--sdk iphoneos --show-sdk-version" ]] || exit 1
+echo "$sdk"
+exit "${status_code:-0}"
+STUB
 mkdir -p build/iphoneos/Zed.app
 echo stale > build/iphoneos/Zed.app/obsolete.txt
 {
     sed '/^cp zed/,$d' "$source_dir/package.sh"
     cat <<'STUB'
-echo fresh > "$app/new"
-if [[ $fail == 1 ]]; then exit 1; fi
+plutil -create xml1 "$app/Info.plist"
 STUB
+    sed -n '/^device_platform=/,/^plutil -insert DTSDKName/p' "$source_dir/package.sh"
     sed -n '/^if .*destination/,$p' "$source_dir/package.sh"
 } > stage.sh
-if fail=1 bash stage.sh iphoneos; then exit 1; fi
+if sdk=27.2 status_code=14 bash stage.sh iphoneos; then exit 1; fi
 [[ -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
-fail=0 bash stage.sh iphoneos
-[[ -e build/iphoneos/Zed.app/new && ! -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
+for sdk in '' '27.bad'; do
+    if sdk="$sdk" bash stage.sh iphoneos 2> warning; then exit 1; fi
+    [[ -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
+done
+sdk=27.2 bash stage.sh iphoneos
+[[ ! -e build/iphoneos/Zed.app/obsolete.txt ]] || exit 1
+[[ $(plutil -extract DTSDKName raw build/iphoneos/Zed.app/Info.plist) == iphoneos27.2 ]] || exit 1
 
 stage="$fixture/Mac d'essai"
 mkdir -p "$stage/Zed.app"
