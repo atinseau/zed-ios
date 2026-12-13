@@ -537,7 +537,7 @@ feedback::FileBugReport,OPS,1,1,1,,,,feedback: file bug report,0
 feedback::RequestFeature,OPS,1,1,1,,,,feedback: request feature,0
 file_finder::OpenWithoutDismiss,NAV,1,1,0,,,,file finder: open without dismiss,0
 file_finder::SelectPrevious,NAV,1,1,0,,cmd-shift-p,,file finder: select previous,0
-file_finder::Toggle,NAV,1,1,1,,cmd-p · Vim · space f,,file finder: toggle,0
+file_finder::Toggle,NAV,1,1,1,,cmd-p · Vim · space f,,file finder: toggle,1
 git::Add,GIT,1,1,0,,,,git: add,0
 git::AddToGitInfoExclude,GIT,1,1,1,,,,git: add to git info exclude,0
 git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore,0
@@ -653,7 +653,7 @@ git_panel::ViewStagedChanges,GIT,1,1,0,,,,git panel: view staged changes,0
 git_panel::ViewUnstagedChanges,GIT,1,1,0,,,,git panel: view unstaged changes,0
 git_picker::ActivateBranchesTab,GIT,1,1,0,,cmd-1,,git picker: activate branches tab,0
 git_picker::ActivateStashTab,GIT,1,1,0,,cmd-2,,git picker: activate stash tab,0
-go_to_line::Toggle,NAV,1,1,1,,ctrl-g,,go to line: toggle,0
+go_to_line::Toggle,NAV,1,1,1,,ctrl-g,,go to line: toggle,1
 highlights_tree_view::ToggleSemanticTokens,LANG,1,1,0,,,,highlights tree view: toggle semantic tokens,0
 highlights_tree_view::ToggleSyntaxTokens,LANG,1,1,0,,,,highlights tree view: toggle syntax tokens,0
 highlights_tree_view::ToggleTextHighlights,LANG,1,1,0,,,,highlights tree view: toggle text highlights,0
@@ -776,9 +776,9 @@ pane::CloseItemsToTheLeft,PANE,1,1,1,,cmd-k e,,pane: close items to the left,0
 pane::CloseItemsToTheRight,PANE,1,1,1,,cmd-k t,,pane: close items to the right,0
 pane::CloseMultibufferItems,PANE,1,1,1,,,,pane: close multibuffer items,0
 pane::CloseOtherItems,PANE,1,1,1,,alt-cmd-t,pane::CloseInactiveItems,pane: close other items,0
-pane::DeploySearch,FIND,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search,0
-pane::GoBack,PANE,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back,0
-pane::GoForward,PANE,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward,0
+pane::DeploySearch,FIND,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search,1
+pane::GoBack,NAV,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back,1
+pane::GoForward,NAV,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward,1
 pane::GoToNewerTag,PANE,1,1,1,,,,pane: go to newer tag,0
 pane::GoToOlderTag,PANE,1,1,1,,Vim · ctrl-t,,pane: go to older tag,0
 pane::JoinAll,PANE,1,1,1,,,,pane: join all,0
@@ -1398,7 +1398,6 @@ zed::ToggleBaseKeymapSelector,KEYS,1,1,0,,,,zed: toggle base keymap selector,0
 zed::ToggleFullScreen,CMD,1,1,0,,fn-f · ctrl-cmd-f,,zed: toggle full screen,0
 zed::Unbind,CMD,1,1,1,,,,zed: unbind,0
 zed::Zoom,CMD,1,1,0,,,,zed: zoom,0
-zed_mobile::FindProject,FIND,0,0,1,,,,,1
 zed_mobile::FindText,FIND,0,0,1,,,,,1
 zed_mobile::NewFile,FILE,0,0,1,,,,,1
 zed_mobile::ShowActions,CMD,0,0,1,,,,,1

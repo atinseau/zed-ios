@@ -75,6 +75,8 @@ def classify(name):
     ns, _, verb = name.partition('::')
     if ns in ('git', 'git_panel', 'workspace') and re.search('Push|Fetch|Pull|GitRemote|PullRequest', verb):
         return 'SYNC'
+    if name in ('pane::GoBack', 'pane::GoForward'):
+        return 'NAV'
     if name == 'pane::DeploySearch':
         return 'FIND'
     if ns == 'editor':

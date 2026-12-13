@@ -20,13 +20,27 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
 - La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
 
+### Ouvrir un fichier et retrouver une position
+
+Dans **Fichiers**, toucher **Ouvrir** ou utiliser **⌘P** depuis l’éditeur. Saisir quelques lettres du nom et du dossier. Par exemple, `components/reqb` retrouve `app/components/RequestBuilder.ts`. Un appui sur le résultat ou Entrée ouvre le fichier. ↑ et ↓ déplacent la sélection. Échap ferme la liste. Une recherche vide donne la priorité aux derniers fichiers consultés du projet. Les options permettent aussi d’inclure les chemins ignorés.
+
+| Action | Raccourci | Exemple |
+| --- | --- | --- |
+| Ouvrir à une position | ⌘P | `lib.rs:42:8` place le curseur à la ligne 42, colonne 8. |
+| Sélectionner des lignes | ⌘P | `lib.rs:20-24` sélectionne les lignes 20 à 24 incluses. |
+| Aller à la ligne dans l’onglet | ⌃G | `42`, `42:8`, `+5` ou `-3`. |
+| Revenir à la position précédente | ⌃− | Retrouver la sélection quittée avant un saut ou un changement d’onglet. |
+| Avancer dans l’historique | ⌃⇧− | Revenir à la position quittée en reculant. |
+
+Les commandes de position sont également disponibles dans le menu du langage et la palette. L’historique reste en mémoire pendant la session du projet. La liste propose les 100 meilleurs résultats. Si le parcours est incomplet, elle l’indique. Les résultats utilisent les noms de fichiers du projet. L’app vérifie à l’ouverture qu’un fichier est lisible et respecte les limites de l’éditeur.
+
 ### Rechercher et remplacer dans le projet
 
-Dans **Fichiers**, toucher la loupe du dossier. Depuis l’éditeur, utiliser **⇧⌘F** ou chercher **Chercher dans le projet** dans la palette. La recherche parcourt le projet ouvert, local ou distant. Pour les fichiers présents dans les onglets, le contenu de l’éditeur a priorité sur le disque. Toucher un résultat ouvre son onglet et sélectionne l’occurrence. Relancer la recherche si le texte a changé.
+Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F** ou chercher **Chercher dans le projet** dans la palette. La recherche parcourt le projet ouvert, local ou distant. Pour les fichiers présents dans les onglets, le contenu de l’éditeur a priorité sur le disque. Toucher un résultat ouvre son onglet et sélectionne l’occurrence. Relancer la recherche si le texte a changé.
 
 - Les boutons sous la requête activent la sensibilité à la casse, les mots entiers, les expressions régulières Rust et les filtres de chemins. Par exemple, `*.rs, !tests/, !src/generated/**` inclut les sources Rust en écartant deux dossiers.
 - Les règles des fichiers `.gitignore` et `.ignore` rencontrés sur disque sont prises en compte par défaut. **Inclure les fichiers ignorés** les désactive. Les liens symboliques, `.git` et les chemins non pris en charge par le stockage restent exclus.
-- Toucher **Remplacer…** et saisir le texte souhaité. Laisser le champ vide pour supprimer. En mode regex, `$1` et `${nom}` reprennent des groupes capturés et `$$` insère un dollar. **Aperçu** relance la recherche. Les changements proposés sont cochés par défaut. Toucher une occurrence pour l’exclure ou **Tout retirer** pour repartir de zéro.
+- Toucher **Remplacer…** et saisir le texte souhaité. Depuis l’éditeur, **⇧⌘H** permet aussi de saisir le motif puis son remplacement. Laisser le champ vide pour supprimer. En mode regex, `$1` et `${nom}` reprennent des groupes capturés et `$$` insère un dollar. **Aperçu** relance la recherche. Les changements proposés sont cochés par défaut. Toucher une occurrence pour l’exclure ou **Tout retirer** pour repartir de zéro.
 - **Appliquer** vérifie les fichiers sélectionnés et place les modifications dans leurs onglets, sans écriture sur disque. Un fichier protégé ou un contenu différent de l’aperçu bloque l’opération. Annuler et enregistrer par onglet. La vérification d’un onglet déjà ouvert porte sur son brouillon. Une modification externe sur disque est contrôlée à l’enregistrement.
 
 La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.

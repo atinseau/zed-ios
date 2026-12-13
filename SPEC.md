@@ -210,3 +210,21 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 **Inventaire.** Le registre du Duo contient désormais 691 actions, dont 296 déclarées avec le focus dans un fichier texte. `zed_mobile::FindProject` s’ajoute aux commandes locales. Les 685 identifiants partagés avec la 1.34 et les 126 commandes d’édition du menu restent inchangés. L’union des trois registres contient 1 412 identifiants.
 
 **Limites à lever.** Comparer directement avec les résultats de Zed sur le même corpus de référence, y compris les regex avancées, la configuration du projet et les chemins ignorés. Tester le remplacement bout en bout sur SSH, la reprise après coupure et les quatre postures. Étendre l’historique des recherches, les sélections et l’annulation groupée. Les limites actuelles du parcours sont documentées dans le guide. Les résultats d’un parcours incomplet sont signalés. Aucun test de cette révision ne certifie la parité complète du moteur.
+
+### Navigation et remplacement distant · `0db2a00`
+
+**Parcours NAV.** Depuis Fichiers ou ⌘P, saisir un nom, des fragments de chemin ou un chemin avec une position. L’index est reconstruit à l’ouverture pour le projet courant en réutilisant les règles d’exclusion et les contrôles de chemin du stockage. Pour SSH, le parcours utilise une seule session SFTP et lit les entrées de dossiers et les règles d’exclusion. Le contenu du fichier cible est chargé à la confirmation si son onglet n’est pas ouvert. La liste donne le nom et le dossier pour distinguer des fichiers homonymes. Une recherche vide privilégie les derniers fichiers consultés.
+
+**Commandes du bureau.** L’interface consomme directement `file_finder::Toggle`, `go_to_line::Toggle`, `pane::GoBack`, `pane::GoForward` et `pane::DeploySearch`. Le sélecteur utilise le classement des chemins de `fuzzy_nucleo` et le parseur `PathWithPosition`. Les positions suivent les caractères de la ligne puis la conversion du buffer vers les octets. L’historique conserve les ancres de la sélection principale pour un document ouvert et les positions de ligne et colonne de secours pour un onglet rouvert.
+
+| Parcours | Vérification réalisée |
+| --- | --- |
+| ⌘P | Requête abrégée, classement de cinq résultats, homonymes, règle d’exclusion et inclusion explicite, historique, flèches, Échap et Entrée dans la chaîne de réponse UIKit. Réutilisation de l’onglet sans doublon. |
+| ⌃G et plages | Colonne après un emoji, déplacement absolu et relatif, sélection des lignes 1 à 2 par suffixe de chemin. Vérification des plages UTF-16 et du texte inchangé. |
+| ⌃− et ⌃⇧− | Revenir à la sélection après une insertion de trois caractères en amont. Vérifier son décalage. Annuler l’insertion, avancer, fermer la cible puis revenir dans un nouvel éditeur à la sélection mémorisée. |
+| ⇧⌘H | Ouvrir le formulaire de remplacement via UIKit. Confirmer le motif avant le remplacement. Vérifier le refus en cas de conflit puis le choix des occurrences et l’annulation par document. |
+| NAV, FIND et REM sur le Mac | Ouvrir avec le sélecteur un fichier du dossier temporaire du Mac. Remplacer par groupe capturé dans ce brouillon et un fichier fermé. Relire les originaux par SFTP avant enregistrement. Enregistrer chaque onglet et contrôler le contenu exact, les accents et les CRLF après relecture. |
+
+**Mesure actuelle.** 690 actions du simulateur, 685 communes avec la 1.34 et 300 annoncées dans le contexte du fichier texte. L’ancien identifiant mobile `zed_mobile::FindProject` a été remplacé par la commande Zed existante `pane::DeploySearch`. L’inventaire contient 1 411 identifiants distincts sur les trois registres. Le menu garde 126 commandes d’édition.
+
+**Reste ouvert.** Tester le clavier physique, les quatre postures, les sélections multiples, le défilement exact au retour, l’historique persistant et la reconnexion en cours de navigation. Le classement limite la liste à 100 fichiers. Le parcours de fichiers conserve les limites de taille des dossiers et de temps de la recherche. Les signets, le plan, les symboles et les références sémantiques restent à couvrir. Le contrôle SSH utilise le Mac jumelé de test et ne certifie pas le serveur distant officiel.
