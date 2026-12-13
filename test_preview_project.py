@@ -18,7 +18,7 @@ import mac_login as mac
 from test_remote_resume import sim, wait
 
 
-async def run_preview(device, mode, images, kind, names, fixture):
+async def run_preview(device, mode, images, kind, names, fixture, capture_mode):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -91,7 +91,9 @@ async def run_preview(device, mode, images, kind, names, fixture):
                         stderr=asyncio.subprocess.STDOUT,
                     )
                     async with asyncio.timeout(45):
-                        frames = dict(zip(names, images)) if mode == "local" else {}
+                        frames = (
+                            dict(zip(names, images)) if mode == capture_mode else {}
+                        )
                         while not marker.exists():
                             if proc.returncode is not None:
                                 raise RuntimeError(
@@ -131,7 +133,7 @@ async def run_preview(device, mode, images, kind, names, fixture):
         shutil.rmtree(data / f"qa-recovery-{run}", ignore_errors=True)
 
 
-def run(kind, names, fixture):
+def run(kind, names, fixture, *, capture_mode="local"):
     os.umask(0o077)
     name, device = mac.selected_device(mac.BASE, ["qa"])
     if name != "qa" or device != sys.argv[1]:
@@ -142,4 +144,8 @@ def run(kind, names, fixture):
         # Hold the shared QA lock before touching the installed application.
         sim("install", device, str(mac.BASE / "build/Zed.app"))
         for mode in ("local", "mac", "sftp"):
-            asyncio.run(run_preview(device, mode, sys.argv[2:], kind, names, fixture))
+            asyncio.run(
+                run_preview(
+                    device, mode, sys.argv[2:], kind, names, fixture, capture_mode
+                )
+            )

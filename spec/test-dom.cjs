@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,761,640,126,5,12,393,61].entries()){
+for(const [i,n] of [1411,1401,1399,761,640,126,5,12,393,65].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,17 +25,21 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,61);
+ assert.equal(cards.length,65);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
+ assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
+ for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 61 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 65 cards · local · mac · sftp');
 }
+get('#q').value='ZED_SIGNATURE_OK';get('#q').oninput();count(4);
+assert(get('main').textContent.includes('ToggleAutoSignatureHelp'));
 get('#q').value='ZED_DATA_PREVIEW_OK';get('#q').oninput();count(8);
 assert(get('main').textContent.includes('ExtendSelection'));
 get('#q').value='ZED_IMAGE_OK';get('#q').oninput();count(5);

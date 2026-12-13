@@ -109,6 +109,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Commande | Raccourci | Résultat |
 | --- | --- | --- |
 | Compléter le code | ⌃Espace | Afficher les suggestions du serveur dans l’éditeur. |
+| Signature de la fonction | ⌘I | Afficher la liste des paramètres, la documentation disponible et les surcharges. |
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
 | Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
 | Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
@@ -149,6 +150,14 @@ Exemple à coller dans `typescript.json`
 Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher un nom, un préfixe ou une description dans la bibliothèque, puis toucher la ligne pour remplacer les sélections courantes. Utiliser ⇥ ou Tab pour avancer, ⇤ ou ⇧Tab pour revenir. Un même numéro de champ lie plusieurs emplacements. `$0` indique la position finale.
 
 Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
+
+### Vérifier les arguments pendant la saisie
+
+Dans un projet **Ce Mac**, placer le curseur dans un appel, par exemple entre la virgule et le 4 de `total(2, 4)`. Choisir **Signature de la fonction** dans le menu du langage ou la palette, ou appuyer sur ⌘I. Le paramètre courant apparaît en gras. Quand le serveur propose plusieurs signatures, utiliser les chevrons ou ↑ et ↓ pour les parcourir. Échap ou la croix ferme la bulle. Entrée continue d’insérer du texte.
+
+**Activer les signatures auto.** applique le réglage à l’éditeur ouvert. L’analyse suit les changements d’argument. Pour l’arrêter, choisir **Masquer les signatures auto.**. Le service utilise les brouillons de la même famille de langage transmis au Mac jumelé. Les réponses périmées sont écartées. Les projets locaux et les serveurs SFTP simples n’utilisent pas ce service.
+
+Sur le Duo QA plié en portrait, `./signature-test.sh typescript.png python.png` vérifie les quatre langages, le clavier et le toucher, puis conserve les deux captures. Les tests emploient des projets temporaires.
 
 ### Vérifier le fichier actif sur Ce Mac
 

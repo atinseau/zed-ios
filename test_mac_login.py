@@ -177,6 +177,45 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_signature_import_and_utf16(self):
+        (self.root / "taux.ts").write_text("export function taxe(ancien: number) {}\n")
+        (self.root / "prix.ts").write_text("")
+        caller = 'import {taxe} from "./taux";\n"🍎"; taxe(2, 4);\n'
+        request = await self.navigation(
+            "prix.ts", caller, "signatureHelp", symbol=",",
+            **{"taux.ts": "export function taxe(prix: number, taux: number) { return prix * taux; }\n"})
+        item = request["Ok"]["signatureHelp"]["signatures"][0]
+        self.assertEqual(item["activeParameter"], 1)
+        self.assertIn("taux: number", item["label"])
+        self.assertNotIn("ancien", item["label"])
+        self.assertIn("ancien", (self.root / "taux.ts").read_text())
+        self.assertEqual("", (self.root / "prix.ts").read_text())
+
+    async def test_signature_empty(self):
+        (self.root / "vide.py").write_text("")
+        response = await self.navigation("vide.py", "valeur = 1\n", "signatureHelp", symbol="=")
+        self.assertFalse(response["Ok"].get("signatureHelp", {}).get("signatures"))
+
+    def test_signature_limits(self):
+        from paired_lsp import NavigationError, signature_results
+        item = {"label": "f(🍎, x)", "parameters": [{"label": [2, 4]}, {"label": [6, 7]}],
+                "documentation": {"kind": "markdown", "value": "a" * 17000},
+                "command": {"command": "ignored"}}
+        result = signature_results({"signatures": [item], "activeSignature": 7, "activeParameter": 1}, "vtsls")
+        self.assertTrue(result["partial"])
+        self.assertIsNone(result["signatureHelp"]["activeSignature"])
+        signature = result["signatureHelp"]["signatures"][0]
+        self.assertEqual(signature["activeParameter"], 1)
+        self.assertEqual(len(signature["documentation"]), 16384)
+        self.assertNotIn("command", signature)
+        self.assertEqual(signature["parameters"][0]["label"], [2, 4])
+        for malformed in (None, {}, {"label": "f", "parameters": [{"label": [0, 3]}]},
+                          {"label": "f", "parameters": [{"label": [False, 1]}]}):
+            with self.assertRaises(NavigationError):
+                signature_results({"signatures": [malformed]}, "vtsls")
+        with self.assertRaises(NavigationError):
+            signature_results({"signatures": [item] * 257}, "vtsls")
+
     async def test_completion_members(self):
         for path, draft, label in [
             ("demo.py", "class Cart:\n    def price(self): return 42\nprint('🍎', Cart().pri)\n", "price"),

@@ -472,11 +472,11 @@ editor::SetMark,EDIT,1,1,1,,,,editor: set mark,1,,,
 editor::ShowCharacterPalette,EDIT,1,1,1,,ctrl-cmd-space,,editor: show character palette,1,,,
 editor::ShowCompletions,LSP,1,1,1,,ctrl-space · Vim · ctrl-x ctrl-o,,editor: show completions,1,,,
 editor::ShowEditPrediction,PRED,1,1,1,,alt-tab · Vim · ctrl-x ctrl-c,,editor: show edit prediction,1,,,
-editor::ShowSignatureHelp,LSP,1,1,1,,cmd-i · Vim · ctrl-s,,editor: show signature help,1,,,
+editor::ShowSignatureHelp,LSP,1,1,1,,cmd-i · Vim · ctrl-s,,editor: show signature help,1,Ce Mac · ⌘I ou Signature de la fonction,"Obtenir la signature sous le curseur en TypeScript, JavaScript, Python et Rust. Le brouillon Python renommé est prioritaire. Aucun appel de signature en local ou en SFTP simple.",ZED_SIGNATURE_OK
 editor::ShowWordCompletions,LSP,1,1,1,,ctrl-shift-space · Vim · ctrl-p · Vim · ctrl-n,,editor: show word completions,1,,,
 editor::ShuffleLines,EDIT,1,1,1,Mélanger les lignes,,,editor: shuffle lines,1,,,
-editor::SignatureHelpNext,LSP,1,1,1,,down · Vim · ctrl-n,,editor: signature help next,1,,,
-editor::SignatureHelpPrevious,LSP,1,1,1,,up · Vim · ctrl-p,,editor: signature help previous,1,,,
+editor::SignatureHelpNext,LSP,1,1,1,,down · Vim · ctrl-n,,editor: signature help next,1,Ce Mac · ↓ ou chevron bas,"Dans la bulle TypeScript, afficher la surcharge suivante. Vérifier le retour au début et le maintien du curseur.",ZED_SIGNATURE_OK
+editor::SignatureHelpPrevious,LSP,1,1,1,,up · Vim · ctrl-p,,editor: signature help previous,1,Ce Mac · ↑ ou chevron haut,Revenir à la surcharge précédente par le clavier et le toucher. Les flèches restent libres avec une seule signature.,ZED_SIGNATURE_OK
 editor::SortLinesByLength,EDIT,1,1,1,Trier par longueur,,,editor: sort lines by length,1,,,
 editor::SortLinesCaseInsensitive,EDIT,1,1,1,Trier les lignes sans tenir compte de la casse,,,editor: sort lines case insensitive,1,,,
 editor::SortLinesCaseSensitive,EDIT,1,1,1,Trier les lignes,,,editor: sort lines case sensitive,1,,,
@@ -488,7 +488,7 @@ editor::SwapSelectionEnds,EDIT,1,1,1,Inverser les extrémités de sélection,,,e
 editor::SwitchSourceHeader,EDIT,1,1,1,,,,editor: switch source header,0,,,
 editor::Tab,EDIT,1,1,1,,tab,,editor: tab,1,,,
 editor::ToggleAllDiffHunks,EDIT,1,1,1,,,,editor: toggle all diff hunks,1,,,
-editor::ToggleAutoSignatureHelp,LSP,1,1,1,,,,editor: toggle auto signature help,0,,,
+editor::ToggleAutoSignatureHelp,LSP,1,1,1,,,,editor: toggle auto signature help,0,Ce Mac · menu du langage puis action GPUI,"Activer dans cet éditeur, changer d’argument, vérifier l’indice courant et désactiver.",ZED_SIGNATURE_OK
 editor::ToggleBlockComments,EDIT,1,1,1,Commenter le bloc,cmd-k cmd-/ · shift-alt-a,,editor: toggle block comments,1,,,
 editor::ToggleBookmark,EDIT,1,1,1,,,,editor: toggle bookmark,1,,,
 editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label,1,,,

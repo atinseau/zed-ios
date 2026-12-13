@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -204,6 +204,11 @@ async def connect(root, server):
                 "general": {"positionEncodings": ["utf-16"]},
                 "workspace": {"diagnostics": {"refreshSupport": True}},
                 "textDocument": {
+                    "signatureHelp": {"signatureInformation": {
+                        "documentationFormat": ["plaintext"],
+                        "parameterInformation": {"labelOffsetSupport": True},
+                        "activeParameterSupport": True,
+                    }},
                     "diagnostic": {"relatedDocumentSupport": False},
                     "publishDiagnostics": {"versionSupport": True},
                     "completion": {"completionItem": {"snippetSupport": True,
@@ -525,6 +530,60 @@ def completion_results(response, text, offset, position, server):
     return dict(server=server, hits=[], description="", partial=incomplete, suggestions=suggestions)
 
 
+def signature_results(response, server):
+    """Keep offsets in UTF-16 for Zed. Forward text only, never interactive markup."""
+    result = dict(server=server, hits=[], description="", partial=False)
+    if response is None:
+        return result
+    signatures = response.get("signatures") if isinstance(response, dict) else None
+    if not isinstance(signatures, list) or len(signatures) > 256:
+        raise NavigationError("Liste de signatures invalide ou trop longue.")
+
+    def index(item, key, size):
+        value = item.get(key)
+        if value is not None and (type(value) is not int or value < 0 or value >= size):
+            return None
+        return value
+
+    def documentation(item):
+        doc = item.get("documentation")
+        if isinstance(doc, dict):
+            doc = doc.get("value")
+        if not isinstance(doc, str) or not doc.strip():
+            return None
+        if len(doc) > 16384:
+            result["partial"] = True
+            return doc[:16383] + "…"
+        return doc
+
+    cleaned = []
+    for item in signatures:
+        label = item.get("label") if isinstance(item, dict) else None
+        if not isinstance(label, str) or not label or len(label) > 16384:
+            raise NavigationError("Libellé de signature invalide.")
+        units = len(label.encode("utf-16-le")) // 2
+        parameters = item.get("parameters", [])
+        if not isinstance(parameters, list) or len(parameters) > 256:
+            raise NavigationError("Liste de paramètres invalide.")
+        values = []
+        for parameter in parameters:
+            text = parameter.get("label") if isinstance(parameter, dict) else None
+            if isinstance(text, list) and len(text) == 2 and all(type(v) is int for v in text):
+                if not 0 <= text[0] < text[1] <= units:
+                    raise NavigationError("Position de paramètre invalide.")
+            elif not isinstance(text, str) or not text:
+                raise NavigationError("Paramètre de signature invalide.")
+            values.append(dict(label=text, documentation=documentation(parameter)))
+        active = index(item, "activeParameter", len(values))
+        if active is None:
+            active = index(response, "activeParameter", len(values))
+        cleaned.append(dict(label=label, documentation=documentation(item),
+                            activeParameter=active, parameters=values))
+    result["signatureHelp"] = dict(signatures=cleaned,
+                                   activeSignature=index(response, "activeSignature", len(cleaned)))
+    return result
+
+
 async def query(root, sources, path, offset, method, change=None, manifests=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
@@ -571,6 +630,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         response = await rpc.request("textDocument/" + method, params)
     if method == "completion":
         return completion_results(response, sources[path], offset, params["position"], server)
+    if method == "signatureHelp":
+        return signature_results(response, server)
     if method == "hover":
         contents = (response or {}).get("contents", [])
         items = contents if isinstance(contents, list) else [contents]
