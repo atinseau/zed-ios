@@ -28,6 +28,10 @@ for name in CommandLine.arguments.dropFirst() {
                 precondition(color.alphaComponent > 0.99, "Unexpected transparent rim")
             }
             if color.alphaComponent > 0.99 && min(color.redComponent, color.greenComponent, color.blueComponent) > 0.92 {
+                // The diagonal tips must stay inside the rounded system mask.
+                for (dx, dy) in [(-3,-3),(-3,3),(3,-3),(3,3)] {
+                    precondition(icon.colorAt(x: x+dx, y: y+dy)!.alphaComponent > 0.99, "Mark meets the mask")
+                }
                 left = min(left,x)
                 right = max(right,x)
                 top = min(top,y)
@@ -36,10 +40,10 @@ for name in CommandLine.arguments.dropFirst() {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((94...98).contains(width) && (94...98).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((100...104).contains(width) && (100...104).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
-    precondition(margins.allSatisfy { (11...13).contains($0) }, "Logo too close to the mask or too small")
+    precondition(margins.allSatisfy { (8...10).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 SWIFT

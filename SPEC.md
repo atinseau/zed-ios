@@ -838,7 +838,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
 
-Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 86 × 86 pixels. Le contrôle vérifie aussi le centrage et les bords sur les axes médians. Une comparaison de l’écran d’accueil avant et après installation sur le simulateur confirme la suppression du cadre blanc. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 102 × 102 pixels. La marge de 9 pixels sur chaque côté laisse les extrémités de la diagonale à l’intérieur du masque arrondi. Le contrôle vérifie aussi le centrage, le dégagement des coins et les bords sur les axes médians. Sur le même simulateur Duo plié, comparer [l’ancien symbole à 80 %](revue/icone/logo-before.png) et [le nouveau à 85 %](revue/icone/logo-after.png). Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
 
 ### Recherche et remplacement du fichier · `248d011`
 

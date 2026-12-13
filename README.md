@@ -354,7 +354,7 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 ./qa.sh
 ```
 
-L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage du symbole de 96 × 96 pixels, ses quatre marges de 12 pixels (tolérance d’un pixel) et l’opacité des bandes centrales jusqu’aux bords.
+L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage du symbole de 102 × 102 pixels, ses quatre marges de 9 pixels (tolérance d’un pixel), la distance aux coins arrondis et l’opacité des bandes centrales jusqu’aux bords.
 
 `setup.sh` clone la révision épinglée et applique `zed-ios.patch` au clone neuf. Si cette étape échoue, corriger le patch et relancer le script sur le clone propre à la révision épinglée. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
 
