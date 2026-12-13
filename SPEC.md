@@ -321,3 +321,19 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 **Mesure.** Le simulateur enregistre 691 actions, dont 686 identifiants communs avec la version 1.34.0. Il en manque 715 dans le registre mobile. Au focus d’un document texte, 307 actions sont annoncées. Ces mesures décrivent la disponibilité des commandes. Chaque comportement reste à valider séparément.
 
 **Reste ouvert.** Analyse continue et diagnostics de projet, synchronisation des modifications externes, corrections rapides, contrôle de l’affichage en ligne dans toutes les postures, vérification séparée de JavaScript, JSX et TSX, prise en charge des autres hôtes SSH et des projets locaux. Les diagnostics Rust restent limités au graphe local décrit ci-dessus.
+
+### Complétion native dans l’éditeur · `28e1005`
+
+**Contrat d’interaction.** Les commandes restent dans le menu du langage et la palette. Le panneau se positionne près du curseur et se ferme après sélection ou avec Échap. Il garde des lignes de 44 points et limite sa largeur à celle de l’éditeur avec une marge de 16 points, jusqu’à 360 points. Il ne doit pas recouvrir l’horloge, les commandes latérales ou le clavier. L’utilisateur peut continuer à écrire pour filtrer les propositions. La validation par Entrée ou au toucher doit former une modification annulable sans enregistrer le fichier.
+
+| Parcours | Accès et données | Contrôle effectué |
+| --- | --- | --- |
+| Mots du fichier | `editor::ShowWordCompletions`, ⌃⇧Espace. Recherche native dans le tampon, sans requête SSH. | Sur Duo, compléter `cafe` en `cafetière` après un emoji, valider par UIKit, annuler, vérifier le fichier original. |
+| TypeScript sur Ce Mac | `editor::ShowCompletions`, ⌃Espace, puis accès automatique par point. | Sur Duo, importer un objet depuis un autre fichier. Contrôler le menu, les flèches et Échap. Continuer la saisie jusqu’à `panier.mont`, toucher le résultat et vérifier `panier.montant` puis l’annulation. Le test SSH séparé remplace la définition importée par un brouillon. |
+| Python sur Ce Mac | BasedPyright sur le contenu modifié. | Sur Duo, compléter le nom de méthode dans un appel après un emoji et annuler. |
+| Rust sur Ce Mac | rust-analyzer sur le graphe local. | Sur Duo, compléter une méthode en `Cart.price(n)`, contrôler la sélection exacte de `n` puis annuler. |
+| JavaScript sur Ce Mac | vtsls avec la configuration du service jumelé. | Requête SSH et vérification de la plage de remplacement. Reste à tester dans le menu du Duo. |
+
+**Traitement.** Le fournisseur GPUI utilise le tampon et les ancres de Zed. Après un point ou un double deux-points, une demande automatique attend 240 ms avant de solliciter le Mac. Les requêtes d’un même éditeur sont sérialisées. Avant d’afficher les résultats, le port vérifie le document actif, la version du tampon, le curseur et les brouillons de la famille de langages. Le service SSH limite la réponse à 300 suggestions et environ 1,9 Mo. Il conserve un remplacement par proposition et filtre les commandes et modifications annexes. Une suggestion peut insérer un extrait à paramètres. Les essais du service couvrent aussi les limites de taille de liste, les positions UTF-16 invalides et le rejet d’opérations annexes.
+
+**Écarts à vérifier.** Les sessions de langage démarrent à chaque demande. Mesurer la latence sur un vrai réseau et dans un grand dépôt. Tester un changement de fichier ou de posture pendant une demande, la composition de texte, le défilement d’une longue liste, les touches physiques réservées par iOS, JSX et TSX, les quatre postures et VoiceOver. Imports automatiques, documentation détaillée à la demande et choix explicite entre insertion et remplacement restent ouverts. Le registre de commandes reste identique. Ce lot rend utilisables des actions déjà enregistrées.

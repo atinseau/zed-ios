@@ -70,6 +70,60 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_completion_members(self):
+        for path, draft, label in [
+            ("demo.py", "class Cart:\n    def price(self): return 42\nprint('🍎', Cart().pri)\n", "price"),
+            ("demo.ts", 'const cart = {price: 42};\n"🍎"; cart.pri\n', "price"),
+            ("demo.js", 'const cart = {price: 42};\n"🍎"; cart.pri\n', "price"),
+            ("lib.rs", 'struct Cart;\nimpl Cart { fn price(&self, n:i32)->i32 {n*2} }\n'
+             'fn run(){ let _ = "🍎"; Cart.pri }\n', "price(…)"),
+        ]:
+            with self.subTest(path=path):
+                (self.root / path).write_text("")
+                result = await self.navigation(path, draft, "completion", symbol="i")
+                self.assertIn("Ok", result)
+                items = result["Ok"]["suggestions"]
+                candidate = next(c for c in items if c["item"]["label"] == label)
+                self.assertNotIn("command", candidate["item"])
+                self.assertNotIn("data", candidate["item"])
+                if candidate["span"]:
+                    span = candidate["span"]
+                    self.assertEqual(draft.encode()[span["start"]:span["end"]], b"pri")
+                if path.endswith(".rs"):
+                    self.assertEqual(candidate["item"]["insertTextFormat"], 2)
+                    self.assertIn("{1:n}", candidate["text"])
+                else:
+                    self.assertEqual(candidate["text"], "price")
+                self.assertEqual((self.root / path).read_text(), "")
+
+    async def test_completion_imported_draft(self):
+        (self.root / "prices.ts").write_text("export const cart = { old: 1 };\n")
+        draft = 'import { cart } from "./prices";\ncart.pri\n'
+        (self.root / "demo.ts").write_text(draft)
+        result = await self.navigation("demo.ts", draft, "completion", symbol="i",
+                                       **{"prices.ts": "export const cart = { price: 42 };\n"})
+        items = [c["text"] for c in result["Ok"]["suggestions"]]
+        self.assertIn("price", items)
+        self.assertNotIn("old", items)
+
+    async def test_completion_limits(self):
+        from paired_lsp import completion_results, to_position, NavigationError
+        text = "🍎.pr"
+        offset = len(text.encode())
+        def complete(items):
+            return completion_results(items, text, offset, to_position(text, offset), "vtsls")
+        result = complete([{"label":"command", "command":{"command":"untrusted"}},
+                           {"label":"external", "additionalTextEdits":[{}]},
+                           {"label":"safe", "data":{"uri":"untrusted"}}])
+        self.assertEqual([i["item"] for i in result["suggestions"]], [{"label":"safe"}])
+        result = complete([{"label":str(i)} for i in range(310)] + [{"label":"price"}])
+        self.assertTrue(result["partial"])
+        self.assertEqual(len(result["suggestions"]), 300)
+        self.assertEqual(result["suggestions"][0]["text"], "price")
+        with self.assertRaises((ValueError, NavigationError)):
+            complete([{"label":"bad", "textEdit":{"newText":"bad", "range":{
+                "start":{"line":0,"character":1},"end":{"line":0,"character":5}}}}])
+
     async def test_diagnostics_drafts(self):
         for path, broken, clean, code, target in [
             ("demo.py", 'label = "🍎"; n: int = "prix"\n', "n: int = 1\n", "reportAssignmentType", '"prix"'),

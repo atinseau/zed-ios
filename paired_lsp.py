@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -197,6 +197,7 @@ async def connect(root, server):
             **({"initializationOptions": {
                 "cargo": {"buildScripts": {"enable": False}},
                 "procMacro": {"enable": False}, "checkOnSave": False,
+                "completion": {"autoimport": {"enable": False}},
             }} if server == "rust-analyzer" else {}),
             "capabilities": {
                 "experimental": {"serverStatusNotification": server == "rust-analyzer"},
@@ -205,6 +206,8 @@ async def connect(root, server):
                 "textDocument": {
                     "diagnostic": {"relatedDocumentSupport": False},
                     "publishDiagnostics": {"versionSupport": True},
+                    "completion": {"completionItem": {"snippetSupport": True,
+                        "insertReplaceSupport": True, "documentationFormat": ["plaintext"]}},
                     "rename": {"prepareSupport": True},
                     "definition": {"linkSupport": True},
                     "typeDefinition": {"linkSupport": True},
@@ -218,12 +221,13 @@ async def connect(root, server):
         await rpc.send(method="initialized", params={})
         if server == "vtsls":
             await rpc.send(method="workspace/didChangeConfiguration",
-                           params={"settings": {"typescript": {
+                           params={"settings": {"javascript": {"suggest": {"autoImports": False}},
+                               "typescript": {"suggest": {"autoImports": False},
                                "disableAutomaticTypeAcquisition": True, "tsserver": {"useSyntaxServer": "never"},
                            }}})
         elif server == "basedpyright":
             await rpc.send(method="workspace/didChangeConfiguration",
-                           params={"settings": {"basedpyright": {"analysis": {"diagnosticMode": "workspace"}}}})
+                           params={"settings": {"basedpyright": {"analysis": {"diagnosticMode": "workspace", "autoImportCompletions": False}}}})
         yield rpc
     finally:
         # vtsls also owns tsserver children. Stop the whole isolated group on cancellation.
@@ -449,6 +453,78 @@ async def diagnostics(rpc, root, sources, server, path, uri):
     return result
 
 
+def completion_results(response, text, offset, position, server):
+    if not isinstance(response, dict):
+        response = {"items": response or []}
+    items = response["items"]
+    incomplete = bool(response.get("isIncomplete"))
+    line = text.split("\n")[position["line"]]
+    raw = text.encode()
+    line_start = raw.rfind(b"\n", 0, offset) + 1
+    column = offset - line_start
+    prefix = line.encode()[:column].decode()
+    i = len(prefix)
+    while i and (prefix[i - 1].isalnum() or prefix[i - 1] in "_$"):
+        i -= 1
+    prefix = prefix[i:].casefold()
+    encoded = line.encode("utf-16-le")
+    offsets = {position["character"]: offset}
+
+    def index(point):
+        char = point["character"]
+        if point["line"] != position["line"] or type(char) is not int or not 0 <= char * 2 <= len(encoded):
+            raise NavigationError("Position de complétion invalide.")
+        if char not in offsets:
+            offsets[char] = line_start + len(encoded[:char * 2].decode("utf-16-le").encode())
+        return offsets[char]
+
+    def rank(item):
+        label = (item.get("filterText") or item["label"]).casefold()
+        return (not label.startswith(prefix), not item.get("preselect"), item.get("sortText") or label)
+
+    suggestions = []
+    size = 0
+    for item in sorted(items, key=rank):
+        if len(suggestions) >= 300:
+            incomplete = True
+            break
+        # The paired service returns one replacement in the current document.
+        # Do not expose server commands, cached data, URIs or additional edits.
+        command = item.get("command") or {}
+        if item.get("additionalTextEdits") or (command and command.get("command") != "_vtsls.completionCacheCommand"):
+            continue
+        label = item["label"]
+        if not label or len(label.encode()) > 512 or "\n" in label:
+            continue
+        safe = {k: item[k] for k in ("label", "kind", "sortText", "filterText", "insertTextFormat",
+                                     "insertTextMode", "preselect") if k in item}
+        if item.get("detail"):
+            safe["detail"] = item["detail"].split("\n", 1)[0][:256]
+        edit = item.get("textEdit")
+        if edit:
+            replace = edit.get("range") or edit["replace"]
+            insert = edit.get("insert")
+            start, end = index(replace["start"]), index(replace["end"])
+            if not start <= offset <= end or end - start > 4096:
+                continue
+            if insert and (index(insert["start"]) != start or index(insert["end"]) != offset):
+                continue
+            span = {"start": start, "end": end, "insert": bool(insert)}
+            new = edit["newText"]
+        else:
+            span = None
+            new = item.get("insertText") or label
+        if not new or len(new.encode()) > 8192 or "\x00" in new:
+            continue
+        suggestion = {"item": safe, "span": span, "text": new.replace("\r\n", "\n").replace("\r", "\n")}
+        size += len(json.dumps(suggestion, ensure_ascii=False).encode())
+        if size > 1_900_000:
+            incomplete = True
+            break
+        suggestions.append(suggestion)
+    return dict(server=server, hits=[], description="", partial=incomplete, suggestions=suggestions)
+
+
 async def query(root, sources, path, offset, method, change=None, manifests=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
@@ -471,6 +547,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         (root / "rust-project.json").write_text(json.dumps(rust_project(sources, path, manifests or {})))
     uri = (root / path).as_uri()
     params = {"textDocument": {"uri": uri}, "position": to_position(sources[path], offset)}
+    if method == "completion":
+        params["context"] = {"triggerKind": 1}
     if method == "references":
         params["context"] = {"includeDeclaration": True}
     async with connect(root, server) as rpc:
@@ -491,6 +569,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         if method == "rename":
             return await rename(rpc, params, root, sources, server, path, offset, change)
         response = await rpc.request("textDocument/" + method, params)
+    if method == "completion":
+        return completion_results(response, sources[path], offset, params["position"], server)
     if method == "hover":
         contents = (response or {}).get("contents", [])
         items = contents if isinstance(contents, list) else [contents]

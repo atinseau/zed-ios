@@ -51,6 +51,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 
 | Commande | Raccourci | Résultat |
 | --- | --- | --- |
+| Compléter le code | ⌃Espace | Afficher les suggestions du serveur dans l’éditeur. |
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
 | Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
 | Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
@@ -63,7 +64,14 @@ Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe 
 
 La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
 
-**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les sept actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
+**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les huit actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
+
+### Compléter un nom
+
+- Avec **Ce Mac**, écrire par exemple `panier.mo` en TypeScript. Après une courte pause, le Duo demande les membres au serveur. Cette requête envoie aussi les brouillons ouverts du même groupe au Mac jumelé. Le déclenchement automatique couvre les accès par `.` et `::`. Pour demander des suggestions ailleurs, choisir **Compléter le code** dans le menu du langage ou dans la palette.
+- Toucher une ligne ou utiliser ↑, ↓ puis Entrée. Échap ferme les suggestions. ⌘Z annule l’insertion. Le résultat reste dans le brouillon jusqu’à l’enregistrement.
+- **Mots du fichier** (⌃⇧Espace) utilise le texte du document sans requête réseau. Cette commande fonctionne aussi avec les projets locaux et les autres profils SSH. En HTML, ⌃Espace utilise l’extension lorsqu’elle est active.
+- Chaque demande au Mac démarre le serveur pour une analyse isolée. L’attente dépend du langage et de la taille du projet. Les imports automatiques et les modifications de plusieurs plages depuis une suggestion restent à intégrer. Le menu tactile reste accessible si iOS intercepte un raccourci.
 
 ### Vérifier le fichier actif sur Ce Mac
 
