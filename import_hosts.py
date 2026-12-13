@@ -154,11 +154,9 @@ def refresh(home, destination):
     entries = profiles(home, errors)
     if errors:
         print("Import SSH incomplet. Vérifiez les profils SSH et Zed.", file=sys.stderr)
-        # A complete read with only unsupported connections must also retire
-        # cached destinations imported without their SSH arguments.
-        if not entries and any(error != "args" for error in errors):
-            return
-        if destination.exists() and ("Zed" in errors or "SSH" in errors):
+        # Only a source failure makes the previous cache safer to keep.
+        # A complete read can legitimately retire every cached destination.
+        if ("Zed" in errors or "SSH" in errors) and (not entries or destination.exists()):
             return
     save(destination, entries)
     print(f"{len(entries)} profil(s) importé(s)")

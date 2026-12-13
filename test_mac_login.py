@@ -280,6 +280,21 @@ class ImportTests(unittest.TestCase):
         self.assertIn("incomplet", warning.getvalue())
         self.assertEqual(json.loads(self.destination.read_text()), [])
 
+    def test_retired_project_with_invalid_sibling(self):
+        project = dict(host="build", username="bob", projects=[dict(paths=["/code"])])
+        self.settings.write_text(json.dumps(dict(ssh_connections=[project])))
+        refresh(self.home, self.destination)
+        self.assertEqual(json.loads(self.destination.read_text()), [
+            dict(label="build", host="build", user="bob", port=22, root="/code")])
+
+        project["args"] = ["-p", "2222"]
+        invalid = dict(host="bad", username="alice", port=0)
+        self.settings.write_text(json.dumps(dict(ssh_connections=[project, invalid])))
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertEqual(json.loads(self.destination.read_text()), [])
+
     def test_unicode_project_siblings(self):
         self.settings.write_text(r"""{ssh_connections: [
             {host:"private", username:"bob", nickname:"Lab \ud83e\udd80",
