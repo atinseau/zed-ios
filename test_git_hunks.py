@@ -58,6 +58,103 @@ class HunkTests(unittest.TestCase):
     def indexed(self):
         return self.git("show", ":" + self.file.name)
 
+    def divergent(self):
+        self.seed(b"base\r\n")
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-qb", "duo/test")
+        self.file.write_bytes("révision 🚀\n".encode())
+        self.added = self.root / "other.txt"
+        self.added.write_text("extra\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Duo")
+        self.git("checkout", "-q", "main")
+        return self.call({"Branches": dict(page=0, scope="All", filter="")})
+
+    def switch(self, state, name="duo/test", fail=False, dirty=()):
+        tip = next(b["tip"] for b in state["picker"]["entries"] if b["name"] == name)
+        return self.call({"Switch": dict(name=name, tip=tip, dirty=dirty)}, state["revision"], fail)
+
+    def test_branch_switch_and_rename(self):
+        page = self.divergent()
+        self.assertEqual(self.git("branch", "--show-current"), b"main\n")
+        self.assertEqual([x["name"] for x in page["picker"]["entries"]], ["main", "duo/test"])
+        active = self.switch(page)
+        self.assertEqual(active["branch"], "duo/test")
+        self.assertEqual(self.git("status", "--porcelain"), b"")
+        self.assertEqual(self.file.read_bytes(), self.git("show", "HEAD:"+self.file.name))
+        self.assertEqual(set(active["switched_paths"]), {self.file.name, self.added.name})
+        change = dict(name="duo/test", tip=self.git("rev-parse","HEAD").decode().strip(), new_name="main")
+        self.call({"RenameBranch":change},active["revision"],True)
+        change["new_name"] = "travail/été"
+        renamed = self.call({"RenameBranch":change},active["revision"])
+        self.assertEqual(renamed["branch"],change["new_name"])
+        self.assertEqual(self.git("branch","--show-current").decode().strip(),change["new_name"])
+        state = self.call({"Branches":dict(page=0,scope="Local",filter="MAIN")})
+        self.switch(state,"main")
+        self.assertFalse(self.added.exists())
+        self.assertEqual(self.file.read_bytes(), b"base\r\n")
+        self.assertEqual(self.git("status","--porcelain"), b"")
+
+    def test_branch_refuses_changed_branch_or_overwrites(self):
+        state = self.divergent()
+        self.switch(state,fail=True,dirty=[self.file.name])
+        for lock in ["HEAD.lock", "index.lock", "refs/heads/duo/test.lock"]:
+            path = self.root / ".git" / lock
+            path.write_bytes(b"lock")
+            self.switch(state,fail=True)
+            self.assertEqual(path.read_bytes(),b"lock")
+            path.unlink()
+        (self.root/".git/info/exclude").write_text("other.txt\n")
+        self.added.write_text("untracked\n")
+        self.switch(state,fail=True)
+        self.assertEqual(self.added.read_text(),"untracked\n")
+        self.added.unlink()
+        self.git("branch","-f","duo/test","main")
+        self.switch(state,fail=True)
+        self.assertEqual(self.git("branch","--show-current"),b"main\n")
+        self.assertEqual(self.file.read_bytes(),b"base\r\n")
+
+    def test_branch_staged_and_unstaged(self):
+        self.divergent()
+        self.file.write_text("staged")
+        self.git("add",".")
+        self.file.write_text("changed")
+        state = self.call({"Branches":dict(page=0,scope="All",filter="")})
+        self.switch(state,fail=True)
+        self.assertEqual(self.indexed(),b"staged")
+        self.assertEqual(self.file.read_text(),"changed")
+        self.assertEqual(self.git("branch","--show-current"),b"main\n")
+
+    def test_branch_tracks_existing_remote_without_network(self):
+        page = self.divergent()
+        self.git("remote", "add", "origin", "/nonexistent/duo-remote")
+        self.git("update-ref", "refs/remotes/origin/duo/feature", "duo/test")
+        target = self.git("rev-parse","duo/test").decode().strip()
+        create = dict(remote="origin/duo/feature",name="main",tip=target)
+        self.call({"TrackBranch":create},page["revision"],True)
+        create["name"] = "work"
+        self.call({"TrackBranch":dict(create,tip="a"*40)},page["revision"],True)
+        reply = self.call({"TrackBranch":create},page["revision"])
+        self.assertEqual(reply["branch"],"main")
+        self.assertEqual(reply["picker"]["entries"][0]["upstream"],create["remote"])
+        self.assertEqual(self.git("rev-parse","--abbrev-ref","work@{upstream}"),b"origin/duo/feature\n")
+        self.assertEqual(self.file.read_bytes(),b"base\r\n")
+        self.switch(reply,"work")
+        self.assertEqual(self.git("rev-parse","HEAD").decode().strip(),target)
+        self.assertEqual(self.file.read_bytes(),self.git("show","HEAD:"+self.file.name))
+
+    def test_branch_scope_and_paging(self):
+        self.divergent()
+        for i in range(35):
+            self.git("update-ref","refs/remotes/origin/Example-%02d"%i,"HEAD")
+        def page(i):
+            return self.call({"Branches":dict(page=i,scope="Remote",filter="origin EXAM")})["picker"]
+        a,b = page(0),page(1)
+        self.assertTrue(a["more"])
+        self.assertFalse(b["more"])
+        self.assertEqual(len(set(x["name"] for x in a["entries"]+b["entries"])),35)
+        self.assertTrue(all(x["remote"] for x in a["entries"]+b["entries"]))
+
     def test_blame_matches_porcelain_without_worktree_text(self):
         self.seed("alpha\r\nlait\r\nligne à conserver\r\nfin".encode())
         self.file.write_bytes("alpha\r\ncafé 🦀\r\nligne à conserver\r\nfin".encode())

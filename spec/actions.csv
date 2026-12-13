@@ -102,12 +102,12 @@ auto_update::ViewReleaseNotes,OPS,1,1,0,,,,auto update: view release notes,0
 auto_update::ViewReleaseNotesLocally,OPS,1,1,0,,,,auto update: view release notes locally,0
 bedrock::Tab,MODEL,1,1,0,,,,bedrock: tab,0
 bedrock::TabPrev,MODEL,1,1,0,,,,bedrock: tab prev,0
-branch_picker::CycleBranchFilter,GIT,1,1,0,,cmd-shift-i,,branch picker: cycle branch filter,0
+branch_picker::CycleBranchFilter,GIT,1,1,1,,cmd-shift-i,,branch picker: cycle branch filter,0
 branch_picker::DeleteBranch,GIT,1,1,0,,cmd-shift-backspace,,branch picker: delete branch,0
 branch_picker::ForceDeleteBranch,GIT,1,1,0,,cmd-alt-shift-backspace,,branch picker: force delete branch,0
-branch_picker::ShowAllBranches,GIT,1,1,0,,,,branch picker: show all branches,0
-branch_picker::ShowLocalBranches,GIT,1,1,0,,,,branch picker: show local branches,0
-branch_picker::ShowRemoteBranches,GIT,1,1,0,,,,branch picker: show remote branches,0
+branch_picker::ShowAllBranches,GIT,1,1,1,,,,branch picker: show all branches,0
+branch_picker::ShowLocalBranches,GIT,1,1,1,,,,branch picker: show local branches,0
+branch_picker::ShowRemoteBranches,GIT,1,1,1,,,,branch picker: show remote branches,0
 branch_picker::ToggleFilterMenu,GIT,1,1,0,,cmd-k,,branch picker: toggle filter menu,0
 buffer_search::Deploy,FIND,1,1,1,,cmd-f · cmd-alt-l · Vim · /,,buffer search: deploy,0
 buffer_search::DeployReplace,FIND,1,1,1,,,,buffer search: deploy replace,0
@@ -544,13 +544,13 @@ git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore,0
 git::Amend,GIT,1,1,1,,cmd-shift-enter,,git: amend,0
 git::ApplyCurrentStash,GIT,1,1,0,,ctrl-space,,git: apply current stash,0
 git::Blame,GIT,1,1,1,,cmd-alt-g b,editor::ToggleGitBlame,git: blame,1
-git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch,0
+git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch,1
 git::Cancel,GIT,1,1,1,,escape,,git: cancel,0
-git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch,0
+git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch,1
 git::Clone,GIT,1,1,1,,,,git: clone,0
 git::Commit,GIT,1,1,1,,cmd-enter,,git: commit,0
 git::CompareWithBranch,GIT,1,1,0,,,,git: compare with branch,0
-git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name,0
+git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name,1
 git::CopyFilePermalink,GIT,1,1,1,,,,git: copy file permalink,0
 git::CreatePullRequest,SYNC,1,1,1,,,,git: create pull request,0
 git::CreateRemote,GIT,1,1,1,,,,git: create remote,0
@@ -577,7 +577,7 @@ git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull,0
 git::PullRebase,SYNC,1,1,1,,ctrl-g shift-down,,git: pull rebase,0
 git::Push,SYNC,1,1,1,,ctrl-g up,,git: push,0
 git::PushTo,SYNC,1,1,1,,,,git: push to,0
-git::RenameBranch,GIT,1,1,1,,,,git: rename branch,0
+git::RenameBranch,GIT,1,1,1,,,,git: rename branch,1
 git::Restore,GIT,1,1,1,,cmd-alt-z · Vim · g shift-r · Vim · p,editor::RevertSelectedHunks,git: restore,1
 git::RestoreAndNext,GIT,1,1,1,,cmd-alt-z,,git: restore and next,1
 git::RestoreFile,GIT,1,1,1,,backspace · delete · cmd-backspace · cmd-delete,editor::RevertFile,git: restore file,1
@@ -596,7 +596,7 @@ git::StashApply,GIT,1,1,1,,,,git: stash apply,0
 git::StashPop,GIT,1,1,1,,,,git: stash pop,0
 git::StashStaged,GIT,1,1,1,,,,git: stash staged,0
 git::StashTracked,GIT,1,1,1,,,,git: stash tracked,0
-git::Switch,GIT,1,1,1,,,,git: switch,0
+git::Switch,GIT,1,1,1,,,,git: switch,1
 git::SwitchWorktree,GIT,1,1,1,,,,git: switch worktree,0
 git::ToggleCommitEditor,GIT,1,1,1,,,,git: toggle commit editor,0
 git::ToggleDiffBase,GIT,1,1,0,,,,git: toggle diff base,0
