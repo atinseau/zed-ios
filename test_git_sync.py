@@ -16,6 +16,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 import test_git_hunks
+from test_agent_stream import stream_fixture
 
 
 def tls(folder):
@@ -227,4 +228,6 @@ if __name__=="__main__":
             env["ZED_DUO_TEST_GIT"]=url
             sys.exit(subprocess.call(["cargo","test","--locked","-p","zed_ios","--bin","zed_ios",
                                      "--","--include-ignored","--test-threads=1"],env=env,cwd="zed"))
-        sys.exit(subprocess.call(["./qa.sh"],env=env))
+        with stream_fixture() as port:
+            env["SIMCTL_CHILD_ZED_DUO_TEST_AGENT"]=str(port)
+            sys.exit(subprocess.call(["./qa.sh"],env=env))
