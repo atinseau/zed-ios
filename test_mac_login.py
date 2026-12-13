@@ -177,6 +177,38 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_code_action_spelling_and_import(self):
+        (self.root / "prix.ts").write_text("export const count = 2;\n")
+        original = self.root / "app.ts"
+        original.write_text("unchanged")
+        source = 'const amount = 5;\n"🍎"; console.log(amunt);\n'
+        response = await self.navigation("app.ts", source, "codeAction", "amunt")
+        start = source.encode().index(b"amunt")
+        self.assertIn([dict(start=start, end=start+5, text="amount")],
+                      [fix["edits"] for fix in response["Ok"]["fixes"]])
+        response = await self.navigation("app.ts", "console.log(count);\n", "codeAction", "count")
+        self.assertIn([dict(start=0, end=0, text='import { count } from "./prix";\n\n')],
+                      [fix["edits"] for fix in response["Ok"]["fixes"]])
+        self.assertEqual(original.read_text(), "unchanged")
+
+    async def test_code_action_rejects_mixed_edits(self):
+        from paired_lsp import text_fix
+        uri = (self.root / "a.py").as_uri()
+        span = {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}
+        delete = dict(range=span, newText="")
+        edit = dict(changes={uri: [delete]})
+        def fix(**kw):
+            return text_fix(dict(title="Fix", **kw), "basedpyright", uri, "abc")
+        self.assertEqual(fix(edit=edit)["edits"], [dict(start=0, end=1, text="")])
+        self.assertIsNone(fix(edit=edit, command=dict(command="run")))
+        self.assertIsNone(fix(edit=edit, disabled={"reason": "unavailable"}))
+        self.assertIsNone(fix(edit=dict(changes={uri: [delete], uri+"2": [delete]})))
+        self.assertIsNone(fix(edit=dict(changes={uri: [delete, delete]})))
+        self.assertIsNone(fix(edit=dict(changes={uri: [dict(delete, annotationId="a")]})))
+        for item in (dict(kind="create", uri=uri),
+                     dict(textDocument=dict(uri=uri, version=2), edits=[delete])):
+            self.assertIsNone(fix(edit=dict(documentChanges=[item])))
+
     async def test_signature_import_and_utf16(self):
         (self.root / "taux.ts").write_text("export function taxe(ancien: number) {}\n")
         (self.root / "prix.ts").write_text("")

@@ -109,6 +109,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Commande | Raccourci | Résultat |
 | --- | --- | --- |
 | Compléter le code | ⌃Espace | Afficher les suggestions du serveur dans l’éditeur. |
+| Corrections rapides | ⌘. | Afficher les modifications proposées au curseur par le serveur de langage de Ce Mac. |
 | Signature de la fonction | ⌘I | Afficher la liste des paramètres, la documentation disponible et les surcharges. |
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
 | Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
@@ -150,6 +151,14 @@ Exemple à coller dans `typescript.json`
 Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher un nom, un préfixe ou une description dans la bibliothèque, puis toucher la ligne pour remplacer les sélections courantes. Utiliser ⇥ ou Tab pour avancer, ⇤ ou ⇧Tab pour revenir. Un même numéro de champ lie plusieurs emplacements. `$0` indique la position finale.
 
 Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
+
+### Corriger le code sous le curseur
+
+Dans **Ce Mac**, placer le curseur sur `amunt` dans un fichier TypeScript qui déclare `amount`. Choisir **Corrections rapides** dans le menu du langage ou appuyer sur ⌘. pour afficher les propositions du serveur. Toucher la correction ou utiliser ↑, ↓ puis Entrée. Échap ferme la liste. Relancer la demande après tout changement de contexte.
+
+Le résultat reste dans le brouillon actif. ⌘Z annule la correction en une seule fois. Utiliser **Enregistrer** pour écrire sur le Mac. Les propositions qui exigent des modifications dans d’autres fichiers, une opération sur le disque ou l’exécution d’une commande ne sont pas prises en charge. La liste dépend des serveurs installés. En local et en SFTP simple, aucune requête de correction ne part vers le Mac.
+
+Sur le simulateur QA, `./code-action-test.sh liste.png resultat.png` teste le clavier, le toucher et l’annulation sur des fichiers temporaires.
 
 ### Vérifier les arguments pendant la saisie
 
@@ -371,6 +380,8 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 ```
 
 L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage du symbole de 102 × 102 pixels, ses quatre marges de 9 pixels (tolérance d’un pixel), la distance aux coins arrondis et l’opacité des bandes centrales jusqu’aux bords.
+
+Pour vérifier l’icône réellement installée, utiliser une capture originale du Duo plié en portrait (1 398 × 2 034 pixels, apparence standard). Sur un simulateur neuf avec Zed en haut à gauche, lancer `./test-icon.sh accueil.png`. Pour une autre case, ajouter les coordonnées du coin supérieur gauche de la tuile, en pixels. Le contrôle compare le dessin affiché au rendu compilé et mesure les quatre marges. La capture attendue contient un symbole de 154 × 154 pixels centré dans la tuile de 180 × 180 pixels.
 
 `setup.sh` clone la révision épinglée et applique `zed-ios.patch` au clone neuf. Si cette étape échoue, corriger le patch et relancer le script sur le clone propre à la révision épinglée. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
 

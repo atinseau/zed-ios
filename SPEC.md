@@ -94,7 +94,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
 | LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
-| LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. | Corrections de code et indices dans le texte. |
+| LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections textuelles au curseur sur le brouillon actif via Ce Mac. | Refactorisations multifichiers, actions sur sélection et indices dans le texte. |
 | EXT | Partiel | Catalogue, thèmes, HTML WebAssembly, installation tactile, réactivation et reprise. | Autres extensions exécutables, mises à jour et mode développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
 | GIT | Partiel | Diff, index par bloc, historique, attribution et branches en local et sur le Mac. | Dépôts multiples et opérations avancées sur l’historique. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures et les corrections, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -186,6 +186,8 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `editor::SignatureHelpNext` | Ce Mac · ↓ ou chevron bas | Dans la bulle TypeScript, afficher la surcharge suivante. Vérifier le retour au début et le maintien du curseur. | ZED_SIGNATURE_OK |
 | `editor::SignatureHelpPrevious` | Ce Mac · ↑ ou chevron haut | Revenir à la surcharge précédente par le clavier et le toucher. Les flèches restent libres avec une seule signature. | ZED_SIGNATURE_OK |
 | `editor::ToggleAutoSignatureHelp` | Ce Mac · menu du langage puis action GPUI | Activer dans cet éditeur, changer d’argument, vérifier l’indice courant et désactiver. | ZED_SIGNATURE_OK |
+| `editor::ToggleCodeActions` | Ce Mac · ⌘. ou Corrections rapides | Ouvrir la liste dans TypeScript après un emoji, la fermer, puis déplacer le curseur pour invalider une nouvelle liste. Aucun envoi en local ou en SFTP simple. | ZED_CODE_ACTION_OK |
+| `editor::ConfirmCodeAction` | Ce Mac · toucher ou Entrée | Corriger le nom TypeScript au toucher, annuler puis rétablir. Confirmer au clavier une annotation Python et un type Rust. Vérifier les originaux CRLF. | ZED_CODE_ACTION_OK |
 
 ## 5. Architecture et migration
 
@@ -560,9 +562,9 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 
 **Reste ouvert.** Analyse continue et diagnostics de projet, synchronisation des modifications externes, corrections rapides, contrôle de l’affichage en ligne dans toutes les postures, vérification séparée de JavaScript, JSX et TSX, prise en charge des autres hôtes SSH et des projets locaux. Les diagnostics Rust restent limités au graphe local décrit ci-dessus.
 
-### Critères d’acceptation LSP · corrections et indices à porter
+### Critères d’acceptation LSP · corrections et indices
 
-Les quatre actions ci-dessous sont enregistrées dans le binaire. Les essais suivants restent à réaliser. Comparer les résultats au bureau avec le même serveur, les mêmes fichiers et la même sélection. Inclure un caractère hors du plan multilingue de base avant la sélection pour vérifier les positions UTF-16.
+Les quatre actions ci-dessous sont enregistrées dans le binaire. L’ouverture et la confirmation de la liste sont partiellement couvertes sur le Duo plié. Il reste à comparer les sélections, l’indicateur de ligne, les modifications multifichiers et les indices. Comparer les résultats au bureau avec le même serveur, les mêmes fichiers et la même sélection. Inclure un caractère hors du plan multilingue de base avant la sélection pour vérifier les positions UTF-16.
 
 | Commande et contexte | Geste et résultat attendus | Cas d’échec et retour |
 | --- | --- | --- |
@@ -871,7 +873,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
 
-Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 102 × 102 pixels. La marge de 9 pixels sur chaque côté laisse les extrémités de la diagonale à l’intérieur du masque arrondi. Le contrôle vérifie aussi le centrage, le dégagement des coins et les bords sur les axes médians. Sur le même simulateur Duo plié, comparer [l’ancien symbole à 80 %](revue/icone/logo-before.png) et [le nouveau à 85 %](revue/icone/logo-after.png). Dans ces captures de l’écran d’accueil de 1 398 × 2 034 pixels, le rectangle du symbole blanc passe de 146 × 146 à 154 × 154 pixels et conserve le même centre. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 102 × 102 pixels. La marge de 9 pixels sur chaque côté laisse les extrémités de la diagonale à l’intérieur du masque arrondi. Le contrôle vérifie aussi le centrage, le dégagement des coins et les bords sur les axes médians. Le [comparatif avec repères](revue/icone/index.html) montre les marges à la même échelle. Sur le même simulateur Duo plié, comparer [l’ancien symbole à 80 %](revue/icone/logo-before.png) et [le nouveau à 85 %](revue/icone/logo-after.png). Dans ces captures de l’écran d’accueil de 1 398 × 2 034 pixels, le rectangle du symbole blanc passe de 146 × 146 à 154 × 154 pixels et conserve le même centre. Le contrôle optionnel `./test-icon.sh accueil.png` mesure également la tuile installée dans la première case d’un Duo neuf. Il compare le masque blanc à celui de la ressource compilée en tolérant moins de 5 % de différences de pixels sur la tuile pour le changement de résolution. Il impose une marge de 13 pixels à un pixel près sur chacun des quatre bords. L’ancienne capture à 80 % échoue à ce contrôle. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
 
 ### Recherche et remplacement du fichier · `248d011`
 
@@ -922,3 +924,15 @@ Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs
 **Essais reproductibles.** [signature-test.sh](signature-test.sh) ouvre les projets temporaires sur le Duo plié en portrait. Le [scénario](zed/crates/zed_ios/src/signature_smoke.rs) teste les deux surcharges TypeScript, les flèches UIKit et GPUI, le toucher, le passage du deuxième paramètre au premier, la fermeture et la réponse périmée après déplacement du curseur. Il vérifie la priorité du brouillon Python et les appels JavaScript et Rust après un emoji. Le [contrôle SSH](test_signature_help.py) observe le retour effectif des serveurs, l’absence d’appel pour les profils non jumelés et la conservation des octets CRLF. Les [tests du Mac](test_mac_login.py) couvrent aussi un import non sauvegardé, une réponse vide et les limites de format.
 
 **À vérifier.** Tester les quatre postures pendant que la bulle est ouverte, la composition avec un clavier logiciel sur appareil physique, les très longues signatures et la reprise après interruption de réseau. Le Mac redémarre le serveur de langage pour chaque requête. La latence de l’aide automatique sur un grand projet reste à mesurer.
+
+### Corrections rapides au curseur · `cc03a9f`
+
+**Parcours.** Dans un document compatible ouvert via Ce Mac, choisir **Corrections rapides** dans le menu du langage ou appuyer sur ⌘. La liste de Zed s’ouvre au curseur. Chaque ligne tactile mesure au moins 44 points et la largeur reste dans les limites de l’éditeur. Toucher une ligne ou confirmer avec Entrée applique l’ensemble de ses éditions en une transaction. ⌘Z annule cette transaction. L’écriture du fichier exige toujours un enregistrement.
+
+**Fournisseur.** Le [fournisseur iOS](zed/crates/zed_ios/src/fixes.rs) partage avec les signatures et la complétion la file de requêtes vers Ce Mac. L’ouverture est explicite. Un simple déplacement du curseur ne lance aucun serveur. Le [service SSH](paired_lsp.py) recueille les diagnostics qui recouvrent le curseur, demande `textDocument/codeAction` et résout les propositions différées dans la même session. Il examine au maximum 40 actions et 100 éditions par action. Il accepte les insertions, suppressions et remplacements dans le seul document actif. Il ignore les opérations de fichiers, les changements annotés, les plages en conflit et les versions incompatibles. Aucun appel de commande renvoyé par le serveur n’est exécuté. Pour vtsls, une correction avec suivi `_typescript.applyCodeActionCommand` exige une édition textuelle explicite et une cible unique, sans commande déléguée.
+
+**Intégrité.** L’éditeur utilise une clé opaque à usage unique pour retrouver la proposition confirmée. Il contrôle de nouveau le brouillon, le curseur, le focus, les empreintes des onglets du même langage, les droits d’écriture et la composition en cours. Les positions UTF-16 du serveur deviennent des offsets UTF-8. Les limites de caractères sont vérifiées avant la transaction.
+
+**Essais.** [code-action-test.sh](code-action-test.sh) exerce le Duo plié en portrait. Le [scénario GPUI](zed/crates/zed_ios/src/fix_smoke.rs) corrige `amunt` après un emoji au toucher, annule et rétablit, puis vérifie la fermeture lors d’un déplacement du curseur. Il confirme au clavier une annotation de diagnostic Python et un type Rust. Le [contrôle SSH](test_code_action.py) compare les fichiers CRLF originaux octet par octet et vérifie l’absence de requête de correction en local et en SFTP simple. Les [tests du service](test_mac_login.py) couvrent en plus un import TypeScript, la suppression de texte et le refus de modifications mixtes.
+
+**Reste à valider ou à porter.** Sélection étendue, indicateur de ligne, plusieurs documents, actions de commande, vue du diff avant confirmation, gestes dans les trois autres postures, clavier physique et appareil réel. Les titres proviennent des serveurs et peuvent être en anglais.

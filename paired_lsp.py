@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -204,6 +204,10 @@ async def connect(root, server):
                 "general": {"positionEncodings": ["utf-16"]},
                 "workspace": {"diagnostics": {"refreshSupport": True}},
                 "textDocument": {
+                    "codeAction": {
+                        "codeActionLiteralSupport": {"codeActionKind": {"valueSet": ["", "quickfix", "refactor", "source"]}},
+                        "dataSupport": True, "resolveSupport": {"properties": ["edit"]},
+                    },
                     "signatureHelp": {"signatureInformation": {
                         "documentationFormat": ["plaintext"],
                         "parameterInformation": {"labelOffsetSupport": True},
@@ -426,7 +430,7 @@ async def typescript_diagnostics(rpc, file):
     return items
 
 
-async def diagnostics(rpc, root, sources, server, path, uri):
+async def document_diagnostics(rpc, root, server, path, uri):
     if server == "basedpyright":
         items = await rpc.dispatch(diagnostics_uri=uri)
     elif server == "rust-analyzer":
@@ -438,6 +442,101 @@ async def diagnostics(rpc, root, sources, server, path, uri):
         items = response["items"]
     else:
         items = await typescript_diagnostics(rpc, root / path)
+    return items
+
+
+def text_fix(action, server, uri, source):
+    """Extract one complete, unambiguous draft-only edit. Never execute commands."""
+    if action.get("disabled") is not None or not action.get("edit"):
+        return None
+    title = action["title"]
+    if not isinstance(title, str) or not title.strip() or len(title) > 256 or not title.isprintable():
+        return None
+    command = action.get("command")
+    if command is not None:
+        # vtsls attaches a follow-up command even to complete quickfix edits.
+        # Exclude package installs, file creation and any delegated commands.
+        if (server != "vtsls" or action.get("kind") != "quickfix"
+                or not isinstance(command, dict) or command.get("command") != "_typescript.applyCodeActionCommand"):
+            return None
+        fix, _, target = command["arguments"]
+        if (target != uri or fix.get("commands") or not fix.get("changes")
+                or any(c.get("isNewFile") or Path(c["fileName"]).as_uri() != uri for c in fix["changes"])):
+            return None
+    edit = action["edit"]
+    if set(edit) == {"changes"} and set(edit["changes"]) == {uri}:
+        changes = edit["changes"][uri]
+    elif set(edit) == {"documentChanges"}:
+        group, = edit["documentChanges"]
+        if (set(group) != {"textDocument", "edits"} or group["textDocument"]["uri"] != uri
+                or group["textDocument"].get("version") not in (1, None)):
+            return None
+        changes = group["edits"]
+    else:
+        return None
+    if not 1 <= len(changes) <= 100:
+        return None
+    lines = source.split("\n")
+    starts = [0]
+    for line in lines[:-1]:
+        starts.append(starts[-1] + len(line.encode()) + 1)
+
+    def index(point):
+        row = point["line"]
+        if type(row) is not int or not 0 <= row < len(lines):
+            raise NavigationError("Ligne LSP invalide.")
+        return starts[row] + byte_index(lines[row], point["character"])
+
+    edits = []
+    raw = source.encode()
+    for change in changes:
+        if set(change) != {"range", "newText"}:
+            return None
+        start = index(change["range"]["start"])
+        end = index(change["range"]["end"])
+        text = change["newText"].replace("\r\n", "\n")
+        if (end < start or max(end-start, len(text.encode())) > 65536
+                or text.encode() == raw[start:end] or "\0" in text or "\r" in text):
+            return None
+        edits.append(dict(start=start, end=end, text=text))
+    edits.sort(key=lambda e: e["start"])
+    for previous, current in zip(edits, edits[1:]):
+        if previous["end"] > current["start"] or previous["start"] == current["start"]:
+            return None
+    return dict(title=title, edits=edits)
+
+
+async def code_actions(rpc, root, sources, server, path, uri, offset):
+    source = sources[path]
+    pos = to_position(source, offset)
+    diagnostics = await document_diagnostics(rpc, root, server, path, uri)
+
+    def coord(point):
+        return point["line"], point["character"]
+
+    matching = [d for d in diagnostics if coord(d["range"]["start"]) <= coord(pos) <= coord(d["range"]["end"])]
+    actions = await rpc.request("textDocument/codeAction", {
+        "textDocument": {"uri": uri}, "range": {"start": pos, "end": pos},
+        "context": {"diagnostics": matching, "triggerKind": 1},
+    }) or []
+    fixes = []
+    partial = len(actions) > 40
+    for action in actions[:40]:
+        try:
+            if action.get("data") is not None and not action.get("edit") and not action.get("disabled"):
+                action = await rpc.request("codeAction/resolve", action)
+            fix = text_fix(action, server, uri, source)
+        except (NavigationError, ValueError, TypeError, AttributeError, KeyError):
+            fix = None
+        if fix is None:
+            partial = True
+        elif fix not in fixes:
+            fixes.append(fix)
+    return dict(server=server, hits=[], description="", partial=partial, fixes=fixes)
+
+
+async def diagnostics(rpc, root, sources, server, path, uri):
+    items = await document_diagnostics(rpc, root, server, path, uri)
     locations = []
     for item in items:
         severity = item.get("severity", 1)
@@ -617,6 +716,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
+        if method == "codeAction":
+            return await code_actions(rpc, root, sources, server, path, uri, offset)
         if method == "diagnostics":
             return await diagnostics(rpc, root, sources, server, path, uri)
         if server == "basedpyright" and method in ("references", "rename"):

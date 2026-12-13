@@ -245,7 +245,7 @@ editor::CancelLanguageServerWork,EDIT,1,1,1,,,,editor: cancel language server wo
 editor::ClearFlycheck,EDIT,1,1,1,,,,editor: clear flycheck,0,,,
 editor::CollapseAllDiffHunks,EDIT,1,1,1,,,,editor: collapse all diff hunks,1,,,
 editor::ComposeCompletion,LSP,1,1,1,,tab,,editor: compose completion,1,,,
-editor::ConfirmCodeAction,LSP,1,1,1,,enter,,editor: confirm code action,1,,,
+editor::ConfirmCodeAction,LSP,1,1,1,,enter,,editor: confirm code action,1,Ce Mac · toucher ou Entrée,"Corriger le nom TypeScript au toucher, annuler puis rétablir. Confirmer au clavier une annotation Python et un type Rust. Vérifier les originaux CRLF.",ZED_CODE_ACTION_OK
 editor::ConfirmCompletion,LSP,1,1,1,,enter,,editor: confirm completion,1,,,
 editor::ConfirmCompletionInsert,LSP,1,1,1,,,,editor: confirm completion insert,1,,,
 editor::ConfirmCompletionReplace,LSP,1,1,1,,shift-enter,,editor: confirm completion replace,1,,,
@@ -495,7 +495,7 @@ editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label
 editor::ToggleBreadcrumb,EDIT,1,1,1,,,,editor: toggle breadcrumb,1,,,
 editor::ToggleBreakpoint,EDIT,1,1,1,,f9 · Vim · space shift-g b,,editor: toggle breakpoint,1,,,
 editor::ToggleCase,EDIT,1,1,1,,,,editor: toggle case,1,,,
-editor::ToggleCodeActions,LSP,1,1,1,,cmd-. · Vim · g r a · Vim · g . · Vim · ctrl-x ctrl-l · Vim · space a,,editor: toggle code actions,1,,,
+editor::ToggleCodeActions,LSP,1,1,1,,cmd-. · Vim · g r a · Vim · g . · Vim · ctrl-x ctrl-l · Vim · space a,,editor: toggle code actions,1,Ce Mac · ⌘. ou Corrections rapides,"Ouvrir la liste dans TypeScript après un emoji, la fermer, puis déplacer le curseur pour invalider une nouvelle liste. Aucun envoi en local ou en SFTP simple.",ZED_CODE_ACTION_OK
 editor::ToggleCodeLens,EDIT,1,1,1,,,,editor: toggle code lens,1,,,
 editor::ToggleComments,EDIT,1,1,1,Commenter / décommenter,cmd-/ · Vim · ctrl-c · Vim · space c,,editor: toggle comments,1,,,
 editor::ToggleDiagnostics,LSP,1,1,1,,,,editor: toggle diagnostics,1,,,
