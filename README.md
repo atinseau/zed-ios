@@ -173,9 +173,26 @@ Le bouton à droite des onglets indique le moteur et le mode. Toucher **NORMAL**
 | Helix · `x` puis `d` | Sélectionner la ligne puis la supprimer. |
 | Vim ou Helix · `u` | Annuler. |
 
-Taper les commandes touche par touche. Une chaîne collée de plusieurs caractères en mode normal ne déclenche pas une suite d’actions. Les champs de formulaire gardent la saisie standard. Les commandes Ex et les raccourcis complexes de clavier externe restent à vérifier ou à intégrer.
+Taper les commandes touche par touche. Une chaîne collée de plusieurs caractères en mode normal ne déclenche pas une suite d’actions. Les champs de formulaire gardent la saisie standard. Les raccourcis complexes de clavier externe restent à vérifier ou à intégrer.
 
 Le compteur de recherche affiche le rang du résultat et le total. Par exemple, `m.t` peut correspondre à « mot » dans « motard ». Le motif reste propre à l’onglet. Valider le champ vide réutilise le motif précédent. Le champ accepte une seule ligne de 1 024 octets au maximum. Une expression incorrecte ou sans résultat laisse le champ ouvert. Si le texte ou la sélection change pendant une recherche, l’éditeur abandonne la commande en attente.
+
+### Commandes Vim sur le Duo
+
+En mode normal, taper `:`. Le signe est déjà présent devant le champ. Valider par Retour ou avec la coche. Les flèches rappellent les commandes de cet onglet. Échap ou **Annuler** ferme la ligne.
+
+| Intention | Touches | Résultat |
+| --- | --- | --- |
+| Corriger plusieurs occurrences | `:%s/ancien/nouveau/gc` | Le Duo indique le rang et surligne le résultat en cours. **Oui**, **Non** et **Tout** correspondent à `y`, `n` et `a`. |
+| Compter avant de remplacer | `:%s/ancien/nouveau/gn` | Le texte reste intact. |
+| Limiter la zone | `2:` ou `Vj:` | La plage est déjà inscrite. Ajouter par exemple `s/abc/xyz/` pour remplacer la première occurrence de chaque ligne avec les réglages par défaut. |
+| Marquer une ligne | `ma`, puis `'a` | Retrouver la ligne dans le même éditeur. `:delmarks a` supprime la marque. |
+| Naviguer | `:2`, `:bp`, `:bn` | Aller à la deuxième ligne, à l’onglet précédent ou au suivant. |
+| Trier | `:1,2sort i` | Trier les deux premières lignes sans tenir compte de la casse. |
+| Ouvrir un panneau | `:Ex`, `:Git`, `:AI` | Afficher les fichiers, Git ou l’agent. |
+| Terminer | `:w`, `:q`, `:wq` | Enregistrer, demander la fermeture ou enregistrer puis fermer en cas de succès. |
+
+Les remplacements acceptés sont appliqués ensemble à la fin de la revue. Échap abandonne toute la revue, même après **Oui**. Une seule pression sur `u` annule le résultat validé. La revue est abandonnée si le document change entre-temps. Les marques restent locales à l’éditeur. L’exécution de commandes shell et la fermeture forcée sont indisponibles.
 
 ### Formater du code sur Ce Mac
 

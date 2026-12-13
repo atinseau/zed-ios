@@ -111,13 +111,13 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
-| KEYS | Partiel | Raccourcis par contexte, Vim et Helix natifs, mouvements, sélections, compteurs, onglets, recherche modale et reprise du mode. | Personnalisation des liaisons, commandes Ex, recherche multiligne, raccourcis avec modificateurs et validation des claviers physiques. |
+| KEYS | Partiel | Raccourcis par contexte, Vim et Helix natifs, mouvements, sélections, compteurs, onglets, recherche modale, commandes Ex, marques locales et reprise du mode. | Personnalisation des liaisons, commandes Ex restantes, marques inter-fichiers, recherche multiligne, raccourcis avec modificateurs et validation des claviers physiques. |
 | OS | À vérifier | Cycle de vie du simulateur et copie de chemins sous forme de texte. | Ouverture depuis une autre application et révocation d’accès. |
 | OPS | À vérifier | Builds ARM64 optimisés et reconstruction du code source depuis le patch. | Migration, mesures de fiabilité et essais de distribution sur appareil. |
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -215,6 +215,16 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `vim::MoveToPreviousMatch` | Vim · N | Inverser le sens pour un saut et vérifier la position exacte en UTF-16. | ZED_MODAL_SEARCH_OK |
 | `vim::HelixSelectNext` | Helix · n | Passer du début de bravo au début de charlie, en sélectionnant les deux caractères du résultat. | ZED_MODAL_SEARCH_OK |
 | `vim::HelixSelectPrevious` | Helix · N | Deux retours successifs sélectionnent les deux premières lettres de bravo puis d’alpha. | ZED_MODAL_SEARCH_OK |
+| `command_palette::Toggle` | Vim · : | Ouvrir la commande au-dessus du fichier. Vérifier la saisie UIKit, la coche, Retour, Échap et le rappel par la flèche vers le haut. | ZED_EX_OK |
+| `vim::CountCommand` | Vim · 2 puis : | Préremplir la ligne courante et la suivante. Vérifier que la substitution avec capture ne remplace que le premier résultat de chacune. | ZED_EX_OK |
+| `vim::VisualCommand` | Vim · V puis j et : | Les marques de sélection délimitent deux lignes. Vérifier la substitution globale sur ces deux lignes puis annuler en une fois. | ZED_EX_OK |
+| `vim::PushMark` | Vim · ma | Placer une marque sur la deuxième ligne et revenir ensuite à la première. | ZED_EX_OK |
+| `vim::PushJump` | Vim · 'a | Revenir à la ligne marquée et contrôler la position UTF-16. | ZED_EX_OK |
+| `editor::SortLinesCaseInsensitive` | Vim · :1,2sort i | Trier uniquement les deux premières lignes sans tenir compte de la casse et annuler. | ZED_EX_OK |
+| `pane::ActivatePreviousItem` | Vim · :bp | Revenir au document enregistré depuis le deuxième onglet. | ZED_EX_OK |
+| `pane::ActivateNextItem` | Vim · :bn | Reprendre la saisie dans l’onglet suivant. | ZED_EX_OK |
+| `pane::CloseActiveItem` | Vim · :q | Vérifier que le brouillon exige une décision, annuler puis utiliser :wq et vérifier le fichier après fermeture. | ZED_EX_OK |
+| `workspace::Save` | Vim · :w | Enregistrer le résultat de la substitution globale. Comparer les octets du fichier, accents, emoji et fins de ligne CRLF compris. | ZED_EX_OK |
 
 ## 5. Architecture et migration
 
@@ -402,7 +412,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 1 039 | 1 034 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 367 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 395 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 396 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1029,3 +1039,15 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Comparaison avec le bureau.** Les tests de référence sont [test_search, test_d_search, test_backwards_n et test_v_search](zed/crates/vim/src/normal/search.rs) et [test_helix_select_next_match](zed/crates/vim/src/helix.rs). L’index affiche les raccourcis Helix dans les contextes qui lui sont réservés et garde la condition GPUI complète dans le détail de chaque commande.
 
 **Contrôle de la disposition · `f58dff5`.** Sur le simulateur avec le clavier logiciel, une première mesure de 382 × 281 points ne suffit pas pour l’affichage Markdown superposé en deux vues. Le [scénario Markdown](zed/crates/zed_ios/src/workspace_smoke.rs) attend désormais le retour de la place nécessaire après la fermeture du clavier, puis exige une vue partagée. Avec le clavier ouvert, le bouton en forme d’œil permet de passer du texte à l’aperçu. Ce second commit ne touche que les tests du simulateur.
+
+### Commandes Ex et marques Vim · `8c7fb16`
+
+**Parcours.** Dans un document texte, activer Vim dans le menu du langage puis taper `:` en mode normal. La commande remplace temporairement les actions de l’en-tête. Le contenu du rail reste accessible. Le [guide des commandes](README.md#commandes-vim-sur-le-duo) donne les touches, les plages et le comportement de la confirmation.
+
+**Répartition.** Le [module Vim](zed/crates/vim/src/ios_ex.rs) résout les plages, marques, options et actions à partir du code du bureau. Le [module mobile](zed/crates/zed_ios/src/ex.rs) prend en charge le champ UIKit, les requêtes de sauvegarde et de fermeture, les trois panneaux et la revue des remplacements. Chaque onglet garde son historique en mémoire. Les marques locales suivent les modifications du document par ancrage. La palette d’actions reste disponible hors de cette ligne.
+
+**Édition.** Calculer les correspondances sur une copie immuable du document. Sans option globale, ne retenir que la première occurrence de chaque ligne, sauf si `gdefault` inverse ce choix. Le drapeau `n` compte sans écrire. Avec `c`, différer toutes les écritures jusqu’à la fin des décisions. Échap abandonne aussi les choix précédents. Si le texte ou la sélection change, refuser les résultats devenus obsolètes. Les modifications validées forment une seule opération annulable. Refuser les fichiers en lecture seule et tout résultat au-delà de la taille autorisée.
+
+**Essais reproductibles.** Après compilation, lancer `./ex-test.sh commande.png confirmation.png`. Le [pilote](test_ex.py) prépare des projets temporaires sur les profils local, Ce Mac et SFTP. Le [scénario GPUI](zed/crates/zed_ios/src/ex_smoke.rs) contrôle les positions UTF-16, le rappel, les marques, les plages, la casse, les captures, le remplacement par un espace, le tri, la confirmation tactile, l’annulation, le changement de révision, les panneaux et les onglets. Après `:w` et `:wq`, le pilote relit les octets, y compris les caractères accentués, l’emoji et les CRLF. Les dix entrées `ZED_EX_OK` de la section 4.2 décrivent des gestes de ce scénario, et non dix suites indépendantes.
+
+**Limites.** Commande sur une ligne de 4 096 octets au maximum. Motif et remplacement limités à 1 024 octets chacun. Limite de 10 000 remplacements par opération. Pas de shell, d’écriture partielle, de fermeture forcée ni de marques inter-fichiers. Les options de substitution acceptées sont `g`, `i`, `I`, `n` et `c`. Le test porte sur le Duo plié en portrait. Il reste à comparer les autres commandes Ex, la saisie avec clavier physique et les changements de posture pendant une revue. La présence d’une action dans le registre GPUI ne suffit pas à valider son comportement.
