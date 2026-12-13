@@ -129,7 +129,7 @@ La matrice et l’inventaire servent de référence pour les développements sui
 
 ### Critères d’acceptation FILE et REM · Sélecteur de projets récents
 
-**À développer.** Le [sélecteur de référence](zed/crates/recent_projects/src/recent_projects.rs) distingue dossiers ouverts, groupes de la fenêtre et projets récents. Sur Duo, proposer **Projets → Récents** et la commande `projects::OpenRecent` via ⌥⌘O ou ⌃R lorsque le contexte du clavier le permet. Présenter le sélecteur dans la barre latérale ou en panneau temporaire selon l’espace disponible. Rendre le focus, la position et la sélection à l’éditeur sur annulation.
+**Implémentation partielle.** Le [sélecteur de référence](zed/crates/recent_projects/src/recent_projects.rs) distingue dossiers ouverts, groupes de la fenêtre et projets récents. Sur Duo, proposer **Projets → Projets récents** et la commande `projects::OpenRecent` via ⌥⌘O ou ⌃R lorsque le contexte du clavier le permet. Présenter le sélecteur dans la barre latérale ou en panneau temporaire selon l’espace disponible. Rendre le focus, la position et la sélection à l’éditeur sur annulation.
 
 | Situation à reproduire | Résultat requis |
 | --- | --- |
@@ -149,9 +149,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 707 | 702 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 699 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 379 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 709 | 704 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 697 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -565,3 +565,15 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 **Vérification.** Le [test sur Duo](remote-resume-test.sh) pilote [deux serveurs de test](test_remote_resume.py) et douze lancements séparés. Il vérifie la rotation du jumelage, un autre projet, une entrée de reprise mal formée, une racine modifiée avant tout envoi de chemin, la commande clavier et le toucher de **Reprendre**, une saisie concurrente, la fermeture du dernier fichier, l’absence de tous les fichiers, la reprise sur profil classique, le refus d’une clé différente et le retrait du profil. Dans les deux modes, modifier un fichier et en supprimer un autre pendant l’arrêt. Vérifier le texte relu, l’épingle, la sélection, la disposition et l’accès au dossier courant.
 
 **Écarts REM.** Le test emploie la boucle locale du Mac avec un Duo simulé. La reprise des services du serveur distant officiel de Zed, les tunnels, la continuité d’un processus distant, la reconnexion après une coupure réseau sur appareil physique et la fusion de brouillons restent à vérifier ou à développer.
+
+### Projets récents et dispositions indépendantes · `bf33129`
+
+**Périmètre FILE et REM.** Le [sélecteur de projets](zed/crates/zed_ios/src/recents.rs) est disponible depuis Projets, la palette et les raccourcis ⌥⌘O et ⌃R de `projects::OpenRecent`. Afficher jusqu’à 32 projets mémorisés dans l’ordre de dernière utilisation et masquer celui déjà ouvert. Distinguer une source locale d’un serveur SSH même quand leurs noms sont identiques. Filtrer avec la recherche approximative de Zed sur le nom et les détails affichés. La liste lit les profils enregistrés, importés et jumelés sans établir de connexion au serveur.
+
+**Commandes du sélecteur.** Utiliser les flèches pour naviguer, Entrée pour ouvrir et Échap pour revenir. Avec **…** ou ⌘K, ouvrir le menu de `recent_projects::ToggleActionsMenu`. Il propose les projets de l’iPhone et les serveurs SSH. Échap ferme d’abord le menu. Le raccourci ⇧Retour arrière de `recent_projects::RemoveSelected` a priorité sur la commande de suppression de texte dans ce sélecteur. La croix et le raccourci retirent une entrée de l’historique sans effacer les fichiers, les brouillons ou le profil SSH. Conserver la sélection et la position de défilement dans les limites de la liste raccourcie.
+
+**Stockage et reprise.** Conserver les anciens champs du dernier projet local pour le démarrage, puis ranger ses chemins et sa disposition dans son entrée quand un autre projet local prend sa place. Réutiliser la vérification d’identité du dossier par volume et numéro de fichier pour refuser une substitution sous un même nom. Les anciennes données sans cette identité sont relues à partir du nom avant leur premier point de reprise avec cette version. Après remplacement d’un dossier, retirer son ancienne entrée et ouvrir le dossier depuis Projets. Les serveurs restent associés à leur identifiant de session. La suppression d’une entrée SSH laisse la reprise du panneau SSH disponible. La suppression du profil enregistré retire les deux références.
+
+**Comparaison.** Les 46 tests de la crate [recent_projects](zed/crates/recent_projects/src/recent_projects.rs) servent de référence sur le Mac. Les [essais sur Duo](test_remote_resume.py) ajoutent six lancements au test SSH. Vérifier deux projets locaux et un serveur temporaire dont le nom est identique à celui du deuxième projet. Rouvrir les deux fichiers homonymes `src/total.rs` après modification externe. Vérifier le texte, l’onglet actif, les épingles, les sélections et l’orientation propre à chaque projet. Tester la recherche approximative, les raccourcis des deux contextes, la navigation UIKit, le toucher, une saisie concurrente, un dossier remplacé et une perte du serveur. Dans une liste filtrée de 24 projets, retirer successivement la première ligne, une ligne au milieu et la dernière au clavier sans modifier la requête. Vérifier aussi le retrait au toucher et les données conservées après relance.
+
+**Écarts.** Le conteneur actuel ne peut pas héberger deux dossiers locaux distincts du même nom au premier niveau. L’import de racines externes, les groupes de projets, l’ajout de plusieurs dossiers au même espace, les fenêtres indépendantes et la bascule de posture pendant la validation restent ouverts. La vérification des raccourcis utilise le simulateur et les événements GPUI et UIKit. Elle ne couvre pas un clavier matériel sur téléphone physique.

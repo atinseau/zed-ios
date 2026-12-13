@@ -27,7 +27,7 @@ async def wait(path):
     return path.read_text()
 
 
-async def test(device, root, screenshot=None):
+async def test(device, root, screenshot=None, recent_screenshot=None):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -50,6 +50,9 @@ async def test(device, root, screenshot=None):
     total = src / "total.rs"
     price = src / "price.rs"
     lost = src / "lost.rs"
+    clock = local.parent / f'clock-{run[:6]}'
+    previous = local.parent / f'QA-original-{run}'
+    clock.mkdir()
     screen = data / f"qa-screen-{run}.ok"
     config = None
 
@@ -74,14 +77,17 @@ async def test(device, root, screenshot=None):
                    SIMCTL_CHILD_ZED_IOS_RECOVERY_STAGE="ssh-" + name)
         sim("launch", "--terminate-running-process", device, app, env=env)
         try:
-            if name == "paired" and screenshot:
+            capture = {"paired": (screen, screenshot),
+                       "recent-round": (data / f"qa-recents-{run}.ok", recent_screenshot)}.get(name)
+            if capture and capture[1]:
+                ready, destination = capture
                 for _ in range(300):
-                    if screen.exists() or marker.exists():
+                    if ready.exists() or marker.exists():
                         break
                     await asyncio.sleep(.05)
-                if screen.exists():
-                    await asyncio.sleep(.3)
-                    sim("io", device, "screenshot", "--display=1", screenshot)
+                if ready.exists():
+                    await asyncio.sleep(.55)
+                    sim("io", device, "screenshot", "--display=1", destination)
             result = await wait(marker)
             if result != "ok":
                 raise RuntimeError(name + " " + result)
@@ -154,20 +160,50 @@ async def test(device, root, screenshot=None):
             profile.unlink()
             seed()
             port = renewed.get_port()
-            manual = dict(initial, servers=[config["server"]],
+            manual = dict(initial, servers=[dict(config["server"], label=clock.name)],
                           pins={f"[127.0.0.1]:{port}": config["pin"]})
             mac.save(settings, manual)
             await stage("manual-seed")
             checkpoint()
             change()
             await stage("manual-resume")
+
+            (clock / "src").mkdir()
+            (clock / "lib.rs").write_text("mod total;\n")
+            file = clock / "src/total.rs"
+            file.write_text("fn total() {}\n")
+            await stage("recent-seed")
+            record = snapshot()
+            local_row, = [r for r in record["recent_projects"] if r["key"] == {"Local": clock.name}]
+            assert local_row["local"]["layout"]["pair"]["columns"]
+            assert "mod total" not in str(record)
+            file.write_text("fn total() { local_changed(); }\n")
+            await stage("recent-round")
+            await stage("recent-race")
+            clock.rename(previous)
+            clock.mkdir()
+            (clock / "src").mkdir()
+            file.write_text("fn total() { wrong_directory(); }\n")
+            await stage("recent-replaced")
+            assert "wrong_directory" in file.read_text()
+        await stage("recent-offline")
+        record = snapshot()
+        record["recent_projects"].extend({"key": {"Local": f"history-{i}"}} for i in range(24))
+        mac.save(settings, record)
+        await stage("recent-remove")
+        removed = snapshot()["recent_projects"]
+        assert len(removed) == 23 and sum("Ssh" in r["key"] for r in removed) == 1
+        assert all(r["key"] != {"Local": clock.name} for r in removed)
+        assert file.is_file() and (previous / "lib.rs").is_file()
+        print("ZED_IOS_RECENTS_OK 6 launches · touch · keyboard · homonyms · local/SSH layouts · race · replaced · offline · top/middle/end")
         async with await asyncssh.create_server(asyncssh.SSHServer, "127.0.0.1", port,
                                                server_host_keys=[first], config=None):
             await stage("manual-key")
             await stage("manual-forget")
             assert not snapshot().get("ssh_sessions") and not snapshot()["servers"]
+        assert all("Ssh" not in r["key"] for r in snapshot()["recent_projects"])
         assert (local / "duo.txt").read_text() == "local\n"
-        print("ZED_IOS_SSH_RESTART_OK 12 launches · paired renewal · manual key refusal · root · race · missing · close · forget")
+        print("ZED_IOS_SSH_RESTART_OK 18 launches · paired renewal · manual key refusal · root · race · missing · close · forget")
     finally:
         if config and profile.exists() and json.loads(profile.read_text()) == config:
             profile.unlink()
@@ -176,6 +212,9 @@ async def test(device, root, screenshot=None):
         settings.unlink(missing_ok=True)
         (local / "duo.txt").unlink()
         local.rmdir()
+        for fixture in (clock, previous):
+            if fixture.exists():
+                shutil.rmtree(fixture)
         shutil.rmtree(data / f"qa-recovery-{run}", ignore_errors=True)
 
 
