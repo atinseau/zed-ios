@@ -6,7 +6,7 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,700,701,126,5,12,336].entries()){
+for(const [i,n] of [1411,1401,1399,702,699,126,5,12,336].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();
@@ -23,6 +23,10 @@ get('#group').value='SYNC';get('#q').value='git::fetch';get('#mode').selectedInd
 get('#q').value='git::clone';get('#q').oninput();count(1);
 get('#group').value='AGENT';
 for (const name of ['agent::newthread','agent::archiveselectedthread','agent::removeselectedthread','agent::renameselectedthread','agent::copythreadtoclipboard','agents_sidebar::togglethreadhistory']){
+ get('#q').value=name;get('#q').oninput();count(1);
+}
+get('#mode').selectedIndex=3;
+for(const name of ['agent::allowonce','agent::rejectonce']){
  get('#q').value=name;get('#q').oninput();count(1);
 }
 get('#reset').click();get('#q').value='editor::selectnext';get('#q').oninput();assert.ok(get('details').textContent.includes('replace_newest'))

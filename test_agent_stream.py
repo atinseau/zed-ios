@@ -26,7 +26,8 @@ def serve(handler):
 
 class LocalServerTests(unittest.TestCase):
     def request(self, tokens=(), **options):
-        body = dict(model="default_model", messages=[dict(role="user", content="test")], **options)
+        body = dict(model="default_model", messages=[dict(role="user", content="test")])
+        body.update(options)
         with serve(agent_local.Chat) as port, patch.multiple(
             agent_local, create=True, PORT=port, model=object(),
             tokenizer=SimpleNamespace(apply_chat_template=lambda *_a, **_kw: "test",
@@ -70,6 +71,31 @@ class LocalServerTests(unittest.TestCase):
         self.assertNotIn("[DONE]", data)
         self.assertNotIn("private details", data)
 
+    def test_model_selection(self):
+        tools = [dict(type="function", function=dict(name="read_file"))]
+        selection = '{"name":"read_file","arguments":{"path":"demo.py"}}'
+        for stream in (False, True):
+            status, _, text = self.request([SimpleNamespace(text=selection, finish_reason="stop")],
+                                          tools=tools, stream=stream,
+                                          messages=[dict(role="user", content="Read demo.py")])
+            self.assertEqual(status, 200)
+            self.assertIn('"finish_reason": "tool_calls"', text)
+            self.assertIn('"name": "read_file"', text)
+        with self.assertRaises(ValueError):
+            agent_local.tool_message(selection, tools, "Read src/demo.py")
+        with self.assertRaises(ValueError):
+            agent_local.tool_message(selection.replace("read_file", "terminal"), tools, "Read demo.py")
+
+    def test_unmatched_tool_result(self):
+        status, _, _ = self.request(messages=[dict(role="tool", content="text", tool_call_id="fake")])
+        self.assertEqual(status, 400)
+
+    def test_plain_code_never_invokes_tools(self):
+        output = '<tool_call>{"name":"read_file","arguments":{"path":"a"}}</tool_call>'
+        status, _, data = self.request([SimpleNamespace(text=output, finish_reason="stop")])
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(data)["choices"][0]["message"]["content"], output)
+
     def test_bad_stream_flag(self):
         self.assertEqual(self.request(stream="false")[0], 400)
 
@@ -86,6 +112,72 @@ def stream_fixture():
         def log_message(self, *args):
             pass
 
+        def edit_with_tools(self, body):
+            messages = body["messages"]
+            tools = [m for m in messages if m["role"] == "tool"]
+            reason = "tool_calls"
+            if not tools:
+                path = "draft.py"
+            elif len(tools) == 1 and tools[0]["content"] == "     1\tfactor = 6\n":
+                path = "lib/private.py"
+            elif (len(tools) == 2 and tools[1]["content"].startswith("Permission denied")
+                  and "SECRET" not in str(messages)):
+                reason = "stop"
+            else:
+                return self.send_error(409)
+            if reason == "tool_calls":
+                fun = dict(name="read_file", arguments=json.dumps(dict(path=path)))
+                call = dict(type="function", function=fun, id=f"edit_{len(tools)}")
+                message = dict(content=None, tool_calls=[call])
+            else:
+                message = dict(content="```python\nx = 12\n```")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(dict(choices=[dict(message=message, finish_reason=reason)])).encode())
+
+        def tools(self, body):
+            messages = body["messages"]
+            tools = {t["function"]["name"] for t in body["tools"]}
+            if tools != {"read_file", "list_directory"} or body["parallel_tool_calls"] is not False:
+                return self.send_error(400)
+            results = [m for m in messages if m["role"] == "tool"]
+            calls = [("list_directory", {"path": "lib"}),
+                     ("read_file", {"path": "lib/a.py", "start_line": 2, "end_line": 2}),
+                     ("read_file", {"path": "lib/private.py"})]
+            expected = ["a.py\nprivate.py\n", "     2\tvaleur = 42\n", "Permission denied by user. Do not retry this request."]
+            if any(w in str(messages) for w in ("SECRET", "MODIFIED", ".env")):
+                return self.send_error(403)
+            i = len(results)
+            if i > len(calls) or len(messages) != 2 + 2*i:
+                return self.send_error(409)
+            for n, result in enumerate(results):
+                call = messages[2 + 2*n]["tool_calls"][0]
+                if (result["content"] != expected[n] or call["id"] != f"tool_{n}"
+                        or result["tool_call_id"] != call["id"]
+                        or call["function"]["name"] != calls[n][0]
+                        or json.loads(call["function"]["arguments"]) != calls[n][1]):
+                    return self.send_error(422)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+
+            def send(delta, reason=None):
+                data = json.dumps(dict(choices=[dict(index=0, delta=delta, finish_reason=reason)])).encode()
+                self.wfile.write(b"data: " + data + b"\n\n")
+
+            if i < len(calls):
+                name, args = calls[i]
+                payload = json.dumps(args)
+                send(dict(tool_calls=[dict(id=f"tool_{i}", index=0, type="function",
+                                           function=dict(name=name, arguments=payload[:5]))]))
+                send(dict(tool_calls=[dict(index=0, function=dict(arguments=payload[5:]))]))
+                send({}, "tool_calls")
+            else:
+                send(dict(content="Le résultat est 42."))
+                send({}, "stop")
+            self.wfile.write(b"data: [DONE]\n\n")
+
         def do_POST(self):
             size = int(self.headers.get("Content-Length", 0))
             if self.path != "/v1/chat/completions" or not 0 < size < 32768:
@@ -93,6 +185,10 @@ def stream_fixture():
             body = json.loads(self.rfile.read(size))
             messages = body["messages"]
             prompt = messages[-1]["content"].rsplit("\n\n", 1)[-1]
+            if body.get("stream") is False and (body.get("tools") or prompt == "Sans outils"):
+                return self.edit_with_tools(body)
+            if body.get("tools"):
+                return self.tools(body)
             if prompt == "En attente":
                 # Wait for the client to close the request before any headers.
                 try:

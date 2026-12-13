@@ -3,7 +3,7 @@ action::Sequence,CMD,1,1,1,,,,action: sequence,0
 activity_indicator::ShowErrorMessage,OPS,1,1,0,,,,activity indicator: show error message,0
 agent::AddSelectionToThread,AGENT,1,1,1,,cmd->,"assistant::QuoteSelection, agent::QuoteSelection",agent: add selection to thread,0
 agent::AllowAlways,AGENT,1,1,0,,cmd-alt-y,,agent: allow always,0
-agent::AllowOnce,AGENT,1,1,0,,cmd-y,,agent: allow once,0
+agent::AllowOnce,AGENT,1,1,1,,cmd-y,,agent: allow once,0
 agent::ArchiveSelectedThread,AGENT,1,1,1,,backspace · shift-backspace,,agent: archive selected thread,1
 agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call,0
 agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0
@@ -45,7 +45,7 @@ agent::PasteRaw,AGENT,1,1,1,,cmd-shift-v,,agent: paste raw,0
 agent::ReauthenticateAgent,AGENT,1,1,1,,,,agent: reauthenticate agent,0
 agent::Reject,AGENT,1,1,0,,cmd-alt-z,,agent: reject,0
 agent::RejectAll,AGENT,1,1,0,,shift-alt-z,,agent: reject all,0
-agent::RejectOnce,AGENT,1,1,0,,cmd-alt-z,,agent: reject once,0
+agent::RejectOnce,AGENT,1,1,1,,cmd-alt-z,,agent: reject once,0
 agent::RemoveFirstQueuedMessage,AGENT,1,1,0,,cmd-shift-backspace,,agent: remove first queued message,0
 agent::RemoveSelectedThread,AGENT,1,1,1,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread,1
 agent::RenameSelectedThread,AGENT,1,1,1,,shift-r,,agent: rename selected thread,1
