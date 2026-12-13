@@ -142,6 +142,7 @@ echo "$*" >> calls
 case "$2" in
     launch)
         echo "$$" > console.pid
+        echo ZED_MARKET_SNIPPET_FIXTURES_OK
         printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL GIT_TOUCH AGENT AGENT_MULTI AGENT_TOUCH PROJECT_TOUCH PROJECT_REPLACE FINDER SYMBOLS HISTORY SAVE_ALL WORD_COMPLETION SNIPPET WINDOW
         echo ZED_IOS_GIT_BLOCKS_OK local
         echo ZED_IOS_PROJECT_SEARCH_OK local
@@ -186,18 +187,21 @@ case "$2" in
     create) echo "$qa_id" ;;
     launch)
         case "$SIMCTL_CHILD_ZED_IOS_MARKET_CHECK" in
-            install) marker=INSTALL ;;
+            install) marker=INSTALL; if [[ "$scenario" != missing-touch ]]; then echo ZED_MARKET_TOUCH_OK; fi ;;
             verify) marker=RESTART ;;
             remove-test) marker=REMOVE ;;
+            disable-test) marker=DISABLE ;;
+            enable-test) marker=ENABLE ;;
         esac
         if [[ "$scenario" == wrong ]]; then marker=INSTALL; fi
+        if [[ "$scenario" != missing-snippets ]]; then echo ZED_MARKET_SNIPPETS_OK; fi
         echo "ZED_MARKET_${marker}_OK"
         if [[ "$scenario" == panic ]]; then echo "thread panicked"; fi
         if [[ "$scenario" == failure ]]; then echo "MARKET_FAILED"; fi
         ;;
 esac
 STUB
-for scenario in wrong panic failure; do
+for scenario in wrong panic failure missing-snippets missing-touch; do
     if scenario="$scenario" bash market-test.sh >/dev/null 2>&1; then exit 1; fi
 done
 rm qa.id

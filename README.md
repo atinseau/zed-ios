@@ -184,7 +184,15 @@ Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de ver
 
 [Autocomplétion sur le Duo](captures/duo-auto.png) · [Résultats du test](logs/marketplace.txt)
 
-**Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
+**Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes, les extraits de code et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
+
+### Extraits du catalogue
+
+Dans **Extensions**, toucher **Extraits**, puis **Installer**. Ouvrir un fichier Python et saisir `ifm` avec Python Snippets installé. Valider la proposition, remplacer le module par `pathlib`, puis passer au champ suivant avec ⇥ et saisir `Path`. Le résultat est `from pathlib import Path`. La liste **Extraits de code…** du fichier permet aussi de rechercher les extraits actifs.
+
+Pour utiliser un extrait dans un autre langage ou un fichier texte, déplier l’extension installée et choisir **Insérer…** pour la portée voulue. Cette commande nécessite un fichier modifiable. L’insertion peut être annulée. Les définitions personnelles puis celles du projet ont priorité en cas de nom identique dans la liste du fichier.
+
+Les extensions qui contiennent uniquement des extraits disposent de **Désactiver** et **Activer**. La désactivation conserve le téléchargement et persiste au redémarrage. La désinstallation retire uniquement la contribution de l’extension à la bibliothèque.
 
 ### HTML 0.3.2
 
@@ -200,11 +208,11 @@ Les trois commandes manuelles sont limitées à **512 Kio** de texte UTF-8. Mêm
 
 Le port vérifie les empreintes SHA-256 de l’archive et du composant. Il interprète le module de cette version avec wasmi pour initialiser l’extension et déterminer la commande et les options du serveur. Un adaptateur appelle localement vscode-html-languageservice et parse5 dans JavaScriptCore. Aucun processus Node n’est lancé sur iOS. L’adaptateur couvre cette version de HTML uniquement. Les autres modules WebAssembly et les versions futures requièrent un portage ou une validation.
 
-Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, seules les extensions de thèmes JSON compatibles sont admises. Chaque archive est limitée à 4 Mio compressés, 12 Mio décompressés et 64 fichiers ordinaires. Le manifeste `extension.toml` est limité à 64 Kio. Zed accepte jusqu’à 32 extensions installées et 512 variantes de thèmes au total, avec un maximum de 128 variantes par extension. Les mises à jour automatiques restent à intégrer.
+Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, le port accepte les extensions compatibles composées de thèmes JSON ou d’extraits sans code exécutable. Les extraits doivent être déclarés dans le manifeste sous `snippets.json` ou `snippets/<portée>.json`. Leurs limites sont de 256 Kio et 512 extraits par fichier, 1 Mio et 1 024 extraits par extension et 4 096 extraits d’extensions au total. Chaque archive est limitée à 4 Mio compressés, 12 Mio décompressés et 64 fichiers ordinaires. Le manifeste `extension.toml` est limité à 64 Kio. Zed accepte jusqu’à 32 extensions installées et 512 variantes de thèmes au total, avec un maximum de 128 variantes par extension. Les mises à jour automatiques restent à intégrer.
 
 Dans chaque variante de thème, un tableau ou un objet JSON peut contenir au maximum **1 024 entrées**. Toutes les variantes d’une même extension partagent un budget de 2 Mio pour les styles. Zed compte 64 octets par entrée, auxquels s’ajoute la taille en UTF-8 des clés et des chaînes de caractères. Une petite archive peut donc dépasser ce budget.
 
-Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh`. Le script utilise uniquement le Duo QA. Il installe Catppuccin, Tokyo Night et HTML, applique les thèmes, vérifie le module HTML et les commandes locales. Il relance l’application, désinstalle ces trois extensions puis les réinstalle et contrôle la restauration.
+Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh`. Le script utilise uniquement le Duo QA. Il installe Catppuccin, Tokyo Night, HTML et les extensions d’extraits Python, Rust et TypeScript. Sur sept lancements, il vérifie les thèmes, le module HTML, la complétion, les champs des extraits, l’insertion explicite, l’annulation, la restauration, la désactivation et la réactivation. Après désinstallation, le script réinstalle les extensions en passant par le filtre tactile pour Python et vérifie une dernière relance.
 
 ## Serveurs SSH
 
