@@ -101,7 +101,7 @@ def classify(name):
             return 'PRED'
     if ns in ('zed', 'workspace', 'zed_mobile'):
         for pattern, group in [('Extension', 'EXT'), ('Remote|Ssh', 'REM'), ('Settings|Theme', 'PREF'),
-                               ('SignIn|SignOut|Account', 'ACCOUNT'), ('Save', 'DOC'), ('Keymap', 'KEYS'),
+                               ('SignIn|SignOut|Account', 'ACCOUNT'), ('Save', 'DOC'), ('Keymap|VimMode|HelixMode', 'KEYS'),
                                ('FindText|FindProject', 'FIND'), ('File|Project', 'FILE')]:
             if re.search(pattern, verb):
                 return group

@@ -154,6 +154,22 @@ Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher
 
 Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
 
+### Éditer avec Vim ou Helix
+
+Dans un fichier texte, toucher le nom du langage en haut à droite puis **Modes Vim et Helix…**. Choisir **Activer Vim** ou **Activer Helix**. Le choix vaut pour les onglets ouverts et les suivants, en local comme en SSH. Il est conservé après relance. Pour revenir à la saisie standard, désactiver le mode coché dans ce même menu. La palette accepte aussi les mots **Vim** et **Helix**.
+
+Le bouton à droite des onglets indique le moteur et le mode. Toucher **NORMAL** pour saisir du texte. Toucher **INSERT** ou appuyer sur Échap pour revenir aux commandes.
+
+| Geste | Résultat |
+| --- | --- |
+| Vim · `d` puis `w` | Supprimer jusqu’au début du mot suivant. Avec `2dw`, supprimer deux mots. |
+| Vim · `v` puis `w` | Étendre la sélection visuelle. |
+| Vim · `gt`, `gT`, `2gt` | Aller à l’onglet suivant, au précédent ou au deuxième. |
+| Helix · `x` puis `d` | Sélectionner la ligne puis la supprimer. |
+| Vim ou Helix · `u` | Annuler. |
+
+Taper les commandes touche par touche. Une chaîne collée de plusieurs caractères en mode normal ne déclenche pas une suite d’actions. Les champs de formulaire gardent la saisie standard. Les commandes Ex, la recherche modale et les raccourcis complexes de clavier externe restent à vérifier ou à intégrer.
+
 ### Formater du code sur Ce Mac
 
 Relancer `setup.sh` pour installer Ruff, puis redémarrer le service Ce Mac. Ouvrir un fichier depuis le Mac jumelé. Dans le menu du langage, choisir **Formater le fichier** (⇧⌘I). JavaScript et TypeScript passent par vtsls, Python par Ruff et Rust par rustfmt. **Formater les sélections** est disponible pour les trois premiers langages, jusqu’à 64 plages. Un formateur peut étendre la sélection à une instruction. ⌘Z annule le formatage d’un fichier en une fois.

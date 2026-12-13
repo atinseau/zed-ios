@@ -18,7 +18,9 @@ import mac_login as mac
 from test_remote_resume import sim, wait
 
 
-async def run_preview(device, mode, images, kind, names, fixture, capture_mode):
+async def run_preview(
+    device, mode, images, kind, names, fixture, capture_mode, carry=None
+):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -70,6 +72,8 @@ async def run_preview(device, mode, images, kind, names, fixture, capture_mode):
                         servers=[dict(remote, label="Preview")],
                         pins={f"[127.0.0.1]:{server.get_port()}": pin},
                     )
+                if carry:
+                    initial.update(carry)
                 mac.save(settings, initial)
                 env = dict(
                     os.environ,
@@ -115,6 +119,10 @@ async def run_preview(device, mode, images, kind, names, fixture, capture_mode):
                     if marker.read_text() != "ok":
                         raise RuntimeError(mode + " " + marker.read_text())
                     assert not frames
+                    if carry is not None:
+                        saved = json.loads(settings.read_text())
+                        for key in carry:
+                            carry[key] = saved[key]
                     verify(mode)
     finally:
         if proc and proc.returncode is None:
@@ -133,7 +141,7 @@ async def run_preview(device, mode, images, kind, names, fixture, capture_mode):
         shutil.rmtree(data / f"qa-recovery-{run}", ignore_errors=True)
 
 
-def run(kind, names, fixture, *, capture_mode="local"):
+def run(kind, names, fixture, *, capture_mode="local", carry=None):
     os.umask(0o077)
     name, device = mac.selected_device(mac.BASE, ["qa"])
     if name != "qa" or device != sys.argv[1]:
@@ -146,6 +154,13 @@ def run(kind, names, fixture, *, capture_mode="local"):
         for mode in ("local", "mac", "sftp"):
             asyncio.run(
                 run_preview(
-                    device, mode, sys.argv[2:], kind, names, fixture, capture_mode
+                    device,
+                    mode,
+                    sys.argv[2:],
+                    kind,
+                    names,
+                    fixture,
+                    capture_mode,
+                    carry,
                 )
             )

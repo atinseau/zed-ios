@@ -111,13 +111,13 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
-| KEYS | Partiel | Raccourcis matériels par contexte et séquences de touches. | Personnalisation des liaisons et modes Vim et Helix. |
+| KEYS | Partiel | Raccourcis par contexte, Vim et Helix natifs, mouvements, sélections, compteurs, onglets et reprise du mode. | Personnalisation des liaisons, commandes Ex, recherche modale, raccourcis avec modificateurs et validation des claviers physiques. |
 | OS | À vérifier | Cycle de vie du simulateur et copie de chemins sous forme de texte. | Ouverture depuis une autre application et révocation d’accès. |
 | OPS | À vérifier | Builds ARM64 optimisés et reconstruction du code source depuis le patch. | Migration, mesures de fiabilité et essais de distribution sur appareil. |
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -192,6 +192,21 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `editor::AcceptInlayHint` | Ce Mac · Accepter les indices sélectionnés | Accepter trois éditions Python à trois curseurs et un type Rust résolu. Annuler et vérifier le retour des indices. Un libellé TypeScript informatif ne modifie rien. | ZED_INLAY_OK |
 | `editor::Format` | Ce Mac · ⇧⌘I et commande UIKit | Formater le brouillon TypeScript, répéter sur le texte identique, annuler et rétablir. Ignorer une réponse périmée. Vérifier Rust, Python, l’enregistrement simple, groupé et sans formatage. | ZED_FORMAT_OK |
 | `editor::FormatSelections` | Ce Mac · Formater les sélections | Envoyer deux sélections TypeScript après un emoji. Préserver la ligne intermédiaire et annuler les deux corrections ensemble. | ZED_FORMAT_OK |
+| `workspace::ToggleVimMode` | Modes Vim et Helix → Activer Vim | Vérifier le mode normal sur un onglet déjà ouvert, sa sauvegarde et sa reprise au prochain lancement. | ZED_MODAL_OK |
+| `workspace::ToggleHelixMode` | Modes Vim et Helix → Activer Helix | Passer de Vim à Helix, restaurer le choix à la relance puis désactiver Helix. La saisie de dw insère ensuite les deux lettres. | ZED_MODAL_OK |
+| `vim::Number` | Vim · 2 puis dw | Supprimer deux mots, revenir au texte initial et vérifier que le chiffre suivant préfixe une nouvelle commande. | ZED_MODAL_OK |
+| `vim::PushDelete` | Vim · d | Le premier appui met le moteur en attente du mouvement. Le texte reste intact. | ZED_MODAL_OK |
+| `vim::NextWordStart` | Vim · w après d puis après v | Supprimer le premier mot et son espace ou étendre la sélection visuelle selon le mode. | ZED_MODAL_OK |
+| `vim::Undo` | Vim et Helix · u | Rétablir le texte exact après suppression d’un mot, de deux mots et d’une ligne. | ZED_MODAL_OK |
+| `vim::InsertBefore` | Vim · i et bouton NORMAL | Entrer en insertion, saisir un emoji et une espace puis annuler l’insertion après le retour au mode normal. | ZED_MODAL_OK |
+| `vim::NormalBefore` | Vim et Helix · Échap en insertion | Le clavier UIKit rend le contrôle au mode normal de l’éditeur actif. | ZED_MODAL_OK |
+| `vim::ToggleVisual` | Vim · v puis w | Passer au mode visuel et vérifier la sélection du début de la ligne. | ZED_MODAL_OK |
+| `vim::SwitchToNormalMode` | Vim · Échap en mode visuel | Quitter la sélection avant d’ouvrir l’onglet suivant. | ZED_MODAL_OK |
+| `vim::GoToPreviousTab` | Vim · g puis T | Depuis le second fichier ouvert, revenir à l’onglet précédent et reprendre la saisie clavier. | ZED_MODAL_OK |
+| `vim::GoToTab` | Vim · gt puis numéro et gt | Passer à l’onglet suivant puis revenir à un index compté à partir de un. | ZED_MODAL_OK |
+| `vim::HelixSelectLine` | Helix · x | Sélectionner la première ligne entière avant la suppression. | ZED_MODAL_OK |
+| `vim::HelixDelete` | Helix · d après x | La ligne suivante commence par un caractère accentué. Vérifier son emoji et annuler. | ZED_MODAL_OK |
+| `vim::HelixInsert` | Helix · i | Entrer en insertion puis revenir en mode normal par le clavier UIKit. | ZED_MODAL_OK |
 
 ## 5. Architecture et migration
 
@@ -377,9 +392,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 766 | 761 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 640 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 393 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 039 | 1 034 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 367 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 395 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -978,3 +993,15 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Validation.** [format-test.sh](format-test.sh) exerce le profil Ce Mac et contrôle l’absence de requête sur les profils local et SFTP. Le [scénario iOS](zed/crates/zed_ios/src/format_smoke.rs) teste les commandes clavier UIKit et GPUI, deux sélections après un emoji, un second formatage sans différence, l’annulation et le rétablissement. Une modification pendant le calcul fait échouer la demande. Le scénario vérifie aussi rustfmt, l’enregistrement Python simple et groupé, le contournement du formatage et les octets CRLF sur disque. Les [tests du Mac](test_mac_login.py) couvrent en plus les requêtes concurrentes, les plages Python, le rejet des options invalides et le chevauchement des éditions. Le contrôle complémentaire `logs/fm-options.py` de l’archive vérifie les tabulations et trois espaces en JavaScript, Python et Rust, puis le refus d’une syntaxe invalide en Python et Rust.
 
 **Limites.** La sélection est limitée à 64 plages. Un outil peut reformater toute l’instruction. Le formatage des lignes modifiées uniquement, les commandes personnalisées, la configuration de formateur du dépôt et la persistance du choix par langage restent à porter. La limite de réponse est de 2 Mio après encodage JSON. Les essais de formatage sur le simulateur Duo couvrent le portrait plié. Il reste à vérifier les changements de posture pendant une demande et l’appareil physique.
+
+### Vim et Helix · `9fe781f`
+
+**Choix du mode.** Dans le menu du langage, **Modes Vim et Helix…** regroupe les deux commandes du bureau. Le réglage est commun aux onglets, conservé sur l’iPhone et désactivé par défaut. Activer un moteur désactive l’autre. Les champs de formulaire restent des éditeurs à une ligne. Le changement de mode attend la fin d’une composition en cours. L’indicateur de la rangée d’onglets passe dans l’en-tête quand cette rangée est masquée. Toucher **NORMAL** entre en insertion. Toucher **INSERT** équivaut à Échap. Le clavier physique conserve aussi Échap pour fermer les suggestions avant de quitter le mode.
+
+**Moteur.** Les [réglages du Duo](zed/crates/zed_ios/src/modal.rs) configurent les paramètres Vim et Helix de Zed. Les [liaisons du bureau](zed/assets/keymaps/vim.json) sont chargées quand un des deux modes est actif. Le [module de Zed](zed/crates/vim/src/vim.rs) attache son état à chaque éditeur compatible. Les mouvements, compteurs, opérateurs, sélections et transactions passent par ses gestionnaires. Les actions de changement d’onglet ciblent les onglets du Duo. La recherche mobile partage désormais les définitions de commandes de la bibliothèque de recherche du bureau.
+
+**Entrée iOS.** UIKit exige une sélection et un éditeur acceptant la saisie pour conserver le clavier. Le [gestionnaire de texte](zed/crates/editor/src/input.rs) continue de fournir cette sélection pendant le mode normal, tout en maintenant la barrière entre commande et modification. Le [pont de saisie](zed/crates/vim/src/ios.rs) envoie les caractères de commande au moteur de raccourcis GPUI après revalidation du focus. Il ne rejoue pas un texte de plusieurs caractères comme une macro. Une saisie attendue par un opérateur suit le traitement du moteur. Le mode insertion garde la saisie de texte Unicode. Les résultats d’une autocorrection portant sur une plage existante sont ignorés en mode commande.
+
+**Essais.** [modal-test.sh](modal-test.sh) enchaîne trois lancements avec des projets jetables. Le [banc d’essai](test_modal.py) transmet le seul réglage de mode enregistré au lancement suivant. Le [scénario sur simulateur](zed/crates/zed_ios/src/modal_smoke.rs) utilise la méthode `insertText:` du composant UIKit actif, des raccourcis GPUI, le bouton tactile et Échap. Il teste la suppression d’un ou deux mots, les retours arrière, une insertion avec emoji, le mode visuel et le passage entre onglets avec ou sans compteur. Il vérifie la sélection puis la suppression d’une ligne dans Helix, la reprise des modes et le retour à l’édition standard. Les originaux CRLF et le second fichier restent intacts dans les trois projets. La suite `cargo test --locked -p vim --features util/debug-embed --lib` a aussi exécuté 594 tests sur Mac.
+
+**Limites.** La mesure du focus texte de la section 9 correspond au mode standard. Les 262 commandes `vim::` sont inscrites au registre et aucune ne s’annonce dans ce contexte. Les deux commandes d’activation restent disponibles. Les commandes déclarées dans le registre ne sont pas toutes disponibles selon le mode et le contexte. Restent notamment les commandes Ex, la recherche modale, les raccourcis personnalisés, la validation des registres et macros, les touches mortes et les combinaisons Ctrl ou Option sur un clavier physique. Les tests de ce lot utilisent le Duo plié en portrait. Il reste à rejouer les gestes pendant les transitions entre écrans et avec des méthodes de saisie multilingues.
