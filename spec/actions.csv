@@ -685,20 +685,20 @@ line_ending_selector::Toggle,DOC,1,1,0,,,,line ending selector: toggle,0,,,
 lsp_command_selector::Toggle,LSP,1,1,0,,,,lsp command selector: toggle,0,,,
 lsp_command_selector::ToggleArgumentsFocus,LSP,1,1,0,,tab,,lsp command selector: toggle arguments focus,0,,,
 lsp_tool::ToggleMenu,LSP,1,1,0,,ctrl-cmd-l,,lsp tool: toggle menu,0,,,
-markdown::CloseAndReturnToEditor,VIEW,1,1,0,,cmd-shift-v,,markdown: close and return to editor,0,,,
+markdown::CloseAndReturnToEditor,VIEW,1,1,1,,cmd-shift-v,,markdown: close and return to editor,0,Aperçu · ⇧⌘V,Le focus revient au texte d’origine après annulation de la tâche.,ZED_MARKDOWN_OK
 markdown::Copy,VIEW,1,1,1,,cmd-c,,markdown: copy,0,,,
 markdown::CopyAsMarkdown,VIEW,1,1,1,,,,markdown: copy as markdown,0,,,
-markdown::OpenFollowingPreview,VIEW,1,1,0,,,,markdown: open following preview,0,,,
-markdown::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,markdown: open preview,0,,,
-markdown::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,markdown: open preview to the side,0,,,
-markdown::ScrollDown,VIEW,1,1,0,,down · Vim · ctrl-e,,markdown: scroll down,0,,,
-markdown::ScrollDownByItem,VIEW,1,1,0,,alt-down,,markdown: scroll down by item,0,,,
-markdown::ScrollPageDown,VIEW,1,1,0,,pagedown · Vim · ctrl-d,markdown::MovePageDown,markdown: scroll page down,0,,,
-markdown::ScrollPageUp,VIEW,1,1,0,,pageup · Vim · ctrl-u,markdown::MovePageUp,markdown: scroll page up,0,,,
-markdown::ScrollToBottom,VIEW,1,1,0,,cmd-down · Vim · shift-g,,markdown: scroll to bottom,0,,,
-markdown::ScrollToTop,VIEW,1,1,0,,cmd-up · Vim · g g,,markdown: scroll to top,0,,,
-markdown::ScrollUp,VIEW,1,1,0,,up · Vim · ctrl-y,,markdown: scroll up,0,,,
-markdown::ScrollUpByItem,VIEW,1,1,0,,alt-up,,markdown: scroll up by item,0,,,
+markdown::OpenFollowingPreview,VIEW,1,1,1,,,,markdown: open following preview,1,Action GPUI · Suivre les Markdown,Le rendu suit le fichier lié puis le retour à l’onglet initial.,ZED_MARKDOWN_OK
+markdown::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,markdown: open preview,1,Éditeur · ⇧⌘V,"Le rendu remplace la source. Il présente le titre, le code et les tâches du guide.",ZED_MARKDOWN_OK
+markdown::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,markdown: open preview to the side,1,Éditeur · ⌘K puis V,La source reste éditable. Le nouveau titre apparaît dans le rendu sans enregistrer.,ZED_MARKDOWN_OK
+markdown::ScrollDown,VIEW,1,1,1,,down · Vim · ctrl-e,,markdown: scroll down,0,Aperçu · ↓,La vue descend depuis le début du guide.,ZED_MARKDOWN_OK
+markdown::ScrollDownByItem,VIEW,1,1,1,,alt-down,,markdown: scroll down by item,0,Aperçu · ⌥↓,"Descente par élément, sens du déplacement vérifié.",ZED_MARKDOWN_OK
+markdown::ScrollPageDown,VIEW,1,1,1,,pagedown · Vim · ctrl-d,markdown::MovePageDown,markdown: scroll page down,0,Aperçu · Page suivante,Le défilement change vers le bas.,ZED_MARKDOWN_OK
+markdown::ScrollPageUp,VIEW,1,1,1,,pageup · Vim · ctrl-u,markdown::MovePageUp,markdown: scroll page up,0,Aperçu · Page précédente,Le défilement change vers le haut.,ZED_MARKDOWN_OK
+markdown::ScrollToBottom,VIEW,1,1,1,,cmd-down · Vim · shift-g,,markdown: scroll to bottom,0,Aperçu · ⌘↓,La vue descend vers la fin du guide.,ZED_MARKDOWN_OK
+markdown::ScrollToTop,VIEW,1,1,1,,cmd-up · Vim · g g,,markdown: scroll to top,0,Aperçu · ⌘↑,La vue remonte depuis la fin.,ZED_MARKDOWN_OK
+markdown::ScrollUp,VIEW,1,1,1,,up · Vim · ctrl-y,,markdown: scroll up,0,Aperçu · ↑,La vue remonte après un déplacement vers le bas.,ZED_MARKDOWN_OK
+markdown::ScrollUpByItem,VIEW,1,1,1,,alt-up,,markdown: scroll up by item,0,Aperçu · ⌥↑,"Remontée par élément, sens du déplacement vérifié.",ZED_MARKDOWN_OK
 markdown::ToggleBlockQuote,VIEW,1,1,1,,,,markdown: toggle block quote,1,,,
 menu::Cancel,CMD,1,1,1,,cmd-escape · ctrl-escape · ctrl-c · escape · Vim · escape · Vim · / · Vim · enter · Vim · ctrl-c,,menu: cancel,0,,,
 menu::Confirm,CMD,1,1,1,,enter · cmd-enter · space · Vim · g f,,menu: confirm,0,,,

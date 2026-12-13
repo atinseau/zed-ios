@@ -5,29 +5,31 @@ const doc=dom.window.document;
 const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
-for(const [state,n] of Object.entries({'Partiel':22,'À porter':9,'À vérifier':2})){
+for(const [state,n] of Object.entries({'Partiel':23,'À porter':8,'À vérifier':2})){
  get('#mode').value=state;get('#mode').onchange();count(n);
 }
 get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput();count(1);
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,731,670,126,5,12,385,36].entries()){
+for(const [i,n] of [1411,1401,1399,741,660,126,5,12,388,48].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
  const log=require('node:fs').readFileSync(process.argv[2],'utf8').split(/\r?\n/);
  const cards=[...doc.querySelectorAll('main article')];
- assert.equal(cards.length,36);
+ assert.equal(cards.length,48);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
- console.log('ZED_SPEC_EVIDENCE_OK 36 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 48 cards · local · mac · sftp');
 }
+get('#q').value='ZED_MARKDOWN_OK';get('#q').oninput();count(12);
+assert(get('main').textContent.includes('OpenFollowingPreview'));
 get('#q').value='ZED_BUFFER_FIND_OK';get('#q').oninput();count(15);
 assert(get('main').textContent.includes('assertion arrière'));
 get('#q').value='ZED_TREE_DUPLICATE_OK';get('#q').oninput();count(4);

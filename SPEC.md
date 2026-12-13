@@ -107,7 +107,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | DEBUG | À porter | — | Session DAP, points d’arrêt, variables et pile. |
 | TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
 | REPL | À porter | — | Exécuter des cellules et reprendre après interruption. |
-| VIEW | À porter | — | Aperçus Markdown, images, SVG et données tabulaires. |
+| VIEW | Partiel | Aperçu Markdown GPUI en direct, seul, partagé ou suivi, tâches et liens internes. | Images, SVG, données tabulaires, ressources incorporées, reprise et synchronisation complète du défilement. |
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui de l’aperçu](test_markdown_preview.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -157,6 +157,18 @@ Le [scénario de l’explorateur](test_entry_rename.py) et les [contrôles GPUI]
 | `search::ReplaceNext` | Remplacement · Entrée | Remplace une seule occurrence par une référence accentuée et sélectionne la suivante. | ZED_BUFFER_FIND_OK |
 | `search::ReplaceAll` | Remplacement · ⌘Entrée | Applique les captures au brouillon en une transaction. Une annulation restaure le texte, y compris après une assertion arrière. | ZED_BUFFER_FIND_OK |
 | `search::SelectAllMatches` | Recherche · ⌥Entrée | Ferme la recherche et conserve les deux sélections dans l’éditeur. | ZED_BUFFER_FIND_OK |
+| `markdown::OpenPreview` | Éditeur · ⇧⌘V | Le rendu remplace la source. Il présente le titre, le code et les tâches du guide. | ZED_MARKDOWN_OK |
+| `markdown::OpenPreviewToTheSide` | Éditeur · ⌘K puis V | La source reste éditable. Le nouveau titre apparaît dans le rendu sans enregistrer. | ZED_MARKDOWN_OK |
+| `markdown::OpenFollowingPreview` | Action GPUI · Suivre les Markdown | Le rendu suit le fichier lié puis le retour à l’onglet initial. | ZED_MARKDOWN_OK |
+| `markdown::CloseAndReturnToEditor` | Aperçu · ⇧⌘V | Le focus revient au texte d’origine après annulation de la tâche. | ZED_MARKDOWN_OK |
+| `markdown::ScrollUp` | Aperçu · ↑ | La vue remonte après un déplacement vers le bas. | ZED_MARKDOWN_OK |
+| `markdown::ScrollDown` | Aperçu · ↓ | La vue descend depuis le début du guide. | ZED_MARKDOWN_OK |
+| `markdown::ScrollPageUp` | Aperçu · Page précédente | Le défilement change vers le haut. | ZED_MARKDOWN_OK |
+| `markdown::ScrollPageDown` | Aperçu · Page suivante | Le défilement change vers le bas. | ZED_MARKDOWN_OK |
+| `markdown::ScrollToTop` | Aperçu · ⌘↑ | La vue remonte depuis la fin. | ZED_MARKDOWN_OK |
+| `markdown::ScrollToBottom` | Aperçu · ⌘↓ | La vue descend vers la fin du guide. | ZED_MARKDOWN_OK |
+| `markdown::ScrollUpByItem` | Aperçu · ⌥↑ | Remontée par élément, sens du déplacement vérifié. | ZED_MARKDOWN_OK |
+| `markdown::ScrollDownByItem` | Aperçu · ⌥↓ | Descente par élément, sens du déplacement vérifié. | ZED_MARKDOWN_OK |
 
 ## 5. Architecture et migration
 
@@ -276,6 +288,14 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
 | Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
 
+### Critères d’acceptation VIEW · Aperçu Markdown
+
+- Ouvrir un guide local, puis distant, afficher le rendu seul et revenir au même éditeur. Garder la sélection, les fins de ligne et l’historique.
+- Modifier le brouillon en vue partagée. Le rendu doit refléter la dernière version, même après changement d’onglet. Refuser toute interaction issue d’un rendu périmé.
+- Toucher le titre, une ancre et une tâche. Vérifier la position source, la section atteinte et l’annulation de la coche. Seul un enregistrement explicite peut modifier le fichier du scénario.
+- Suivre un lien relatif encodé dans le projet. Refuser les chemins hors racine et les URL externes. Ne déclencher aucune requête d’image réseau.
+- Replier et déplier dans les deux orientations, avec et sans clavier. Garder la source et le rendu accessibles même si un seul tient à l’écran. Distinguer les tests de géométrie des manipulations réelles.
+
 ### Critères d’acceptation FIND · Chercher et remplacer dans le fichier
 
 | Situation | Résultat requis |
@@ -318,9 +338,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 736 | 731 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 670 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 385 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 746 | 741 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 660 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 388 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -814,3 +834,13 @@ Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs
 **Essai reproductible.** Sur le simulateur de validation, exécuter `./entry-rename-test.sh` après installation du paquet optimisé. Dans chaque profil, ouvrir `identifiants.txt`, limiter la recherche à la première ligne et vérifier que le compteur passe de quatre à deux occurrences après filtrage de la casse et des mots entiers. Basculer vers le document entier, puis rétablir les deux occurrences. Vérifier la saisie erronée, l’historique, le passage par le menu tactile, les remplacements successifs et leur annulation. Le scénario vérifie aussi la navigation vers un mot situé après un emoji et une assertion arrière suivie d’une capture. Le processus hôte relit le fichier original avant de produire `ZED_BUFFER_FIND_OK` pour chaque profil.
 
 **Bornes actuelles.** Les champs acceptent une ligne et 1 024 octets par motif ou remplacement. Les opérations de sélection et de remplacement groupées acceptent jusqu’à 10 000 résultats. Le brouillon final est limité à 2 Mio. La taille du fichier multipliée par le nombre de signes dollar du remplacement regex est bornée à 16 Mio pour limiter les expansions. Au-delà de 8 Kio, la recherche se fait en arrière-plan. L’historique des 50 requêtes récentes est en mémoire et disparaît à la fermeture de l’onglet. Les résultats globaux éditables, la persistance de l’historique, la saisie multiligne et le surlignage simultané de toutes les occurrences restent à réaliser.
+
+### Aperçu Markdown · `133078c`
+
+**Fonctionnement.** [Le panneau GPUI](zed/crates/zed_ios/src/preview.rs) associe au document actif une entité `Markdown` et le rendu `MarkdownElement` de Zed. Les commandes viennent de `markdown_preview`. Les grammaires Markdown et Markdown inline permettent les injections dans la source. Le registre de langues sert aussi à colorer les blocs de code. Le menu du document regroupe les trois modes d’ouverture. Le panneau peut occuper temporairement l’espace du partage habituel, sans créer de fichier. Il se ferme au changement d’onglet sauf en mode suivi. Sa réouverture après redémarrage reste à faire.
+
+**Intégrité.** L’identité du rendu et le texte analysé sont comparés au brouillon avant d’appliquer une interaction différée. Une case modifie la plage correspondante dans l’éditeur, avec annulation. Le [résolveur de liens](zed/crates/zed_ios/src/markdown_link.rs) décode les noms et les ancres et refuse les cibles externes, absolues ou hors projet. Le chargement des images locales ou réseau reste désactivé.
+
+**Validation.** Exécuter `./markdown-test.sh` sur le Duo QA. Le [scénario](test_markdown_preview.py) ouvre un guide local, puis deux projets de test sur SSH en boucle locale, via Ce Mac et via SFTP manuel. Il vérifie le changement de titre en direct, le retour au code, les déplacements du rendu dans les deux sens, les appuis sur le titre, le lien interne et la case, l’annulation, le rejet d’une interaction périmée et le suivi de `notes%20duo.md#annexe`. Il relit les originaux, fins de ligne CRLF comprises, avant d’émettre `ZED_MARKDOWN_OK`.
+
+**Portée des mesures.** Les événements GPUI et captures proviennent du simulateur en portrait. Le calcul du partage est vérifié sur six surfaces utiles en points. Il empile à 340 × 510 et 570 × 767, juxtapose à 660 × 212 et 855 × 490, et bascule en panneau unique à 340 × 230 et 680 × 140. Les rotations et le pliage en cours de saisie restent à vérifier en conditions réelles. Le test des flèches mesure le sens du défilement, sans comparaison pixel par pixel avec le bureau.

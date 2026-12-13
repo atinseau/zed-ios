@@ -40,7 +40,19 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **… → Remplacer** ou ⌥⌘F affiche le deuxième champ. **Remplacer** (Entrée dans ce champ) applique une modification. **Tout remplacer** (⌘Entrée) modifie l’ensemble des résultats en une seule opération annulable. Vérifier la portée et le compteur avant de valider. Un champ vide efface les correspondances. Par exemple, avec les expressions régulières, `id(\d+)` et `réf-$1` transforment `id20` en `réf-20`. Enregistrer ensuite pour écrire le fichier local ou distant.
 - Depuis le code, ⌘E mémorise la sélection ou le mot sous le curseur. ⌘G et ⇧⌘G parcourent les résultats sans ouvrir la barre.
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
-- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
+- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON, CSS et Markdown. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
+
+### Lire et modifier du Markdown
+
+Ouvrir un fichier `.md`, `.mdx`, `.mdwn`, `.mdc` ou `.markdown`. Dans le menu **Markdown** en haut de l’éditeur, choisir le mode de lecture.
+
+- **Aperçu Markdown** (⇧⌘V) affiche le rendu seul. Répéter le raccourci dans l’aperçu ou toucher **×** pour revenir au code.
+- **Aperçu à côté** (⌘K puis V) conserve le code et son rendu à jour sans enregistrer. Le Duo les juxtapose ou les superpose verticalement selon la place disponible. Si un seul panneau tient à l’écran, utiliser le bouton en forme d’œil pour retrouver le rendu.
+- **Suivre les Markdown** actualise le rendu quand on change d’onglet Markdown.
+
+Toucher un titre pour placer le curseur dans la source. Une case à cocher modifie le brouillon. ⌘Z annule la modification et **Enregistrer** l’écrit dans le projet local ou distant. Les flèches, les touches de page, ⌥↑/↓ et ⌘↑/↓ déplacent le rendu lorsqu’il a le focus.
+
+Les ancres et les liens relatifs vers un autre document Markdown du projet sont pris en charge. L’aperçu bloque les URL externes et les sorties du projet. Il ne récupère pas les images sur disque ou sur le réseau. Les fichiers MDX sont lus en Markdown sans exécution des composants.
 
 ### Ouvrir un fichier et retrouver une position
 
@@ -326,7 +338,7 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 ./qa.sh
 ```
 
-L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage, la taille du symbole et l’opacité à mi-hauteur et à mi-largeur.
+L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage du symbole de 96 × 96 pixels, ses quatre marges de 12 pixels (tolérance d’un pixel) et l’opacité des bandes centrales jusqu’aux bords.
 
 `setup.sh` clone la révision épinglée et applique `zed-ios.patch` au clone neuf. Si cette étape échoue, corriger le patch et relancer le script sur le clone propre à la révision épinglée. Le profil Cargo `release-fast` utilise le niveau d’optimisation 2 et retire les symboles. Les artefacts ARM64 visent iOS 17 au minimum.
 
