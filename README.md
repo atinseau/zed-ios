@@ -19,8 +19,9 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 
 - **Enregistrer** — Toucher la flèche bleue dans l’en-tête du document. Avant de quitter, vérifier que la coche apparaît et que le point de l’onglet disparaît.
 - **Annuler ou rétablir** — Clavier fermé, toucher le nom du langage (par exemple **HTML ⌄**), puis **Annuler** ou **Rétablir**. Clavier ouvert, utiliser les flèches du bandeau de saisie.
+- **Clavier externe** — Dans le document actif, **⌘S** enregistre, **⌘Z** annule et **⇧⌘Z** rétablit. Le document doit être visible et avoir le focus. Fermer les menus, les formulaires (y compris **Chercher**) et les dialogues avant d’utiliser ces raccourcis. Sur un Duo plié, revenir à **Éditeur** si un panneau masque le document.
 
-Dans Device Hub, ⌘S a laissé le point de modification visible. L’écriture sur disque par ce raccourci reste incertaine. ⌘Z a laissé le texte inchangé. L’enregistrement au toucher et les deux commandes du menu ont fonctionné. Ces raccourcis restent à vérifier sur un iPhone avec clavier physique.
+Ces commandes UIKit suivent les mêmes règles que les boutons. Après **⌘S**, attendre la coche et la disparition du point avant de quitter. Une modification faite pendant le transfert reste à enregistrer.
 
 ### Limites des fichiers
 
@@ -105,4 +106,4 @@ Avant de relancer `./run.sh`, enregistrer les modifications sur le Duo principal
 
 Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). Git intégré, services de langage génériques et complétion sémantique, débogueur, autres extensions exécutables, agent IA, collaboration, terminal et exécution de projets restent à porter.
 
-La saisie de texte passe par UIKit. Ce port ne prend pas en charge les raccourcis matériels de Zed. Utiliser les commandes tactiles pour fermer les menus sans Échap, valider les formulaires, [enregistrer et annuler](#enregistrer-et-annuler). La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.
+Le test sur simulateur envoie les trois [commandes du clavier externe](#enregistrer-et-annuler) par la chaîne de réponse UIKit. Il vérifie l’annulation, le rétablissement, le point de modification, les octets enregistrés et la réouverture. La transmission des touches par Device Hub et le fonctionnement avec un clavier physique restent à vérifier. Les autres raccourcis de Zed, dont Échap, ne sont pas pris en charge. Utiliser les boutons pour fermer les menus et valider les formulaires. La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.
