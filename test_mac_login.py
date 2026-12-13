@@ -61,6 +61,78 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((self.root / "source").read_text(), "keep")
         self.assertFalse((self.root / "hardlink").exists())
 
+    async def navigation(self, path, text, method="definition", symbol="total", **more):
+        request = dict(path=path, buffers={path: text, **more}, method=method,
+                       offset=text.encode().rfind(symbol.encode()) + 1)
+        data = json.dumps(request).encode()
+        response = await self.conn.run(subsystem="zed-navigation", encoding=None,
+                                      input=len(data).to_bytes(4, "big") + data, timeout=21, check=True)
+        self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
+        return json.loads(response.stdout[4:])
+
+    async def test_navigation_scope(self):
+        from mac_login import navigation_sources
+        outside = self.root.parent / "outside.py"
+        outside.write_text("hidden")
+        (self.root / "link.py").symlink_to(outside)
+        os.link(outside, self.root / "alias.py")
+        (self.root / ".git").mkdir()
+        (self.root / ".git/ignored.py").write_text("private")
+        (self.root / "other").symlink_to(self.root.parent)
+        (self.root / "main.py").write_text("total = 1")
+        (self.root / "pyrightconfig.json").write_text("{}")
+        self.assertEqual(navigation_sources(self.root, self.root.stat(), "basedpyright", {}),
+                         {"main.py": "total = 1"})
+        for path in ("../outside.py", "link.py", "alias.py", "other/outside.py", ".git/ignored.py"):
+            self.assertIn("Err", await self.navigation(path, "total"))
+        self.assertIn("Err", await self.navigation("main.py", "total", "workspace/executeCommand"))
+        self.assertIn("Err", await self.navigation("main.py", "total", **{"../other.py": "total"}))
+        with self.assertRaises(asyncssh.ChannelOpenError):
+            await self.conn.run("zed-navigation", timeout=3)
+
+    async def test_navigation_python(self):
+        original = "total = 42\n"
+        draft = "from calc import total\nprint('🌍', total(3))\n"
+        (self.root / "main.py").write_text(original)
+        (self.root / "calc.py").write_bytes(b"def total(n: int) -> int:\r\n    return n + 1\r\n")
+        (self.root / "second.py").write_text("from calc import total\nprint(total(4))\n")
+        (self.root / "unrelated.py").write_text("total = 1\nprint(total)\n")
+        result = await self.navigation("main.py", draft, "references")
+        self.assertIn("Ok", result)
+        hits = result["Ok"]["hits"]
+        self.assertEqual([h["path"] for h in hits], ["calc.py", "main.py", "main.py", "second.py", "second.py"])
+        self.assertEqual(draft.encode()[hits[2]["start"]:hits[2]["end"]], b"total")
+        hover = await self.navigation("main.py", draft, "hover")
+        self.assertIn("int", hover["Ok"]["description"])
+        self.assertEqual((self.root / "main.py").read_text(), original)
+
+    async def test_navigation_typescript(self):
+        draft = "import { total } from './calc'\nconsole.log('😀', total(1))\n"
+        (self.root / "main.ts").write_text("")
+        (self.root / "calc.ts").write_text("export function total(n:number){return n+1}\n")
+        (self.root / "other.ts").write_text("import {total} from './calc'\ntotal(2)\n")
+        for method in ("definition", "references"):
+            result = await self.navigation("main.ts", draft, method)
+            self.assertIn("Ok", result)
+            hits = result["Ok"]["hits"]
+            self.assertEqual(len(hits), 1 if method == "definition" else 5)
+            self.assertEqual((hits[0]["path"], hits[0]["start"], hits[0]["end"]), ("calc.ts", 16, 21))
+        self.assertFalse((self.root / "tsconfig.json").exists())
+
+    async def test_navigation_implementation_and_type(self):
+        text = ("interface Cache { get(): number }\n"
+                "class Live implements Cache { get(){ return 1 } }\n"
+                "const instance: Cache = new Live()\ninstance.get()\n")
+        (self.root / "main.ts").write_text(text)
+        result = await self.navigation("main.ts", text, "implementation", "Cache")
+        self.assertEqual(result["Ok"]["hits"][0]["line"], 2)
+        result = await self.navigation("main.ts", text, "typeDefinition", "instance")
+        self.assertEqual(result["Ok"]["hits"][0]["line"], 1)
+        self.assertTrue(result["Ok"]["partial"])
+        local = await self.navigation("main.ts", "export " + text, "typeDefinition", "instance")
+        self.assertFalse(local["Ok"]["partial"])
+        self.assertEqual(local["Ok"]["hits"][0]["start"], 17)
+
     async def test_unrelated_key(self):
         with self.assertRaises(asyncssh.PermissionDenied):
             await self.connect(asyncssh.generate_private_key("ssh-ed25519"))

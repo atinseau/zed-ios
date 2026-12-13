@@ -17,6 +17,7 @@ import sys
 import time
 from tempfile import TemporaryDirectory
 import asyncssh
+import paired_lsp
 from import_hosts import app_data, save
 
 BASE = Path(__file__).resolve().parent
@@ -288,6 +289,54 @@ def project_id(identity):
     return hashlib.sha256(key.encode("ascii")).hexdigest()
 
 
+def navigation_sources(root, identity, server, buffers):
+    # Only ordinary sources cross into the private language-server workspace.
+    # Do not let a project choose an executable, compiler plugin or settings file.
+    sources = {}
+    total = 0
+    visited = 0
+    descriptor = os.open(root, DIRECTORY)
+    try:
+        if project_id(os.fstat(descriptor)) != project_id(identity):
+            raise paired_lsp.NavigationError("Le dossier Ce Mac a changé.")
+        def fail(error):
+            raise error
+        for folder, dirs, names, parent in os.fwalk(".", dir_fd=descriptor, onerror=fail):
+            visited += len(dirs) + len(names)
+            if visited > 10000:
+                raise paired_lsp.NavigationError("Trop de fichiers pour la navigation.")
+            dirs[:] = [name for name in dirs if not name.startswith(".") and
+                       name not in ("node_modules", "__pycache__", "target", "venv")]
+            for name in names:
+                if name.startswith(".") or paired_lsp.family(name) != server:
+                    continue
+                path = (Path(folder) / name).as_posix()
+                expected = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                if not stat.S_ISREG(expected.st_mode) or expected.st_nlink != 1:
+                    continue
+                if len(sources) >= 1000 or expected.st_size > 2 * 1024 * 1024:
+                    raise paired_lsp.NavigationError("Projet trop grand pour la navigation.")
+                if path in buffers:
+                    text = buffers[path]
+                else:
+                    with document(parent, name, expected) as fd:
+                        with os.fdopen(fd, "rb", closefd=False) as file:
+                            text = file.read(expected.st_size + 1).decode("utf-8")
+                        if os.fstat(fd).st_ctime_ns != expected.st_ctime_ns:
+                            raise paired_lsp.NavigationError("Source modifiée pendant la lecture.")
+                total += len(text.encode())
+                if total > 16 * 1024 * 1024:
+                    raise paired_lsp.NavigationError("Projet trop grand pour la navigation.")
+                sources[path] = text.replace("\r\n", "\n").replace("\r", "\n")
+    except asyncssh.Error as error:
+        raise paired_lsp.NavigationError("Source indisponible.") from error
+    finally:
+        os.close(descriptor)
+    if not buffers.keys() <= sources.keys():
+        raise paired_lsp.NavigationError("Un onglet est absent du projet ou exclu de l’analyse.")
+    return sources
+
+
 async def start(root, allowed, host, identity=None):
     if identity is None:
         identity = root.lstat()
@@ -302,11 +351,11 @@ async def start(root, allowed, host, identity=None):
             return False
 
         def subsystem_requested(self, subsystem):
-            return subsystem in ("sftp", "zed-git")
+            return subsystem in ("sftp", "zed-git", "zed-navigation")
 
     class Login(asyncssh.SSHServer):
         def session_requested(self):
-            return PairedSession(paired_git, lambda chan: Files(chan, root, identity), 3, False)
+            return PairedSession(paired_request, lambda chan: Files(chan, root, identity), 3, False)
 
         def public_key_auth_supported(self):
             return True
@@ -316,7 +365,13 @@ async def start(root, allowed, host, identity=None):
 
     git_lock = asyncio.Lock()
 
-    async def paired_git(process):
+    navigation_lock = asyncio.Lock()
+
+    async def paired_request(process):
+        if process.subsystem == "zed-navigation":
+            return await paired_lsp.serve(
+                process, navigation_lock,
+                lambda server, buffers: navigation_sources(root, identity, server, buffers))
         if process.subsystem != "zed-git" or process.command or git_lock.locked():
             process.exit(1)
             return

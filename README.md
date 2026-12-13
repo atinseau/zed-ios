@@ -41,7 +41,25 @@ Ouvrir le menu du langage ou rechercher la commande dans la palette.
 - **Plan du fichier** (⇧⌘O) liste les déclarations de l’onglet, y compris les modifications en cours. Les méthodes apparaissent sous leur type. Saisir `Cache chrg` pour retrouver `charger` dans `impl Cache`.
 - **Symboles du projet** (⌘T) parcourt les fichiers des langages pris en charge dans le projet local ou SSH. Le chemin distingue les déclarations de même nom. Sur SSH, l’iPhone lit par SFTP les fichiers concernés pour les analyser localement. Un grand dépôt peut donner des résultats partiels.
 
-Toucher une ligne ou appuyer sur Entrée pour rejoindre la déclaration. ↑ et ↓ déplacent la sélection, Échap ferme le panneau et ⌃− permet de revenir. Si le texte a changé après la recherche, relancer celle-ci. Le plan s’appuie sur les règles syntaxiques de Zed. La recherche des références ou d’une définition par serveur de langage reste à réaliser.
+Toucher une ligne ou appuyer sur Entrée pour rejoindre la déclaration. ↑ et ↓ déplacent la sélection, Échap ferme le panneau et ⌃− permet de revenir. Si le texte a changé après la recherche, relancer celle-ci. Le plan s’appuie sur les règles syntaxiques de Zed. Pour suivre une référence dans un projet jumelé, utiliser les commandes ci-dessous.
+
+### Navigation par serveur de langage sur Ce Mac
+
+Le profil **SSH → Ce Mac** utilise les serveurs installés par Zed Desktop. Pour Python, le serveur est BasedPyright. Pour JavaScript, JSX, TypeScript et TSX, il s’agit de vtsls. Le processus qui lance `./mac-ssh.sh` doit avoir accès à Node dans son `PATH`. Les essais ont utilisé Node 26.14.0, BasedPyright 1.40.2 et vtsls 0.3.0. Les deux serveurs sont nécessaires pour rejouer la suite `./qa.sh`.
+
+Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
+
+| Commande | Raccourci | Résultat |
+| --- | --- | --- |
+| Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
+| Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
+| Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
+| Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls. |
+| Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
+
+Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
+
+La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
 
 ### Rechercher et remplacer dans le projet
 
@@ -135,7 +153,7 @@ Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh
 
 ## Serveurs SSH
 
-Le client SSH édite les fichiers distants via SFTP et accède à Git pour le profil jumelé Ce Mac. Il ne fournit ni terminal ni exécution de commandes sur le serveur. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
+Le client SSH édite les fichiers distants via SFTP. Le profil jumelé Ce Mac propose aussi Git et la navigation par serveur de langage. Le client ne donne accès à aucun shell distant. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
 
 **SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. En saisie manuelle, le nom d’utilisateur et le chemin ne peuvent contenir ni `%` ni caractères nécessitant un encodage dans l’URL, comme les espaces ou les lettres accentuées. Les caractères de contrôle, les segments `.` et `..`, les barres obliques doubles dans le chemin et les barres obliques inverses sont refusés. Pour ouvrir `/Projets/Été 2026`, saisir par exemple `bob@mac/Projets`, puis choisir **Été 2026** dans **Fichiers**. L’import depuis Zed sur Mac accepte aussi ce chemin complet.
 
