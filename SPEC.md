@@ -153,3 +153,16 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | GIT, AGENT, REM, EXT · non-régression | Git local et Mac jumelé de test, appel à un modèle local, SFTP de test, installation et relance hors ligne des thèmes et de HTML, exécution des contrôles HTML. | Les parcours complets de la matrice restent ouverts. Un test de modèle sur un fichier ne valide pas un agent autonome multifichier. |
 
 **Décision de livraison.** Le port reste expérimental pour des données de travail. Le test de reprise utilise le code de l’éditeur et la méthode de récupération du panneau, sans interaction tactile avec le bouton. Les quatre postures, la protection des données sur matériel et le serveur distant complet exigent encore leurs preuves sur ce build.
+
+### Palette de commandes du lot 0 · `ea637b2`
+
+Le tableau précédent garde la mesure initiale de 19 actions. L’[inventaire actuel](spec/Parite.html) retient 126 commandes d’édition, dont 107 accessibles dans sept groupes repliables. Les 295 actions déclarées par GPUI avec le focus dans un fichier texte incluent aussi des opérations liées à des services externes. Un gestionnaire enregistré peut n’avoir aucun effet tant que son service est absent.
+
+| Contrôle | Vérification réalisée | Couverture restante |
+| --- | --- | --- |
+| CMD · accès | Vérifier les 126 identifiants distincts dans le contexte du fichier texte. Filtrer par nom Zed, libellé et abréviation. Vérifier le groupe de tri et la destination Git. | Effet de chaque commande sur différents langages, en lecture seule et en cas de changement de projet. |
+| CMD · parité avec le bureau | Ouvrir trois lignes « bravo », « alpha », « bravo ». Trier sur les trois lignes, passer la première en majuscules ou modifier les deux occurrences de « bravo ». Comparer les résultats au test `test_duo_palette_reference` sur Mac. Annuler sur Duo et vérifier le retour au texte initial. | Mesurer les positions de toutes les sélections et l’historique sur chaque plateforme. Étendre les contrôles aux autres commandes et aux arguments personnalisés. |
+| KEYS · navigation | Envoyer ⇧⌘P, ↓, ↑, Entrée et Échap dans la chaîne de réponse UIKit du simulateur. Exécuter après disparition de l’éditeur dans la disposition compacte. Vérifier le retour du focus et la conservation du texte après fermeture. | Clavier physique, composition multilingue et changement de posture en cours de navigation. |
+| DUO · ergonomie | Contrôler l’affichage du résultat actif avec le clavier logiciel sur simulateur. Les groupes limitent la hauteur initiale de la liste. | Vérifier les quatre postures sur cette révision, le lecteur d’écran et les tailles de texte agrandies. |
+
+Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur les fichiers. Le compteur de 126 concerne exclusivement les actions d’édition. Le classement personnalisé par historique, les profils de touches, les commandes avec arguments personnalisés et les intégrations de projet restent ouverts. La parité de la palette et les seuils de livraison demeurent à valider.

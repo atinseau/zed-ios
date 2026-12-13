@@ -25,8 +25,14 @@ mac = desktop('mac.json')
 pinned = desktop('pinned.json')
 mobile = set(json.loads((source / 'ios.json').read_text()))
 menu = (repo / 'crates/zed_ios/src/view.rs').read_text().split('const COMMANDS:')[1].split('];')[0]
-touch = {'editor::' + name: caption for caption, name in re.findall(r'\("([^"]+)", "(\w+)"\)', menu)}
-assert touch and touch.keys() <= mobile, touch.keys() - mobile
+extra = (repo / 'crates/zed_ios/src/palette.rs').read_text().split('const GROUPS:')[1]
+focused = set(json.loads((source / 'qa-focused.json').read_text()))
+touch = {}
+for caption, name in re.findall(r'\(\s*"([^"]+)",\s*"(\w+)"\s*,?\s*\)', menu + extra):
+    key = 'editor::' + name
+    assert key not in touch, key
+    touch[key] = caption
+assert touch and touch.keys() <= focused <= mobile, (touch.keys() - focused, focused - mobile)
 matrix = [[v.strip() for v in line.strip('|').split('|')]
           for line in (out.parent / 'SPEC.md').read_text().splitlines()
           if re.match(r'^\| [A-Z]+ \| [0-9] \|', line)]
@@ -106,11 +112,11 @@ for name in sorted(pinned.keys() | mac.keys() | mobile):
     details[name] = [contexts[name], ref.get('schema'), ref.get('documentation') or '']
     actions.append([name, classify(name), int(name in pinned), int(name in mac),
                     int(name in mobile), touch.get(name, ''), ' · '.join(shortcuts[name]),
-                    ', '.join(ref.get('deprecated_aliases', [])), ref.get('human_name', '')])
+                    ', '.join(ref.get('deprecated_aliases', [])), ref.get('human_name', ''), int(name in focused)])
 with (out / 'actions.csv').open('w', newline='') as f:
     writer = csv.writer(f, lineterminator='\n')
     writer.writerow(['action', 'famille_indicative', 'zed_1.34', 'mac_1.32', 'gpui_sim', 'menu_editeur',
-                     'touches_indicatives', 'alias', 'libelle'])
+                     'touches_indicatives', 'alias', 'libelle', 'focus_texte'])
     for row in actions:
         writer.writerow(["'" + cell if isinstance(cell, str) and cell.startswith(('=', '+', '-', '@'))
                          else cell for cell in row])
@@ -139,5 +145,5 @@ template = (out / 'index.template').read_text()
 assert template.count('/*INDEX*/') == 1
 (out / 'Parite.html').write_text(template.replace('/*INDEX*/', payload))
 print({k: len(v) for k, v in data.items()})
-print('Mac', len(mac), 'Zed', len(pinned), 'iOS', len(mobile), 'Menu', len(touch),
+print('Mac', len(mac), 'Zed', len(pinned), 'iOS', len(mobile), 'Menu', len(touch), 'Focus texte', len(focused),
       'Bureau', len(mac.keys() | pinned.keys()), 'Commun', len(pinned.keys() & mobile))

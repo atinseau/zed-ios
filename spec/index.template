@@ -35,13 +35,13 @@ const [q,group,mode,main,more]=['#q','#group','#mode','main','#more'].map(get)
 const sections={matrix:'Parcours',actions:'Actions',settings:'Réglages',manual:'Manuel'}
 const info={
  matrix:'État de départ et preuves demandées, par lot de réalisation. Une famille reste ouverte jusqu’à validation de ses parcours sur le Duo.',
- actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le menu recense uniquement les commandes directes de l’éditeur. Les familles et touches sont indicatives et dépendent du contexte.',
+ actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le focus correspond à un document texte ouvert. Le menu recense les commandes d’édition, y compris les groupes repliables. Les familles et touches sont indicatives et dépendent du contexte.',
  settings:'Entrées du manuel 1.34. Contrôler la valeur par défaut, les surcharges, la persistance et la prise en compte dans le projet. La ligne renvoie à reference/all-settings.md.',
  manual:'Pages référencées dans le sommaire de Zed. Utiliser ces pages pour vérifier aussi les parcours sans commande dédiée. Les liens nécessitent les sources locales.'}
 const filters={
  'Tous les registres':a=>true,'Bureau 1.34':a=>a[2],'Mac 1.32':a=>a[3],
  'Commun 1.34 et iOS':a=>a[2]&&a[4],'Absent sur iOS · 1.34':a=>a[2]&&!a[4],
- 'Menu éditeur':a=>a[5],'iOS uniquement':a=>!a[2]&&!a[3],'Versions desktop différentes':a=>a[2]!==a[3]}
+ 'Menu éditeur':a=>a[5],'iOS uniquement':a=>!a[2]&&!a[3],'Versions desktop différentes':a=>a[2]!==a[3], 'Focus texte · GPUI':a=>a[9]}
 let current,rows,limit
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function add(parent,tag,value,cls=''){
@@ -75,6 +75,7 @@ function paint(){
   }else if(current==='actions'){
    add(item,'code',[a[1],a[2]?'1.34':'',a[3]?'1.32':''].filter(Boolean).join('   /   '))
    add(item,'h2',a[0]);add(item,'div',a[4]?'Enregistrée sur simulateur':'Absente du registre mobile · vérifier un éventuel équivalent',a[4]?'accent':'tag')
+   if(a[9])add(item,'div','Déclarée avec le focus dans un fichier texte','tag')
    if(a[5])add(item,'div','Menu éditeur · '+a[5])
    if(a[6])add(item,'p',a[6])
    if(a[7])add(item,'small','Alias · '+a[7])

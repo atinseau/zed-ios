@@ -143,6 +143,7 @@ case "$2" in
     launch)
         echo "$$" > console.pid
         printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL AGENT WINDOW
+        if [[ -z ${NO_PALETTE:-} ]]; then echo ZED_IOS_PALETTE_OK; fi
         exec /bin/sleep 15
         ;;
     terminate) kill "$(cat console.pid)" ;;
@@ -166,6 +167,7 @@ if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
 if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
 mv primary.id duo.id
 [[ ! -s calls ]] || exit 1
+if NO_PALETTE=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
 for selector in '' qa.id; do
     : > calls
     scenario=success bash smoke.sh ${selector:+"$selector"} >/dev/null 2> warning

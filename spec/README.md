@@ -1,6 +1,6 @@
 # Inventaire de parité
 
-Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, la recherche et les filtres fonctionnent hors ligne. Les liens du manuel supposent la présence du dépôt Zed voisin. Le [contrat produit](../SPEC.md) définit les exigences et le niveau de preuve. [actions.csv](actions.csv) contient une ligne par identifiant de l’union des trois registres.
+Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, la recherche et les filtres fonctionnent hors ligne. Les liens du manuel supposent la présence du dépôt Zed voisin. Le [contrat produit](../SPEC.md) définit les exigences et le niveau de preuve. [actions.csv](actions.csv) contient une ligne par identifiant de l’union des trois registres. Le champ `focus_texte` signale un gestionnaire annoncé par GPUI sur un onglet texte de test.
 
 ## Origine et reproduction
 
@@ -20,6 +20,7 @@ HOME="$scratch/profile" "$CARGO_TARGET_DIR/debug/zed" --dump-all-actions >"$scra
 ./qa.sh
 data=$(xcrun simctl get_app_container "$(qa_device)" org.local.zed.ios data)
 cp "$data/Library/Application Support/Zed/qa-actions.json" "$scratch/ios.json"
+cp "$data/Library/Application Support/Zed/qa-focused.json" "$scratch/qa-focused.json"
 uv run --managed-python --python .venv/bin/python python spec/inventory.py "$scratch"
 npm install --ignore-scripts --no-save --prefix "$scratch" jsdom@27.0.1
 NODE_PATH="$scratch/node_modules" node spec/test-dom.cjs
@@ -27,6 +28,6 @@ NODE_PATH="$scratch/node_modules" node spec/test-dom.cjs
 
 Le test du simulateur produit uniquement les noms d’actions enregistrées par GPUI. Il s’exécute sur un Duo QA distinct. Le script de génération ne lit ni le trousseau, ni les projets, ni les préférences personnelles. Les liaisons proviennent de `default-macos.json`, `specific-overrides-macos.json` et `vim.json` dans le checkout. Elles décrivent les contextes déclarés, sans résoudre les priorités, les profils personnalisés, les valeurs nulles et les dispositions physiques. Les schémas sont ceux de la version 1.34 si disponible, sinon ceux de la 1.32. Les références JSON internes nécessitent le champ `schema_definitions` du relevé correspondant.
 
-La table tactile est dérivée de `view::COMMANDS`. La présence d’une autre action dans une barre, une palette ou une adaptation du port exige une vérification dédiée. Les réglages reprennent chaque ligne « Setting » du manuel, avec son numéro de ligne. L’index documentaire suit les liens Markdown du sommaire de la 1.34. Ces sources ne couvrent pas les états conditionnels de tous les services et extensions tierces.
+La table tactile est dérivée de `view::COMMANDS` et `palette::GROUPS`. La génération exige que chaque commande associée soit enregistrée et annoncée dans le contexte du fichier texte de test. La présence d’une autre action dans une barre, une palette ou une adaptation du port exige une vérification dédiée. Les réglages reprennent chaque ligne « Setting » du manuel, avec son numéro de ligne. L’index documentaire suit les liens Markdown du sommaire de la 1.34. Ces sources ne couvrent pas les états conditionnels de tous les services et extensions tierces.
 
 Pour rejouer la reprise, exécuter `./recovery-test.sh` après la fin des autres tests sur ce Duo QA. Ce contrôle redémarre le processus et crée des projets synthétiques dans le simulateur. Le scénario SSH de ce test emploie une identité fictive sans connexion. La suite `./qa.sh` exerce séparément le transfert SFTP avec un serveur de test.

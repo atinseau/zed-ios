@@ -29,6 +29,7 @@ cat "$log"
 grep -q '^ZED_IOS_WINDOW_OK' "$log"
 grep -q '^ZED_IOS_EDIT_UNDO_OK' "$log"
 grep -q "^ZED_IOS_COMMANDS_OK" "$log"
+grep -q "^ZED_IOS_PALETTE_OK" "$log"
 grep -q "^ZED_IOS_AGENT_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_MODEL_PORT:-} ]]; then
     grep -q '^ZED_IOS_AGENT_CHAT_OK' "$log"
