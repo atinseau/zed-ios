@@ -179,9 +179,13 @@ class Files(asyncssh.SFTPServer):
             metadata(source, old)
             if replace:
                 try:
-                    metadata(target, new)
+                    original = metadata(target, new)
                 except FileNotFoundError:
                     pass
+                else:
+                    if not original.st_mode & stat.S_IWUSR:
+                        raise asyncssh.SFTPPermissionDenied(
+                            "Fichier en lecture seule. Utilisez Enregistrer sous…")
                 os.replace(old, new, src_dir_fd=source, dst_dir_fd=target)
             else:
                 # macOS renameatx_np with RENAME_EXCL preserves SFTP v3 no-clobber semantics.

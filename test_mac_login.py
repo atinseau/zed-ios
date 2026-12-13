@@ -160,6 +160,22 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             await sftp.remove("rescue")
             self.assertEqual(len(await sftp.listdir(".")), 511)
 
+    async def test_read_only_document(self):
+        target = self.root / "note"
+        target.write_text("original")
+        stage = self.root / "stage"
+        stage.write_text("edited")
+        async with self.conn.start_sftp_client() as sftp:
+            path = await sftp.realpath("//current/note")
+            target.chmod(0o444)
+            self.assertEqual((await sftp.stat(path)).permissions & 0o777, 0o444)
+            with self.assertRaisesRegex(asyncssh.SFTPPermissionDenied, "lecture seule"):
+                await sftp.posix_rename("stage", path)
+            self.assertEqual(target.read_text(), "original")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o444)
+            await sftp.rename("stage", "copy")
+            self.assertEqual((self.root / "copy").read_text(), "edited")
+
     async def test_project_operations(self):
         async with self.conn.start_sftp_client() as sftp:
             self.assertEqual(await sftp.realpath("."), "/")
