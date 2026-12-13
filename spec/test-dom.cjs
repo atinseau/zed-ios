@@ -6,12 +6,15 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,694,707,126,5,12,323].entries()){
+for(const [i,n] of [1411,1401,1399,694,707,126,5,12,328].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();
 get('#group').value='GIT';get('#q').value='blame';get('#q').oninput();count(6);
 get('#mode').selectedIndex=8;get('#mode').onchange();count(4);
+for(const action of ['stageall','unstageall','stagefile','unstagefile','openfilediff']){
+ get('#q').value='git::'+action;get('#q').oninput();count(1);
+}
 get('#reset').click();
 get('#group').value='GIT';get('#q').value='branch_picker';get('#q').oninput();count(7);
 get('#mode').selectedIndex=3;get('#mode').onchange();count(4);

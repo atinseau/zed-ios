@@ -568,7 +568,7 @@ git::ForcePush,SYNC,1,1,1,,ctrl-g shift-up,,git: force push,0
 git::GenerateCommitMessage,GIT,1,1,1,,alt-tab,,git: generate commit message,0
 git::Init,GIT,1,1,1,,,,git: init,0
 git::OpenFileAtHead,GIT,1,1,0,,,,git: open file at head,0
-git::OpenFileDiff,GIT,1,1,1,,,,git: open file diff,0
+git::OpenFileDiff,GIT,1,1,1,,,,git: open file diff,1
 git::OpenFilePermalink,GIT,1,1,1,,,,git: open file permalink,0
 git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files,0
 git::OpenWorktreeInNewWindow,GIT,1,1,1,,,,git: open worktree in new window,0
@@ -586,9 +586,9 @@ git::ReviewDiff,GIT,1,1,0,,cmd-alt-g r,,git: review diff,0
 git::SelectRepo,GIT,1,1,1,,,,git: select repo,0
 git::Signoff,GIT,1,1,1,,,,git: signoff,0
 git::SkipHooks,GIT,1,1,1,,,,git: skip hooks,0
-git::StageAll,GIT,1,1,1,,cmd-ctrl-y · Vim · shift-x,,git: stage all,0
+git::StageAll,GIT,1,1,1,,cmd-ctrl-y · Vim · shift-x,,git: stage all,1
 git::StageAndNext,GIT,1,1,1,,cmd-y · Vim · g u · Vim · u,,git: stage and next,1
-git::StageFile,GIT,1,1,1,,cmd-y,,git: stage file,0
+git::StageFile,GIT,1,1,1,,cmd-y,,git: stage file,1
 git::StageRange,GIT,1,1,1,,shift-space · Vim · g x,,git: stage range,0
 git::StageSection,GIT,1,1,1,,,,git: stage section,0
 git::StashAll,GIT,1,1,1,,,,git: stash all,0
@@ -604,9 +604,9 @@ git::ToggleFillCommitEditor,GIT,1,1,1,,alt-shift-escape,,git: toggle fill commit
 git::ToggleStaged,GIT,1,1,1,,cmd-alt-y · space · Vim · g shift-o · Vim · shift-o · Vim · x,,git: toggle staged,1
 git::TrashUntrackedFiles,GIT,1,1,1,,ctrl-g shift-backspace,,git: trash untracked files,0
 git::Uncommit,GIT,1,1,1,,,,git: uncommit,0
-git::UnstageAll,GIT,1,1,1,,cmd-ctrl-shift-y · Vim · shift-u,,git: unstage all,0
+git::UnstageAll,GIT,1,1,1,,cmd-ctrl-shift-y · Vim · shift-u,,git: unstage all,1
 git::UnstageAndNext,GIT,1,1,1,,cmd-shift-y · Vim · g shift-u · Vim · shift-u,,git: unstage and next,1
-git::UnstageFile,GIT,1,1,1,,cmd-shift-y,,git: unstage file,0
+git::UnstageFile,GIT,1,1,1,,cmd-shift-y,,git: unstage file,1
 git::UnstageSection,GIT,1,1,1,,,,git: unstage section,0
 git::ViewCommit,GIT,1,1,1,,,,git: view commit,0
 git::ViewFile,GIT,1,1,1,,,,git: view file,0

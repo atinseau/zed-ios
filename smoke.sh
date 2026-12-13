@@ -52,6 +52,8 @@ fi
 grep -q "^ZED_IOS_GIT_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_GIT_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_GIT_BLOCKS_OK local" "$log"
+grep -q "^ZED_IOS_GIT_INDEX_OK local" "$log"
+grep -q "^ZED_IOS_GIT_INDEX_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_GIT_HISTORY_OK local" "$log"
 grep -q "^ZED_IOS_BRANCH_OK local" "$log"
 grep -q "^ZED_IOS_BRANCH_TOUCH_OK" "$log"
@@ -63,6 +65,7 @@ grep -q "^ZED_IOS_LANGUAGES_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_GIT_MAC_OK" "$log"
     grep -q "^ZED_IOS_GIT_BLOCKS_OK SSH" "$log"
+    grep -q "^ZED_IOS_GIT_INDEX_OK SSH" "$log"
     grep -q "^ZED_IOS_GIT_HISTORY_OK SSH" "$log"
     if [[ -n ${SIMCTL_CHILD_ZED_DUO_TEST_GIT:-} ]]; then
         grep -q "^ZED_IOS_SYNC_OK local" "$log"
