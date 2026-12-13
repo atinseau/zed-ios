@@ -144,8 +144,12 @@ class Files(asyncssh.SFTPServer):
                 child = os.open(part, DIRECTORY, dir_fd=directory)
                 os.close(directory)
                 directory = child
-            if expected is not None and expected != project_id(os.fstat(directory)).encode("ascii"):
-                raise asyncssh.SFTPPermissionDenied("Le dossier du fichier a changé. Enregistrez une copie.")
+            if expected is not None:
+                folder, sep, version = expected.partition(b":")
+                if folder != project_id(os.fstat(directory)).encode("ascii"):
+                    raise asyncssh.SFTPPermissionDenied("Le dossier du fichier a changé. Enregistrez une copie.")
+                if sep and version != entry_version(metadata(directory, name)):
+                    raise asyncssh.SFTPPermissionDenied("L’entrée a changé. Actualisez le dossier.")
             yield directory, name
         finally:
             os.close(directory)
@@ -200,6 +204,12 @@ class Files(asyncssh.SFTPServer):
         # A paired client resolves //current/path to //parent-id/path, even
         # before creating the leaf. Recheck that ID on each open directory
         # descriptor, including both sides of a rename after a renewal.
+        if path.startswith(b"//rename/"):
+            relative = path.removeprefix(b"//rename/")
+            with self.parent(relative) as (parent, name):
+                folder = project_id(os.fstat(parent)).encode("ascii")
+                version = entry_version(metadata(parent, name))
+            return b"//" + folder + b":" + version + b"/" + b"/".join(components(relative))
         if path.startswith(b"//current/"):
             relative = path.removeprefix(b"//current/")
             with self.parent(relative) as (parent, _):
@@ -280,6 +290,11 @@ class Files(asyncssh.SFTPServer):
         raise asyncssh.SFTPPermissionDenied("No links")
 
     link = symlink
+
+
+def entry_version(info):
+    # The same entry must remain recognizable after a rename (ctime changes).
+    return project_id(info).encode("ascii")
 
 
 def project_id(identity):

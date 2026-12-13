@@ -823,11 +823,11 @@ project_panel::ExpandAllEntries,FILE,1,1,0,,cmd-right,,project panel: expand all
 project_panel::ExpandSelectedEntry,FILE,1,1,0,,right · Vim · l,,project panel: expand selected entry,0
 project_panel::ExpandSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: expand selected entry and children,0
 project_panel::FoldDirectory,FILE,1,1,0,,,,project panel: fold directory,0
-project_panel::NewDirectory,FILE,1,1,0,,alt-cmd-n · Vim · d,,project panel: new directory,0
-project_panel::NewFile,FILE,1,1,0,,cmd-n · Vim · %,,project panel: new file,0
+project_panel::NewDirectory,FILE,1,1,1,,alt-cmd-n · Vim · d,,project panel: new directory,0
+project_panel::NewFile,FILE,1,1,1,,cmd-n · Vim · %,,project panel: new file,0
 project_panel::NewSearchInDirectory,FILE,1,1,0,,cmd-alt-shift-f · Vim · /,,project panel: new search in directory,0
-project_panel::Open,FILE,1,1,0,,space · Vim · p,,project panel: open,0
-project_panel::OpenContextMenu,FILE,1,1,0,,shift-f10,,project panel: open context menu,0
+project_panel::Open,FILE,1,1,1,,space · Vim · p,,project panel: open,0
+project_panel::OpenContextMenu,FILE,1,1,1,,shift-f10,,project panel: open context menu,0
 project_panel::OpenMarkdownPreview,FILE,1,1,0,,,,project panel: open markdown preview,0
 project_panel::OpenPermanent,FILE,1,1,0,,Vim · enter · Vim · t,,project panel: open permanent,0
 project_panel::OpenSplitHorizontal,FILE,1,1,0,,Vim · o,,project panel: open split horizontal,0
@@ -835,9 +835,9 @@ project_panel::OpenSplitVertical,FILE,1,1,0,,Vim · v,,project panel: open split
 project_panel::OpenSvgPreview,FILE,1,1,0,,,,project panel: open svg preview,0
 project_panel::Paste,FILE,1,1,0,,cmd-v,,project panel: paste,0
 project_panel::QuickLook,FILE,1,0,0,,cmd-y,,project panel: quick look,0
-project_panel::Redo,FILE,1,1,0,,cmd-shift-z,,project panel: redo,0
+project_panel::Redo,FILE,1,1,1,,cmd-shift-z,,project panel: redo,0
 project_panel::RemoveFromProject,FILE,1,1,0,,,,project panel: remove from project,0
-project_panel::Rename,FILE,1,1,0,,enter · f2 · Vim · shift-r,,project panel: rename,0
+project_panel::Rename,FILE,1,1,1,,enter · f2 · Vim · shift-r,,project panel: rename,0
 project_panel::RevealInFileManager,FILE,1,1,0,,alt-cmd-r · Vim · x,,project panel: reveal in file manager,0
 project_panel::ScrollCursorBottom,FILE,1,1,0,,Vim · z b,,project panel: scroll cursor bottom,0
 project_panel::ScrollCursorCenter,FILE,1,1,0,,Vim · z z · Vim · z c,,project panel: scroll cursor center,0
@@ -856,7 +856,7 @@ project_panel::ToggleFocus,FILE,1,1,1,,cmd-shift-e,,project panel: toggle focus,
 project_panel::ToggleHideGitIgnore,FILE,1,1,0,,,,project panel: toggle hide git ignore,0
 project_panel::ToggleHideHidden,FILE,1,1,0,,,,project panel: toggle hide hidden,0
 project_panel::Trash,FILE,1,1,0,,backspace · delete · cmd-backspace,,project panel: trash,0
-project_panel::Undo,FILE,1,1,0,,cmd-z,,project panel: undo,0
+project_panel::Undo,FILE,1,1,1,,cmd-z,,project panel: undo,0
 project_panel::UnfoldDirectory,FILE,1,1,0,,,,project panel: unfold directory,0
 project_search::OpenTextFinder,FIND,1,1,0,,alt-cmd-f,,project search: open text finder,0
 project_search::SearchInNew,FIND,1,1,0,,cmd-enter,,project search: search in new,0

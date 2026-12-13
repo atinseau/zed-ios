@@ -412,6 +412,56 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.open("folder/file", "w")
         self.assertEqual((outside / "file").read_text(), "protected")
 
+    async def test_tree_rename_identity(self):
+        src = self.root / "src"
+        src.mkdir()
+        original = src / "config"
+        original.write_text("same")
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/src/config")
+            dest = await sftp.realpath("//current/src/target")
+            original.rename(src / "original")
+            original.write_text("same")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, dest)
+            self.assertTrue(original.exists())
+            ticket = await sftp.realpath("//rename/src/config")
+            src.rename(self.root / "previous")
+            src.mkdir()
+            (self.root / "previous/config").rename(original)
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, dest)
+            self.assertTrue(original.exists())
+            self.assertFalse((src / "target").exists())
+
+    async def test_tree_rename_collision(self):
+        (self.root / "config").write_text("mine")
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/config")
+            dest = await sftp.realpath("//current/target")
+            (self.root / "target").write_text("other")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, dest)
+        self.assertEqual((self.root / "config").read_text(), "mine")
+        self.assertEqual((self.root / "target").read_text(), "other")
+
+    async def test_tree_rename_folder(self):
+        folder = self.root / "src.v1"
+        folder.mkdir()
+        file = folder / "café.py"
+        file.write_text("draft")
+        original = file.stat()
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/src.v1")
+            dest = await sftp.realpath("//current/src.v2")
+            await sftp.rename(ticket, dest)
+            self.assertFalse(folder.exists())
+            inverse = await sftp.realpath("//rename/src.v2")
+            self.assertEqual(inverse, ticket.removesuffix("v1") + "v2")
+            await sftp.rename(inverse, await sftp.realpath("//current/src.v1"))
+        self.assertTrue(os.path.samestat(file.stat(), original))
+        self.assertEqual(file.read_text(), "draft")
+
     async def test_document_parent_survives_renewal_but_not_replacement(self):
         folder = self.root / "src"
         folder.mkdir()

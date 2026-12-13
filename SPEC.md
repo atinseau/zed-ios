@@ -140,6 +140,19 @@ La matrice et l’inventaire servent de référence pour les développements sui
 | Activer une ligne au toucher ou valider au clavier pendant un changement de posture | Effectuer une seule ouverture. En présence de modifications, permettre de revenir au document sans perte. |
 | Demander explicitement une nouvelle fenêtre | Vérifier une fenêtre indépendante sur le bureau. Garder l’écart ouvert sur Duo tant que le port ne sait pas séparer les espaces de travail. |
 
+### Critères d’acceptation FILE · Renommer dans l’explorateur
+
+Le [panneau Projet du bureau](zed/crates/project_panel/src/project_panel.rs) sert de référence pour la sélection, la validation et l’historique. Sur Duo, exposer les commandes sur la ligne sélectionnée et laisser la largeur de l’éditeur inchangée. Le renommage d’un fichier n’implique aucune modification du texte ni des références dans le code.
+
+| Situation à reproduire | Résultat requis |
+| --- | --- |
+| Toucher **…** sur un dossier, copier le chemin, puis ouvrir le renommage | Copier un chemin relatif à la racine. Sélectionner tout le nom de `src.v1`. Échapper ferme la saisie sans écriture. |
+| Appuyer sur F2 ou Entrée sur `東京.test.rs` | Présélectionner `東京.test`. Autoriser la correction de l’extension et actualiser la grammaire après confirmation. |
+| Donner à `src.v1` le nom `src.next` avec un brouillon épinglé, un autre volet et un onglet fermé | Conserver les éditeurs, le texte non enregistré, l’historique et la disposition. Réécrire les chemins de reprise et de réouverture. Laisser `src.v1-other` intact. |
+| Le nom est pris, le parent a été remplacé, la source a changé d’identité ou la liaison coupe | Ne jamais écraser une destination. Refuser les changements détectables. En cas de perte de réponse après envoi, signaler le doute et demander la vérification des deux noms. |
+| Renommer un parent, un enfant puis annuler et rétablir les deux opérations dans Fichiers | Suivre le dossier courant pendant la navigation. Préserver la pile en cas d’échec. Dans l’éditeur, ⌘Z et ⇧⌘Z continuent à agir sur le texte. |
+| Refaire le parcours en local, avec Ce Mac et via une connexion SFTP manuelle | Comparer les noms et le contenu sur disque, la copie de reprise avant sauvegarde et les chemins mémorisés après sauvegarde. |
+
 ## 9. Mesure actuelle et historique des essais
 
 L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
@@ -149,8 +162,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 709 | 704 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 697 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 716 | 711 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 690 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -577,3 +590,17 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 **Comparaison.** Les 46 tests de la crate [recent_projects](zed/crates/recent_projects/src/recent_projects.rs) servent de référence sur le Mac. Les [essais sur Duo](test_remote_resume.py) ajoutent six lancements au test SSH. Vérifier deux projets locaux et un serveur temporaire dont le nom est identique à celui du deuxième projet. Rouvrir les deux fichiers homonymes `src/total.rs` après modification externe. Vérifier le texte, l’onglet actif, les épingles, les sélections et l’orientation propre à chaque projet. Tester la recherche approximative, les raccourcis des deux contextes, la navigation UIKit, le toucher, une saisie concurrente, un dossier remplacé et une perte du serveur. Dans une liste filtrée de 24 projets, retirer successivement la première ligne, une ligne au milieu et la dernière au clavier sans modifier la requête. Vérifier aussi le retrait au toucher et les données conservées après relance.
 
 **Écarts.** Le conteneur actuel ne peut pas héberger deux dossiers locaux distincts du même nom au premier niveau. L’import de racines externes, les groupes de projets, l’ajout de plusieurs dossiers au même espace, les fenêtres indépendantes et la bascule de posture pendant la validation restent ouverts. La vérification des raccourcis utilise le simulateur et les événements GPUI et UIKit. Elle ne couvre pas un clavier matériel sur téléphone physique.
+
+### Renommer des fichiers et des dossiers dans Fichiers · `d37cc21`
+
+**Parcours.** Le [menu de ligne](zed/crates/zed_ios/src/view.rs) s’ouvre sous le fichier ou le dossier. Le [contrôleur de renommage](zed/crates/zed_ios/src/entry_rename.rs) utilise la sélection du composant Editor et les raccourcis du contexte GPUI `ProjectPanel`. Les sept actions enregistrées sont `Rename`, `OpenContextMenu`, `NewFile`, `NewDirectory`, `Open`, `Undo` et `Redo`. L’historique des renommages garde au maximum 100 opérations par projet actif. Un changement de projet ou de branche réinitialise cet historique.
+
+**Stockage.** Pour un élément local, vérifier le parent, le type, le volume, le numéro de fichier et la date de création. Le service [Ce Mac](mac_login.py) fournit une empreinte de l’entrée et du parent. Ces deux chemins demandent un renommage exclusif à Darwin. Le [client SFTP](zed/crates/zed_ios/src/ssh.rs) utilise le renommage standard v3 et contrôle le chemin canonique, les attributs de la source et l’absence de cible. Si un enfant change de nom, le client actualise les attributs du parent dans l’historique uniquement si le relevé précédent concorde. Le Mac appairé utilise directement l’identité stable du dossier.
+
+**Données ouvertes.** Attendre la confirmation du stockage pour mettre à jour les chemins. Garder les vues et les buffers, les épingles, les brouillons, les positions de navigation et les onglets fermés. Invalider les résultats de recherche, l’attribution des lignes, la vue Git et les diagnostics concernés. Le changement d’extension recharge le langage et les extraits. Suspendre le renommage en présence d’une demande ou d’une proposition d’agent à traiter.
+
+**Focus clavier.** Le [test UIKit](zed/crates/zed_ios/src/workspace_smoke.rs) de `a5c9402` exige que le panneau Fichiers prenne le focus et que le document masqué reste inchangé lorsqu’une suppression antérieure arrive en retard.
+
+**Essais.** Le [scénario Duo](entry-rename-test.sh) et le [contrôle sur disque](test_entry_rename.py) utilisent trois projets temporaires. Vérifier la saisie Unicode, l’annulation par Échap, les commandes de création, le menu tactile, les collisions, les deux annulations puis les deux rétablissements après changement de dossier, le passage de Rust à Python, la sauvegarde et la réouverture. [Trois essais du serveur](test_mac_login.py) couvrent le remplacement de la source ou du parent, la création concurrente de la cible et l’identité d’un enfant après aller-retour du dossier. Neuf tests du panneau Projet du bureau servent de référence.
+
+**Écarts.** Le renommage reste dans le même dossier. Le renommage de la racine, la mise à jour des imports par serveur de langage, le déplacement collectif et les changements portant uniquement sur la casse d’un nom déjà occupé sur un volume insensible à la casse restent ouverts. Un enregistrement atomique peut changer l’identité du fichier et empêcher un retour arrière. Les métadonnées SFTP ordinaires ne distinguent pas deux objets de mêmes attributs. Les essais du profil manuel utilisent un serveur local de test et ne couvrent pas tous les serveurs tiers.

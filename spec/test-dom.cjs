@@ -6,7 +6,7 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,704,697,126,5,12,380].entries()){
+for(const [i,n] of [1411,1401,1399,711,690,126,5,12,380].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();
@@ -14,7 +14,7 @@ get('#group').value='FILE';get('#mode').selectedIndex=8;
 get('#q').value='projects::openremote';get('#q').oninput();count(1);
 get('#q').value='projects::openrecent';get('#q').oninput();count(1);
 get('#mode').selectedIndex=3;
-for(const name of ['recent_projects::removeselected','recent_projects::toggleactionsmenu']){
+for(const name of ['recent_projects::removeselected','recent_projects::toggleactionsmenu','project_panel::rename','project_panel::undo','project_panel::redo','project_panel::opencontextmenu','project_panel::newfile','project_panel::newdirectory']){
  get('#q').value=name;get('#q').oninput();count(1);
 }
 get('#reset').click();
