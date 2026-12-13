@@ -1,0 +1,1412 @@
+action,famille_indicative,zed_1.34,mac_1.32,gpui_sim,menu_editeur,touches_indicatives,alias,libelle
+action::Sequence,CMD,1,1,1,,,,action: sequence
+activity_indicator::ShowErrorMessage,OPS,1,1,0,,,,activity indicator: show error message
+agent::AddSelectionToThread,AGENT,1,1,1,,cmd->,"assistant::QuoteSelection, agent::QuoteSelection",agent: add selection to thread
+agent::AllowAlways,AGENT,1,1,0,,cmd-alt-y,,agent: allow always
+agent::AllowOnce,AGENT,1,1,0,,cmd-y,,agent: allow once
+agent::ArchiveSelectedThread,AGENT,1,1,0,,backspace · shift-backspace,,agent: archive selected thread
+agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call
+agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat
+agent::ChatWithFollow,AGENT,1,1,0,,cmd-enter,,agent: chat with follow
+agent::ClearMessageQueue,AGENT,1,1,0,,cmd-alt-backspace,,agent: clear message queue
+agent::CopyThreadToClipboard,AGENT,1,1,0,,,,agent: copy thread to clipboard
+agent::CreateSkillFromUrl,AGENT,1,1,1,,,,agent: create skill from url
+agent::CycleFavoriteModels,AGENT,1,1,1,,alt-tab,,agent: cycle favorite models
+agent::CycleModeSelector,AGENT,1,1,0,,shift-tab,,agent: cycle mode selector
+agent::CycleNextInlineAssist,AGENT,0,1,0,,,,agent: cycle next inline assist
+agent::CyclePreviousInlineAssist,AGENT,0,1,0,,,,agent: cycle previous inline assist
+agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed
+agent::CycleThinkingEffort,AGENT,1,1,0,,ctrl-',,agent: cycle thinking effort
+agent::DismissThreadSearch,AGENT,1,1,0,,escape,,agent: dismiss thread search
+agent::EditFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-e,,agent: edit first queued message
+agent::ExpandMessageEditor,AGENT,1,1,0,,shift-alt-escape,,agent: expand message editor
+agent::FocusAgent,AGENT,1,1,1,,,,agent: focus agent
+agent::Follow,AGENT,1,1,0,,,,agent: follow
+agent::ImportThreadsFromOtherChannels,AGENT,1,1,0,,,,agent: import threads from other channels
+agent::Keep,AGENT,1,1,0,,cmd-y · cmd-alt-y,,agent: keep
+agent::KeepAll,AGENT,1,1,0,,shift-alt-y,,agent: keep all
+agent::LoadThreadFromClipboard,AGENT,1,1,0,,,,agent: load thread from clipboard
+agent::LogoutAgent,AGENT,1,1,1,,,,agent: logout agent
+agent::ManageProfiles,AGENT,1,1,0,,cmd-alt-p,,agent: manage profiles
+agent::ManageSkills,AGENT,1,1,1,,cmd-alt-l,"agent::OpenRulesLibrary, assistant::OpenRulesLibrary, assistant::DeployPromptLibrary",agent: manage skills
+agent::NewExternalAgentThread,AGENT,1,1,0,,,,agent: new external agent thread
+agent::NewNativeAgentThreadFromSummary,AGENT,1,1,0,,,,agent: new native agent thread from summary
+agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread
+agent::NewThread,AGENT,1,1,0,,cmd-n,,agent: new thread
+agent::OpenActiveThreadAsMarkdown,AGENT,1,1,0,,,,agent: open active thread as markdown
+agent::OpenAddContextMenu,AGENT,1,1,0,,ctrl-;,,agent: open add context menu
+agent::OpenAgentDiff,AGENT,1,1,0,,shift-ctrl-r,,agent: open agent diff
+agent::OpenGlobalAGENTS.mdRules,AGENT,1,1,1,,,,agent: open global AGENTS.md rules
+agent::OpenPermissionDropdown,AGENT,1,1,0,,cmd-alt-a,,agent: open permission dropdown
+agent::OpenProjectAGENTS.mdRules,AGENT,1,1,1,,,,agent: open project AGENTS.md rules
+agent::OpenSettings,AGENT,1,1,1,,cmd-alt-c,agent::OpenConfiguration,agent: open settings
+agent::OpenSkillCreator,AGENT,1,1,1,,,,agent: open skill creator
+agent::PasteRaw,AGENT,1,1,1,,cmd-shift-v,,agent: paste raw
+agent::ReauthenticateAgent,AGENT,1,1,1,,,,agent: reauthenticate agent
+agent::Reject,AGENT,1,1,0,,cmd-alt-z,,agent: reject
+agent::RejectAll,AGENT,1,1,0,,shift-alt-z,,agent: reject all
+agent::RejectOnce,AGENT,1,1,0,,cmd-alt-z,,agent: reject once
+agent::RemoveFirstQueuedMessage,AGENT,1,1,0,,cmd-shift-backspace,,agent: remove first queued message
+agent::RemoveSelectedThread,AGENT,1,1,0,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread
+agent::RenameSelectedThread,AGENT,1,1,0,,shift-r,,agent: rename selected thread
+agent::RerunRulesToSkillsMigration,AGENT,1,1,0,,,,agent: rerun rules to skills migration
+agent::ResetAgentZoom,AGENT,1,1,1,,,,agent: reset agent zoom
+agent::ResetFastModeWarnings,AGENT,1,1,0,,,,agent: reset fast mode warnings
+agent::ResetOnboarding,AGENT,1,1,1,,,,agent: reset onboarding
+agent::ResetThreadToDefaults,AGENT,1,1,0,,,,agent: reset thread to defaults
+agent::ResetTrialEndUpsell,AGENT,1,1,0,,,,agent: reset trial end upsell
+agent::ResetTrialUpsell,AGENT,1,1,0,,,,agent: reset trial upsell
+agent::ResolveConflictedFilesWithAgent,AGENT,1,1,1,,,,agent: resolve conflicted files with agent
+agent::ResolveConflictsWithAgent,AGENT,1,1,1,,,,agent: resolve conflicts with agent
+agent::ReviewBranchDiff,AGENT,1,1,1,,,,agent: review branch diff
+agent::SaveThreadAsDefaults,AGENT,1,1,0,,,,agent: save thread as defaults
+agent::ScrollOutputLineDown,AGENT,1,1,0,,down · ctrl-alt-down,,agent: scroll output line down
+agent::ScrollOutputLineUp,AGENT,1,1,0,,up · ctrl-alt-up,,agent: scroll output line up
+agent::ScrollOutputPageDown,AGENT,1,1,0,,pagedown · ctrl-pagedown,,agent: scroll output page down
+agent::ScrollOutputPageUp,AGENT,1,1,0,,pageup · ctrl-pageup,,agent: scroll output page up
+agent::ScrollOutputToBottom,AGENT,1,1,0,,end · ctrl-end,,agent: scroll output to bottom
+agent::ScrollOutputToNextMessage,AGENT,1,1,0,,shift-pagedown · ctrl-alt-pagedown,,agent: scroll output to next message
+agent::ScrollOutputToPreviousMessage,AGENT,1,1,0,,shift-pageup · ctrl-alt-pageup,,agent: scroll output to previous message
+agent::ScrollOutputToTop,AGENT,1,1,0,,home · ctrl-home,,agent: scroll output to top
+agent::SelectAgent,AGENT,1,1,1,,,,agent: select agent
+agent::SelectNextThreadMatch,AGENT,1,1,0,,cmd-g · enter,,agent: select next thread match
+agent::SelectPermissionGranularity,AGENT,1,1,0,,,,agent: select permission granularity
+agent::SelectPreviousThreadMatch,AGENT,1,1,0,,cmd-shift-g · shift-enter,,agent: select previous thread match
+agent::SendImmediately,AGENT,1,1,0,,cmd-shift-enter,,agent: send immediately
+agent::SendNextQueuedMessage,AGENT,1,1,0,,cmd-shift-alt-enter,,agent: send next queued message
+agent::Toggle,AGENT,1,1,1,,,,agent: toggle
+agent::ToggleCommandPattern,AGENT,1,1,0,,,,agent: toggle command pattern
+agent::ToggleFastMode,AGENT,1,1,0,,cmd-alt-.,,agent: toggle fast mode
+agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus
+agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelector, assistant2::ToggleModelSelector",agent: toggle model selector
+agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu
+agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu
+agent::ToggleProfileSelector,AGENT,1,1,0,,cmd-i,,agent: toggle profile selector
+agent::ToggleSearch,AGENT,1,1,0,,cmd-f,,agent: toggle search
+agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message
+agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu
+agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode
+agent::UndoLastReject,AGENT,1,1,0,,shift-alt-u,,agent: undo last reject
+agents_sidebar::FocusSidebarFilter,AGENT,1,1,1,,cmd-f · Vim · /,,agents sidebar: focus sidebar filter
+agents_sidebar::ImportThreads,AGENT,1,0,1,,,,agents sidebar: import threads
+agents_sidebar::NewThreadInGroup,AGENT,1,1,0,,cmd-n · Vim · o · Vim · shift-o,,agents sidebar: new thread in group
+agents_sidebar::ToggleThreadHistory,AGENT,1,1,0,,cmd-g,,agents sidebar: toggle thread history
+agents_sidebar::ToggleThreadSwitcher,AGENT,1,1,1,,ctrl-tab · ctrl-shift-tab,,agents sidebar: toggle thread switcher
+app_menu::ActivateMenuLeft,CMD,1,1,0,,,,app menu: activate menu left
+app_menu::ActivateMenuRight,CMD,1,1,0,,,,app menu: activate menu right
+app_menu::OpenApplicationMenu,CMD,1,1,0,,,,app menu: open application menu
+assistant::InlineAssist,CMD,0,1,0,,,,assistant: inline assist
+auto_update::Check,OPS,1,1,1,,,,auto update: check
+auto_update::DismissMessage,OPS,1,1,0,,,,auto update: dismiss message
+auto_update::ViewReleaseNotes,OPS,1,1,0,,,,auto update: view release notes
+auto_update::ViewReleaseNotesLocally,OPS,1,1,0,,,,auto update: view release notes locally
+bedrock::Tab,MODEL,1,1,0,,,,bedrock: tab
+bedrock::TabPrev,MODEL,1,1,0,,,,bedrock: tab prev
+branch_picker::CycleBranchFilter,GIT,1,1,0,,cmd-shift-i,,branch picker: cycle branch filter
+branch_picker::DeleteBranch,GIT,1,1,0,,cmd-shift-backspace,,branch picker: delete branch
+branch_picker::ForceDeleteBranch,GIT,1,1,0,,cmd-alt-shift-backspace,,branch picker: force delete branch
+branch_picker::ShowAllBranches,GIT,1,1,0,,,,branch picker: show all branches
+branch_picker::ShowLocalBranches,GIT,1,1,0,,,,branch picker: show local branches
+branch_picker::ShowRemoteBranches,GIT,1,1,0,,,,branch picker: show remote branches
+branch_picker::ToggleFilterMenu,GIT,1,1,0,,cmd-k,,branch picker: toggle filter menu
+buffer_search::Deploy,FIND,1,1,1,,cmd-f · cmd-alt-l · Vim · /,,buffer search: deploy
+buffer_search::DeployReplace,FIND,1,1,1,,,,buffer search: deploy replace
+buffer_search::Dismiss,FIND,1,1,1,,escape · Vim · escape,,buffer search: dismiss
+buffer_search::FocusEditor,FIND,1,1,1,,tab,,buffer search: focus editor
+buffer_search::UseSelectionForFind,FIND,1,1,1,,cmd-e · Vim · *,,buffer search: use selection for find
+call_hierarchy::ShowIncomingCalls,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: show incoming calls
+call_hierarchy::ShowOutgoingCalls,LSP,1,1,1,,,,call hierarchy: show outgoing calls
+call_hierarchy::ToggleDirection,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: toggle direction
+channel_modal::ToggleMode,COLLAB,1,1,0,,tab,,channel modal: toggle mode
+cli::InstallCliBinary,OS,1,1,0,,,,cli: install cli binary
+cli::RegisterZedScheme,OS,1,1,0,,,,cli: register zed scheme
+client::Reconnect,ACCOUNT,1,1,1,,,,client: reconnect
+client::SignIn,ACCOUNT,1,1,1,,,,client: sign in
+client::SignOut,ACCOUNT,1,1,1,,,,client: sign out
+collab::CopyLink,COLLAB,1,1,0,,,,collab: copy link
+collab::CopyRoomId,COLLAB,1,1,1,,,,collab: copy room id
+collab::Deafen,COLLAB,1,1,1,,,,collab: deafen
+collab::LeaveCall,COLLAB,1,1,1,,,,collab: leave call
+collab::Mute,COLLAB,1,1,1,,,,collab: mute
+collab::OpenChannelNotes,COLLAB,1,1,1,,,,collab: open channel notes
+collab::OpenChannelNotesById,COLLAB,1,1,1,,,,collab: open channel notes by id
+collab::ScreenShare,COLLAB,1,1,1,,,,collab: screen share
+collab::ShareProject,COLLAB,1,1,1,,,,collab: share project
+collab::ShowCallStats,COLLAB,1,1,1,,,,collab: show call stats
+collab::SimulateUpdateAvailable,COLLAB,1,1,0,,,,collab: simulate update available
+collab_panel::CollapseSelectedChannel,COLLAB,1,1,0,,,,collab panel: collapse selected channel
+collab_panel::ExpandSelectedChannel,COLLAB,1,1,0,,,,collab panel: expand selected channel
+collab_panel::InsertSpace,COLLAB,1,1,0,,space,,collab panel: insert space
+collab_panel::MoveChannelDown,COLLAB,1,1,0,,alt-down,,collab panel: move channel down
+collab_panel::MoveChannelUp,COLLAB,1,1,0,,alt-up,,collab panel: move channel up
+collab_panel::OpenSelectedChannelNotes,COLLAB,1,1,0,,alt-enter,,collab panel: open selected channel notes
+collab_panel::Remove,COLLAB,1,1,0,,ctrl-backspace,,collab panel: remove
+collab_panel::Secondary,COLLAB,1,1,0,,,,collab panel: secondary
+collab_panel::StartMoveChannel,COLLAB,1,1,0,,,,collab panel: start move channel
+collab_panel::Toggle,COLLAB,1,1,0,,,,collab panel: toggle
+collab_panel::ToggleFocus,COLLAB,1,1,0,,cmd-shift-c,,collab panel: toggle focus
+collab_panel::ToggleSelectedChannelFavorite,COLLAB,1,1,0,,shift-enter,,collab panel: toggle selected channel favorite
+command_palette::RemoveSelected,CMD,1,1,0,,shift-backspace,,command palette: remove selected
+command_palette::Toggle,CMD,1,1,1,,cmd-shift-p · Vim · :,,command palette: toggle
+console::WatchExpression,OPS,1,1,0,,alt-enter,,console: watch expression
+context_server::Restart,TOOL,1,1,1,,,,context server: restart
+copilot_edit_predictions::Reinstall,PRED,1,1,0,,,copilot::Reinstall,copilot edit predictions: reinstall
+debug_panel::Toggle,DEBUG,1,1,1,,,,debug panel: toggle
+debug_panel::ToggleFocus,DEBUG,1,1,1,,cmd-shift-d,,debug panel: toggle focus
+debugger::ClearAllBreakpoints,DEBUG,1,1,0,,,,debugger: clear all breakpoints
+debugger::Continue,DEBUG,1,1,0,,f5 · Vim · space shift-g c,,debugger: continue
+debugger::ContinueThread,DEBUG,1,1,0,,,,debugger: continue thread
+debugger::Detach,DEBUG,1,1,0,,,,debugger: detach
+debugger::EvaluateSelectedText,DEBUG,1,1,1,,,,debugger: evaluate selected text
+debugger::FocusBreakpointList,DEBUG,1,1,0,,,,debugger: focus breakpoint list
+debugger::FocusConsole,DEBUG,1,1,0,,,,debugger: focus console
+debugger::FocusFrames,DEBUG,1,1,0,,,,debugger: focus frames
+debugger::FocusLoadedSources,DEBUG,1,1,0,,,,debugger: focus loaded sources
+debugger::FocusModules,DEBUG,1,1,0,,,,debugger: focus modules
+debugger::FocusTerminal,DEBUG,1,1,0,,,,debugger: focus terminal
+debugger::FocusVariables,DEBUG,1,1,0,,,,debugger: focus variables
+debugger::GoToSelectedAddress,DEBUG,1,1,0,,,,debugger: go to selected address
+debugger::NextBreakpointProperty,DEBUG,1,1,0,,right,,debugger: next breakpoint property
+debugger::OpenProjectDebugTasks,DEBUG,1,1,1,,,,debugger: open project debug tasks
+debugger::Pause,DEBUG,1,1,0,,f6 · Vim · space shift-g h,,debugger: pause
+debugger::PreviousBreakpointProperty,DEBUG,1,1,0,,left,,debugger: previous breakpoint property
+debugger::Rerun,DEBUG,1,1,0,,f5,debugger::RerunLastSession,debugger: rerun
+debugger::RerunSession,DEBUG,1,1,0,,shift-cmd-f5,,debugger: rerun session
+debugger::Restart,DEBUG,1,1,0,,Vim · space shift-g r,,debugger: restart
+debugger::RunToCursor,DEBUG,1,1,1,,,,debugger: run to cursor
+debugger::Start,DEBUG,1,1,0,,f4 · Vim · space shift-g l,,debugger: start
+debugger::StepBack,DEBUG,1,1,0,,,,debugger: step back
+debugger::StepInto,DEBUG,1,1,0,,f11 · ctrl-f11 · Vim · space shift-g i,,debugger: step into
+debugger::StepOut,DEBUG,1,1,0,,shift-f11 · Vim · space shift-g o,,debugger: step out
+debugger::StepOver,DEBUG,1,1,0,,f7 · f10 · Vim · space shift-g n,,debugger: step over
+debugger::Stop,DEBUG,1,1,0,,shift-f5 · Vim · space shift-g t,,debugger: stop
+debugger::ToggleDataBreakpoint,DEBUG,1,1,0,,,,debugger: toggle data breakpoint
+debugger::ToggleEnableBreakpoint,DEBUG,1,1,1,,space,,debugger: toggle enable breakpoint
+debugger::ToggleExpandItem,DEBUG,1,1,0,,shift-alt-escape,,debugger: toggle expand item
+debugger::ToggleIgnoreBreakpoints,DEBUG,1,1,0,,,,debugger: toggle ignore breakpoints
+debugger::ToggleSessionPicker,DEBUG,1,1,0,,cmd-i,,debugger: toggle session picker
+debugger::ToggleThreadPicker,DEBUG,1,1,0,,cmd-t,,debugger: toggle thread picker
+debugger::ToggleUserFrames,DEBUG,1,1,0,,,,debugger: toggle user frames
+debugger::UnsetBreakpoint,DEBUG,1,1,1,,backspace,,debugger: unset breakpoint
+dev::CopyAccessibilityTree,OPS,1,1,0,,,,dev: copy accessibility tree
+dev::CopyDebugAdapterArguments,OPS,1,1,0,,,,dev: copy debug adapter arguments
+dev::DebugFilesystemWatching,OPS,1,1,0,,,,dev: debug filesystem watching
+dev::DumpAccessibilityTree,OPS,1,1,0,,,,dev: dump accessibility tree
+dev::DumpInputLatencyHistogram,OPS,1,1,0,,,,dev: dump input latency histogram
+dev::DumpWorkspaceInfo,OPS,1,1,0,,,,dev: dump workspace info
+dev::EditPredictionContextGoBack,OPS,1,1,0,,alt-left,,dev: edit prediction context go back
+dev::EditPredictionContextGoForward,OPS,1,1,0,,alt-right,,dev: edit prediction context go forward
+dev::HangAction,OPS,1,1,0,,,,dev: hang action
+dev::HangBackground,OPS,1,1,0,,,,dev: hang background
+dev::HangForeground,OPS,1,1,0,,,,dev: hang foreground
+dev::OpenAcpLogs,OPS,1,1,0,,,,dev: open acp logs
+dev::OpenDebugAdapterLogs,OPS,1,1,0,,,,dev: open debug adapter logs
+dev::OpenEditPredictionContextView,OPS,1,1,0,,,,dev: open edit prediction context view
+dev::OpenHighlightsTreeView,OPS,1,1,0,,,,dev: open highlights tree view
+dev::OpenKeyContextView,OPS,1,1,1,,,,dev: open key context view
+dev::OpenLanguageServerLogs,OPS,1,1,0,,,,dev: open language server logs
+dev::OpenSyntaxTreeView,OPS,1,1,0,,,,dev: open syntax tree view
+dev::OpenThemePreview,OPS,1,1,1,,,,dev: open theme preview
+dev::OpenUrlPrompt,OPS,1,1,0,,,,dev: open url prompt
+dev::ResetFrameOverlayStats,OPS,1,1,1,,ctrl-alt-shift-o,,dev: reset frame overlay stats
+dev::ShowAllSidebarThreadMetadata,OPS,1,1,0,,,,dev: show all sidebar thread metadata
+dev::ShowGitJobQueue,OPS,1,1,0,,,,dev: show git job queue
+dev::ShowThreadMetadata,OPS,1,1,0,,,,dev: show thread metadata
+dev::ShowWorkspaceError,OPS,1,0,0,,,,dev: show workspace error
+dev::ToggleFpsOverlay,OPS,1,1,1,,ctrl-alt-shift-p,,dev: toggle fps overlay
+dev::ToggleInspector,OPS,1,1,1,,cmd-alt-i,,dev: toggle inspector
+diagnostics::Deploy,LSP,1,1,0,,cmd-shift-m,,diagnostics: deploy
+diagnostics::DeployCurrentFile,LSP,1,1,0,,,,diagnostics: deploy current file
+diagnostics::ToggleDiagnosticsRefresh,LSP,1,1,0,,ctrl-r,,diagnostics: toggle diagnostics refresh
+diagnostics::ToggleWarnings,LSP,1,1,0,,,,diagnostics: toggle warnings
+edit_prediction::ClearHistory,PRED,1,1,0,,,,edit prediction: clear history
+edit_prediction::RatePredictions,PRED,1,1,0,,ctrl-cmd-z,,edit prediction: rate predictions
+edit_prediction::ResetOnboarding,PRED,1,1,0,,,,edit prediction: reset onboarding
+edit_prediction::ToggleMenu,PRED,1,1,0,,ctrl-cmd-i,,edit prediction: toggle menu
+editor::AcceptEditPrediction,PRED,1,1,1,,alt-tab · tab · Vim · tab,,editor: accept edit prediction
+editor::AcceptInlayHint,EDIT,1,1,1,,,,editor: accept inlay hint
+editor::AcceptNextLineEditPrediction,PRED,1,1,1,,ctrl-cmd-down,,editor: accept next line edit prediction
+editor::AcceptNextWordEditPrediction,PRED,1,1,1,,ctrl-cmd-right,editor::AcceptPartialCopilotSuggestion,editor: accept next word edit prediction
+editor::AddSelectionAbove,EDIT,1,1,1,,cmd-ctrl-p · cmd-alt-up,,editor: add selection above
+editor::AddSelectionBelow,EDIT,1,1,1,,cmd-ctrl-n · cmd-alt-down,,editor: add selection below
+editor::AlignSelections,EDIT,1,1,1,,,,editor: align selections
+editor::ApplyAllDiffHunks,EDIT,1,1,1,,,,editor: apply all diff hunks
+editor::ApplyDiffHunk,EDIT,1,1,1,,,,editor: apply diff hunk
+editor::AutoIndent,EDIT,1,1,1,,,,editor: auto indent
+editor::Backspace,EDIT,1,1,1,,shift-backspace · ctrl-h · backspace · Vim · ctrl-h,,editor: backspace
+editor::Backtab,EDIT,1,1,1,,shift-tab,,editor: backtab
+editor::BlameHover,LSP,1,1,1,,cmd-k cmd-b · Vim · g B,,editor: blame hover
+editor::BlamePreviousRevision,EDIT,1,1,1,,,,editor: blame previous revision
+editor::BlameRevision,EDIT,1,1,1,,,,editor: blame revision
+editor::Cancel,EDIT,1,1,1,,escape · Vim · ctrl-[ · Vim · ctrl-x ctrl-z · Vim · escape,,editor: cancel
+editor::CancelEditReviewComment,EDIT,1,1,1,,,,editor: cancel edit review comment
+editor::CancelFlycheck,EDIT,1,1,1,,,,editor: cancel flycheck
+editor::CancelLanguageServerWork,EDIT,1,1,1,,,,editor: cancel language server work
+editor::ClearFlycheck,EDIT,1,1,1,,,,editor: clear flycheck
+editor::CollapseAllDiffHunks,EDIT,1,1,1,,,,editor: collapse all diff hunks
+editor::ComposeCompletion,LSP,1,1,1,,tab,,editor: compose completion
+editor::ConfirmCodeAction,LSP,1,1,1,,enter,,editor: confirm code action
+editor::ConfirmCompletion,LSP,1,1,1,,enter,,editor: confirm completion
+editor::ConfirmCompletionInsert,LSP,1,1,1,,,,editor: confirm completion insert
+editor::ConfirmCompletionReplace,LSP,1,1,1,,shift-enter,,editor: confirm completion replace
+editor::ConfirmEditReviewComment,EDIT,1,1,1,,,,editor: confirm edit review comment
+editor::ConfirmRename,LSP,1,1,1,,enter,,editor: confirm rename
+editor::ContextMenuFirst,EDIT,1,1,1,,pageup,,editor: context menu first
+editor::ContextMenuLast,EDIT,1,1,1,,pagedown,,editor: context menu last
+editor::ContextMenuNext,EDIT,1,1,1,,down · ctrl-n · Vim · tab,,editor: context menu next
+editor::ContextMenuPrevious,EDIT,1,1,1,,up · ctrl-p · Vim · shift-tab,,editor: context menu previous
+editor::ConvertFromBase64,EDIT,1,1,1,,,,editor: convert from base64
+editor::ConvertIndentationToSpaces,EDIT,1,1,1,,,,editor: convert indentation to spaces
+editor::ConvertIndentationToTabs,EDIT,1,1,1,,,,editor: convert indentation to tabs
+editor::ConvertToBase64,EDIT,1,1,1,,,,editor: convert to base64
+editor::ConvertToKebabCase,EDIT,1,1,1,,,,editor: convert to kebab case
+editor::ConvertToLowerCamelCase,EDIT,1,1,1,,,,editor: convert to lower camel case
+editor::ConvertToLowerCase,EDIT,1,1,1,,,,editor: convert to lower case
+editor::ConvertToOppositeCase,EDIT,1,1,1,,,,editor: convert to opposite case
+editor::ConvertToRot13,EDIT,1,1,1,,,,editor: convert to rot13
+editor::ConvertToRot47,EDIT,1,1,1,,,,editor: convert to rot47
+editor::ConvertToSentenceCase,EDIT,1,1,1,,,,editor: convert to sentence case
+editor::ConvertToSnakeCase,EDIT,1,1,1,,,,editor: convert to snake case
+editor::ConvertToTitleCase,EDIT,1,1,1,,,,editor: convert to title case
+editor::ConvertToUpperCamelCase,EDIT,1,1,1,,,,editor: convert to upper camel case
+editor::ConvertToUpperCase,EDIT,1,1,1,,,,editor: convert to upper case
+editor::Copy,EDIT,1,1,1,Copier,cmd-c · Vim · space y,,editor: copy
+editor::CopyAndTrim,EDIT,1,1,1,,,,editor: copy and trim
+editor::CopyFileLocation,EDIT,1,1,1,,,,editor: copy file location
+editor::CopyFileName,EDIT,1,1,1,,,,editor: copy file name
+editor::CopyFileNameWithoutExtension,EDIT,1,1,1,,,,editor: copy file name without extension
+editor::CopyHighlightJson,EDIT,1,1,1,,,,editor: copy highlight json
+editor::CopyPermalinkToLine,EDIT,1,1,1,,,,editor: copy permalink to line
+editor::Cut,EDIT,1,1,1,Couper,cmd-x,,editor: cut
+editor::CutToEndOfLine,EDIT,1,1,1,,,,editor: cut to end of line
+editor::DebuggerHoverCollapseSelected,LSP,1,1,1,,left · Vim · h · Vim · left,,editor: debugger hover collapse selected
+editor::DebuggerHoverExpandSelected,LSP,1,1,1,,right · Vim · l · Vim · right,,editor: debugger hover expand selected
+editor::DebuggerHoverSelectNext,LSP,1,1,1,,down · Vim · j · Vim · down,,editor: debugger hover select next
+editor::DebuggerHoverSelectPrevious,LSP,1,1,1,,up · Vim · k · Vim · up,,editor: debugger hover select previous
+editor::Delete,EDIT,1,1,1,,ctrl-d · delete · Vim · alt-d,,editor: delete
+editor::DeleteLine,EDIT,1,1,1,Supprimer la ligne,cmd-shift-k,,editor: delete line
+editor::DeleteReviewComment,EDIT,1,1,1,,,,editor: delete review comment
+editor::DeleteToBeginningOfLine,EDIT,1,1,1,,cmd-backspace · Vim · ctrl-u,,editor: delete to beginning of line
+editor::DeleteToEndOfLine,EDIT,1,1,1,,cmd-delete,,editor: delete to end of line
+editor::DeleteToNextSubwordEnd,EDIT,1,1,1,,ctrl-alt-delete · ctrl-alt-d,,editor: delete to next subword end
+editor::DeleteToNextWordEnd,EDIT,1,1,1,,alt-delete,,editor: delete to next word end
+editor::DeleteToPreviousSubwordStart,EDIT,1,1,1,,ctrl-alt-backspace · ctrl-alt-h,,editor: delete to previous subword start
+editor::DeleteToPreviousWordStart,EDIT,1,1,1,,alt-backspace · ctrl-w · Vim · ctrl-w,,editor: delete to previous word start
+editor::DiffClipboardWithSelection,EDIT,1,1,1,,,,editor: diff clipboard with selection
+editor::DisableBreakpoint,EDIT,1,1,1,,,,editor: disable breakpoint
+editor::DisplayCursorNames,EDIT,1,1,1,,ctrl-cmd-c,,editor: display cursor names
+editor::DuplicateLineDown,EDIT,1,1,1,Dupliquer la ligne,alt-shift-down,,editor: duplicate line down
+editor::DuplicateLineUp,EDIT,1,1,1,,alt-shift-up,,editor: duplicate line up
+editor::DuplicateSelection,EDIT,1,1,1,,,,editor: duplicate selection
+editor::EditBookmark,EDIT,1,1,1,,,,editor: edit bookmark
+editor::EditLogBreakpoint,EDIT,1,1,1,,shift-f9 · Vim · space shift-g ctrl-l,,editor: edit log breakpoint
+editor::EditReviewComment,EDIT,1,1,1,,,,editor: edit review comment
+editor::EnableBreakpoint,EDIT,1,1,1,,,,editor: enable breakpoint
+editor::ExpandAllDiffHunks,EDIT,1,1,1,,"cmd-""",editor::ExpandAllHunkDiffs,editor: expand all diff hunks
+editor::ExpandExcerpts,EDIT,1,1,1,,shift-enter,,editor: expand excerpts
+editor::ExpandExcerptsDown,EDIT,1,1,1,,,,editor: expand excerpts down
+editor::ExpandExcerptsUp,EDIT,1,1,1,,,,editor: expand excerpts up
+editor::ExpandMacroRecursively,EDIT,1,1,1,,,,editor: expand macro recursively
+editor::FindAllReferences,LSP,1,1,1,,alt-shift-f12 · Vim · g r r · Vim · g shift-a · Vim · g r,,editor: find all references
+editor::FindNextMatch,EDIT,1,1,1,,,,editor: find next match
+editor::FindPreviousMatch,EDIT,1,1,1,,,,editor: find previous match
+editor::Fold,EDIT,1,1,1,,alt-cmd-[ · Vim · z c,,editor: fold
+editor::FoldAll,EDIT,1,1,1,Tout replier,cmd-k cmd-0 · Vim · z shift-m,,editor: fold all
+editor::FoldAtCurrentIndentationLevel,EDIT,1,1,1,,,,editor: fold at current indentation level
+editor::FoldAtLevel,EDIT,1,1,1,,,,editor: fold at level
+editor::FoldAtLevel_1,EDIT,1,1,1,,cmd-k cmd-1,,editor: fold at level 1
+editor::FoldAtLevel_2,EDIT,1,1,1,,cmd-k cmd-2,,editor: fold at level 2
+editor::FoldAtLevel_3,EDIT,1,1,1,,cmd-k cmd-3,,editor: fold at level 3
+editor::FoldAtLevel_4,EDIT,1,1,1,,cmd-k cmd-4,,editor: fold at level 4
+editor::FoldAtLevel_5,EDIT,1,1,1,,cmd-k cmd-5,,editor: fold at level 5
+editor::FoldAtLevel_6,EDIT,1,1,1,,cmd-k cmd-6,,editor: fold at level 6
+editor::FoldAtLevel_7,EDIT,1,1,1,,cmd-k cmd-7,,editor: fold at level 7
+editor::FoldAtLevel_8,EDIT,1,1,1,,cmd-k cmd-8,,editor: fold at level 8
+editor::FoldAtLevel_9,EDIT,1,1,1,,cmd-k cmd-9,,editor: fold at level 9
+editor::FoldFunctionBodies,EDIT,1,1,1,,,,editor: fold function bodies
+editor::FoldRecursive,EDIT,1,1,1,,cmd-k cmd-[ · Vim · z shift-c,,editor: fold recursive
+editor::FoldSelectedRanges,EDIT,1,1,1,,Vim · z f,,editor: fold selected ranges
+editor::Format,LSP,1,1,1,,cmd-shift-i,,editor: format
+editor::FormatSelections,LSP,1,1,1,,,,editor: format selections
+editor::GoToDeclaration,EDIT,1,1,1,,ctrl-f12 · Vim · g shift-d,,editor: go to declaration
+editor::GoToDeclarationSplit,EDIT,1,1,1,,alt-ctrl-f12,,editor: go to declaration split
+editor::GoToDefinition,LSP,1,1,1,,f12 · Vim · ctrl-] · Vim · g d,,editor: go to definition
+editor::GoToDefinitionSplit,LSP,1,1,1,,alt-f12 · Vim · ctrl-w d · Vim · ctrl-w g d · Vim · ctrl-w ] · Vim · ctrl-w ctrl-],,editor: go to definition split
+editor::GoToDiagnostic,LSP,1,1,1,,f8 · Vim · g ] · Vim · ] d · Vim · space d · Vim · d,,editor: go to diagnostic
+editor::GoToHunk,EDIT,1,1,1,,cmd-f8 · Vim · ] c · Vim · g,,editor: go to hunk
+editor::GoToImplementation,LSP,1,1,1,,shift-f12 · Vim · g r i · Vim · g shift-i · Vim · g i,,editor: go to implementation
+editor::GoToImplementationSplit,LSP,1,1,1,,,,editor: go to implementation split
+editor::GoToNextBookmark,EDIT,1,1,1,,,,editor: go to next bookmark
+editor::GoToNextChange,EDIT,1,1,1,,cmd-shift-alt-backspace,,editor: go to next change
+editor::GoToNextDocumentHighlight,EDIT,1,1,1,,,,editor: go to next document highlight
+editor::GoToNextReference,EDIT,1,1,1,,,,editor: go to next reference
+editor::GoToNextSymbol,EDIT,1,1,1,,,,editor: go to next symbol
+editor::GoToParentModule,EDIT,1,1,1,,,,editor: go to parent module
+editor::GoToPreviousBookmark,EDIT,1,1,1,,,,editor: go to previous bookmark
+editor::GoToPreviousChange,EDIT,1,1,1,,cmd-shift-backspace,,editor: go to previous change
+editor::GoToPreviousDiagnostic,LSP,1,1,1,,shift-f8 · Vim · g [ · Vim · [ d · Vim · d,,editor: go to previous diagnostic
+editor::GoToPreviousDocumentHighlight,EDIT,1,1,1,,,,editor: go to previous document highlight
+editor::GoToPreviousHunk,EDIT,1,1,1,,cmd-shift-f8 · Vim · [ c · Vim · g,,editor: go to previous hunk
+editor::GoToPreviousReference,EDIT,1,1,1,,,,editor: go to previous reference
+editor::GoToPreviousSymbol,EDIT,1,1,1,,,,editor: go to previous symbol
+editor::GoToTypeDefinition,LSP,1,1,1,,cmd-f12 · Vim · g r t · Vim · g y,,editor: go to type definition
+editor::GoToTypeDefinitionSplit,LSP,1,1,1,,alt-cmd-f12 · Vim · ctrl-w shift-d · Vim · ctrl-w g shift-d,,editor: go to type definition split
+editor::HalfPageDown,EDIT,1,1,1,,,,editor: half page down
+editor::HalfPageUp,EDIT,1,1,1,,,,editor: half page up
+editor::HandleInput,EDIT,1,1,1,,,,editor: handle input
+editor::Hover,LSP,1,1,1,,cmd-k cmd-i · Vim · shift-k · Vim · g h · Vim · space k,,editor: hover
+editor::Indent,EDIT,1,1,1,Indenter,cmd-],,editor: indent
+editor::InsertSnippet,EDIT,1,1,1,,,,editor: insert snippet
+editor::InsertUuidV4,EDIT,1,1,1,,,,editor: insert uuid v4
+editor::InsertUuidV7,EDIT,1,1,1,,,,editor: insert uuid v7
+editor::JoinLines,EDIT,1,1,1,,ctrl-j,,editor: join lines
+editor::KillRingCut,EDIT,1,1,1,,ctrl-k,,editor: kill ring cut
+editor::KillRingYank,EDIT,1,1,1,,ctrl-y,,editor: kill ring yank
+editor::LineDown,EDIT,1,1,1,,ctrl-pagedown,,editor: line down
+editor::LineUp,EDIT,1,1,1,,ctrl-pageup,,editor: line up
+editor::MoveDown,EDIT,1,1,1,,down · ctrl-n · Vim · j,,editor: move down
+editor::MoveDownByLines,EDIT,1,1,1,,,,editor: move down by lines
+editor::MoveLeft,EDIT,1,1,1,,ctrl-b · left,,editor: move left
+editor::MoveLineDown,EDIT,1,1,1,Déplacer vers le bas,alt-down · Vim · ] e,,editor: move line down
+editor::MoveLineUp,EDIT,1,1,1,Déplacer vers le haut,alt-up · Vim · [ e,,editor: move line up
+editor::MovePageDown,EDIT,1,1,1,,pagedown · ctrl-v,,editor: move page down
+editor::MovePageUp,EDIT,1,1,1,,pageup · ctrl-shift-v,,editor: move page up
+editor::MoveRight,EDIT,1,1,1,,ctrl-f · right,,editor: move right
+editor::MoveToBeginning,EDIT,1,1,1,,cmd-up · cmd-home,,editor: move to beginning
+editor::MoveToBeginningOfLine,EDIT,1,1,1,,cmd-left · ctrl-a · home,,editor: move to beginning of line
+editor::MoveToEnclosingBracket,EDIT,1,1,1,,cmd-| · ctrl-m,,editor: move to enclosing bracket
+editor::MoveToEnd,EDIT,1,1,1,,cmd-down · cmd-end,,editor: move to end
+editor::MoveToEndOfExcerpt,EDIT,1,1,1,,,,editor: move to end of excerpt
+editor::MoveToEndOfLargerSyntaxNode,EDIT,1,1,1,,Vim · alt-e,,editor: move to end of larger syntax node
+editor::MoveToEndOfLine,EDIT,1,1,1,,cmd-right · ctrl-e · end,,editor: move to end of line
+editor::MoveToEndOfParagraph,EDIT,1,1,1,,ctrl-down,,editor: move to end of paragraph
+editor::MoveToEndOfPreviousExcerpt,EDIT,1,1,1,,,,editor: move to end of previous excerpt
+editor::MoveToNextCommentParagraph,EDIT,1,1,1,,,,editor: move to next comment paragraph
+editor::MoveToNextSubwordEnd,EDIT,1,1,1,,ctrl-alt-right · ctrl-alt-f,,editor: move to next subword end
+editor::MoveToNextWordEnd,EDIT,1,1,1,,alt-right,,editor: move to next word end
+editor::MoveToPreviousCommentParagraph,EDIT,1,1,1,,,,editor: move to previous comment paragraph
+editor::MoveToPreviousSubwordStart,EDIT,1,1,1,,ctrl-alt-left · ctrl-alt-b,,editor: move to previous subword start
+editor::MoveToPreviousWordStart,EDIT,1,1,1,,alt-left,,editor: move to previous word start
+editor::MoveToStartOfExcerpt,EDIT,1,1,1,,cmd-up,,editor: move to start of excerpt
+editor::MoveToStartOfLargerSyntaxNode,EDIT,1,1,1,,Vim · alt-b,,editor: move to start of larger syntax node
+editor::MoveToStartOfNextExcerpt,EDIT,1,1,1,,cmd-down,,editor: move to start of next excerpt
+editor::MoveToStartOfParagraph,EDIT,1,1,1,,ctrl-up,,editor: move to start of paragraph
+editor::MoveUp,EDIT,1,1,1,,up · ctrl-p · Vim · k,,editor: move up
+editor::MoveUpByLines,EDIT,1,1,1,,,,editor: move up by lines
+editor::Newline,EDIT,1,1,1,,shift-enter · enter · ctrl-enter · alt-enter · Vim · enter,,editor: newline
+editor::NewlineAbove,EDIT,1,1,1,,cmd-shift-enter,,editor: newline above
+editor::NewlineBelow,EDIT,1,1,1,,cmd-enter · ctrl-shift-enter,,editor: newline below
+editor::NextEditPrediction,PRED,1,1,1,,alt-tab,,editor: next edit prediction
+editor::NextScreen,EDIT,1,1,1,,,,editor: next screen
+editor::NextSnippetTabstop,EDIT,1,1,1,,tab,,editor: next snippet tabstop
+editor::OpenContextMenu,EDIT,1,1,1,,,,editor: open context menu
+editor::OpenDocs,EDIT,1,1,1,,,,editor: open docs
+editor::OpenExcerpts,EDIT,1,1,1,,alt-enter · Vim · g space,,editor: open excerpts
+editor::OpenExcerptsSplit,EDIT,1,1,1,,cmd-alt-enter · Vim · ctrl-w space · Vim · ctrl-w g space,,editor: open excerpts split
+editor::OpenGitBlameCommit,EDIT,1,1,1,,,,editor: open git blame commit
+editor::OpenPermalinkToLine,EDIT,1,1,1,,,,editor: open permalink to line
+editor::OpenSelectedFilename,EDIT,1,1,1,,Vim · g f,editor::OpenFile,editor: open selected filename
+editor::OpenSelectionsInMultibuffer,EDIT,1,1,1,,alt-enter,,editor: open selections in multibuffer
+editor::OpenUrl,EDIT,1,1,1,,Vim · g x,,editor: open url
+editor::OrganizeImports,EDIT,1,1,1,,alt-shift-o,,editor: organize imports
+editor::Outdent,EDIT,1,1,1,Désindenter,cmd-[,,editor: outdent
+editor::PageDown,EDIT,1,1,1,,cmd-pagedown,,editor: page down
+editor::PageUp,EDIT,1,1,1,,cmd-pageup,,editor: page up
+editor::Paste,EDIT,1,1,1,Coller,cmd-v · Vim · ctrl-shift-v · Vim · space p,,editor: paste
+editor::PreviousEditPrediction,PRED,1,1,1,,alt-shift-tab,,editor: previous edit prediction
+editor::PreviousSnippetTabstop,EDIT,1,1,1,,shift-tab,,editor: previous snippet tabstop
+editor::Redo,EDIT,1,1,1,,cmd-shift-z · Vim · shift-u,,editor: redo
+editor::RedoSelection,EDIT,1,1,1,,cmd-shift-u,,editor: redo selection
+editor::ReloadFile,EDIT,1,1,1,,,,editor: reload file
+editor::Rename,LSP,1,1,1,,f2 · Vim · g r n · Vim · space r · Vim · d,,editor: rename
+editor::RestartLanguageServer,EDIT,1,1,1,,,,editor: restart language server
+editor::RevealInFileManager,EDIT,1,1,1,,cmd-k r,,editor: reveal in file manager
+editor::ReverseLines,EDIT,1,1,1,,,,editor: reverse lines
+editor::Rewrap,EDIT,1,1,1,,cmd-k cmd-q · cmd-k q,,editor: rewrap
+editor::RotateSelectionsBackward,EDIT,1,1,1,,,,editor: rotate selections backward
+editor::RotateSelectionsForward,EDIT,1,1,1,,,,editor: rotate selections forward
+editor::RunFlycheck,EDIT,1,1,1,,,,editor: run flycheck
+editor::SaveLocation,EDIT,1,1,1,,Vim · ctrl-s,,editor: save location
+editor::ScrollCursorBottom,EDIT,1,1,1,,Vim · z b,,editor: scroll cursor bottom
+editor::ScrollCursorCenter,EDIT,1,1,1,,ctrl-l · Vim · z z · Vim · z c,,editor: scroll cursor center
+editor::ScrollCursorCenterTopBottom,EDIT,1,1,1,,,,editor: scroll cursor center top bottom
+editor::ScrollCursorTop,EDIT,1,1,1,,Vim · z t,,editor: scroll cursor top
+editor::SelectAll,EDIT,1,1,1,Tout sélectionner,cmd-a · Vim · %,,editor: select all
+editor::SelectAllMatches,EDIT,1,1,1,,cmd-shift-l · cmd-f2 · Vim · g a · Vim · space h,,editor: select all matches
+editor::SelectAroundDelimiters,EDIT,1,1,1,,,,editor: select around delimiters
+editor::SelectDown,EDIT,1,1,1,,shift-down · ctrl-shift-n,,editor: select down
+editor::SelectDownByLines,EDIT,1,1,1,,,,editor: select down by lines
+editor::SelectEnclosingSymbol,EDIT,1,1,1,,cmd-alt-e,,editor: select enclosing symbol
+editor::SelectInsideDelimiters,EDIT,1,1,1,,,,editor: select inside delimiters
+editor::SelectLargerSyntaxNode,EDIT,1,1,1,Étendre la sélection,cmd-ctrl-right · ctrl-shift-right · Vim · alt-o · Vim · x,,editor: select larger syntax node
+editor::SelectLeft,EDIT,1,1,1,,shift-left · ctrl-shift-b,,editor: select left
+editor::SelectLine,EDIT,1,1,1,Sélectionner la ligne,cmd-l · Vim · shift-x,,editor: select line
+editor::SelectNext,EDIT,1,1,1,Ajouter l’occurrence suivante,cmd-d · cmd-k cmd-d · Vim · g >,,editor: select next
+editor::SelectNextSyntaxNode,EDIT,1,1,1,,cmd-ctrl-down · Vim · alt-n,,editor: select next syntax node
+editor::SelectPageDown,EDIT,1,1,1,,shift-pagedown,,editor: select page down
+editor::SelectPageUp,EDIT,1,1,1,,shift-pageup,,editor: select page up
+editor::SelectPrevious,EDIT,1,1,1,,ctrl-cmd-d · cmd-k ctrl-cmd-d · Vim · g <,,editor: select previous
+editor::SelectPreviousSyntaxNode,EDIT,1,1,1,,cmd-ctrl-up · Vim · alt-p,,editor: select previous syntax node
+editor::SelectRight,EDIT,1,1,1,,shift-right · ctrl-shift-f,,editor: select right
+editor::SelectSmallerSyntaxNode,EDIT,1,1,1,Réduire la sélection,cmd-ctrl-left · ctrl-shift-left · Vim · alt-i · Vim · x,,editor: select smaller syntax node
+editor::SelectToBeginning,EDIT,1,1,1,,cmd-shift-up,,editor: select to beginning
+editor::SelectToBeginningOfLine,EDIT,1,1,1,,cmd-shift-left · shift-home · ctrl-shift-a,,editor: select to beginning of line
+editor::SelectToEnd,EDIT,1,1,1,,cmd-shift-down,,editor: select to end
+editor::SelectToEndOfExcerpt,EDIT,1,1,1,,,,editor: select to end of excerpt
+editor::SelectToEndOfLargerSyntaxNode,EDIT,1,1,1,,,,editor: select to end of larger syntax node
+editor::SelectToEndOfLine,EDIT,1,1,1,,cmd-shift-right · shift-end · ctrl-shift-e,,editor: select to end of line
+editor::SelectToEndOfParagraph,EDIT,1,1,1,,ctrl-shift-down,,editor: select to end of paragraph
+editor::SelectToEndOfPreviousExcerpt,EDIT,1,1,1,,,,editor: select to end of previous excerpt
+editor::SelectToNextSubwordEnd,EDIT,1,1,1,,ctrl-alt-shift-right · ctrl-alt-shift-f,,editor: select to next subword end
+editor::SelectToNextWordEnd,EDIT,1,1,1,,alt-shift-right,,editor: select to next word end
+editor::SelectToPreviousSubwordStart,EDIT,1,1,1,,ctrl-alt-shift-left · ctrl-alt-shift-b,,editor: select to previous subword start
+editor::SelectToPreviousWordStart,EDIT,1,1,1,,alt-shift-left,,editor: select to previous word start
+editor::SelectToStartOfExcerpt,EDIT,1,1,1,,cmd-shift-up,,editor: select to start of excerpt
+editor::SelectToStartOfLargerSyntaxNode,EDIT,1,1,1,,,,editor: select to start of larger syntax node
+editor::SelectToStartOfNextExcerpt,EDIT,1,1,1,,cmd-shift-down,,editor: select to start of next excerpt
+editor::SelectToStartOfParagraph,EDIT,1,1,1,,ctrl-shift-up,,editor: select to start of paragraph
+editor::SelectUp,EDIT,1,1,1,,shift-up · ctrl-shift-p,,editor: select up
+editor::SelectUpByLines,EDIT,1,1,1,,,,editor: select up by lines
+editor::SendReviewToAgent,EDIT,1,1,1,,,,editor: send review to agent
+editor::SetMark,EDIT,1,1,1,,,,editor: set mark
+editor::ShowCharacterPalette,EDIT,1,1,1,,ctrl-cmd-space,,editor: show character palette
+editor::ShowCompletions,LSP,1,1,1,,ctrl-space · Vim · ctrl-x ctrl-o,,editor: show completions
+editor::ShowEditPrediction,PRED,1,1,1,,alt-tab · Vim · ctrl-x ctrl-c,,editor: show edit prediction
+editor::ShowSignatureHelp,LSP,1,1,1,,cmd-i · Vim · ctrl-s,,editor: show signature help
+editor::ShowWordCompletions,LSP,1,1,1,,ctrl-shift-space · Vim · ctrl-p · Vim · ctrl-n,,editor: show word completions
+editor::ShuffleLines,EDIT,1,1,1,,,,editor: shuffle lines
+editor::SignatureHelpNext,LSP,1,1,1,,down · Vim · ctrl-n,,editor: signature help next
+editor::SignatureHelpPrevious,LSP,1,1,1,,up · Vim · ctrl-p,,editor: signature help previous
+editor::SortLinesByLength,EDIT,1,1,1,,,,editor: sort lines by length
+editor::SortLinesCaseInsensitive,EDIT,1,1,1,,,,editor: sort lines case insensitive
+editor::SortLinesCaseSensitive,EDIT,1,1,1,,,,editor: sort lines case sensitive
+editor::SpawnNearestTask,EDIT,1,1,1,,,,editor: spawn nearest task
+editor::SplitSelectionIntoLines,EDIT,1,1,1,,Vim · alt-s,,editor: split selection into lines
+editor::StopLanguageServer,EDIT,1,1,1,,,,editor: stop language server
+editor::SubmitDiffReviewComment,EDIT,1,1,1,,,,editor: submit diff review comment
+editor::SwapSelectionEnds,EDIT,1,1,1,,,,editor: swap selection ends
+editor::SwitchSourceHeader,EDIT,1,1,1,,,,editor: switch source header
+editor::Tab,EDIT,1,1,1,,tab,,editor: tab
+editor::ToggleAllDiffHunks,EDIT,1,1,1,,,,editor: toggle all diff hunks
+editor::ToggleAutoSignatureHelp,LSP,1,1,1,,,,editor: toggle auto signature help
+editor::ToggleBlockComments,EDIT,1,1,1,,cmd-k cmd-/ · shift-alt-a,,editor: toggle block comments
+editor::ToggleBookmark,EDIT,1,1,1,,,,editor: toggle bookmark
+editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label
+editor::ToggleBreadcrumb,EDIT,1,1,1,,,,editor: toggle breadcrumb
+editor::ToggleBreakpoint,EDIT,1,1,1,,f9 · Vim · space shift-g b,,editor: toggle breakpoint
+editor::ToggleCase,EDIT,1,1,1,,,,editor: toggle case
+editor::ToggleCodeActions,LSP,1,1,1,,cmd-. · Vim · g r a · Vim · g . · Vim · ctrl-x ctrl-l · Vim · space a,,editor: toggle code actions
+editor::ToggleCodeLens,EDIT,1,1,1,,,,editor: toggle code lens
+editor::ToggleComments,EDIT,1,1,1,Commenter / décommenter,cmd-/ · Vim · ctrl-c · Vim · space c,,editor: toggle comments
+editor::ToggleDiagnostics,LSP,1,1,1,,,,editor: toggle diagnostics
+editor::ToggleEditPrediction,PRED,1,1,1,,ctrl-cmd-e,,editor: toggle edit prediction
+editor::ToggleFocus,EDIT,1,1,1,,Vim · enter,,editor: toggle focus
+editor::ToggleFold,EDIT,1,1,1,Replier / déplier,cmd-k cmd-l · Vim · z a,,editor: toggle fold
+editor::ToggleFoldAll,EDIT,1,1,1,,cmd-shift-enter,,editor: toggle fold all
+editor::ToggleFoldRecursive,EDIT,1,1,1,,Vim · z shift-a,,editor: toggle fold recursive
+editor::ToggleGitBlameInline,EDIT,1,1,1,,,,editor: toggle git blame inline
+editor::ToggleIndentGuides,EDIT,1,1,1,,,,editor: toggle indent guides
+editor::ToggleInlayHints,EDIT,1,1,1,,ctrl-:,,editor: toggle inlay hints
+editor::ToggleInlineDiagnostics,LSP,1,1,1,,,,editor: toggle inline diagnostics
+editor::ToggleInlineValues,EDIT,1,1,1,,,,editor: toggle inline values
+editor::ToggleLineNumbers,EDIT,1,1,1,,cmd-;,,editor: toggle line numbers
+editor::ToggleMinimap,EDIT,1,1,1,,,,editor: toggle minimap
+editor::ToggleRelativeLineNumbers,EDIT,1,1,1,,,,editor: toggle relative line numbers
+editor::ToggleReviewCommentsExpanded,EDIT,1,1,1,,,,editor: toggle review comments expanded
+editor::ToggleSelectedDiffHunks,EDIT,1,1,1,,cmd-' · Vim · g o · Vim · o,editor::ToggleHunkDiff,editor: toggle selected diff hunks
+editor::ToggleSelectionMenu,EDIT,1,1,1,,,,editor: toggle selection menu
+editor::ToggleSemanticHighlights,EDIT,1,1,1,,,,editor: toggle semantic highlights
+editor::ToggleSoftWrap,EDIT,1,1,1,Retour à la ligne,cmd-k z,,editor: toggle soft wrap
+editor::ToggleSplitDiff,EDIT,1,1,1,,,,editor: toggle split diff
+editor::ToggleTabBar,EDIT,1,1,1,,,,editor: toggle tab bar
+editor::Transpose,EDIT,1,1,1,,ctrl-t,,editor: transpose
+editor::Undo,EDIT,1,1,1,,cmd-z,,editor: undo
+editor::UndoSelection,EDIT,1,1,1,,cmd-u,,editor: undo selection
+editor::UnfoldAll,EDIT,1,1,1,Tout déplier,cmd-k cmd-j · Vim · z shift-r,,editor: unfold all
+editor::UnfoldLines,EDIT,1,1,1,,alt-cmd-] · Vim · z o,,editor: unfold lines
+editor::UnfoldRecursive,EDIT,1,1,1,,cmd-k cmd-] · Vim · z shift-o,,editor: unfold recursive
+editor::UniqueLinesCaseInsensitive,EDIT,1,1,1,,,,editor: unique lines case insensitive
+editor::UniqueLinesCaseSensitive,EDIT,1,1,1,,,,editor: unique lines case sensitive
+editor::UnwrapSyntaxNode,EDIT,1,1,1,,,,editor: unwrap syntax node
+editor::ViewBookmarks,EDIT,1,1,1,,,,editor: view bookmarks
+editor::WrapSelectionsInTag,EDIT,1,1,1,,,,editor: wrap selections in tag
+editor::WrapWithAbbreviation,EDIT,1,1,1,,,,editor: wrap with abbreviation
+encoding_selector::Toggle,DOC,1,1,0,,cmd-k n,,encoding selector: toggle
+feedback::EmailZed,OPS,1,1,1,,,,feedback: email zed
+feedback::FileBugReport,OPS,1,1,1,,,,feedback: file bug report
+feedback::RequestFeature,OPS,1,1,1,,,,feedback: request feature
+file_finder::OpenWithoutDismiss,NAV,1,1,0,,,,file finder: open without dismiss
+file_finder::SelectPrevious,NAV,1,1,0,,cmd-shift-p,,file finder: select previous
+file_finder::Toggle,NAV,1,1,1,,cmd-p · Vim · space f,,file finder: toggle
+git::Add,GIT,1,1,0,,,,git: add
+git::AddToGitInfoExclude,GIT,1,1,1,,,,git: add to git info exclude
+git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore
+git::Amend,GIT,1,1,1,,cmd-shift-enter,,git: amend
+git::ApplyCurrentStash,GIT,1,1,0,,ctrl-space,,git: apply current stash
+git::Blame,GIT,1,1,1,,cmd-alt-g b,editor::ToggleGitBlame,git: blame
+git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch
+git::Cancel,GIT,1,1,1,,escape,,git: cancel
+git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch
+git::Clone,GIT,1,1,1,,,,git: clone
+git::Commit,GIT,1,1,1,,cmd-enter,,git: commit
+git::CompareWithBranch,GIT,1,1,0,,,,git: compare with branch
+git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name
+git::CopyFilePermalink,GIT,1,1,1,,,,git: copy file permalink
+git::CreatePullRequest,SYNC,1,1,1,,,,git: create pull request
+git::CreateRemote,GIT,1,1,1,,,,git: create remote
+git::CreateTagAtHead,GIT,1,1,1,,,,git: create tag at head
+git::CreateWorktree,GIT,1,1,1,,,,git: create worktree
+git::Diff,GIT,1,1,0,,shift-ctrl-d · ctrl-g d,,git: diff
+git::DiffBranch,GIT,1,1,0,,,git::BranchDiff,git: diff branch
+git::DiffHead,GIT,1,1,0,,,,git: diff head
+git::DropCurrentStash,GIT,1,1,0,,ctrl-shift-backspace,,git: drop current stash
+git::ExpandCommitEditor,GIT,1,1,1,,shift-escape,,git: expand commit editor
+git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch
+git::FetchFrom,SYNC,1,1,1,,,,git: fetch from
+git::FileHistory,GIT,1,1,1,,,,git: file history
+git::ForcePush,SYNC,1,1,1,,ctrl-g shift-up,,git: force push
+git::GenerateCommitMessage,GIT,1,1,1,,alt-tab,,git: generate commit message
+git::Init,GIT,1,1,1,,,,git: init
+git::OpenFileAtHead,GIT,1,1,0,,,,git: open file at head
+git::OpenFileDiff,GIT,1,1,1,,,,git: open file diff
+git::OpenFilePermalink,GIT,1,1,1,,,,git: open file permalink
+git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files
+git::OpenWorktreeInNewWindow,GIT,1,1,1,,,,git: open worktree in new window
+git::PopCurrentStash,GIT,1,1,0,,ctrl-shift-space,,git: pop current stash
+git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull
+git::PullRebase,SYNC,1,1,1,,ctrl-g shift-down,,git: pull rebase
+git::Push,SYNC,1,1,1,,ctrl-g up,,git: push
+git::PushTo,SYNC,1,1,1,,,,git: push to
+git::RenameBranch,GIT,1,1,1,,,,git: rename branch
+git::Restore,GIT,1,1,1,,cmd-alt-z · Vim · g shift-r · Vim · p,editor::RevertSelectedHunks,git: restore
+git::RestoreAndNext,GIT,1,1,1,,cmd-alt-z,,git: restore and next
+git::RestoreFile,GIT,1,1,1,,backspace · delete · cmd-backspace · cmd-delete,editor::RevertFile,git: restore file
+git::RestoreTrackedFiles,GIT,1,1,1,,ctrl-g backspace,,git: restore tracked files
+git::ReviewDiff,GIT,1,1,0,,cmd-alt-g r,,git: review diff
+git::SelectRepo,GIT,1,1,1,,,,git: select repo
+git::Signoff,GIT,1,1,1,,,,git: signoff
+git::SkipHooks,GIT,1,1,1,,,,git: skip hooks
+git::StageAll,GIT,1,1,1,,cmd-ctrl-y · Vim · shift-x,,git: stage all
+git::StageAndNext,GIT,1,1,1,,cmd-y · Vim · g u · Vim · u,,git: stage and next
+git::StageFile,GIT,1,1,1,,cmd-y,,git: stage file
+git::StageRange,GIT,1,1,1,,shift-space · Vim · g x,,git: stage range
+git::StageSection,GIT,1,1,1,,,,git: stage section
+git::StashAll,GIT,1,1,1,,,,git: stash all
+git::StashApply,GIT,1,1,1,,,,git: stash apply
+git::StashPop,GIT,1,1,1,,,,git: stash pop
+git::StashStaged,GIT,1,1,1,,,,git: stash staged
+git::StashTracked,GIT,1,1,1,,,,git: stash tracked
+git::Switch,GIT,1,1,1,,,,git: switch
+git::SwitchWorktree,GIT,1,1,1,,,,git: switch worktree
+git::ToggleCommitEditor,GIT,1,1,1,,,,git: toggle commit editor
+git::ToggleDiffBase,GIT,1,1,0,,,,git: toggle diff base
+git::ToggleFillCommitEditor,GIT,1,1,1,,alt-shift-escape,,git: toggle fill commit editor
+git::ToggleStaged,GIT,1,1,1,,cmd-alt-y · space · Vim · g shift-o · Vim · shift-o · Vim · x,,git: toggle staged
+git::TrashUntrackedFiles,GIT,1,1,1,,ctrl-g shift-backspace,,git: trash untracked files
+git::Uncommit,GIT,1,1,1,,,,git: uncommit
+git::UnstageAll,GIT,1,1,1,,cmd-ctrl-shift-y · Vim · shift-u,,git: unstage all
+git::UnstageAndNext,GIT,1,1,1,,cmd-shift-y · Vim · g shift-u · Vim · shift-u,,git: unstage and next
+git::UnstageFile,GIT,1,1,1,,cmd-shift-y,,git: unstage file
+git::UnstageSection,GIT,1,1,1,,,,git: unstage section
+git::ViewCommit,GIT,1,1,1,,,,git: view commit
+git::ViewFile,GIT,1,1,1,,,,git: view file
+git::ViewStagedChanges,GIT,1,1,1,,,,git: view staged changes
+git::ViewStash,GIT,1,1,1,,,,git: view stash
+git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes
+git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes
+git::Worktree,GIT,1,1,1,,cmd-ctrl-w,,git: worktree
+git_graph::CopyCommitSha,GIT,1,1,0,,,,git graph: copy commit sha
+git_graph::CopyCommitTag,GIT,1,1,0,,,,git graph: copy commit tag
+git_graph::FocusNextTabStop,GIT,1,1,0,,tab · Vim · tab,,git graph: focus next tab stop
+git_graph::FocusPreviousTabStop,GIT,1,1,0,,shift-tab · Vim · shift-tab,,git graph: focus previous tab stop
+git_graph::FocusSearch,GIT,1,1,0,,,,git graph: focus search
+git_graph::Open,GIT,1,1,0,,,,git graph: open
+git_graph::OpenAtCommit,GIT,1,1,0,,,,git graph: open at commit
+git_graph::OpenCommitView,GIT,1,1,0,,,,git graph: open commit view
+git_graph::ScrollDown,GIT,1,1,0,,Vim · ctrl-d,,git graph: scroll down
+git_graph::ScrollUp,GIT,1,1,0,,Vim · ctrl-u,,git graph: scroll up
+git_graph::ToggleChangedFilesView,GIT,1,1,0,,,,git graph: toggle changed files view
+git_panel::ActivateChangesTab,GIT,1,1,0,,cmd-1,,git panel: activate changes tab
+git_panel::ActivateHistoryTab,GIT,1,1,0,,cmd-2,,git panel: activate history tab
+git_panel::Close,GIT,1,1,0,,,,git panel: close
+git_panel::CollapseSelectedEntry,GIT,1,1,0,,left · Vim · h,,git panel: collapse selected entry
+git_panel::CompareAgainstBase,GIT,1,1,0,,,,git panel: compare against base
+git_panel::ExpandSelectedEntry,GIT,1,1,0,,right · Vim · l,,git panel: expand selected entry
+git_panel::FirstEntry,GIT,1,1,0,,cmd-up,,git panel: first entry
+git_panel::FocusChanges,GIT,1,1,0,,tab · shift-tab · alt-up · Vim · tab · Vim · shift-tab,,git panel: focus changes
+git_panel::FocusEditor,GIT,1,1,0,,alt-down · tab · shift-tab · Vim · i,,git panel: focus editor
+git_panel::LastEntry,GIT,1,1,0,,cmd-down,,git panel: last entry
+git_panel::NextEntry,GIT,1,1,0,,down,,git panel: next entry
+git_panel::PreviousEntry,GIT,1,1,0,,up,,git panel: previous entry
+git_panel::SetGroupByNone,GIT,1,1,0,,,,git panel: set group by none
+git_panel::SetGroupByStaging,GIT,1,1,0,,,,git panel: set group by staging
+git_panel::SetGroupByStatus,GIT,1,1,0,,,,git panel: set group by status
+git_panel::SetSortByName,GIT,1,1,0,,,,git panel: set sort by name
+git_panel::SetSortByPath,GIT,1,1,0,,,,git panel: set sort by path
+git_panel::ShowBranchChanges,GIT,1,1,0,,,,git panel: show branch changes
+git_panel::ShowUncommittedChanges,GIT,1,1,0,,,,git panel: show uncommitted changes
+git_panel::Toggle,GIT,1,1,0,,,,git panel: toggle
+git_panel::ToggleFillCoAuthors,GIT,1,1,0,,,,git panel: toggle fill co authors
+git_panel::ToggleFocus,GIT,1,1,1,,ctrl-shift-g,,git panel: toggle focus
+git_panel::ToggleTreeView,GIT,1,1,0,,,,git panel: toggle tree view
+git_panel::ViewStagedChanges,GIT,1,1,0,,,,git panel: view staged changes
+git_panel::ViewUnstagedChanges,GIT,1,1,0,,,,git panel: view unstaged changes
+git_picker::ActivateBranchesTab,GIT,1,1,0,,cmd-1,,git picker: activate branches tab
+git_picker::ActivateStashTab,GIT,1,1,0,,cmd-2,,git picker: activate stash tab
+go_to_line::Toggle,NAV,1,1,1,,ctrl-g,,go to line: toggle
+highlights_tree_view::ToggleSemanticTokens,LANG,1,1,0,,,,highlights tree view: toggle semantic tokens
+highlights_tree_view::ToggleSyntaxTokens,LANG,1,1,0,,,,highlights tree view: toggle syntax tokens
+highlights_tree_view::ToggleTextHighlights,LANG,1,1,0,,,,highlights tree view: toggle text highlights
+icon_theme_selector::Toggle,PREF,1,1,1,,,,icon theme selector: toggle
+image_viewer::FitToView,VIEW,1,1,0,,cmd-shift-0,,image viewer: fit to view
+image_viewer::ResetZoom,VIEW,1,1,0,,cmd-0,,image viewer: reset zoom
+image_viewer::ZoomIn,VIEW,1,1,0,,cmd-= · cmd-+,,image viewer: zoom in
+image_viewer::ZoomOut,VIEW,1,1,0,,cmd--,,image viewer: zoom out
+image_viewer::ZoomToActualSize,VIEW,1,1,0,,cmd-1,,image viewer: zoom to actual size
+inline_assistant::ThumbsDownResult,CMD,0,1,0,,,,inline assistant: thumbs down result
+inline_assistant::ThumbsUpResult,CMD,0,1,0,,,,inline assistant: thumbs up result
+journal::NewJournalEntry,EDIT,1,1,0,,,,journal: new journal entry
+keymap_editor::CopyAction,KEYS,1,1,0,,cmd-c,,keymap editor: copy action
+keymap_editor::CopyContext,KEYS,1,1,0,,cmd-shift-c,,keymap editor: copy context
+keymap_editor::CreateBinding,KEYS,1,1,0,,alt-enter,,keymap editor: create binding
+keymap_editor::DeleteBinding,KEYS,1,1,0,,,,keymap editor: delete binding
+keymap_editor::EditBinding,KEYS,1,1,0,,enter,,keymap editor: edit binding
+keymap_editor::OpenCreateKeybindingModal,KEYS,1,1,0,,cmd-k,,keymap editor: open create keybinding modal
+keymap_editor::ShowMatchingKeybinds,KEYS,1,1,0,,cmd-t,,keymap editor: show matching keybinds
+keymap_editor::ToggleConflictFilter,KEYS,1,1,0,,cmd-alt-c,,keymap editor: toggle conflict filter
+keymap_editor::ToggleExactKeystrokeMatching,KEYS,1,1,0,,,,keymap editor: toggle exact keystroke matching
+keymap_editor::ToggleKeystrokeSearch,KEYS,1,1,0,,cmd-alt-f,,keymap editor: toggle keystroke search
+keymap_editor::ToggleNoActionBindings,KEYS,1,1,0,,,,keymap editor: toggle no action bindings
+keystroke_input::ClearKeystrokes,KEYS,1,1,0,,delete,,keystroke input: clear keystrokes
+keystroke_input::StartRecording,KEYS,1,1,0,,enter,,keystroke input: start recording
+keystroke_input::StopRecording,KEYS,1,1,0,,escape escape escape,,keystroke input: stop recording
+language_selector::Toggle,LANG,1,1,0,,cmd-k m,,language selector: toggle
+line_ending_selector::Toggle,DOC,1,1,0,,,,line ending selector: toggle
+lsp_command_selector::Toggle,LSP,1,1,0,,,,lsp command selector: toggle
+lsp_command_selector::ToggleArgumentsFocus,LSP,1,1,0,,tab,,lsp command selector: toggle arguments focus
+lsp_tool::ToggleMenu,LSP,1,1,0,,ctrl-cmd-l,,lsp tool: toggle menu
+markdown::CloseAndReturnToEditor,VIEW,1,1,0,,cmd-shift-v,,markdown: close and return to editor
+markdown::Copy,VIEW,1,1,1,,cmd-c,,markdown: copy
+markdown::CopyAsMarkdown,VIEW,1,1,1,,,,markdown: copy as markdown
+markdown::OpenFollowingPreview,VIEW,1,1,0,,,,markdown: open following preview
+markdown::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,markdown: open preview
+markdown::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,markdown: open preview to the side
+markdown::ScrollDown,VIEW,1,1,0,,down · Vim · ctrl-e,,markdown: scroll down
+markdown::ScrollDownByItem,VIEW,1,1,0,,alt-down,,markdown: scroll down by item
+markdown::ScrollPageDown,VIEW,1,1,0,,pagedown · Vim · ctrl-d,markdown::MovePageDown,markdown: scroll page down
+markdown::ScrollPageUp,VIEW,1,1,0,,pageup · Vim · ctrl-u,markdown::MovePageUp,markdown: scroll page up
+markdown::ScrollToBottom,VIEW,1,1,0,,cmd-down · Vim · shift-g,,markdown: scroll to bottom
+markdown::ScrollToTop,VIEW,1,1,0,,cmd-up · Vim · g g,,markdown: scroll to top
+markdown::ScrollUp,VIEW,1,1,0,,up · Vim · ctrl-y,,markdown: scroll up
+markdown::ScrollUpByItem,VIEW,1,1,0,,alt-up,,markdown: scroll up by item
+markdown::ToggleBlockQuote,VIEW,1,1,1,,,,markdown: toggle block quote
+menu::Cancel,CMD,1,1,1,,cmd-escape · ctrl-escape · ctrl-c · escape · Vim · escape · Vim · / · Vim · enter · Vim · ctrl-c,,menu: cancel
+menu::Confirm,CMD,1,1,1,,enter · cmd-enter · space · Vim · g f,,menu: confirm
+menu::Restart,CMD,1,1,1,,alt-shift-enter,,menu: restart
+menu::SecondaryConfirm,CMD,1,1,1,,ctrl-enter · cmd-enter,,menu: secondary confirm
+menu::SelectChild,CMD,1,1,1,,right · cmd-k right · Vim · l · Vim · z o,,menu: select child
+menu::SelectFirst,CMD,1,1,1,,home · shift-pageup · pageup · cmd-up · Vim · g g,,menu: select first
+menu::SelectLast,CMD,1,1,1,,end · shift-pagedown · pagedown · cmd-down · Vim · shift-g,,menu: select last
+menu::SelectNext,CMD,1,1,1,,tab · ctrl-n · down · ctrl-down · right · l · shift-down · Vim · j · Vim · ctrl-n,,menu: select next
+menu::SelectParent,CMD,1,1,1,,left · cmd-k left · Vim · h · Vim · z c,,menu: select parent
+menu::SelectPrevious,CMD,1,1,1,,shift-tab · ctrl-p · up · ctrl-up · left · h · shift-up · ctrl-shift-tab · Vim · k · Vim · ctrl-p,,menu: select previous
+multi_workspace::CloseWorkspaceSidebar,PANE,1,1,1,,,,multi workspace: close workspace sidebar
+multi_workspace::FocusWorkspaceSidebar,PANE,1,1,1,,cmd-alt-;,,multi workspace: focus workspace sidebar
+multi_workspace::MoveProjectDown,PANE,1,1,1,,,,multi workspace: move project down
+multi_workspace::MoveProjectToNewWindow,PANE,1,1,1,,,,multi workspace: move project to new window
+multi_workspace::MoveProjectUp,PANE,1,1,1,,,,multi workspace: move project up
+multi_workspace::NewThread,PANE,1,1,1,,,,multi workspace: new thread
+multi_workspace::NextProject,PANE,1,1,1,,Vim · ] p,,multi workspace: next project
+multi_workspace::NextThread,PANE,1,1,1,,,,multi workspace: next thread
+multi_workspace::PreviousProject,PANE,1,1,1,,Vim · [ p,,multi workspace: previous project
+multi_workspace::PreviousThread,PANE,1,1,1,,,,multi workspace: previous thread
+multi_workspace::ToggleWorkspaceSidebar,PANE,1,1,1,,cmd-alt-j,,multi workspace: toggle workspace sidebar
+new_process_modal::ActivateAttachTab,DEBUG,1,1,0,,cmd-3,,new process modal: activate attach tab
+new_process_modal::ActivateDebugTab,DEBUG,1,1,0,,cmd-2,,new process modal: activate debug tab
+new_process_modal::ActivateLaunchTab,DEBUG,1,1,0,,cmd-4,,new process modal: activate launch tab
+new_process_modal::ActivateTaskTab,DEBUG,1,1,0,,cmd-1,,new process modal: activate task tab
+notebook::AddCodeBlock,REPL,1,1,1,,cmd-m,,notebook: add code block
+notebook::AddMarkdownBlock,REPL,1,1,1,,cmd-shift-m,,notebook: add markdown block
+notebook::ClearOutputs,REPL,1,1,1,,,,notebook: clear outputs
+notebook::DeleteCell,REPL,1,1,1,,d d · backspace,,notebook: delete cell
+notebook::EnterCommandMode,REPL,1,1,1,,escape · Vim · escape,,notebook: enter command mode
+notebook::EnterEditMode,REPL,1,1,1,,enter · Vim · i · Vim · a · Vim · enter,,notebook: enter edit mode
+notebook::InterruptKernel,REPL,1,1,1,,cmd-c,,notebook: interrupt kernel
+notebook::MoveCellDown,REPL,1,1,1,,alt-down,,notebook: move cell down
+notebook::MoveCellUp,REPL,1,1,1,,alt-up,,notebook: move cell up
+notebook::NotebookMoveDown,REPL,1,1,1,,Vim · j,,notebook: notebook move down
+notebook::NotebookMoveUp,REPL,1,1,1,,Vim · k,,notebook: notebook move up
+notebook::OpenNotebook,REPL,1,1,1,,,,notebook: open notebook
+notebook::RestartKernel,REPL,1,1,1,,cmd-shift-r,,notebook: restart kernel
+notebook::Run,REPL,1,1,1,,cmd-enter · Vim · ctrl-enter,,notebook: run
+notebook::RunAll,REPL,1,1,1,,cmd-shift-enter,,notebook: run all
+notebook::RunAndAdvance,REPL,1,1,1,,shift-enter · Vim · shift-enter,,notebook: run and advance
+onboarding::Finish,OPS,1,1,0,,cmd-enter,,onboarding: finish
+onboarding::OpenAccount,OPS,1,1,0,,alt-shift-a,,onboarding: open account
+onboarding::ResetHints,OPS,1,1,0,,,,onboarding: reset hints
+onboarding::SignIn,OPS,1,1,0,,alt-tab,,onboarding: sign in
+outline::Toggle,NAV,1,1,1,,cmd-shift-o · Vim · g s · Vim · g shift-o · Vim · space s,,outline: toggle
+outline_panel::CollapseAllEntries,NAV,1,1,0,,,,outline panel: collapse all entries
+outline_panel::CollapseSelectedEntry,NAV,1,1,0,,left · Vim · h,,outline panel: collapse selected entry
+outline_panel::ExpandAllEntries,NAV,1,1,0,,,,outline panel: expand all entries
+outline_panel::ExpandSelectedEntry,NAV,1,1,0,,right · Vim · l,,outline panel: expand selected entry
+outline_panel::FoldDirectory,NAV,1,1,0,,,,outline panel: fold directory
+outline_panel::OpenSelectedEntry,NAV,1,1,0,,space,,outline panel: open selected entry
+outline_panel::RevealInFileManager,NAV,1,1,0,,alt-cmd-r,,outline panel: reveal in file manager
+outline_panel::ScrollCursorBottom,NAV,1,1,0,,Vim · z b,,outline panel: scroll cursor bottom
+outline_panel::ScrollCursorCenter,NAV,1,1,0,,Vim · z z · Vim · z c,,outline panel: scroll cursor center
+outline_panel::ScrollCursorTop,NAV,1,1,0,,Vim · z t,,outline panel: scroll cursor top
+outline_panel::ScrollDown,NAV,1,1,0,,Vim · ctrl-d,,outline panel: scroll down
+outline_panel::ScrollUp,NAV,1,1,0,,Vim · ctrl-u,,outline panel: scroll up
+outline_panel::SelectParent,NAV,1,1,0,,Vim · -,,outline panel: select parent
+outline_panel::Toggle,NAV,1,1,0,,,,outline panel: toggle
+outline_panel::ToggleActiveEditorPin,NAV,1,1,0,,,,outline panel: toggle active editor pin
+outline_panel::ToggleFocus,NAV,1,1,0,,cmd-shift-b,,outline panel: toggle focus
+outline_panel::ToggleSymbols,NAV,1,1,0,,,,outline panel: toggle symbols
+outline_panel::UnfoldDirectory,NAV,1,1,0,,,,outline panel: unfold directory
+pane::ActivateItem,PANE,1,1,1,,ctrl-1 · ctrl-2 · ctrl-3 · ctrl-4 · ctrl-5 · ctrl-6 · ctrl-7 · ctrl-8 · ctrl-9 · Vim · [ shift-b · Vim · shift-b,,pane: activate item
+pane::ActivateLastItem,PANE,1,1,1,,ctrl-0 · Vim · ] shift-b · Vim · shift-b,,pane: activate last item
+pane::ActivateNextItem,PANE,1,1,1,,alt-cmd-right · cmd-} · ctrl-tab · Vim · ] b · Vim · ctrl-pagedown · Vim · g n · Vim · shift-l · Vim · b · Vim · ctrl-w g t · Vim · ctrl-w ctrl-g t,,pane: activate next item
+pane::ActivatePreviousItem,PANE,1,1,1,,alt-cmd-left · cmd-{ · ctrl-shift-tab · Vim · [ b · Vim · ctrl-pageup · Vim · g p · Vim · shift-h · Vim · b · Vim · ctrl-w g shift-t · Vim · ctrl-w ctrl-g shift-t,,pane: activate previous item
+pane::AlternateFile,PANE,1,1,1,,Vim · ctrl-^ · Vim · g a,,pane: alternate file
+pane::CloseActiveItem,PANE,1,1,1,,cmd-w · Vim · shift-z shift-q · Vim · shift-z shift-z · Vim · space w q · Vim · ctrl-w ctrl-c · Vim · ctrl-w c · Vim · ctrl-w ctrl-q · Vim · ctrl-w q,,pane: close active item
+pane::CloseAllItems,PANE,1,1,1,,cmd-k w · Vim · ctrl-w ctrl-a · Vim · ctrl-w a,,pane: close all items
+pane::CloseCleanItems,PANE,1,1,1,,cmd-k u,,pane: close clean items
+pane::CloseItemsToTheLeft,PANE,1,1,1,,cmd-k e,,pane: close items to the left
+pane::CloseItemsToTheRight,PANE,1,1,1,,cmd-k t,,pane: close items to the right
+pane::CloseMultibufferItems,PANE,1,1,1,,,,pane: close multibuffer items
+pane::CloseOtherItems,PANE,1,1,1,,alt-cmd-t,pane::CloseInactiveItems,pane: close other items
+pane::DeploySearch,PANE,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search
+pane::GoBack,PANE,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back
+pane::GoForward,PANE,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward
+pane::GoToNewerTag,PANE,1,1,1,,,,pane: go to newer tag
+pane::GoToOlderTag,PANE,1,1,1,,Vim · ctrl-t,,pane: go to older tag
+pane::JoinAll,PANE,1,1,1,,,,pane: join all
+pane::JoinIntoNext,PANE,1,1,1,,,,pane: join into next
+pane::ReopenClosedItem,PANE,1,1,1,,cmd-shift-t,,pane: reopen closed item
+pane::RevealInProjectPanel,PANE,1,1,1,,cmd-shift-e,,pane: reveal in project panel
+pane::SplitAndMoveDown,PANE,1,1,1,,,,pane: split and move down
+pane::SplitAndMoveLeft,PANE,1,1,1,,,,pane: split and move left
+pane::SplitAndMoveRight,PANE,1,1,1,,,,pane: split and move right
+pane::SplitAndMoveUp,PANE,1,1,1,,,,pane: split and move up
+pane::SplitDown,PANE,1,1,1,,cmd-k down · ctrl-alt-down · cmd-j · Vim · space w s · Vim · space w d,,pane: split down
+pane::SplitHorizontal,PANE,1,1,1,,Vim · ctrl-w shift-s · Vim · ctrl-w ctrl-s · Vim · ctrl-w s,,pane: split horizontal
+pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split left
+pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Vim · space w v · Vim · space w r,,pane: split right
+pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up
+pane::SplitVertical,PANE,1,1,1,,Vim · ctrl-w ctrl-v · Vim · ctrl-w v,,pane: split vertical
+pane::SwapItemLeft,PANE,1,1,1,,ctrl-shift-pageup,,pane: swap item left
+pane::SwapItemRight,PANE,1,1,1,,ctrl-shift-pagedown,,pane: swap item right
+pane::TogglePinTab,PANE,1,1,1,,cmd-k shift-enter,,pane: toggle pin tab
+pane::TogglePreviewTab,PANE,1,1,1,,,,pane: toggle preview tab
+pane::UnpinAllTabs,PANE,1,1,1,,,,pane: unpin all tabs
+picker::ConfirmCompletion,CMD,1,1,0,,tab,,picker: confirm completion
+picker::ConfirmInput,CMD,1,1,0,,alt-enter · cmd-alt-enter,,picker: confirm input
+picker::MultiSelectNext,CMD,1,1,0,,tab,,picker: multi select next
+picker::SetPreviewBelow,CMD,1,1,0,,cmd-alt-down,,picker: set preview below
+picker::SetPreviewHidden,CMD,1,1,0,,cmd-alt-up,,picker: set preview hidden
+picker::SetPreviewRight,CMD,1,1,0,,cmd-alt-right,,picker: set preview right
+picker::ToggleActionsMenu,CMD,1,1,0,,cmd-shift-a,,picker: toggle actions menu
+picker::ToggleMultiSelect,CMD,1,1,0,,cmd-shift-s,,picker: toggle multi select
+picker::TogglePreview,CMD,1,1,0,,cmd-alt-p,,picker: toggle preview
+project_bookmarks::Toggle,NAV,1,1,0,,,,project bookmarks: toggle
+project_panel::CollapseAllEntries,FILE,1,1,0,,cmd-left,,project panel: collapse all entries
+project_panel::CollapseSelectedEntry,FILE,1,1,0,,left · Vim · h,,project panel: collapse selected entry
+project_panel::CollapseSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: collapse selected entry and children
+project_panel::CompareMarkedFiles,FILE,1,1,0,,alt-d · Vim · z d,,project panel: compare marked files
+project_panel::Copy,FILE,1,1,0,,cmd-c,,project panel: copy
+project_panel::Cut,FILE,1,1,0,,cmd-x,,project panel: cut
+project_panel::Delete,FILE,1,1,0,,cmd-delete · cmd-alt-backspace · Vim · shift-d,,project panel: delete
+project_panel::DownloadFromRemote,FILE,1,1,0,,,,project panel: download from remote
+project_panel::Duplicate,FILE,1,1,0,,cmd-d,,project panel: duplicate
+project_panel::ExpandAllEntries,FILE,1,1,0,,cmd-right,,project panel: expand all entries
+project_panel::ExpandSelectedEntry,FILE,1,1,0,,right · Vim · l,,project panel: expand selected entry
+project_panel::ExpandSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: expand selected entry and children
+project_panel::FoldDirectory,FILE,1,1,0,,,,project panel: fold directory
+project_panel::NewDirectory,FILE,1,1,0,,alt-cmd-n · Vim · d,,project panel: new directory
+project_panel::NewFile,FILE,1,1,0,,cmd-n · Vim · %,,project panel: new file
+project_panel::NewSearchInDirectory,FILE,1,1,0,,cmd-alt-shift-f · Vim · /,,project panel: new search in directory
+project_panel::Open,FILE,1,1,0,,space · Vim · p,,project panel: open
+project_panel::OpenContextMenu,FILE,1,1,0,,shift-f10,,project panel: open context menu
+project_panel::OpenMarkdownPreview,FILE,1,1,0,,,,project panel: open markdown preview
+project_panel::OpenPermanent,FILE,1,1,0,,Vim · enter · Vim · t,,project panel: open permanent
+project_panel::OpenSplitHorizontal,FILE,1,1,0,,Vim · o,,project panel: open split horizontal
+project_panel::OpenSplitVertical,FILE,1,1,0,,Vim · v,,project panel: open split vertical
+project_panel::OpenSvgPreview,FILE,1,1,0,,,,project panel: open svg preview
+project_panel::Paste,FILE,1,1,0,,cmd-v,,project panel: paste
+project_panel::QuickLook,FILE,1,0,0,,cmd-y,,project panel: quick look
+project_panel::Redo,FILE,1,1,0,,cmd-shift-z,,project panel: redo
+project_panel::RemoveFromProject,FILE,1,1,0,,,,project panel: remove from project
+project_panel::Rename,FILE,1,1,0,,enter · f2 · Vim · shift-r,,project panel: rename
+project_panel::RevealInFileManager,FILE,1,1,0,,alt-cmd-r · Vim · x,,project panel: reveal in file manager
+project_panel::ScrollCursorBottom,FILE,1,1,0,,Vim · z b,,project panel: scroll cursor bottom
+project_panel::ScrollCursorCenter,FILE,1,1,0,,Vim · z z · Vim · z c,,project panel: scroll cursor center
+project_panel::ScrollCursorTop,FILE,1,1,0,,Vim · z t,,project panel: scroll cursor top
+project_panel::ScrollDown,FILE,1,1,0,,Vim · ctrl-d,,project panel: scroll down
+project_panel::ScrollUp,FILE,1,1,0,,Vim · ctrl-u,,project panel: scroll up
+project_panel::SelectNextDiagnostic,FILE,1,1,0,,Vim · ] d,,project panel: select next diagnostic
+project_panel::SelectNextDirectory,FILE,1,1,0,,Vim · },,project panel: select next directory
+project_panel::SelectNextGitEntry,FILE,1,1,0,,Vim · ] c,,project panel: select next git entry
+project_panel::SelectParent,FILE,1,1,0,,Vim · -,,project panel: select parent
+project_panel::SelectPrevDiagnostic,FILE,1,1,0,,Vim · [ d,,project panel: select prev diagnostic
+project_panel::SelectPrevDirectory,FILE,1,1,0,,Vim · {,,project panel: select prev directory
+project_panel::SelectPrevGitEntry,FILE,1,1,0,,Vim · [ c,,project panel: select prev git entry
+project_panel::Toggle,FILE,1,1,1,,,,project panel: toggle
+project_panel::ToggleFocus,FILE,1,1,1,,cmd-shift-e,,project panel: toggle focus
+project_panel::ToggleHideGitIgnore,FILE,1,1,0,,,,project panel: toggle hide git ignore
+project_panel::ToggleHideHidden,FILE,1,1,0,,,,project panel: toggle hide hidden
+project_panel::Trash,FILE,1,1,0,,backspace · delete · cmd-backspace,,project panel: trash
+project_panel::Undo,FILE,1,1,0,,cmd-z,,project panel: undo
+project_panel::UnfoldDirectory,FILE,1,1,0,,,,project panel: unfold directory
+project_search::OpenTextFinder,FIND,1,1,0,,alt-cmd-f,,project search: open text finder
+project_search::SearchInNew,FIND,1,1,0,,cmd-enter,,project search: search in new
+project_search::ToggleAllSearchResults,FIND,1,1,0,,cmd-shift-enter,,project search: toggle all search results
+project_search::ToggleFilters,FIND,1,1,0,,cmd-shift-j,,project search: toggle filters
+project_search::ToggleFocus,FIND,1,1,0,,escape · cmd-f,,project search: toggle focus
+project_symbols::Toggle,NAV,1,1,1,,cmd-t · Vim · g shift-s · Vim · space shift-s,,project symbols: toggle
+projects::InitializeDevContainer,FILE,1,1,0,,,,projects: initialize dev container
+projects::OpenDevContainer,FILE,1,1,1,,,,projects: open dev container
+projects::OpenFolderInWsl,FILE,1,0,0,,,,projects: open folder in wsl
+projects::OpenRecent,FILE,1,1,1,,alt-cmd-o · ctrl-r,,projects: open recent
+projects::OpenRemote,FILE,1,1,1,,ctrl-cmd-o · ctrl-cmd-shift-o,,projects: open remote
+projects::OpenWsl,FILE,1,0,0,,,,projects: open wsl
+recent_projects::AddToWorkspace,FILE,1,1,0,,cmd-shift-enter,,recent projects: add to workspace
+recent_projects::RemoveSelected,FILE,1,1,0,,shift-backspace,,recent projects: remove selected
+recent_projects::ToggleActionsMenu,FILE,1,1,0,,cmd-k,,recent projects: toggle actions menu
+remote_debug::SimulateDisconnect,REM,1,1,1,,,,remote debug: simulate disconnect
+remote_debug::SimulateTimeout,REM,1,1,1,,,,remote debug: simulate timeout
+remote_debug::SimulateTimeoutExhausted,REM,1,1,1,,,,remote debug: simulate timeout exhausted
+repl::ClearCurrentOutput,REPL,1,1,0,,,,repl: clear current output
+repl::ClearOutputs,REPL,1,1,0,,,,repl: clear outputs
+repl::Interrupt,REPL,1,1,0,,,,repl: interrupt
+repl::RefreshKernelspecs,REPL,1,1,0,,,,repl: refresh kernelspecs
+repl::Restart,REPL,1,1,0,,,,repl: restart
+repl::Run,REPL,1,1,0,,ctrl-shift-enter,,repl: run
+repl::RunInPlace,REPL,1,1,0,,ctrl-alt-enter,,repl: run in place
+repl::Sessions,REPL,1,1,0,,,,repl: sessions
+repl::Shutdown,REPL,1,1,0,,,,repl: shutdown
+search::FocusSearch,FIND,1,1,1,,cmd-f · cmd-shift-f,,search: focus search
+search::NextHistoryQuery,FIND,1,1,0,,down,,search: next history query
+search::PreviousHistoryQuery,FIND,1,1,0,,up,,search: previous history query
+search::ReplaceAll,FIND,1,1,0,,cmd-enter,,search: replace all
+search::ReplaceNext,FIND,1,1,0,,enter,,search: replace next
+search::SelectAllMatches,FIND,1,1,0,,alt-enter,,search: select all matches
+search::SelectNextMatch,FIND,1,1,1,,enter · cmd-g,,search: select next match
+search::SelectPreviousMatch,FIND,1,1,1,,shift-enter · cmd-shift-g,,search: select previous match
+search::ToggleCaseSensitive,FIND,1,1,1,,alt-cmd-c,,search: toggle case sensitive
+search::ToggleIncludeIgnored,FIND,1,1,1,,cmd-shift-i,,search: toggle include ignored
+search::ToggleRegex,FIND,1,1,0,,alt-cmd-x · alt-cmd-g,,search: toggle regex
+search::ToggleReplace,FIND,1,1,0,,cmd-shift-h,,search: toggle replace
+search::ToggleSelection,FIND,1,1,0,,cmd-alt-l,,search: toggle selection
+search::ToggleWholeWord,FIND,1,1,0,,alt-cmd-w,,search: toggle whole word
+settings_editor::CollapseNavEntry,PREF,1,1,0,,left · Vim · h,,settings editor: collapse nav entry
+settings_editor::ExpandNavEntry,PREF,1,1,0,,right · Vim · l,,settings editor: expand nav entry
+settings_editor::FocusFile,PREF,1,1,0,,ctrl-1 · ctrl-2 · ctrl-3 · ctrl-4 · ctrl-5 · ctrl-6 · ctrl-7 · ctrl-8 · ctrl-9 · ctrl-0,,settings editor: focus file
+settings_editor::FocusFirstNavEntry,PREF,1,1,0,,home · Vim · g g,,settings editor: focus first nav entry
+settings_editor::FocusLastNavEntry,PREF,1,1,0,,end · Vim · shift-g,,settings editor: focus last nav entry
+settings_editor::FocusNextFile,PREF,1,1,0,,cmd-},,settings editor: focus next file
+settings_editor::FocusNextNavEntry,PREF,1,1,0,,down · tab · Vim · j,,settings editor: focus next nav entry
+settings_editor::FocusNextRootNavEntry,PREF,1,1,0,,pagedown,,settings editor: focus next root nav entry
+settings_editor::FocusPreviousFile,PREF,1,1,0,,cmd-{,,settings editor: focus previous file
+settings_editor::FocusPreviousNavEntry,PREF,1,1,0,,up · shift-tab · Vim · k,,settings editor: focus previous nav entry
+settings_editor::FocusPreviousRootNavEntry,PREF,1,1,0,,pageup,,settings editor: focus previous root nav entry
+settings_editor::Minimize,PREF,1,1,0,,cmd-m,,settings editor: minimize
+settings_editor::OpenCurrentFile,PREF,1,1,0,,"cmd-,",,settings editor: open current file
+settings_editor::ToggleFocusNav,PREF,1,1,0,,left · cmd-shift-e,,settings editor: toggle focus nav
+settings_profile_selector::Toggle,PREF,1,1,1,,ctrl-alt-cmd-p,,settings profile selector: toggle
+skill_creator::Cancel,AGENT,1,1,0,,,,skill creator: cancel
+skill_creator::FocusNextField,AGENT,1,1,0,,tab · Vim · tab,,skill creator: focus next field
+skill_creator::FocusPreviousField,AGENT,1,1,0,,shift-tab · Vim · shift-tab,,skill creator: focus previous field
+skill_creator::SaveSkill,AGENT,1,1,0,,cmd-enter,,skill creator: save skill
+snippets::ConfigureSnippets,SNIP,1,1,0,,,,snippets: configure snippets
+snippets::OpenFolder,SNIP,1,1,0,,,,snippets: open folder
+stash_picker::DropStashItem,GIT,1,1,0,,ctrl-shift-backspace,,stash picker: drop stash item
+stash_picker::ShowStashItem,GIT,1,1,0,,ctrl-shift-v,,stash picker: show stash item
+svg::OpenFollowingPreview,VIEW,1,1,0,,,,svg: open following preview
+svg::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,svg: open preview
+svg::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,svg: open preview to the side
+syntax_tree_view::UseActiveEditor,LANG,1,1,0,,,,syntax tree view: use active editor
+tab_switcher::CloseSelectedItem,PANE,1,1,0,,ctrl-backspace,,tab switcher: close selected item
+tab_switcher::OpenInActivePane,PANE,1,1,0,,Vim · space b,,tab switcher: open in active pane
+tab_switcher::Toggle,PANE,1,1,0,,ctrl-shift-tab · ctrl-tab,,tab switcher: toggle
+tab_switcher::ToggleAll,PANE,1,1,0,,,,tab switcher: toggle all
+tabular_data::ClearSelection,VIEW,1,1,0,,escape,,tabular data: clear selection
+tabular_data::ExtendSelection,VIEW,1,1,0,,shift-up · shift-down · shift-left · shift-right · shift-pageup · shift-pagedown · shift-home · shift-end · cmd-shift-up · cmd-shift-down · cmd-shift-left · cmd-shift-right,,tabular data: extend selection
+tabular_data::MoveFocusedCell,VIEW,1,1,0,,up · down · left · right · pageup · pagedown · home · end · cmd-up · cmd-down · cmd-left · cmd-right,,tabular data: move focused cell
+tabular_data::OpenPreview,VIEW,1,1,0,,cmd-shift-v,,tabular data: open preview
+tabular_data::OpenPreviewToTheSide,VIEW,1,1,0,,cmd-k v,,tabular data: open preview to the side
+task::Rerun,TASK,1,1,1,,cmd-alt-r,,task: rerun
+task::Spawn,TASK,1,1,1,,cmd-shift-r · ctrl-alt-shift-r,,task: spawn
+terminal::Clear,TERM,1,1,1,,cmd-k,,terminal: clear
+terminal::Copy,TERM,1,1,1,,cmd-c,,terminal: copy
+terminal::OpenOutputInEditor,TERM,1,0,0,,,,terminal: open output in editor
+terminal::OpenSelectionInEditor,TERM,1,0,0,,,,terminal: open selection in editor
+terminal::Paste,TERM,1,1,1,,cmd-v,,terminal: paste
+terminal::PasteText,TERM,1,1,1,,ctrl-cmd-v,,terminal: paste text
+terminal::RenameTerminal,TERM,1,1,0,,,,terminal: rename terminal
+terminal::RerunTask,TERM,1,1,0,,cmd-alt-r,,terminal: rerun task
+terminal::ScrollLineDown,TERM,1,1,1,,shift-down,,terminal: scroll line down
+terminal::ScrollLineUp,TERM,1,1,1,,shift-up,,terminal: scroll line up
+terminal::ScrollPageDown,TERM,1,1,1,,shift-pagedown · cmd-down,,terminal: scroll page down
+terminal::ScrollPageUp,TERM,1,1,1,,shift-pageup · cmd-up,,terminal: scroll page up
+terminal::ScrollToBottom,TERM,1,1,1,,shift-end · cmd-end,,terminal: scroll to bottom
+terminal::ScrollToTop,TERM,1,1,1,,shift-home · cmd-home,,terminal: scroll to top
+terminal::SelectAll,TERM,1,1,1,,,,terminal: select all
+terminal::SendKeystroke,TERM,1,1,0,,cmd-backspace · cmd-delete · cmd-right · cmd-left · up · pageup · down · pagedown · escape · enter · ctrl-c · ctrl-r · ctrl-backspace,,terminal: send keystroke
+terminal::SendText,TERM,1,1,0,,alt-delete · alt-left · alt-right · alt-b · alt-f · ctrl-delete,,terminal: send text
+terminal::ShowCharacterPalette,TERM,1,1,1,,ctrl-cmd-space,,terminal: show character palette
+terminal::ToggleViMode,TERM,1,1,1,,ctrl-shift-space,,terminal: toggle vi mode
+terminal_panel::Toggle,TERM,1,1,0,,ctrl-`,,terminal panel: toggle
+terminal_panel::ToggleFocus,TERM,1,1,0,,,,terminal panel: toggle focus
+text_finder::Fold,FIND,1,1,0,,alt-cmd-[,,text finder: fold
+text_finder::ToProjectSearch,FIND,1,1,0,,alt-cmd-f,,text finder: to project search
+text_finder::Toggle,FIND,1,1,1,,alt-cmd-f,,text finder: toggle
+text_finder::ToggleFoldAll,FIND,1,1,0,,cmd-shift-enter,,text finder: toggle fold all
+text_finder::Unfold,FIND,1,1,0,,alt-cmd-],,text finder: unfold
+theme::ToggleMode,PREF,1,1,1,,cmd-k cmd-shift-t,,theme: toggle mode
+theme_selector::Reload,PREF,1,1,0,,,,theme selector: reload
+theme_selector::Toggle,PREF,1,1,1,,cmd-k cmd-t,,theme selector: toggle
+toast::RunAction,CMD,1,1,1,,alt-shift-enter,,toast: run action
+toolchain::AddToolchain,ENV,1,1,0,,cmd-k cmd-m · cmd-shift-a,,toolchain: add toolchain
+toolchain::Select,ENV,1,1,0,,,,toolchain: select
+variable_list::AddWatch,DEBUG,1,1,0,,alt-enter,,variable list: add watch
+variable_list::CollapseSelectedEntry,DEBUG,1,1,0,,left,,variable list: collapse selected entry
+variable_list::CopyVariableName,DEBUG,1,1,0,,cmd-alt-c,,variable list: copy variable name
+variable_list::CopyVariableValue,DEBUG,1,1,0,,cmd-c,,variable list: copy variable value
+variable_list::EditVariable,DEBUG,1,1,0,,enter,,variable list: edit variable
+variable_list::ExpandSelectedEntry,DEBUG,1,1,0,,right,,variable list: expand selected entry
+variable_list::GoToMemory,DEBUG,1,1,0,,,,variable list: go to memory
+variable_list::RemoveWatch,DEBUG,1,1,0,,delete · backspace,,variable list: remove watch
+vim::AngleBrackets,KEYS,1,1,0,,Vim · < · Vim · >,,vim: angle brackets
+vim::AnyBrackets,KEYS,1,1,0,,,,vim: any brackets
+vim::AnyPair,KEYS,1,1,0,,Vim · m,,vim: any pair
+vim::AnyQuotes,KEYS,1,1,0,,,,vim: any quotes
+vim::Argument,KEYS,1,1,0,,Vim · a,,vim: argument
+vim::ArgumentRequired,KEYS,1,1,0,,,,vim: argument required
+vim::AutoIndent,KEYS,1,1,0,,Vim · =,,vim: auto indent
+vim::BackQuotes,KEYS,1,1,0,,Vim · `,,vim: back quotes
+vim::ChangeCase,KEYS,1,1,0,,Vim · ~,,vim: change case
+vim::ChangeListNewer,KEYS,1,1,0,,"Vim · g ,",,vim: change list newer
+vim::ChangeListOlder,KEYS,1,1,0,,Vim · g ;,,vim: change list older
+vim::ChangeToEndOfLine,KEYS,1,1,0,,Vim · shift-c,,vim: change to end of line
+vim::Class,KEYS,1,1,0,,Vim · c · Vim · t,,vim: class
+vim::ClearExchange,KEYS,1,1,0,,Vim · c,,vim: clear exchange
+vim::ClearOperators,KEYS,1,1,0,,Vim · ctrl-c · Vim · ctrl-[ · Vim · escape,,vim: clear operators
+vim::ColumnLeft,KEYS,1,1,0,,Vim · z h,,vim: column left
+vim::ColumnRight,KEYS,1,1,0,,Vim · z l,,vim: column right
+vim::Comment,KEYS,1,1,0,,Vim · g c · Vim · c,,vim: comment
+vim::ConvertToLowerCase,KEYS,1,1,0,,Vim · u · Vim · `,,vim: convert to lower case
+vim::ConvertToRot13,KEYS,1,1,0,,Vim · g ?,,vim: convert to rot13
+vim::ConvertToRot47,KEYS,1,1,0,,,,vim: convert to rot47
+vim::ConvertToUpperCase,KEYS,1,1,0,,Vim · shift-u · Vim · alt-`,,vim: convert to upper case
+vim::CountCommand,KEYS,1,1,0,,Vim · :,,vim: count command
+vim::CurlyBrackets,KEYS,1,1,0,,Vim · { · Vim · } · Vim · shift-b,,vim: curly brackets
+vim::CurrentLine,KEYS,1,1,0,,Vim · c · Vim · d · Vim · g u · Vim · u · Vim · g shift-u · Vim · shift-u · Vim · g ~ · Vim · ~ · Vim · g ? · Vim · ? · Vim · g q · Vim · q · Vim · g w · Vim · w · Vim · y · Vim · s · Vim · > · Vim · < · Vim · = · Vim · ! · Vim · r · Vim · shift-r · Vim · x,,vim: current line
+vim::Decrement,KEYS,1,1,0,,Vim · ctrl-x · Vim · g ctrl-x,,vim: decrement
+vim::DeleteLeft,KEYS,1,1,0,,Vim · shift-x,,vim: delete left
+vim::DeleteRight,KEYS,1,1,0,,Vim · delete · Vim · x,,vim: delete right
+vim::DeleteToEndOfLine,KEYS,1,1,0,,Vim · shift-d,,vim: delete to end of line
+vim::DoubleQuotes,KEYS,1,1,0,,"Vim · """,,vim: double quotes
+vim::Down,KEYS,1,1,0,,Vim · down · Vim · ctrl-j · Vim · j · Vim · g j · Vim · g down,,vim: down
+vim::EndOfDocument,KEYS,1,1,0,,Vim · shift-g · Vim · g e,,vim: end of document
+vim::EndOfLine,KEYS,1,1,0,,Vim · end · Vim · $ · Vim · g $ · Vim · g end · Vim · g l,,vim: end of line
+vim::EndOfLineDownward,KEYS,1,1,0,,Vim · g _,,vim: end of line downward
+vim::EndOfParagraph,KEYS,1,1,0,,Vim · },,vim: end of paragraph
+vim::EndRepeat,KEYS,1,1,0,,,,vim: end repeat
+vim::Enter,KEYS,1,1,0,,Vim · enter,,vim: enter
+vim::EntireFile,KEYS,1,1,0,,Vim · e,,vim: entire file
+vim::Exchange,KEYS,1,1,0,,Vim · x,,vim: exchange
+vim::FindCommand,KEYS,1,1,0,,,,vim: find command
+vim::FirstNonWhitespace,KEYS,1,1,0,,Vim · ^ · Vim · g ^ · Vim · g s,,vim: first non whitespace
+vim::GoToColumn,KEYS,1,1,0,,Vim · |,,vim: go to column
+vim::GoToNextReference,KEYS,1,1,0,,Vim · ] r,,vim: go to next reference
+vim::GoToPercentage,KEYS,1,1,0,,Vim · %,,vim: go to percentage
+vim::GoToPreviousReference,KEYS,1,1,0,,Vim · [ r,,vim: go to previous reference
+vim::GoToPreviousTab,KEYS,1,1,0,,Vim · g shift-t,,vim: go to previous tab
+vim::GoToTab,KEYS,1,1,0,,Vim · g t,,vim: go to tab
+vim::HalfPageLeft,KEYS,1,1,0,,Vim · z shift-h,,vim: half page left
+vim::HalfPageRight,KEYS,1,1,0,,Vim · z shift-l,,vim: half page right
+vim::HelixAppend,KEYS,1,1,0,,Vim · a,,vim: helix append
+vim::HelixCollapseSelection,KEYS,1,1,0,,Vim · ;,,vim: helix collapse selection
+vim::HelixDelete,KEYS,1,1,0,,Vim · d,,vim: helix delete
+vim::HelixDuplicateAbove,KEYS,1,1,0,,Vim · alt-shift-c,,vim: helix duplicate above
+vim::HelixDuplicateBelow,KEYS,1,1,0,,Vim · shift-c,,vim: helix duplicate below
+vim::HelixGotoLastModification,KEYS,1,1,0,,Vim · g .,,vim: helix goto last modification
+vim::HelixGotoLine,KEYS,1,1,0,,Vim · shift-g,,vim: helix goto line
+vim::HelixInsert,KEYS,1,1,0,,Vim · i,,vim: helix insert
+vim::HelixInsertEndOfLine,KEYS,1,1,0,,Vim · shift-a,,vim: helix insert end of line
+vim::HelixJumpToWord,KEYS,1,1,0,,Vim · g w,,vim: helix jump to word
+vim::HelixKeepNewestSelection,KEYS,1,1,0,,"Vim · ,",,vim: helix keep newest selection
+vim::HelixPaste,KEYS,1,1,0,,Vim · p · Vim · shift-p,,vim: helix paste
+vim::HelixReplaceWithYanked,KEYS,1,1,0,,Vim · shift-r,,vim: helix replace with yanked
+vim::HelixSelectLine,KEYS,1,1,0,,Vim · x,,vim: helix select line
+vim::HelixSelectNext,KEYS,1,1,0,,Vim · n,,vim: helix select next
+vim::HelixSelectPrevious,KEYS,1,1,0,,Vim · shift-n,,vim: helix select previous
+vim::HelixSelectRegex,KEYS,1,1,0,,Vim · s,,vim: helix select regex
+vim::HelixSubstitute,KEYS,1,1,0,,Vim · c,,vim: helix substitute
+vim::HelixSubstituteNoYank,KEYS,1,1,0,,Vim · alt-c,,vim: helix substitute no yank
+vim::HelixTrimSelections,KEYS,1,1,0,,Vim · _,,vim: helix trim selections
+vim::HelixYank,KEYS,1,1,0,,Vim · y,,vim: helix yank
+vim::Increment,KEYS,1,1,0,,Vim · ctrl-a · Vim · g ctrl-a,,vim: increment
+vim::Indent,KEYS,1,1,0,,Vim · > · Vim · ctrl-t,,vim: indent
+vim::IndentObj,KEYS,1,1,0,,Vim · i · Vim · shift-i,,vim: indent obj
+vim::InsertAfter,KEYS,1,1,0,,Vim · a · Vim · shift-a,,vim: insert after
+vim::InsertAtPrevious,KEYS,1,1,0,,Vim · g i,,vim: insert at previous
+vim::InsertBefore,KEYS,1,1,0,,Vim · i · Vim · insert · Vim · shift-i,,vim: insert before
+vim::InsertEmptyLineAbove,KEYS,1,1,0,,Vim · [ space · Vim · space,,vim: insert empty line above
+vim::InsertEmptyLineBelow,KEYS,1,1,0,,Vim · ] space · Vim · space,,vim: insert empty line below
+vim::InsertEndOfLine,KEYS,1,1,0,,Vim · shift-a,,vim: insert end of line
+vim::InsertFirstNonWhitespace,KEYS,1,1,0,,Vim · shift-i,,vim: insert first non whitespace
+vim::InsertFromAbove,KEYS,1,1,0,,Vim · ctrl-y,,vim: insert from above
+vim::InsertFromBelow,KEYS,1,1,0,,Vim · ctrl-e,,vim: insert from below
+vim::InsertLineAbove,KEYS,1,1,0,,Vim · shift-o,,vim: insert line above
+vim::InsertLineBelow,KEYS,1,1,0,,Vim · o,,vim: insert line below
+vim::JoinLines,KEYS,1,1,0,,Vim · shift-j,,vim: join lines
+vim::JoinLinesNoWhitespace,KEYS,1,1,0,,Vim · g shift-j,,vim: join lines no whitespace
+vim::Left,KEYS,1,1,0,,Vim · left · Vim · h,,vim: left
+vim::LineDown,KEYS,1,1,0,,Vim · ctrl-e · Vim · ctrl-x ctrl-e,,vim: line down
+vim::LineUp,KEYS,1,1,0,,Vim · ctrl-y · Vim · ctrl-x ctrl-y,,vim: line up
+vim::Literal,KEYS,1,1,0,,Vim · ctrl-@ · Vim · ctrl-a · Vim · ctrl-b · Vim · ctrl-c · Vim · ctrl-d · Vim · ctrl-e · Vim · ctrl-f · Vim · ctrl-g · Vim · ctrl-h · Vim · ctrl-i · Vim · ctrl-j · Vim · ctrl-k · Vim · ctrl-l · Vim · ctrl-m · Vim · ctrl-n · Vim · ctrl-o · Vim · ctrl-p · Vim · ctrl-q · Vim · ctrl-r · Vim · ctrl-s · Vim · ctrl-t · Vim · ctrl-u · Vim · ctrl-v · Vim · ctrl-w · Vim · ctrl-x · Vim · ctrl-y · Vim · ctrl-z · Vim · ctrl-[ · Vim · ctrl-\ · Vim · ctrl-] · Vim · ctrl-^ · Vim · ctrl-_ · Vim · escape · Vim · enter · Vim · tab · Vim · backspace · Vim · delete,,vim: literal
+vim::Matching,KEYS,1,1,0,,Vim · % · Vim · m,,vim: matching
+vim::MaximizePane,KEYS,1,1,0,,Vim · ctrl-w _,,vim: maximize pane
+vim::MenuSelectNext,KEYS,1,1,0,,Vim · j · Vim · down,,vim: menu select next
+vim::MenuSelectPrevious,KEYS,1,1,0,,Vim · k · Vim · up,,vim: menu select previous
+vim::Method,KEYS,1,1,0,,Vim · f,,vim: method
+vim::MiddleOfLine,KEYS,1,1,0,,Vim · g shift-m,,vim: middle of line
+vim::MiniBrackets,KEYS,1,1,0,,,,vim: mini brackets
+vim::MiniQuotes,KEYS,1,1,0,,Vim · q,,vim: mini quotes
+vim::MoveToNext,KEYS,1,1,0,,Vim · * · Vim · g *,,vim: move to next
+vim::MoveToNextMatch,KEYS,1,1,0,,Vim · n,,vim: move to next match
+vim::MoveToPrevious,KEYS,1,1,0,,Vim · # · Vim · g #,,vim: move to previous
+vim::MoveToPreviousMatch,KEYS,1,1,0,,Vim · shift-n,,vim: move to previous match
+vim::NextComment,KEYS,1,1,0,,Vim · ] * · Vim · ] / · Vim · * · Vim · / · Vim · c,,vim: next comment
+vim::NextGreaterIndent,KEYS,1,1,0,,Vim · ] + · Vim · +,,vim: next greater indent
+vim::NextLesserIndent,KEYS,1,1,0,,Vim · ] - · Vim · -,,vim: next lesser indent
+vim::NextLineStart,KEYS,1,1,0,,Vim · ctrl-m · Vim · + · Vim · enter,,vim: next line start
+vim::NextMethodEnd,KEYS,1,1,0,,Vim · ] shift-m,,vim: next method end
+vim::NextMethodStart,KEYS,1,1,0,,Vim · ] m,,vim: next method start
+vim::NextSameIndent,KEYS,1,1,0,,Vim · ] = · Vim · =,,vim: next same indent
+vim::NextSectionEnd,KEYS,1,1,0,,Vim · ] [ · Vim · shift-z,,vim: next section end
+vim::NextSectionStart,KEYS,1,1,0,,Vim · ] ] · Vim · z,,vim: next section start
+vim::NextSubwordEnd,KEYS,1,1,0,,,,vim: next subword end
+vim::NextSubwordStart,KEYS,1,1,0,,,,vim: next subword start
+vim::NextWordEnd,KEYS,1,1,0,,Vim · e · Vim · shift-e,,vim: next word end
+vim::NextWordStart,KEYS,1,1,0,,Vim · w · Vim · shift-w,,vim: next word start
+vim::NormalBefore,KEYS,1,1,0,,Vim · v · Vim · ctrl-c · Vim · ctrl-[ · Vim · escape,,vim: normal before
+vim::Number,KEYS,1,1,0,,Vim · 1 · Vim · 2 · Vim · 3 · Vim · 4 · Vim · 5 · Vim · 6 · Vim · 7 · Vim · 8 · Vim · 9 · Vim · 0,,vim: number
+vim::OpenDefaultKeymap,KEYS,1,1,1,,,,vim: open default keymap
+vim::OtherEnd,KEYS,1,1,0,,Vim · shift-o · Vim · alt-;,,vim: other end
+vim::OtherEndRowAware,KEYS,1,1,0,,Vim · o,,vim: other end row aware
+vim::Outdent,KEYS,1,1,0,,Vim · < · Vim · ctrl-d,,vim: outdent
+vim::PageDown,KEYS,1,1,0,,Vim · ctrl-f · Vim · pagedown,,vim: page down
+vim::PageUp,KEYS,1,1,0,,Vim · ctrl-b · Vim · pageup,,vim: page up
+vim::Paragraph,KEYS,1,1,0,,Vim · p,,vim: paragraph
+vim::Parentheses,KEYS,1,1,0,,Vim · ( · Vim · ) · Vim · b,,vim: parentheses
+vim::Paste,KEYS,1,1,0,,Vim · p · Vim · shift-p · Vim · g shift-r,,vim: paste
+vim::PreviousComment,KEYS,1,1,0,,Vim · [ * · Vim · [ / · Vim · * · Vim · / · Vim · c,,vim: previous comment
+vim::PreviousGreaterIndent,KEYS,1,1,0,,Vim · [ + · Vim · +,,vim: previous greater indent
+vim::PreviousLesserIndent,KEYS,1,1,0,,Vim · [ - · Vim · -,,vim: previous lesser indent
+vim::PreviousLineStart,KEYS,1,1,0,,Vim · -,,vim: previous line start
+vim::PreviousMethodEnd,KEYS,1,1,0,,Vim · [ shift-m,,vim: previous method end
+vim::PreviousMethodStart,KEYS,1,1,0,,Vim · [ m,,vim: previous method start
+vim::PreviousSameIndent,KEYS,1,1,0,,Vim · [ = · Vim · =,,vim: previous same indent
+vim::PreviousSectionEnd,KEYS,1,1,0,,Vim · [ ] · Vim · shift-z,,vim: previous section end
+vim::PreviousSectionStart,KEYS,1,1,0,,Vim · [ [ · Vim · z,,vim: previous section start
+vim::PreviousSubwordEnd,KEYS,1,1,0,,,,vim: previous subword end
+vim::PreviousSubwordStart,KEYS,1,1,0,,,,vim: previous subword start
+vim::PreviousWordEnd,KEYS,1,1,0,,Vim · g e · Vim · g shift-e,,vim: previous word end
+vim::PreviousWordStart,KEYS,1,1,0,,Vim · b · Vim · shift-b,,vim: previous word start
+vim::PushAddSurrounds,KEYS,1,1,0,,Vim · s,,vim: push add surrounds
+vim::PushAutoIndent,KEYS,1,1,0,,Vim · =,,vim: push auto indent
+vim::PushChange,KEYS,1,1,0,,Vim · c,,vim: push change
+vim::PushChangeSurrounds,KEYS,1,1,0,,Vim · s,,vim: push change surrounds
+vim::PushDelete,KEYS,1,1,0,,Vim · d,,vim: push delete
+vim::PushDeleteSurrounds,KEYS,1,1,0,,Vim · s,,vim: push delete surrounds
+vim::PushDigraph,KEYS,1,1,0,,Vim · ctrl-k,,vim: push digraph
+vim::PushFindBackward,KEYS,1,1,0,,Vim · shift-f · Vim · shift-t,,vim: push find backward
+vim::PushFindForward,KEYS,1,1,0,,Vim · f · Vim · t,,vim: push find forward
+vim::PushForcedMotion,KEYS,1,1,0,,Vim · v,,vim: push forced motion
+vim::PushHelixMatch,KEYS,1,1,0,,Vim · m,,vim: push helix match
+vim::PushHelixNext,KEYS,1,1,0,,Vim · ],,vim: push helix next
+vim::PushHelixPrevious,KEYS,1,1,0,,Vim · [,,vim: push helix previous
+vim::PushHelixSurroundAdd,KEYS,1,1,0,,Vim · s,,vim: push helix surround add
+vim::PushHelixSurroundDelete,KEYS,1,1,0,,Vim · d,,vim: push helix surround delete
+vim::PushHelixSurroundReplace,KEYS,1,1,0,,Vim · r,,vim: push helix surround replace
+vim::PushIndent,KEYS,1,1,0,,Vim · >,,vim: push indent
+vim::PushJump,KEYS,1,1,0,,Vim · ' · Vim · `,,vim: push jump
+vim::PushLiteral,KEYS,1,1,0,,Vim · ctrl-v · Vim · ctrl-q · Vim · ctrl-shift-q,,vim: push literal
+vim::PushLowercase,KEYS,1,1,0,,Vim · g u,,vim: push lowercase
+vim::PushMark,KEYS,1,1,0,,Vim · m,,vim: push mark
+vim::PushObject,KEYS,1,1,0,,Vim · i · Vim · a,,vim: push object
+vim::PushOppositeCase,KEYS,1,1,0,,Vim · g ~,,vim: push opposite case
+vim::PushOutdent,KEYS,1,1,0,,Vim · <,,vim: push outdent
+vim::PushRecordRegister,KEYS,1,1,0,,,,vim: push record register
+vim::PushRegister,KEYS,1,1,0,,"Vim · "" · Vim · ctrl-r",,vim: push register
+vim::PushReplace,KEYS,1,1,0,,Vim · r,,vim: push replace
+vim::PushReplaceWithRegister,KEYS,1,1,0,,Vim · g shift-r,,vim: push replace with register
+vim::PushReplayRegister,KEYS,1,1,0,,Vim · @,,vim: push replay register
+vim::PushRewrap,KEYS,1,1,0,,Vim · g w · Vim · g q,,vim: push rewrap
+vim::PushRot13,KEYS,1,1,0,,Vim · g ?,,vim: push rot13
+vim::PushRot47,KEYS,1,1,0,,,,vim: push rot47
+vim::PushShellCommand,KEYS,1,1,0,,Vim · !,,vim: push shell command
+vim::PushSneak,KEYS,1,1,0,,,,vim: push sneak
+vim::PushSneakBackward,KEYS,1,1,0,,,,vim: push sneak backward
+vim::PushToggleBlockComments,KEYS,1,1,0,,Vim · g b,,vim: push toggle block comments
+vim::PushToggleComments,KEYS,1,1,0,,Vim · g c,,vim: push toggle comments
+vim::PushUppercase,KEYS,1,1,0,,Vim · g shift-u,,vim: push uppercase
+vim::PushYank,KEYS,1,1,0,,Vim · y,,vim: push yank
+vim::Quotes,KEYS,1,1,0,,Vim · ',,vim: quotes
+vim::Redo,KEYS,1,1,0,,Vim · ctrl-r,,vim: redo
+vim::Repeat,KEYS,1,1,0,,Vim · .,,vim: repeat
+vim::RepeatFind,KEYS,1,1,0,,Vim · ; · Vim · alt-.,,vim: repeat find
+vim::RepeatFindReversed,KEYS,1,1,0,,"Vim · ,",,vim: repeat find reversed
+vim::ReplayLastRecording,KEYS,1,1,0,,Vim · shift-q · Vim · q,,vim: replay last recording
+vim::ResetPaneSizes,KEYS,1,1,0,,Vim · ctrl-w =,,vim: reset pane sizes
+vim::ResizePaneDown,KEYS,1,1,0,,Vim · ctrl-w -,,vim: resize pane down
+vim::ResizePaneLeft,KEYS,1,1,0,,Vim · ctrl-w <,,vim: resize pane left
+vim::ResizePaneRight,KEYS,1,1,0,,Vim · ctrl-w >,,vim: resize pane right
+vim::ResizePaneUp,KEYS,1,1,0,,Vim · ctrl-w +,,vim: resize pane up
+vim::RestoreVisualSelection,KEYS,1,1,0,,Vim · g v,,vim: restore visual selection
+vim::Rewrap,KEYS,1,1,0,,Vim · g q · Vim · g w,,vim: rewrap
+vim::Right,KEYS,1,1,0,,Vim · right · Vim · l,,vim: right
+vim::ScrollDown,KEYS,1,1,0,,Vim · ctrl-d,,vim: scroll down
+vim::ScrollUp,KEYS,1,1,0,,Vim · ctrl-u,,vim: scroll up
+vim::Search,KEYS,1,1,0,,Vim · / · Vim · ?,,vim: search
+vim::SearchSubmit,KEYS,1,1,0,,Vim · enter,,vim: search submit
+vim::SearchUnderCursor,KEYS,1,1,0,,,,vim: search under cursor
+vim::SearchUnderCursorPrevious,KEYS,1,1,0,,,,vim: search under cursor previous
+vim::SelectLargerSyntaxNode,KEYS,1,1,0,,Vim · [ x,,vim: select larger syntax node
+vim::SelectNext,KEYS,1,1,0,,Vim · g l,,vim: select next
+vim::SelectNextMatch,KEYS,1,1,0,,Vim · g n,,vim: select next match
+vim::SelectNextSyntaxNode,KEYS,1,1,0,,Vim · ] n,,vim: select next syntax node
+vim::SelectPrevious,KEYS,1,1,0,,Vim · g shift-l,,vim: select previous
+vim::SelectPreviousMatch,KEYS,1,1,0,,Vim · g shift-n,,vim: select previous match
+vim::SelectPreviousSyntaxNode,KEYS,1,1,0,,Vim · [ n,,vim: select previous syntax node
+vim::SelectSmallerSyntaxNode,KEYS,1,1,0,,Vim · ] x,,vim: select smaller syntax node
+vim::Sentence,KEYS,1,1,0,,Vim · s,,vim: sentence
+vim::SentenceBackward,KEYS,1,1,0,,Vim · (,,vim: sentence backward
+vim::SentenceForward,KEYS,1,1,0,,Vim · ),,vim: sentence forward
+vim::ShellCommand,KEYS,1,1,0,,Vim · !,,vim: shell command
+vim::ShowLocation,KEYS,1,1,0,,Vim · ctrl-g,,vim: show location
+vim::SquareBrackets,KEYS,1,1,0,,Vim · [ · Vim · ] · Vim · r,,vim: square brackets
+vim::StartOfDocument,KEYS,1,1,0,,Vim · g g,,vim: start of document
+vim::StartOfLine,KEYS,1,1,0,,Vim · 0 · Vim · home · Vim · g 0 · Vim · g home · Vim · g h,,vim: start of line
+vim::StartOfLineDownward,KEYS,1,1,0,,Vim · _,,vim: start of line downward
+vim::StartOfParagraph,KEYS,1,1,0,,Vim · {,,vim: start of paragraph
+vim::Substitute,KEYS,1,1,0,,Vim · c · Vim · s,,vim: substitute
+vim::SubstituteLine,KEYS,1,1,0,,Vim · shift-r · Vim · shift-s,,vim: substitute line
+vim::Subword,KEYS,1,1,0,,,,vim: subword
+vim::SwitchToHelixNormalMode,KEYS,1,1,0,,Vim · escape,,vim: switch to helix normal mode
+vim::SwitchToInsertMode,KEYS,1,1,0,,Vim · /,,vim: switch to insert mode
+vim::SwitchToNormalMode,KEYS,1,1,0,,Vim · escape · Vim · ctrl-[ · Vim · ctrl-c,,vim: switch to normal mode
+vim::SwitchToReplaceMode,KEYS,1,1,0,,,,vim: switch to replace mode
+vim::SwitchToVisualBlockMode,KEYS,1,1,0,,,,vim: switch to visual block mode
+vim::SwitchToVisualLineMode,KEYS,1,1,0,,,,vim: switch to visual line mode
+vim::SwitchToVisualMode,KEYS,1,1,0,,,,vim: switch to visual mode
+vim::Tab,KEYS,1,1,0,,Vim · shift-tab · Vim · tab,,vim: tab
+vim::Tag,KEYS,1,1,0,,Vim · t · Vim · x,,vim: tag
+vim::TemporaryNormal,KEYS,1,1,0,,Vim · ctrl-o,,vim: temporary normal
+vim::ToggleBlockComments,KEYS,1,1,0,,Vim · g b,,vim: toggle block comments
+vim::ToggleComments,KEYS,1,1,0,,Vim · g c,,vim: toggle comments
+vim::ToggleMarksView,KEYS,1,1,0,,,,vim: toggle marks view
+vim::ToggleProjectPanelFocus,KEYS,1,1,0,,Vim · escape,,vim: toggle project panel focus
+vim::ToggleRecord,KEYS,1,1,0,,Vim · q · Vim · shift-q,,vim: toggle record
+vim::ToggleRegistersView,KEYS,1,1,0,,,,vim: toggle registers view
+vim::ToggleReplace,KEYS,1,1,0,,Vim · shift-r · Vim · insert,,vim: toggle replace
+vim::ToggleVisual,KEYS,1,1,0,,Vim · v,,vim: toggle visual
+vim::ToggleVisualBlock,KEYS,1,1,0,,Vim · ctrl-v · Vim · ctrl-q,,vim: toggle visual block
+vim::ToggleVisualLine,KEYS,1,1,0,,Vim · shift-v,,vim: toggle visual line
+vim::Undo,KEYS,1,1,0,,Vim · u,,vim: undo
+vim::UndoLastLine,KEYS,1,1,0,,Vim · shift-u,,vim: undo last line
+vim::UndoReplace,KEYS,1,1,0,,Vim · backspace,,vim: undo replace
+vim::UnmatchedBackward,KEYS,1,1,0,,Vim · [ { · Vim · [ (,,vim: unmatched backward
+vim::UnmatchedForward,KEYS,1,1,0,,Vim · ] } · Vim · ] ),,vim: unmatched forward
+vim::Up,KEYS,1,1,0,,Vim · up · Vim · k · Vim · g k · Vim · g up,,vim: up
+vim::VerticalBars,KEYS,1,1,0,,Vim · |,,vim: vertical bars
+vim::VisualCommand,KEYS,1,1,0,,Vim · :,,vim: visual command
+vim::VisualDelete,KEYS,1,1,0,,Vim · d · Vim · x · Vim · delete,,vim: visual delete
+vim::VisualDeleteLine,KEYS,1,1,0,,Vim · shift-d · Vim · shift-x,,vim: visual delete line
+vim::VisualInsertEndOfLine,KEYS,1,1,0,,Vim · g shift-a,,vim: visual insert end of line
+vim::VisualInsertFirstNonWhiteSpace,KEYS,1,1,0,,Vim · g shift-i,,vim: visual insert first non white space
+vim::VisualYank,KEYS,1,1,0,,Vim · y,,vim: visual yank
+vim::VisualYankLine,KEYS,1,1,0,,Vim · shift-y,,vim: visual yank line
+vim::WindowBottom,KEYS,1,1,0,,Vim · shift-l · Vim · g b,,vim: window bottom
+vim::WindowMiddle,KEYS,1,1,0,,Vim · shift-m · Vim · g c,,vim: window middle
+vim::WindowTop,KEYS,1,1,0,,Vim · shift-h · Vim · g t,,vim: window top
+vim::Word,KEYS,1,1,0,,Vim · w · Vim · shift-w,,vim: word
+vim::WrappingLeft,KEYS,1,1,0,,Vim · backspace · Vim · h · Vim · left,vim::Backspace,vim: wrapping left
+vim::WrappingRight,KEYS,1,1,0,,Vim · space · Vim · l · Vim · right,vim::Space,vim: wrapping right
+vim::Yank,KEYS,1,1,0,,,,vim: yank
+vim::YankLine,KEYS,1,1,0,,Vim · shift-y,,vim: yank line
+vim::YankToEndOfLine,KEYS,1,1,0,,,,vim: yank to end of line
+welcome::OpenRecentProject,OPS,1,1,1,,cmd-1 · cmd-2 · cmd-3 · cmd-4 · cmd-5,,welcome: open recent project
+which_key::ShowPendingBindings,KEYS,1,1,0,,alt-/,,which key: show pending bindings
+window::MergeAllWindows,PANE,1,1,0,,,,window: merge all windows
+window::MoveTabToNewWindow,PANE,1,1,0,,,,window: move tab to new window
+window::ShowNextWindowTab,PANE,1,1,0,,,,window: show next window tab
+window::ShowPreviousWindowTab,PANE,1,1,0,,,,window: show previous window tab
+workspace::ActivateLastPane,PANE,1,1,1,,,,workspace: activate last pane
+workspace::ActivateNextPane,PANE,1,1,1,,Vim · ctrl-w w · Vim · ctrl-w ctrl-w,,workspace: activate next pane
+workspace::ActivateNextWindow,PANE,1,1,1,,,,workspace: activate next window
+workspace::ActivatePane,PANE,1,1,1,,cmd-1 · cmd-2 · cmd-3 · cmd-4 · cmd-5 · cmd-6 · cmd-7 · cmd-8 · cmd-9,,workspace: activate pane
+workspace::ActivatePaneDown,PANE,1,1,1,,cmd-k cmd-down · Vim · space w j · Vim · ctrl-w down · Vim · ctrl-w ctrl-j · Vim · ctrl-w j,,workspace: activate pane down
+workspace::ActivatePaneLeft,PANE,1,1,1,,cmd-k cmd-left · Vim · space w h · Vim · ctrl-w left · Vim · ctrl-w ctrl-h · Vim · ctrl-w h,,workspace: activate pane left
+workspace::ActivatePaneRight,PANE,1,1,1,,cmd-k cmd-right · Vim · space w l · Vim · ctrl-w right · Vim · ctrl-w ctrl-l · Vim · ctrl-w l,,workspace: activate pane right
+workspace::ActivatePaneUp,PANE,1,1,1,,cmd-k cmd-up · Vim · space w k · Vim · ctrl-w up · Vim · ctrl-w ctrl-k · Vim · ctrl-w k,,workspace: activate pane up
+workspace::ActivatePreviousPane,PANE,1,1,1,,Vim · ctrl-w p · Vim · ctrl-w ctrl-p · Vim · ctrl-w shift-w · Vim · ctrl-w ctrl-shift-w,,workspace: activate previous pane
+workspace::ActivatePreviousWindow,PANE,1,1,1,,,,workspace: activate previous window
+workspace::AddFolderToProject,FILE,1,1,1,,cmd-shift-a,,workspace: add folder to project
+workspace::ClearAllNotifications,PANE,1,1,1,,,,workspace: clear all notifications
+workspace::ClearBookmarks,PANE,1,1,1,,,,workspace: clear bookmarks
+workspace::ClearNavigationHistory,PANE,1,1,1,,,,workspace: clear navigation history
+workspace::ClearTrustedWorktrees,PANE,1,1,1,,,,workspace: clear trusted worktrees
+workspace::CloseActiveDock,PANE,1,1,1,,ctrl-alt-w,,workspace: close active dock
+workspace::CloseAllDocks,PANE,1,1,1,,,,workspace: close all docks
+workspace::CloseAllItemsAndPanes,PANE,1,1,1,,cmd-k cmd-w,,workspace: close all items and panes
+workspace::CloseInactiveTabsAndPanes,PANE,1,1,1,,ctrl-alt-cmd-w · Vim · ctrl-w ctrl-o · Vim · ctrl-w o,,workspace: close inactive tabs and panes
+workspace::CloseItemInAllPanes,PANE,1,1,1,,,,workspace: close item in all panes
+workspace::CloseProject,FILE,1,1,1,,,,workspace: close project
+workspace::CloseWindow,PANE,1,1,1,,cmd-shift-w · cmd-w · escape,,workspace: close window
+workspace::CopyPath,PANE,1,1,1,,cmd-alt-c,"editor::CopyPath, outline_panel::CopyPath, project_panel::CopyPath",workspace: copy path
+workspace::CopyRelativePath,PANE,1,1,1,,alt-cmd-shift-c,"editor::CopyRelativePath, outline_panel::CopyRelativePath, project_panel::CopyRelativePath",workspace: copy relative path
+workspace::DecreaseActiveDockSize,PANE,1,1,1,,ctrl-alt--,,workspace: decrease active dock size
+workspace::DecreaseOpenDocksSize,PANE,1,1,1,,ctrl-alt-_,,workspace: decrease open docks size
+workspace::Feedback,PANE,1,1,1,,,,workspace: feedback
+workspace::FocusCenterPane,PANE,1,1,1,,,,workspace: focus center pane
+workspace::FocusNextPart,PANE,1,1,1,,f6 · cmd-f6,,workspace: focus next part
+workspace::FocusPreviousPart,PANE,1,1,1,,shift-f6,,workspace: focus previous part
+workspace::FollowNextCollaborator,PANE,1,1,1,,ctrl-alt-cmd-f · Vim · [ f · Vim · ] f,,workspace: follow next collaborator
+workspace::FormatAndSave,DOC,1,1,1,,,,workspace: format and save
+workspace::IncreaseActiveDockSize,PANE,1,1,1,,ctrl-alt-=,,workspace: increase active dock size
+workspace::IncreaseOpenDocksSize,PANE,1,1,1,,ctrl-alt-+,,workspace: increase open docks size
+workspace::MoveFocusedPanelToNextPosition,PANE,1,1,1,,,,workspace: move focused panel to next position
+workspace::MoveItemToPane,PANE,1,1,1,,,,workspace: move item to pane
+workspace::MoveItemToPaneInDirection,PANE,1,1,1,,,,workspace: move item to pane in direction
+workspace::MovePaneDown,PANE,1,1,1,,Vim · ctrl-w shift-j,,workspace: move pane down
+workspace::MovePaneLeft,PANE,1,1,1,,Vim · ctrl-w shift-h,,workspace: move pane left
+workspace::MovePaneRight,PANE,1,1,1,,Vim · ctrl-w shift-l,,workspace: move pane right
+workspace::MovePaneUp,PANE,1,1,1,,Vim · ctrl-w shift-k,,workspace: move pane up
+workspace::NewCenterTerminal,PANE,1,1,1,,,,workspace: new center terminal
+workspace::NewFile,FILE,1,1,1,,cmd-n,,workspace: new file
+workspace::NewFileSplit,FILE,1,1,1,,,,workspace: new file split
+workspace::NewFileSplitHorizontal,FILE,1,1,1,,Vim · ctrl-w ctrl-n · Vim · ctrl-w n,,workspace: new file split horizontal
+workspace::NewFileSplitVertical,FILE,1,1,1,,,,workspace: new file split vertical
+workspace::NewSearch,PANE,1,1,1,,,,workspace: new search
+workspace::NewTerminal,PANE,1,1,1,,ctrl-~ · cmd-n,,workspace: new terminal
+workspace::NewWindow,PANE,1,1,1,,cmd-shift-n,,workspace: new window
+workspace::Open,PANE,1,1,1,,cmd-o,,workspace: open
+workspace::OpenComponentPreview,PANE,1,1,1,,,,workspace: open component preview
+workspace::OpenFiles,FILE,1,1,1,,,,workspace: open files
+workspace::OpenInTerminal,PANE,1,1,1,,,,workspace: open in terminal
+workspace::OpenTerminal,PANE,1,1,1,,,,workspace: open terminal
+workspace::OpenWithSystem,PANE,1,1,1,,ctrl-shift-enter · Vim · s,project_panel::OpenWithSystem,workspace: open with system
+workspace::Reload,PANE,1,1,1,,,,workspace: reload
+workspace::ReopenLastPicker,PANE,1,1,1,,cmd-k cmd-p,,workspace: reopen last picker
+workspace::ResetActiveDockSize,PANE,1,1,1,,ctrl-alt-0,,workspace: reset active dock size
+workspace::ResetOpenDocksSize,PANE,1,1,1,,ctrl-alt-),,workspace: reset open docks size
+workspace::ResetPaneSizes,PANE,1,1,1,,,,workspace: reset pane sizes
+workspace::RestoreBanner,PANE,1,1,1,,,,workspace: restore banner
+workspace::Save,DOC,1,1,1,,cmd-s,,workspace: save
+workspace::SaveAll,DOC,1,1,1,,cmd-alt-s,,workspace: save all
+workspace::SaveAs,DOC,1,1,1,,cmd-shift-s,,workspace: save as
+workspace::SaveWithoutFormat,DOC,1,1,1,,cmd-k s,,workspace: save without format
+workspace::SendKeystrokes,PANE,1,1,1,,Vim · z enter · Vim · z - · Vim · z ^ · Vim · z + · Vim · z .,,workspace: send keystrokes
+workspace::ShutdownDebugAdapters,PANE,1,1,1,,,,workspace: shutdown debug adapters
+workspace::SuppressNotification,PANE,1,1,1,,,,workspace: suppress notification
+workspace::SwapPaneAdjacent,PANE,1,1,1,,Vim · ctrl-w x · Vim · ctrl-w ctrl-x,,workspace: swap pane adjacent
+workspace::SwapPaneDown,PANE,1,1,1,,cmd-k shift-down · Vim · ctrl-w shift-down,,workspace: swap pane down
+workspace::SwapPaneLeft,PANE,1,1,1,,cmd-k shift-left · Vim · ctrl-w shift-left,,workspace: swap pane left
+workspace::SwapPaneRight,PANE,1,1,1,,cmd-k shift-right · Vim · ctrl-w shift-right,,workspace: swap pane right
+workspace::SwapPaneUp,PANE,1,1,1,,cmd-k shift-up · Vim · ctrl-w shift-up,,workspace: swap pane up
+workspace::ToggleAllDocks,PANE,1,1,1,,alt-cmd-y,,workspace: toggle all docks
+workspace::ToggleBottomDock,PANE,1,1,1,,cmd-j,,workspace: toggle bottom dock
+workspace::ToggleCenteredLayout,PANE,1,1,1,,,,workspace: toggle centered layout
+workspace::ToggleEditPrediction,PANE,1,1,1,,,,workspace: toggle edit prediction
+workspace::ToggleEditorZoom,PANE,1,1,1,,,,workspace: toggle editor zoom
+workspace::ToggleExpandItem,PANE,1,1,1,,,,workspace: toggle expand item
+workspace::ToggleHelixMode,PANE,1,1,0,,,,workspace: toggle helix mode
+workspace::ToggleLeftDock,PANE,1,1,1,,cmd-b,,workspace: toggle left dock
+workspace::ToggleReadOnlyFile,FILE,1,1,1,,,,workspace: toggle read only file
+workspace::ToggleRightDock,PANE,1,1,1,,cmd-alt-b · cmd-r,,workspace: toggle right dock
+workspace::ToggleVimMode,PANE,1,1,0,,,,workspace: toggle vim mode
+workspace::ToggleWorktreeSecurity,PANE,1,1,1,,ctrl-cmd-s,,workspace: toggle worktree security
+workspace::ToggleZoom,PANE,1,1,1,,shift-escape,,workspace: toggle zoom
+workspace::Unfollow,PANE,1,1,1,,escape,,workspace: unfollow
+workspace::UseAgenticLayout,PANE,1,1,0,,,,workspace: use agentic layout
+workspace::UseClassicLayout,PANE,1,1,0,,,,workspace: use classic layout
+workspace::ZoomIn,PANE,1,1,1,,,,workspace: zoom in
+workspace::ZoomOut,PANE,1,1,1,,,,workspace: zoom out
+worktree_picker::DeleteWorktree,GIT,1,1,0,,cmd-shift-backspace,,worktree picker: delete worktree
+worktree_picker::ForceDeleteWorktree,GIT,1,1,0,,cmd-alt-shift-backspace,,worktree picker: force delete worktree
+zed::About,CMD,1,1,1,,,,zed: about
+zed::AcpRegistry,CMD,1,1,1,,,,zed: acp registry
+zed::CopyInstalledExtensionsIntoClipboard,EXT,1,1,0,,,,zed: copy installed extensions into clipboard
+zed::CopySystemSpecsIntoClipboard,CMD,1,1,0,,,,zed: copy system specs into clipboard
+zed::DecreaseBufferFontSize,CMD,1,1,1,,cmd--,,zed: decrease buffer font size
+zed::DecreaseUiFontSize,CMD,1,1,1,,cmd--,,zed: decrease ui font size
+zed::Extensions,EXT,1,1,1,,cmd-shift-x,,zed: extensions
+zed::GetMerch,CMD,1,1,1,,,,zed: get merch
+zed::Hide,CMD,1,1,0,,cmd-h,,zed: hide
+zed::HideOthers,CMD,1,1,0,,alt-cmd-h,,zed: hide others
+zed::ImportCursorSettings,PREF,1,1,0,,,,zed: import cursor settings
+zed::ImportVsCodeSettings,PREF,1,1,0,,,,zed: import vs code settings
+zed::IncreaseBufferFontSize,CMD,1,1,1,,cmd-= · cmd-+,,zed: increase buffer font size
+zed::IncreaseUiFontSize,CMD,1,1,1,,cmd-= · cmd-+,,zed: increase ui font size
+zed::InstallDevExtension,EXT,1,1,0,,,,zed: install dev extension
+zed::Minimize,CMD,1,1,0,,cmd-m,,zed: minimize
+zed::NoAction,CMD,1,1,1,,,,zed: no action
+zed::OpenAccountSettings,PREF,1,1,1,,,,zed: open account settings
+zed::OpenBrowser,CMD,1,1,1,,,,zed: open browser
+zed::OpenDebugTasks,CMD,1,1,0,,,,zed: open debug tasks
+zed::OpenDefaultKeymap,KEYS,1,1,1,,,,zed: open default keymap
+zed::OpenDefaultSettings,PREF,1,1,0,,,,zed: open default settings
+zed::OpenDocs,CMD,1,1,1,,,,zed: open docs
+zed::OpenKeymap,KEYS,1,1,1,,cmd-k cmd-s,zed_actions::OpenKeymapEditor,zed: open keymap
+zed::OpenKeymapFile,KEYS,1,1,1,,cmd-e,zed_actions::OpenKeymap,zed: open keymap file
+zed::OpenLicenses,CMD,1,1,1,,,,zed: open licenses
+zed::OpenLog,CMD,1,1,1,,,,zed: open log
+zed::OpenOnboarding,CMD,1,1,1,,,,zed: open onboarding
+zed::OpenPerformanceProfiler,CMD,1,1,1,,,,zed: open performance profiler
+zed::OpenProjectSettings,PREF,1,1,1,,,zed_actions::OpenProjectSettings,zed: open project settings
+zed::OpenProjectSettingsFile,PREF,1,1,0,,,,zed: open project settings file
+zed::OpenProjectTasks,FILE,1,1,1,,,,zed: open project tasks
+zed::OpenServerSettings,PREF,1,1,1,,,,zed: open server settings
+zed::OpenSettings,PREF,1,1,1,,"cmd-,",zed_actions::OpenSettingsEditor,zed: open settings
+zed::OpenSettingsAt,PREF,1,1,1,,,,zed: open settings at
+zed::OpenSettingsFile,PREF,1,1,1,,"cmd-alt-,",zed_actions::OpenSettings,zed: open settings file
+zed::OpenSettingsPage,PREF,1,1,1,,,,zed: open settings page
+zed::OpenStatusPage,CMD,1,1,1,,,,zed: open status page
+zed::OpenTasks,CMD,1,1,0,,,,zed: open tasks
+zed::OpenTelemetryLog,CMD,1,1,1,,,,zed: open telemetry log
+zed::OpenWorktreeSetupTasks,CMD,1,1,1,,cmd-shift-c,,zed: open worktree setup tasks
+zed::OpenZedRepo,CMD,1,1,0,,,,zed: open zed repo
+zed::OpenZedUrl,CMD,1,1,1,,,,zed: open zed url
+zed::Quit,CMD,1,1,1,,cmd-q,,zed: quit
+zed::RebuildDevExtension,EXT,1,1,0,,,,zed: rebuild dev extension
+zed::ReloadExtensions,EXT,1,1,0,,,,zed: reload extensions
+zed::ResetAllZoom,CMD,1,1,1,,,,zed: reset all zoom
+zed::ResetBufferFontSize,CMD,1,1,1,,cmd-0,,zed: reset buffer font size
+zed::ResetUiFontSize,CMD,1,1,1,,cmd-0,,zed: reset ui font size
+zed::RevealLogInFileManager,FILE,1,1,1,,,,zed: reveal log in file manager
+zed::ShowAll,CMD,1,1,0,,,,zed: show all
+zed::ShowDefaultSemanticTokenRules,CMD,1,1,0,,,,zed: show default semantic token rules
+zed::ShowUpdateNotification,CMD,1,1,1,,,,zed: show update notification
+zed::ShowWelcome,CMD,1,1,1,,,,zed: show welcome
+zed::TestCrash,CMD,1,1,0,,,,zed: test crash
+zed::TestPanic,CMD,1,1,0,,,,zed: test panic
+zed::ToggleBaseKeymapSelector,KEYS,1,1,0,,,,zed: toggle base keymap selector
+zed::ToggleFullScreen,CMD,1,1,0,,fn-f · ctrl-cmd-f,,zed: toggle full screen
+zed::Unbind,CMD,1,1,1,,,,zed: unbind
+zed::Zoom,CMD,1,1,0,,,,zed: zoom
+zed_mobile::FindText,FIND,0,0,1,,,,
+zed_mobile::NewFile,FILE,0,0,1,,,,
+zed_mobile::ShowActions,CMD,0,0,1,,,,
+zed_mobile::ShowProjects,FILE,0,0,1,,,,
+zed_mobile::ShowServers,CMD,0,0,1,,,,
+zed_predict_onboarding::OpenZedPredictOnboarding,PRED,1,1,1,,,,zed predict onboarding: open zed predict onboarding
+zeta::FocusPredictions,PRED,1,1,0,,escape,,zeta: focus predictions
+zeta::NextEdit,PRED,1,1,0,,shift-down,,zeta: next edit
+zeta::PreviewPrediction,PRED,1,1,0,,right,,zeta: preview prediction
+zeta::PreviousEdit,PRED,1,1,0,,shift-up,,zeta: previous edit
+zeta::ThumbsDownActivePrediction,PRED,1,1,0,,cmd-shift-backspace,,zeta: thumbs down active prediction
+zeta::ThumbsUpActivePrediction,PRED,1,1,0,,cmd-shift-enter,,zeta: thumbs up active prediction

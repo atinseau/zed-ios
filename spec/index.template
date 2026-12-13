@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zed Duo · Registre de parité</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#11151b;color:#edf2fa;font:16px/1.53 -apple-system,BlinkMacSystemFont,Arial,sans-serif;max-width:1220px;padding:4vw 4vw 7rem}
+a,.accent{color:#8edfc8}h1{font-size:clamp(32px,5vw,57px);letter-spacing:-.05em;line-height:1.12;margin:18px 0}
+p,small{color:#b4c0d0}p{max-width:80ch;margin:10px 0 20px}
+nav,.flex,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;font-size:14px}header b,code{font:600 13px ui-monospace,monospace;letter-spacing:.03em}
+nav{margin:30px 0 14px}button,input,select{font:inherit;min-height:44px;background:#1a222e;color:inherit;padding:9px 14px;border:1px solid #374352;border-radius:8px;max-width:100%}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#8edfc8}button[aria-pressed=true]{color:#102a26;background:#8edfc8}
+input{flex:1 1 220px}select{flex:0 1 auto}article{border-top:1px solid #354050;padding:19px 0;overflow-wrap:anywhere}
+h2{font-size:20px;margin:6px 0 10px;line-height:1.3}article p{margin:6px 0;max-width:92ch}
+details{margin-top:10px}summary{cursor:pointer;color:#8edfc8}pre{white-space:pre-wrap;font-size:13px}code{color:#a7cafe}small{font-size:14px}#count{margin:25px 0 10px;display:block}
+.tag{color:#b7cef7;font-size:14px}#more{width:100%;margin:12px 0}article button{margin-top:10px;font-size:14px}
+@media(max-width:620px){nav button{flex:1 0 40%;font-size:14px}select{width:100%}header{font-size:13px}}
+</style>
+<header><b class="accent">ZED / iPHONE DUO</b><div><a href="../SPEC.md">Spécification</a>　<a href="actions.csv">CSV des actions</a></div></header>
+<h1>Registre de parité</h1>
+<p id="intro"></p>
+<nav aria-label="Inventaires"></nav>
+<div class="flex">
+<input id="q" type="search" aria-label="Rechercher" placeholder="Rechercher dans cette vue…">
+<select id="group" aria-label="Groupe"></select>
+<select id="mode" aria-label="Filtre du registre"></select>
+<button id="reset">Effacer</button>
+</div>
+<small id="count" role="status"></small>
+<main></main><button id="more">Voir la suite</button>
+<script>
+'use strict'
+const data=/*INDEX*/
+const get=s=>document.querySelector(s)
+const [q,group,mode,main,more]=['#q','#group','#mode','main','#more'].map(get)
+const sections={matrix:'Parcours',actions:'Actions',settings:'Réglages',manual:'Manuel'}
+const info={
+ matrix:'État de départ et preuves demandées, par lot de réalisation. Une famille reste ouverte jusqu’à validation de ses parcours sur le Duo.',
+ actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le menu recense uniquement les commandes directes de l’éditeur. Les familles et touches sont indicatives et dépendent du contexte.',
+ settings:'Entrées du manuel 1.34. Contrôler la valeur par défaut, les surcharges, la persistance et la prise en compte dans le projet. La ligne renvoie à reference/all-settings.md.',
+ manual:'Pages référencées dans le sommaire de Zed. Utiliser ces pages pour vérifier aussi les parcours sans commande dédiée. Les liens nécessitent les sources locales.'}
+const filters={
+ 'Tous les registres':a=>true,'Bureau 1.34':a=>a[2],'Mac 1.32':a=>a[3],
+ 'Commun 1.34 et iOS':a=>a[2]&&a[4],'Absent sur iOS · 1.34':a=>a[2]&&!a[4],
+ 'Menu éditeur':a=>a[5],'iOS uniquement':a=>!a[2]&&!a[3],'Versions desktop différentes':a=>a[2]!==a[3]}
+let current,rows,limit
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function add(parent,tag,value,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e
+}
+function show(section,chosen=''){
+ current=section;q.value='';mode.hidden=section!=='actions';mode.selectedIndex=0
+ for(const b of get('nav').children)b.setAttribute('aria-pressed',String(b.id===section))
+ group.replaceChildren(new Option('Tous les groupes',''))
+ const labels=section==='actions'?data.matrix.map(a=>[a[0],a[0]+' · '+a[2]]):
+ [...new Set(data[section].map(a=>a[1]))].map(s=>[s,section==='matrix'?'Lot '+s:s])
+ for(const [id,title] of labels)group.add(new Option(title,id))
+ group.value=chosen;get('#intro').textContent=info[section];refresh()
+}
+function refresh(){
+ const words=fold(q.value.trim()).split(/\s+/)
+ rows=data[current].filter(a=>(!group.value||a[1]===group.value)
+   &&(current!=='actions'||filters[mode.value](a))&&words.every(w=>fold(a.join(' ')).includes(w)))
+ limit=50;paint()
+}
+function paint(){
+ main.replaceChildren()
+ get('#count').textContent=rows.length+' résultat'+(rows.length===1?'':'s')+' sur '+data[current].length
+ for(const a of rows.slice(0,limit)){
+  const item=add(main,'article','')
+  if(current==='matrix'){
+   add(item,'code',a[0]+'   /   LOT '+a[1]+'   ·   '+a[3]);add(item,'h2',a[2])
+   add(item,'p',a[4]);add(item,'p','Preuve attendue — '+a[5],'accent')
+   const n=data.actions.filter(v=>v[1]===a[0]).length
+   if(n)add(item,'button','Explorer les actions associées ('+n+')').onclick=()=>{show('actions',a[0]);get('nav').scrollIntoView()}
+  }else if(current==='actions'){
+   add(item,'code',[a[1],a[2]?'1.34':'',a[3]?'1.32':''].filter(Boolean).join('   /   '))
+   add(item,'h2',a[0]);add(item,'div',a[4]?'Enregistrée sur simulateur':'Absente du registre mobile · vérifier un éventuel équivalent',a[4]?'accent':'tag')
+   if(a[5])add(item,'div','Menu éditeur · '+a[5])
+   if(a[6])add(item,'p',a[6])
+   if(a[7])add(item,'small','Alias · '+a[7])
+   const [keys,schema,doc]=data.details[a[0]]
+   if(keys.length || schema || doc){
+    const detail=add(item,'details','')
+    add(detail,'summary','Contexte et arguments du bureau')
+    if(doc)add(detail,'p',doc)
+    for(const binding of keys)add(detail,'pre',binding)
+    if(schema)add(detail,'pre',JSON.stringify(schema,null,2))
+   }
+  }else{
+   add(item,'code',a[1]);add(item,'h2',a[0])
+   const setting=current==='settings'
+   add(item,'a',setting?'Ligne '+a[2]:a[2]).href='../zed/docs/src/'+(setting?'reference/all-settings.md#L'+a[2]:a[2])
+  }
+ }
+ more.hidden=limit>=rows.length
+}
+for(const [id,label] of Object.entries(sections)){
+ const b=add(get('nav'),'button',label+' · '+data[id].length);b.id=id;b.onclick=()=>show(id)
+}
+for(const k of Object.keys(filters))mode.add(new Option(k,k))
+q.oninput=group.onchange=mode.onchange=refresh
+get('#reset').onclick=()=>show(current)
+more.onclick=()=>{limit+=50;paint()}
+show('matrix')
+</script></html>

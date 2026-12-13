@@ -1,0 +1,155 @@
+# Zed sur iPhone Duo • Spécification de parité
+
+**Version 1 · 13 décembre 2026 · Projet local `ios/duo`**
+
+## 1. Contrat produit
+
+Sur le Duo je dois pouvoir reprendre un projet du Mac, comprendre une anomalie, demander une modification à un agent, comparer deux fichiers, tester, réviser les différences et livrer un commit sans perdre mon travail lorsque je replie le téléphone. Hors connexion, je dois pouvoir continuer sur les données locales et retrouver mes modifications.
+
+**Référence fonctionnelle.** Le contrat reprend les fonctionnalités utilisateur, commandes, paramètres et comportements de Zed desktop, y compris les fonctions sans raccourci et celles offertes par des extensions. La référence du dépôt est Zed 1.34.0 issu de `07bdb60`. L’installation 1.32.0 du Mac sert également de référence de compatibilité. Le point de départ mobile est `57741c9` avec les scripts `8eedd7f`. Un changement d’amont produit un nouvel inventaire et une revue des écarts. Une commande supprimée en amont conserve sa décision de migration.
+
+**Règle de parité.** Pour un même projet, une même version des outils, les mêmes accès et la même intention, comparer le résultat observable, le texte et les fichiers, la sélection, les erreurs, les effets de bord, les permissions et l’annulation. Le geste peut changer. Une simple présence au catalogue, une fonction de bibliothèque ou un bouton inactif ne valide rien. Les services qui nécessitent un compte, un abonnement ou une machine d’exécution restent dans le périmètre. Une limitation iOS doit déboucher sur un parcours équivalent vérifiable ou rester ouverte.
+
+**Deux modes à maintenir.** Le projet local réside dans le conteneur de l’iPhone. Le projet distant appartient à l’hôte choisi. Le passage de l’un à l’autre ne doit ni déplacer des données sans accord, ni inventer un chemin local équivalent. Un appareil hors ligne affiche les fonctions encore disponibles, l’origine des données et ce qu’il reste à synchroniser.
+
+## 2. Scénarios de référence
+
+1. **Interruption sur le trajet.** Modifier deux fichiers dont un avec emoji et retours CRLF. Fermer brutalement le processus après confirmation du point de reprise. Changer un original depuis le Mac. Rouvrir sans réseau. Les deux brouillons doivent être récupérables. Le fichier distant modifié reste intact. L’utilisateur choisit de comparer, fusionner, conserver une copie ou abandonner.
+2. **Correction à distance.** Sélectionner un profil Mac depuis un téléphone distinct. Ouvrir un dépôt choisi par le propriétaire. Rechercher une référence globale, renommer un symbole et examiner les diagnostics entre deux fichiers. Débrancher le réseau, reconnecter, relancer le test en échec et ouvrir la ligne du diagnostic.
+3. **Agent et Git.** Partir d’un fichier déjà partiellement indexé. Demander à l’agent une modification sur trois fichiers. Interdire une commande, approuver une autre, interrompre et reprendre le fil. Accepter un bloc et refuser le second. Préserver les lignes indexées avant la session. Vérifier le commit puis la synchronisation dans une forge de test isolée.
+4. **Duo sans clavier matériel.** Refaire les trois scénarios uniquement au toucher. Tourner et replier pendant la composition de texte, le transfert, un diff et une demande de permission. Aucun appui ne doit changer de cible. Refaire avec VoiceOver puis un clavier physique français et américain.
+5. **Travail local.** Créer un projet sans Mac, importer un dossier autorisé, éditer, exécuter les outils compatibles, changer de thème, lancer Git et exporter une copie. Aucun appel vers un fournisseur ni envoi de code tant qu’une telle fonction n’est pas demandée.
+
+## 3. Interaction propre au Duo
+
+| Situation | Surface principale | Accès et comportement |
+| --- | --- | --- |
+| Plié, portrait | Un document ou un panneau plein écran | Rail sur la bande dégagée si les cibles tiennent, sinon ☰. Éditeur rend sélection, défilement et clavier. |
+| Plié, paysage | Code prioritaire et barre compacte | Menu horizontal à la demande. Le clavier ne recouvre ni la ligne active ni la décision à prendre. |
+| Déplié, portrait | Code et panneau adaptable | Deux zones superposées si le côte-à-côte réduit trop la largeur. Séparateur ajustable. Préserver la zone active lors du repli. |
+| Déplié, paysage | Groupes d’éditeurs, diff ou code avec panneaux | Arborescence ou Git à gauche, Agent à droite si la place suffit. Console en bas sur demande. Panneaux repliables indépendamment. |
+| Position intermédiaire, clavier ou fenêtre réduite | Décision selon les dimensions utiles mesurées | Respecter les zones système, la charnière et les insets UIKit. Revenir au panneau unique avant tout chevauchement. |
+
+- L’en-tête porte le document, la recherche et la sauvegarde. La navigation change de panneau. Le menu du fichier donne accès aux outils du langage. Actions recherche toutes les commandes pertinentes par nom, alias et raccourci. Une commande n’occupe qu’une place permanente.
+- L’interface existante utilise 650 points utiles pour ouvrir la barre latérale. Pour chaque évolution, mesurer les largeurs minimales des contenus, la taille du texte et le clavier. Tester les seuils à une unité de part et d’autre. Les cibles tactiles visent au moins 44 points, avec nom accessible, état, contraste et ordre de focus.
+- Une rotation conserve l’identifiant du projet, le document, la version du buffer, les sélections multiples, le curseur, le défilement, les panneaux, les filtres et les opérations en cours. Aucun envoi, commit, abandon ni confirmation par simple changement de posture.
+- Toute commande longue affiche progression, possibilité d’arrêt lorsque disponible, résultat, raison d’échec et reprise sûre. Une réponse tardive cible le document et la révision d’origine.
+
+## 4. Matrice d’acceptation
+
+Les états décrivent le **point de départ**. « Partiel » indique un parcours mobile identifiable. « À porter » indique une fonction à intégrer. « À vérifier » réclame une preuve supplémentaire. Les lots fixent l’ordre de réalisation, sans exclure les suivants. Chaque ligne doit être déclinée en cas nominal, erreur et interruption. Les tests de la section 2 s’ajoutent aux preuves ci-dessous.
+
+| ID | Lot | Parcours | Départ | Exigence de parité | Preuve minimale |
+| --- | --- | --- | --- | --- | --- |
+| REC | 0 | Brouillons et reprise | Partiel | Journal privé versionné local et distant, sauvegarde automatique configurable, restauration des onglets et de leur état, détection des conflits, copies de secours. | Interrompre avant et après sauvegarde, puis pendant la reprise. Comparer les octets, les versions et les effets d’un abandon explicite. |
+| DOC | 0 | Intégrité des documents | Partiel | Écritures atomiques, permissions et attributs, verrouillage, détection des changements externes, versions, encodages, BOM, fins de ligne et documents volumineux. | Remplacer le parent, modifier les droits et saturer le stockage. Aucun écrasement silencieux. Ouvrir un fichier de plus de 2 Mio. |
+| TRUST | 0 | Confiance et autorisations | Partiel | Distinguer identité d’hôte, confiance dans le dépôt, exécution de tâches, accès de l’agent et partages externes. Trousseau, révocation et protection des données de reprise. | Refuser une empreinte modifiée et une capacité non accordée. Vérifier les journaux et exports sans secret. |
+| DUO | 0 | Postures et accessibilité | Partiel | Navigation stable, cibles accessibles, clavier logiciel, matériel et pointeur, composition multilingue et VoiceOver. | Captures et actions dans les quatre postures, pendant saisie IME et affichage d’un dialogue. Vérifier le focus effectif. |
+| CMD | 0 | Palette et commandes | Partiel | Réutiliser le registre GPUI, le contexte de focus, les arguments et les conditions. Ajouter recherche, raccourcis et raisons d’indisponibilité. | Déclencher chaque action depuis son contexte, valider son effet et le refus hors contexte. Inclure les actions sans raccourci. |
+| FILE | 1 | Projets et arborescence | Partiel | Création, import Fichiers et fournisseurs de documents, sélecteur de dossier, favoris, projets récents, opérations multiples, renommage, déplacement, duplication, suppression réversible, exclusions et surveillance. | Renommer un parent avec onglets ouverts, gérer une collision, annuler, observer une modification externe. Accéder au 513e élément. |
+| REM | 1 | Développement distant | Partiel | Serveur headless officiel compatible avec la version du client, installation approuvée, négociation, session persistante, reconnexion, redirections de ports, SSH multi-profils et SFTP en repli explicite. | Sur téléphone physique ouvrir un dépôt du Mac en dehors du dossier de démonstration avec accord. Perdre le réseau, reprendre sans doubler une opération. |
+| ENV | 1 | Environnements | À porter | Toolchains, variables, environnements virtuels, conteneurs de développement, hôtes Linux, macOS, Windows et WSL selon les capacités du bureau. | Sélectionner deux environnements pour le même dépôt. Contrôler que diagnostics, tâches et terminal utilisent le bon contexte. |
+| NAV | 1 | Navigation | Partiel | Ouverture rapide par nom et chemin, changement d’onglet, aller à la ligne, historique, signets, fil d’Ariane, plan, symboles et hiérarchie des appels. | Depuis une référence aller à la définition, ouvrir une autre vue puis revenir à la position initiale. |
+| FIND | 1 | Recherche et remplacement | Partiel | Recherche littérale et regex, casse, mots entiers, sélection, inclusions et exclusions, résultats globaux éditables, remplacement avec aperçu, historique et annulation. | Comparer chemins, nombres et positions avec le bureau. Remplacer sur trois fichiers dont un modifié entre aperçu et validation. |
+| PANE | 1 | Fenêtres et vues | Partiel | Plusieurs racines, groupes et fenêtres, séparation, déplacement, épinglage, mode aperçu, onglets récents, zoom de panneau, multibuffers, restauration de disposition. | Afficher deux vues du même fichier, éditer une fois, comparer les deux vues, replier puis déplier sans perte. |
+| EDIT | 1 | Édition de texte | Partiel | Sélections et curseurs multiples, déplacements syntaxiques, lignes, commentaires, paires, indentation, collage, historique, pliage, habillage, gouttière et minimap suivant le bureau. | Rejouer une séquence Unicode avec sélections inversées, plis et annulations. Vérifier le fichier et les curseurs. |
+| LANG | 2 | Grammaires et langages | Partiel | Tous les langages du catalogue de référence, détection par nom, suffixe, contenu et modeline, injections, sélecteur de langage et requêtes Tree-sitter. | Pour chaque fiche de langage ouvrir un exemple, comparer couleurs, commentaires, indentation, plis et plan. |
+| LSP | 2 | Intelligence du code | Partiel | Serveurs locaux compatibles ou sur hôte, complétion, documentation, signatures, survol, définitions, références, renommage, refactorisations, tokens sémantiques, indices, diagnostics, corrections, formatage et schémas JSON. | Comparer une opération de renommage multifichier et une erreur corrigée en Rust, TypeScript et Python, puis décliner par serveur pris en charge. |
+| EXT | 2 | Extensions | Partiel | Catalogue, installation, mise à jour, désactivation, désinstallation, restauration hors ligne, extensions de développement, thèmes, icônes, snippets, langages, débogueurs, MCP et serveurs d’agents. | Tester chaque type, versions incompatibles et mises à jour corrompues. Conserver la version fonctionnelle en cas d’échec. |
+| SNIP | 2 | Snippets | À porter | Bibliothèques intégrées, utilisateur et projet, variables, choix, tabulations liées et expansions multicurseurs. | Développer un snippet personnalisé et passer les champs au clavier logiciel puis physique. |
+| GIT | 3 | Contrôle de source | Partiel | Plusieurs dépôts, état et diffs dans le code, index par bloc et fichier, historique, graphe, blame, tags, stash, commits signés, hooks, branches, worktrees, conflits et prise en charge des sous-modules selon le bureau. | Préserver un index partiel, changer de branche, résoudre un conflit, vérifier l’arbre et les références avec Git sur un dépôt de test. |
+| SYNC | 3 | Remotes Git et forges | À porter | Clone, fetch, pull, push, suivi des branches, remotes, authentification, liens de forge et fonctions de revue disponibles sur la version de référence. | Deux clones et un dépôt nu isolé. Vérifier divergence, refus, réseau coupé, reprise et absence de publication involontaire. |
+| MODEL | 3 | Modèles IA | Partiel | Fournisseurs, passerelles, comptes et abonnements autorisés, clés dans le trousseau, modèles locaux et hébergés, streaming, contexte, coûts et erreurs. | Changer de fournisseur et révoquer une clé. Aucun ancien contexte envoyé à un autre fournisseur sans choix explicite. |
+| AGENT | 3 | Agent de projet | Partiel | Agent Zed et agents ACP compatibles, profils, fils persistants et parallèles, contexte d’ensemble, pièces jointes, réponses progressives, suivi des modifications et acceptation par bloc. | Rouvrir un fil après interruption, approuver un bloc sur deux fichiers et annuler sans toucher aux modifications initiales. |
+| TOOL | 3 | Outils des agents | À porter | MCP, outils intégrés, skills, instructions, recherche web configurée, terminal, tâches, environnement isolé et permissions par action. | Simuler outil autorisé, refusé et annulé, puis reconnexion. Aucun doublon après relance. |
+| PRED | 3 | Prédiction et assistance en ligne | À porter | Suggestion au curseur, prédiction d’édition, acceptation partielle, navigation et annulation, exclusions par fichier et fournisseur. | Changer d’onglet pendant une requête. La réponse périmée ne doit modifier aucun texte. |
+| TASK | 4 | Exécution et tests | À porter | Tâches globales, de projet et de langage, variables, tests au curseur, annulation et retour aux diagnostics. | Deux dépôts de test avec environnements différents. Vérifier la commande, le répertoire, le code de sortie et le retour à la ligne fautive. |
+| DEBUG | 4 | Débogueur | À porter | Adaptateurs DAP, lancement et attachement, points d’arrêt, pas, piles, fils, variables, expressions et console. | Suspendre sur le Mac, inspecter une variable depuis le Duo et reprendre après changement de posture. |
+| TERM | 4 | Terminal | À porter | Sessions et onglets PTY, clavier spécial, redimensionnement, défilement, liens, recherche, sélection et reprise. Fournisseur local différé. Réserver le contrat à un hôte distant ou un moteur local interchangeable. | Redimensionner pendant une sortie continue. Vérifier Unicode, Ctrl+C, fermeture, reconnexion et distinction des hôtes. |
+| REPL | 4 | REPL et notebooks | À porter | Noyaux, exécution de sélection, cellules, résultats riches, arrêt et redémarrage. | Exécuter trois cellules dans l’ordre demandé, interrompre une boucle et restaurer l’affichage. |
+| VIEW | 4 | Prévisualisations | À porter | Markdown, images, SVG, données tabulaires et liens, navigation et actualisation avec le texte. | Afficher côte à côte, modifier puis replier, vérifier synchronisation et absence de chargement externe non autorisé. |
+| COLLAB | 5 | Collaboration | À porter | Contacts, canaux, projets partagés, invitations, appels, suivi de participant, présence, rôles et notifications. | Deux identités de test, modification concurrente et retrait d’accès. Vérifier convergence et refus après révocation. |
+| ACCOUNT | 5 | Comptes et organisations | À porter | Connexion et déconnexion, droits d’organisation, politiques, accès aux services, limites et accès aux parcours de gestion de compte. | Comptes de test sans achat. Une politique de refus s’applique aux panneaux, raccourcis et appels directs. |
+| PREF | 5 | Préférences | Partiel | Réglages JSON et interface, profils, portée utilisateur, projet et langage, migrations, thèmes et icônes, polices, métriques, contraste et densité. | Importer un profil avec surcharge de projet. Vérifier la valeur effective et l’application immédiate au code et aux panneaux. |
+| KEYS | 5 | Clavier et modes | Partiel | Raccourcis personnalisés, conflits de contexte, séquences, aide, préréglages d’autres éditeurs, modes Vim et Helix. | Rejouer les liaisons par contexte physique et leur équivalent tactile. Tester au moins une macro, un opérateur et une sélection modale. |
+| OS | 5 | Intégration système | À vérifier | Ouverture par URL et association de fichiers, partage, presse-papiers, plusieurs fenêtres, cycle de vie, demande d’accès aux dossiers et équivalents des intentions CLI de l’hôte. | Ouvrir un chemin à une ligne donnée depuis une autre application, revenir après suspension et révoquer l’accès au dossier. |
+| OPS | 5 | Livraison et diagnostic | À vérifier | Accueil, aide, compatibilité de version, mise à jour et migration, confidentialité, télémétrie choisie, journaux expurgés, remontée de problème, mesures de fiabilité et inspection de développement. | Mise à niveau et retour avec données de test. Vérifier sauvegarde, démarrage hors ligne, diagnostic sans contenu et compatibilité avec deux versions de serveur. |
+
+## 5. Architecture et migration
+
+**Décision proposée.** Garder GPUI et le composant Editor de Zed. Rapprocher progressivement le modèle de documents, projets et actions des crates amont `project`, `workspace`, `remote`, `search`, `language`, `git` et `agent`. Mesurer les dépendances bloquantes sur les deux cibles ARM64 avant de choisir l’adaptateur de chaque service. La façade tactile traduit les intentions en actions partagées. Elle ne contient pas une deuxième implémentation du format Git, de LSP ou d’ACP.
+
+| Responsabilité | Sur le Duo | Sur le Mac ou un hôte autorisé |
+| --- | --- | --- |
+| Document | Buffer, sélection, rendu, saisie, journal privé, annulation, détection des réponses périmées | Version du fichier sur disque, synchronisation des changements et conflits |
+| Projet | Racine locale ou identifiant de session, onglets, cache, index en mode local | Serveur headless Zed, système de fichiers et surveillance, recherche distante, outils et langages du projet |
+| Git | Diff et approbation. Dépôt local via moteur embarqué | Opérations sur le dépôt de l’hôte avec son identité et sa politique |
+| IA | Fil, pièces jointes choisies, contrôle des données envoyées, décisions et validation des diffs | Modèle ou agent choisi, accès limité aux outils approuvés pour cette session |
+| Exécution | Rendu des sorties, terminal, contrôles DAP, annulation et états d’erreur | Processus, outils, environnements et versions spécifiques au projet |
+
+### Invariants transverses
+
+- Ancrer tout ordre au projet, à l’identité de l’hôte et du document, à la révision de base et à un identifiant de requête. Rejeter une réponse destinée à un ancien onglet. Attendre la confirmation avant de retirer l’indicateur de modification.
+- Pour chaque mutation distante interrompue, distinguer échec avéré et résultat inconnu. Relire l’état avant toute répétition. Pour un conflit, conserver les deux versions, présenter la différence et proposer une résolution explicite.
+- Séparer la confiance de l’hôte SSH, les droits sur le répertoire, la confiance dans son code et les outils délégués. Le refus reste prioritaire après restauration. Les secrets ne vont ni dans les préférences exportables, ni dans les historiques, ni dans les diffusions de diagnostic.
+- Aucun repli silencieux sur le Mac de test ou un autre fournisseur. Une modification proposée par IA reste distincte d’une sauvegarde, d’une indexation et d’une publication.
+- Le serveur « Ce Mac » actuel est une démonstration en boucle locale sur un dossier isolé. Conserver son confinement. Introduire séparément l’ouverture d’un projet réel via un profil distant vérifié. Afficher hôte, racine et capacités actives avant exécution.
+- Migrer avec compatibilité de lecture des réglages et données existants. Écrire un format versionné dans un nouvel emplacement puis valider avant bascule. Conserver un chemin de retour et ne jamais purger la seule copie récupérable.
+
+## 6. Ordre de réalisation
+
+| Lot | Dépendances et résultat démontrable |
+| --- | --- |
+| 0 · Conserver et commander | Stabiliser documents, reprise, permissions, registre d’actions et postures. Valider les mutations locales et distantes sans perte avant d’élargir l’accès à l’exécution. |
+| 1 · Ouvrir et parcourir | Construire le modèle de projet commun et l’adaptateur distant. Valider la recherche, la navigation et plusieurs vues sur le même dépôt depuis deux appareils. |
+| 2 · Comprendre le code | Réutiliser le modèle de projet pour LSP et les extensions. Comparer les résultats à versions d’outils identiques. |
+| 3 · Modifier et livrer | Réunir Git, IA et permissions sur les révisions du document. Valider agent, revue et synchronisation sans publication réelle. |
+| 4 · Exécuter | Outiller le même projet avec tâches, DAP, terminal, REPL et prévisualisations. Le contrat d’exécution peut être préparé en parallèle du lot 2. |
+| 5 · Personnaliser, collaborer et distribuer | Étendre les profils et les services de compte. Fermer les écarts restants, contrôler les migrations et la qualité sur matériel. L’accessibilité et la confidentialité sont vérifiées dès le premier lot. |
+
+## 7. Preuves exigées
+
+**Registre.** Associer à chaque commande le nom amont, les arguments, les contextes, l’état de départ, le lot et un cas de test. Joindre les paramètres, raccourcis et pages fonctionnelles sans les réduire à un nombre de boutons. Une action liée à plusieurs touches ne compte qu’une fois dans sa version. Les alias, fonctions sans raccourci et actions propres à une plateforme restent traçables. Un résultat « à vérifier » ne compte jamais comme acquis.
+
+**Niveaux de preuve.** Séparer compilation, présence dans un registre, commande accessible, résultat correct et parité vérifiée. La dernière exige un oracle desktop, une mesure iOS, les deux révisions, la configuration, les effets de bord, les limites et une reproduction. Les écarts propres à une plateforme reçoivent une décision explicite et un parcours équivalent. Les tests d’une version antérieure sont historiques.
+
+**Grille de tests.** Croiser projet local, Mac jumelé et serveur réel, les quatre postures et leurs transitions, clavier masqué, logiciel et matériel, données Unicode, conflit, interruption, faible stockage, raccourci, tactile et accessibilité. Pour une fonctionnalité sans rapport avec un axe, consigner le motif. Utiliser uniquement des projets, identités et dépôts de test pour les mutations.
+
+**Mesures proposées à vérifier sur matériel.** Latence de saisie p95 inférieure à 50 ms pour un fichier courant, première interaction en moins de 2 s sur projet chaud, retour visuel en moins de 100 ms pour une commande longue. Mesurer aussi mémoire, chauffe, énergie, latence en réseau dégradé et temps du dernier point de reprise. Publier modèle, version système, taille du dépôt et méthode avec les chiffres. Ces seuils sont des objectifs de conception.
+
+**Seuils de livraison.** Une bêta sur des données de travail exige la réussite des scénarios de reprise et de projet réel, zéro perte de données reproductible, une revue sans blocage et un retour de version testé. La parité complète exige une décision et une preuve pour chaque famille et chaque entrée applicable, y compris les extensions et les services concernés. Une limitation non résolue conserve le statut ouvert. La signature, la mise à disposition publique et les accès à des systèmes réels suivent des décisions séparées.
+
+## 8. Références locales
+
+- [Entrée du bureau](zed/crates/zed/src/main.rs) et [entrée iOS](zed/crates/zed_ios/src/ios.rs)
+- [Manuel du bureau](zed/docs/src/SUMMARY.md), [développement distant](zed/docs/src/remote-development.md) et [préférences](zed/docs/src/reference/all-settings.md)
+- [Guide du build](README.md) et [inventaire consultable](spec/Parite.html)
+
+La matrice et l’inventaire servent de référence pour les développements suivants. Les tests ajoutés après le point de départ sont consignés séparément pour garder l’historique vérifiable.
+
+## 9. Mesure initiale et suivi
+
+L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
+
+| Ensemble observé | Nombre | Lecture |
+| --- | ---: | --- |
+| Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
+| Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
+| Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
+| Simulateur iOS | 690 | 685 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 716 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Menu des commandes d’édition | 19 | Correspondance directe dans le code, construction vérifiée. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
+| Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
+
+**Fiche à renseigner par action.** L’identifiant stable du contrôle est le couple version et nom complet de commande. Pour chaque variante d’arguments et contexte applicable, consigner le projet, le fichier initial, la sélection, la posture, le mode de saisie, l’effet observé sur le bureau, l’effet observé sur iOS, les effets interdits, l’annulation et les pièces de preuve. Conserver séparément les résultats « nominal », « refus » et « interruption ». Les familles proposées automatiquement par espace de noms restent à réviser individuellement. Les actions créées à la volée par une extension ou dépendantes d’un service doivent être ajoutées lors du test du service.
+
+### Première livraison locale du lot 0
+
+| Contrôle | Résultat dans le simulateur au commit `a965989` | Reste ouvert |
+| --- | --- | --- |
+| REC · checkpoint | Un journal par document conserve la dernière version écrite en arrière-plan. Enregistrement et abandon nettoient le journal. Une frappe pendant la sauvegarde reste récupérable. | Afficher la révision durable et le retard éventuel. Tester arrêt pendant écriture, mémoire faible et volume plein. |
+| REC · reprise | Après arrêt du processus, deux fichiers homonymes, un local et un issu d’un contexte SSH simulé, sont récupérés dans un nouveau projet. Les octets CRLF, LF et Unicode correspondent. L’original modifié reste intact. Un journal corrompu est conservé. | Reconnexion SSH réelle avec conflit, sélection par document, comparaison et fusion, conservation des chemins et des sélections, validation de la protection des sauvegardes système. |
+| CMD · inventaire | Les tests du registre et de construction du menu réussissent. Les raccourcis UIKit d’enregistrement, annulation et rétablissement passent sur simulateur. | Vérifier les effets par commande, le focus, les conflits et le matériel. |
+| GIT, AGENT, REM, EXT · non-régression | Git local et Mac jumelé de test, appel à un modèle local, SFTP de test, installation et relance hors ligne des thèmes et de HTML, exécution des contrôles HTML. | Les parcours complets de la matrice restent ouverts. Un test de modèle sur un fichier ne valide pas un agent autonome multifichier. |
+
+**Décision de livraison.** Le port reste expérimental pour des données de travail. Le test de reprise utilise le code de l’éditeur et la méthode de récupération du panneau, sans interaction tactile avec le bouton. Les quatre postures, la protection des données sur matériel et le serveur distant complet exigent encore leurs preuves sur ce build.
