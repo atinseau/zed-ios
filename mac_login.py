@@ -18,6 +18,7 @@ import time
 from tempfile import TemporaryDirectory
 import asyncssh
 import paired_lsp
+import paired_tasks
 from import_hosts import app_data, save
 
 BASE = Path(__file__).resolve().parent
@@ -473,7 +474,7 @@ async def serve_trash(process, root, identity, base, lock):
     process.exit(0)
 
 
-async def start(root, allowed, host, identity=None, trash_root=None):
+async def start(root, allowed, host, identity=None, trash_root=None, *, task_approval=None):
     if identity is None:
         identity = root.lstat()
     if not stat.S_ISDIR(identity.st_mode):
@@ -487,6 +488,8 @@ async def start(root, allowed, host, identity=None, trash_root=None):
             return False
 
         def subsystem_requested(self, subsystem):
+            if subsystem == "zed-tasks":
+                return task_approval is not None
             return subsystem in ("sftp", "zed-git", "zed-navigation", "zed-trash")
 
     class Login(asyncssh.SSHServer):
@@ -500,10 +503,13 @@ async def start(root, allowed, host, identity=None, trash_root=None):
             return username == "duo" and key == allowed
 
     git_lock = asyncio.Lock()
+    task_lock = asyncio.Lock()
 
     navigation_queue = paired_lsp.NavigationQueue()
 
     async def paired_request(process):
+        if process.subsystem == "zed-tasks" and task_approval is not None:
+            return await paired_tasks.serve(process, root, identity, task_lock, task_approval)
         if process.subsystem == "zed-trash":
             return await serve_trash(process, root, identity, trash_root, git_lock)
         if process.subsystem == "zed-navigation":
@@ -592,15 +598,21 @@ def selected_device(base, arguments):
 
 async def main():
     os.umask(0o077)
-    name, device = selected_device(BASE, sys.argv[1:])
+    args = sys.argv[1:]
+    tasks = "--tasks" in args
+    if tasks:
+        args.remove("--tasks")
+        if not sys.stdin.isatty():
+            raise SystemExit("Une session interactive sur le Mac est requise pour --tasks.")
+    name, device = selected_device(BASE, args)
     subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True)
     lock = (BASE / f"logs/{name}-sftp.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with project_root(BASE, name) as root:
-        await serve(device, root)
+        await serve(device, root, tasks=tasks)
 
 
-async def serve(device, root):
+async def serve(device, root, *, tasks=False):
     data = app_data(device)
     allowed = asyncssh.read_public_key(data / "id_ed25519.pub")
     host = asyncssh.generate_private_key("ssh-ed25519")
@@ -609,8 +621,9 @@ async def serve(device, root):
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)
     identity = root.lstat()
     trash = Path.home() / "Library/Application Support/Zed Duo/Trash"
-    async with await start(root, allowed, host, identity, trash) as server:
-        config = dict(project_id=project_id(identity), preserves_metadata=True,
+    async with await start(root, allowed, host, identity, trash,
+                           task_approval=paired_tasks.confirm if tasks else None) as server:
+        config = dict(project_id=project_id(identity), preserves_metadata=True, tasks=tasks,
                       server=dict(host="127.0.0.1",port=server.get_port(),
                                   user="duo",label="Ce Mac",root="/"),
                       pin=host.get_fingerprint("sha256"), expires=int(time.time())+TTL)

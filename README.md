@@ -273,6 +273,33 @@ Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F
 
 La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.
 
+### Tâches du projet
+
+Depuis un fichier, ouvrir le menu du langage puis **Tâches du projet…**, chercher `task::Spawn` dans Actions ou utiliser ⇧⌘R. Sans onglet, toucher **Tâches** dans la barre du Duo. La liste lit `.zed/tasks.json` dans le dossier du projet. Elle accepte les commentaires et les virgules finales. En local et en SFTP simple, on peut consulter la liste et les commandes.
+
+Pour exécuter une tâche sur un projet de confiance avec **Ce Mac**, lancer `./mac-ssh.sh --tasks` dans un terminal interactif sur le Mac. La session ordinaire garde cette possibilité désactivée. Le raccourci SSH est désormais ⌃⇧⌘R.
+
+1. Créer ou ouvrir `.zed/tasks.json`. Enregistrer les modifications du catalogue et actualiser la liste. Cet exemple vérifie un fichier Python avec le programme installé sur le Mac.
+
+   ```json
+   [
+     {
+       "label": "Vérifier $ZED_FILENAME",
+       "command": "python3",
+       "args": ["-m", "py_compile", "\"$ZED_FILE\""],
+       "save": "current"
+     }
+   ]
+   ```
+
+2. Ouvrir le fichier Python. Toucher la tâche et vérifier la commande et son répertoire. **Enregistrer et lancer** applique la stratégie `current` ou `all` si nécessaire. Avec `none`, la tâche lit les fichiers déjà présents sur disque.
+3. Vérifier sur le Mac le programme, les arguments et les variables. Entrée refuse la demande. Saisir le code affiché dans ce terminal autorise une seule exécution. Cette opération peut afficher la sélection et des valeurs sensibles dans l’historique visuel du terminal. **La commande possède les droits du compte Mac**, même si son dossier de départ se trouve dans le projet. Vérifier aussi les scripts appelés et les substitutions effectuées par le shell.
+4. Suivre la sortie, toucher un lien de type `src/main.rs:12:8` ou choisir **Arrêter**. **Relancer** ou ⌥⌘R reprend le contexte de la dernière commande dans la session du projet. Une nouvelle confirmation est demandée. Pour utiliser le fichier actuel, actualiser la liste et sélectionner la tâche à nouveau.
+
+Une seule tâche à la fois sur le Mac jumelé. Les commandes sont non interactives. La confirmation expire après 90 secondes et l’exécution après 10 minutes. La sortie standard et les erreurs sont réunies, avec une limite de 512 Kio. Les 160 dernières lignes sont visibles et le bouton de copie récupère toute la sortie reçue. Le service tente d’arrêter le groupe de processus lors d’une coupure. Vérifier le résultat sur le Mac si la connexion se perd. Les processus qui se détachent volontairement du groupe peuvent continuer.
+
+Pour les essais, `./task-test.sh liste.png confirmation.png sortie.png execution.png` crée trois projets jetables. Le serveur du test autorise uniquement les scripts synthétiques attendus. La confirmation interactive passe par un pseudo-terminal privé sur deux projets temporaires dans `test_paired_tasks.py`.
+
 ### Git
 
 Dans un projet local ou le projet jumelé **Ce Mac**, ouvrir **Git** dans la barre du Duo ou dans ☰. Pour un nouveau projet, **Initialiser Git** crée un dépôt avec la branche `main`. Pour un dépôt existant, le dossier ouvert doit être sa racine.
@@ -319,7 +346,7 @@ Le graphe parcourt au plus 4 096 commits, par pages de 24 résultats. Le détail
 
 L’indexation par bloc est disponible pour les modifications de fichiers texte UTF-8 suivis, de mode identique, lorsque l’aperçu est complet. Les ajouts ou suppressions de fichiers, les changements de mode, les binaires et les aperçus limités restent gérés depuis la liste par fichier lorsque le dépôt le permet. Un onglet modifié doit être enregistré avant indexation. Si le diff ou le dépôt a changé depuis la lecture, actualiser la liste et vérifier les changements. L’indexation et le retrait d’un bloc ne modifient jamais le fichier de travail.
 
-Le port utilise libgit2 sur le téléphone pour les projets locaux. Pour le serveur de test **Ce Mac**, le même moteur tourne sur le Mac via le sous-système SSH dédié `zed-git`. Relancer `./mac-ssh.sh` après mise à jour. Le dossier interne `.git` est masqué dans Fichiers et inaccessible par le service de fichiers jumelé. Le client ne lance aucune commande shell. Le profil de test est réservé aux projets de confiance.
+Le port utilise libgit2 sur le téléphone pour les projets locaux. Pour le serveur de test **Ce Mac**, le même moteur tourne sur le Mac via le sous-système SSH dédié `zed-git`. Relancer `./mac-ssh.sh` après mise à jour. Le dossier interne `.git` est masqué dans Fichiers et inaccessible par le service de fichiers jumelé. Les opérations Git passent par libgit2. Le profil de test est réservé aux projets de confiance.
 
 Les autres profils SSH restent limités à SFTP. Les dépôts imbriqués, les worktrees liés, les sous-modules, les conflits binaires ou par suppression, les fusions à plus de deux parents, les envois forcés et le rebase ne sont pas intégrés. Git mobile refuse les projets dépassant 30 000 entrées, métadonnées comprises, ou 512 changements. Il limite les fichiers à indexer à 2 Mio et refuse les liens et certains dépôts spéciaux.
 
@@ -428,7 +455,7 @@ Le démarrage reste local. La reprise relit les fichiers sur le serveur et réta
 
 Zed retient jusqu’à 12 chemins par profil et 16 sessions dans les réglages de l’app. Fermer le dernier onglet SSH supprime cette reprise. Retirer un serveur enregistré efface aussi sa disposition. Pour **Ce Mac**, relancer le serveur de jumelage sur le même dossier. Un serveur classique doit garder son identité SSH et le même chemin résolu.
 
-Le client SSH édite les fichiers distants via SFTP. Le profil jumelé Ce Mac propose aussi Git et la navigation par serveur de langage. Le client ne donne accès à aucun shell distant. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
+Le client SSH édite les fichiers distants via SFTP. Le profil jumelé Ce Mac propose aussi Git et la navigation par serveur de langage. Le sous-système facultatif de tâches requiert une confirmation sur le Mac. Les connexions SSH ne proposent aucun shell interactif. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
 
 **SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. En saisie manuelle, le nom d’utilisateur et le chemin ne peuvent contenir ni `%` ni caractères nécessitant un encodage dans l’URL, comme les espaces ou les lettres accentuées. Les caractères de contrôle, les segments `.` et `..`, les barres obliques doubles dans le chemin et les barres obliques inverses sont refusés. Pour ouvrir `/Projets/Été 2026`, saisir par exemple `bob@mac/Projets`, puis choisir **Été 2026** dans **Fichiers**. L’import depuis Zed sur Mac accepte aussi ce chemin complet.
 
@@ -442,7 +469,7 @@ Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fi
 
 Si le serveur d’essai tournait déjà avant la mise à jour, l’arrêter avec Ctrl+C puis relancer `./mac-ssh.sh` depuis le dossier mis à jour. **Ce Mac** exige désormais que le serveur vérifie l’identité du dossier parent de chaque fichier et conserve les attributs étendus. Cette exigence ne concerne pas les serveurs SFTP classiques.
 
-Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS.
+Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur de fichiers limite les accès à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Le service SSH de macOS reste inchangé. Avec `--tasks`, les programmes explicitement approuvés sur le Mac s’exécutent en dehors des restrictions du serveur de fichiers.
 
 La session expire après une heure ou s’arrête avec Ctrl+C. Relancer `./mac-ssh.sh`. Si le projet **Ce Mac** est encore ouvert, toucher à nouveau **Enregistrer** ou **Enregistrer sous…** sans fermer les onglets modifiés. Zed vérifie le nouveau jumelage et contrôle toujours les conflits à l’enregistrement. Si le projet est fermé, ouvrir **SSH → Ce Mac** avec le nouveau profil.
 

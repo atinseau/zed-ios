@@ -5,14 +5,14 @@ const doc=dom.window.document;
 const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
-for(const [state,n] of Object.entries({'Partiel':24,'À porter':7,'À vérifier':2})){
+for(const [state,n] of Object.entries({'Partiel':25,'À porter':6,'À vérifier':2})){
  get('#mode').value=state;get('#mode').onchange();count(n);
 }
 get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput();count(1);
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1034,367,126,5,12,399,115].entries()){
+for(const [i,n] of [1411,1401,1399,1034,367,126,5,12,401,117].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,13 +25,17 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,115);
+ assert.equal(cards.length,117);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
+ }
+ for(const scope of ['local','mac','sftp']){
+  const expected=['GPUI','keys','JSONC','CRLF',...(scope==='mac'?['save','selection','symbol','SSH','touch','context','stderr','exit 7','jump','rerun','exit 0','stream','cancel']:['no execution'])];
+  assert(log.some(l=>l.startsWith('ZED_TASK_OK '+scope+' ') && expected.every(tag=>l.includes(tag))),scope+' tasks');
  }
  for(const scope of ['local','mac','sftp']){
   const tags=['touch','keys','diff3','both','base','undo','save','CRLF',...(scope==='sftp'?['index unchanged']:['parents','partial'])];
@@ -50,8 +54,9 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 115 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 117 cards · local · mac · sftp');
 }
+get('#q').value='ZED_TASK_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_MERGE_OK';get('#q').oninput();count(4);
 get('#q').value='ZED_PRED_OK';get('#q').oninput();count(7);
 get('#q').value='ZED_EX_OK';get('#q').oninput();count(10);

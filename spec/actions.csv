@@ -935,8 +935,8 @@ tabular_data::ExtendSelection,VIEW,1,1,1,,shift-up · shift-down · shift-left �
 tabular_data::MoveFocusedCell,VIEW,1,1,1,,up · down · left · right · pageup · pagedown · home · end · cmd-up · cmd-down · cmd-left · cmd-right,,tabular data: move focused cell,0,Tableau · →,Amorcer la sélection dans la première cellule de données.,ZED_DATA_PREVIEW_OK
 tabular_data::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,tabular data: open preview,1,Données · ⇧⌘V,Vérifier six formats et le retour au code après une erreur JSONL.,ZED_DATA_PREVIEW_OK
 tabular_data::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,tabular data: open preview to the side,1,CSV · ⌘K puis V,Conserver les 30 lignes et 4 colonnes du tableau à côté du code.,ZED_DATA_PREVIEW_OK
-task::Rerun,TASK,1,1,1,,cmd-alt-r,,task: rerun,0,,,
-task::Spawn,TASK,1,1,1,,cmd-shift-r · ctrl-alt-shift-r,,task: spawn,0,,,
+task::Rerun,TASK,1,1,1,,cmd-alt-r,,task: rerun,1,⌥⌘R après le saut vers un autre fichier,"Sur Ce Mac, confirmer à nouveau la tâche et conserver le fichier, le symbole et la sélection de départ. Le code de sortie passe de 7 à 0. Le contrôle local et SFTP vérifie l’absence d’exécution.",ZED_TASK_OK
+task::Spawn,TASK,1,1,1,,cmd-shift-r · ctrl-alt-shift-r,,task: spawn,1,"⇧⌘R, puis toucher la tâche et Enregistrer et lancer","Lire le JSONC sur les trois profils. Sur Ce Mac, enregistrer le brouillon, transmettre le symbole et la sélection, suivre la sortie et ouvrir le diagnostic à la bonne colonne. Lancer aussi par étiquette puis arrêter. Local et SFTP restent en lecture.",ZED_TASK_OK
 terminal::Clear,TERM,1,1,1,,cmd-k,,terminal: clear,0,,,
 terminal::Copy,TERM,1,1,1,,cmd-c,,terminal: copy,0,,,
 terminal::OpenOutputInEditor,TERM,1,0,0,,,,terminal: open output in editor,0,,,
