@@ -169,8 +169,31 @@ class Chat(BaseHTTPRequestHandler):
         self.wfile.write(b"data: " + payload + b"\n\n")
         self.wfile.flush()
 
+    def infill(self, body):
+        # Keep the code path independent from chat history and tool routing.
+        prefix, suffix = body["prompt"], body["suffix"]
+        if (not isinstance(prefix, str) or not isinstance(suffix, str)
+                or not prefix.strip() or len(prefix.encode()) > 4096
+                or len(suffix.encode()) > 2048 or "<|" in prefix or "<|" in suffix):
+            raise ValueError()
+        prompt = f"<|fim_prefix|>{prefix}<|fim_suffix|>{suffix}<|fim_middle|>"
+        tokens = tokenizer.encode(prompt, add_special_tokens=False)
+        answer = ""
+        for part in stream_generate(model, tokenizer, tokens, max_tokens=96):
+            answer += part.text
+            if "<|" in answer or answer.count("\n") >= 6:
+                break
+        answer = answer.partition("<|")[0].rstrip()
+        data = json.dumps(dict(choices=[dict(text=answer)])).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_POST(self):
-        if (self.path != "/v1/chat/completions" or self.headers.get("Origin")
+        if (self.path not in ("/v1/chat/completions", "/v1/completions") or self.headers.get("Origin")
                 or self.headers.get("Host") != f"127.0.0.1:{PORT}"
                 or self.headers.get_content_type() != "application/json"):
             self.send_error(403)
@@ -183,6 +206,14 @@ class Chat(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if body["model"] not in ("default_model", MODEL):
                 self.send_error(404)
+                return
+            if self.path == "/v1/completions":
+                try:
+                    self.infill(body)
+                except OSError:
+                    pass
+                except RuntimeError:
+                    self.send_error(500)
                 return
             streaming = body.get("stream", False)
             if not isinstance(streaming, bool):

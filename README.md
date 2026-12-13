@@ -127,6 +127,25 @@ La copie contient les sources admissibles du projet, indépendamment de `.gitign
 
 **Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les huit actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
 
+### Prédictions dans l’éditeur
+
+Dans un document modifiable, toucher le nom du langage en haut à droite puis **Prédictions…**. Les deux sources se déclenchent séparément.
+
+- **Prédire depuis ce fichier** cherche les lignes qui commencent comme celle du curseur. Avec `if ready:` puis une instruction indentée dans le fichier, saisir `if r` sur une nouvelle ligne et demander la suite. **Prédictions auto. dans ce fichier** lance ce calcul au fil de la frappe. Cette option est désactivée à l’ouverture. Elle vaut pour cet onglet et s’arrête si le fichier change de chemin. Ce calcul ne fait aucun appel réseau.
+- **Prédire avec Qwen local** est disponible dans le simulateur. Démarrer `./agent-local.sh` sur le Mac. Chaque demande envoie au service local jusqu’à 4 096 octets avant le curseur et 2 048 après, y compris pour un brouillon SSH. Aucun envoi automatique à Qwen. Le profil de discussion de l’agent n’est pas utilisé. Vérifier le contexte avant d’envoyer du code confidentiel.
+
+Le gris indique une proposition. Toucher **Mot**, **Ligne** ou **Tout** pour l’insérer dans le brouillon. Une croix permet de rejeter le reste. Les chevrons changent de proposition. Les touches de décision occupent la rangée de raccourcis uniquement pendant la prédiction. Enregistrer reste une action séparée.
+
+| Raccourci | Effet |
+| --- | --- |
+| ⌥Tab | Demander une suite du fichier, puis parcourir les propositions. |
+| ⇧⌥Tab | Revenir à la proposition précédente. |
+| ⌃⌘→ ou ⌃⌘↓ | Accepter le mot ou la ligne. |
+| Tab ou Échap | Accepter la suite en mode immédiat ou la rejeter. |
+| ⌃⌘E | Activer ou couper les prédictions automatiques du fichier. |
+
+Les documents en lecture seule et certains chemins sensibles, dont `.env*`, `.ssh`, les clés, les certificats et les réglages Zed, sont exclus. Le filtre repose sur le nom et le chemin. Il ne repère pas un secret dans le code. Les prédictions sont des insertions à un curseur. Les modifications prédictives d’autres lignes et les sauts entre fichiers restent à intégrer.
+
 ### Compléter un nom
 
 - Avec **Ce Mac**, écrire par exemple `panier.mo` en TypeScript. Après une courte pause, le Duo demande les membres au serveur. Cette requête envoie aussi les brouillons ouverts du même groupe au Mac jumelé. Le déclenchement automatique couvre les accès par `.` et `::`. Pour demander des suggestions ailleurs, choisir **Compléter le code** dans le menu du langage ou dans la palette.

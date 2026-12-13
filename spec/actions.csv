@@ -223,10 +223,10 @@ edit_prediction::ClearHistory,PRED,1,1,0,,,,edit prediction: clear history,0,,,
 edit_prediction::RatePredictions,PRED,1,1,0,,ctrl-cmd-z,,edit prediction: rate predictions,0,,,
 edit_prediction::ResetOnboarding,PRED,1,1,0,,,,edit prediction: reset onboarding,0,,,
 edit_prediction::ToggleMenu,PRED,1,1,0,,ctrl-cmd-i,,edit prediction: toggle menu,0,,,
-editor::AcceptEditPrediction,PRED,1,1,1,,alt-tab · tab · Vim · tab,,editor: accept edit prediction,1,,,
+editor::AcceptEditPrediction,PRED,1,1,1,,alt-tab · tab · Vim · tab,,editor: accept edit prediction,1,Tout ou Tab,"Appliquer la proposition active puis vérifier l’annulation, y compris le résultat de Qwen.",ZED_PRED_OK
 editor::AcceptInlayHint,EDIT,1,1,1,,,,editor: accept inlay hint,0,Ce Mac · Accepter les indices sélectionnés,Accepter trois éditions Python à trois curseurs et un type Rust résolu. Annuler et vérifier le retour des indices. Un libellé TypeScript informatif ne modifie rien.,ZED_INLAY_OK
-editor::AcceptNextLineEditPrediction,PRED,1,1,1,,ctrl-cmd-down,,editor: accept next line edit prediction,1,,,
-editor::AcceptNextWordEditPrediction,PRED,1,1,1,,ctrl-cmd-right,editor::AcceptPartialCopilotSuggestion,editor: accept next word edit prediction,1,,,
+editor::AcceptNextLineEditPrediction,PRED,1,1,1,,ctrl-cmd-down,,editor: accept next line edit prediction,1,Ligne ou ⌃⌘↓,Compléter la première ligne et son saut de ligne. L’instruction indentée reste en attente.,ZED_PRED_OK
+editor::AcceptNextWordEditPrediction,PRED,1,1,1,,ctrl-cmd-right,editor::AcceptPartialCopilotSuggestion,editor: accept next word edit prediction,1,Mot ou ⌃⌘→,"Après « if r », n’insérer que « unning ». Le reste demeure en grisé.",ZED_PRED_OK
 editor::AddSelectionAbove,EDIT,1,1,1,Ajouter un curseur au-dessus,cmd-ctrl-p · cmd-alt-up,,editor: add selection above,1,,,
 editor::AddSelectionBelow,EDIT,1,1,1,Ajouter un curseur au-dessous,cmd-ctrl-n · cmd-alt-down,,editor: add selection below,1,,,
 editor::AlignSelections,EDIT,1,1,1,Aligner les sélections,,,editor: align selections,1,,,
@@ -396,7 +396,7 @@ editor::MoveUpByLines,EDIT,1,1,1,,,,editor: move up by lines,1,,,
 editor::Newline,EDIT,1,1,1,,shift-enter · enter · ctrl-enter · alt-enter · Vim · enter,,editor: newline,1,,,
 editor::NewlineAbove,EDIT,1,1,1,Insérer une ligne au-dessus,cmd-shift-enter,,editor: newline above,1,,,
 editor::NewlineBelow,EDIT,1,1,1,Insérer une ligne au-dessous,cmd-enter · ctrl-shift-enter,,editor: newline below,1,,,
-editor::NextEditPrediction,PRED,1,1,1,,alt-tab,,editor: next edit prediction,0,,,
+editor::NextEditPrediction,PRED,1,1,1,,alt-tab,,editor: next edit prediction,1,Chevron droit ou ⌥Tab,Afficher la deuxième proposition et contrôler sa valeur complète après Tab.,ZED_PRED_OK
 editor::NextScreen,EDIT,1,1,1,,,,editor: next screen,1,,,
 editor::NextSnippetTabstop,SNIP,1,1,1,,tab,,editor: next snippet tabstop,1,,,
 editor::OpenContextMenu,EDIT,1,1,1,,,,editor: open context menu,1,,,
@@ -413,7 +413,7 @@ editor::Outdent,EDIT,1,1,1,Désindenter,cmd-[,,editor: outdent,1,,,
 editor::PageDown,EDIT,1,1,1,Descendre d’une page,cmd-pagedown,,editor: page down,1,,,
 editor::PageUp,EDIT,1,1,1,Remonter d’une page,cmd-pageup,,editor: page up,1,,,
 editor::Paste,EDIT,1,1,1,Coller,cmd-v · Vim · ctrl-shift-v · Helix · space p,,editor: paste,1,,,
-editor::PreviousEditPrediction,PRED,1,1,1,,alt-shift-tab,,editor: previous edit prediction,0,,,
+editor::PreviousEditPrediction,PRED,1,1,1,,alt-shift-tab,,editor: previous edit prediction,1,⇧⌥Tab,Revenir à la proposition la plus récente après avoir avancé.,ZED_PRED_OK
 editor::PreviousSnippetTabstop,SNIP,1,1,1,,shift-tab,,editor: previous snippet tabstop,1,,,
 editor::Redo,EDIT,1,1,1,,cmd-shift-z · Helix · shift-u,,editor: redo,1,,,
 editor::RedoSelection,EDIT,1,1,1,Rétablir la sélection,cmd-shift-u,,editor: redo selection,1,,,
@@ -471,7 +471,7 @@ editor::SendReviewToAgent,EDIT,1,1,1,,,,editor: send review to agent,0,,,
 editor::SetMark,EDIT,1,1,1,,,,editor: set mark,1,,,
 editor::ShowCharacterPalette,EDIT,1,1,1,,ctrl-cmd-space,,editor: show character palette,1,,,
 editor::ShowCompletions,LSP,1,1,1,,ctrl-space · Vim · ctrl-x ctrl-o,,editor: show completions,1,,,
-editor::ShowEditPrediction,PRED,1,1,1,,alt-tab · Vim · ctrl-x ctrl-c,,editor: show edit prediction,1,,,
+editor::ShowEditPrediction,PRED,1,1,1,,alt-tab · Vim · ctrl-x ctrl-c,,editor: show edit prediction,1,⌥Tab dans un fichier texte,Deux fins de bloc sont proposées. Le texte et le fichier sur disque restent intacts avant acceptation.,ZED_PRED_OK
 editor::ShowSignatureHelp,LSP,1,1,1,,cmd-i · Vim · ctrl-s,,editor: show signature help,1,Ce Mac · ⌘I ou Signature de la fonction,"Obtenir la signature sous le curseur en TypeScript, JavaScript, Python et Rust. Le brouillon Python renommé est prioritaire. Aucun appel de signature en local ou en SFTP simple.",ZED_SIGNATURE_OK
 editor::ShowWordCompletions,LSP,1,1,1,,ctrl-shift-space · Vim · ctrl-p · Vim · ctrl-n,,editor: show word completions,1,,,
 editor::ShuffleLines,EDIT,1,1,1,Mélanger les lignes,,,editor: shuffle lines,1,,,
@@ -499,7 +499,7 @@ editor::ToggleCodeActions,LSP,1,1,1,,cmd-. · Vim · g r a · Vim · g . · Vim 
 editor::ToggleCodeLens,EDIT,1,1,1,,,,editor: toggle code lens,1,,,
 editor::ToggleComments,EDIT,1,1,1,Commenter / décommenter,cmd-/ · Helix · ctrl-c · Helix · space c,,editor: toggle comments,1,,,
 editor::ToggleDiagnostics,LSP,1,1,1,,,,editor: toggle diagnostics,1,,,
-editor::ToggleEditPrediction,PRED,1,1,1,,ctrl-cmd-e,,editor: toggle edit prediction,1,,,
+editor::ToggleEditPrediction,PRED,1,1,1,,ctrl-cmd-e,,editor: toggle edit prediction,1,⌃⌘E,"Activer le calcul hors ligne pour la saisie suivante. Fermer la proposition avec la croix, couper le calcul et reprendre la saisie.",ZED_PRED_OK
 editor::ToggleFocus,EDIT,1,1,1,,Vim · enter,,editor: toggle focus,0,,,
 editor::ToggleFold,EDIT,1,1,1,Replier / déplier,cmd-k cmd-l · Vim · z a,,editor: toggle fold,1,,,
 editor::ToggleFoldAll,EDIT,1,1,1,,cmd-shift-enter,,editor: toggle fold all,1,,,

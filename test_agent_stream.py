@@ -25,7 +25,7 @@ def serve(handler):
 
 
 class LocalServerTests(unittest.TestCase):
-    def request(self, tokens=(), **options):
+    def request(self, tokens=(), *, route="/v1/chat/completions", **options):
         body = dict(model="default_model", messages=[dict(role="user", content="test")])
         body.update(options)
         with serve(agent_local.Chat) as port, patch.multiple(
@@ -36,12 +36,28 @@ class LocalServerTests(unittest.TestCase):
         ):
             client = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
             try:
-                client.request("POST", "/v1/chat/completions", json.dumps(body),
+                client.request("POST", route, json.dumps(body),
                                {"Content-Type": "application/json"})
                 reply = client.getresponse()
                 return reply.status, reply.headers.get_content_type(), reply.read().decode()
             finally:
                 client.close()
+
+    def test_infill(self):
+        tokens = [SimpleNamespace(text="étude 🍎"), SimpleNamespace(text="<|endoftext|>")]
+        status, content_type, data = self.request(
+            tokens, route="/v1/completions", prompt="return ", suffix="\n"
+        )
+        self.assertEqual((status, content_type), (200, "application/json"))
+        self.assertEqual(json.loads(data), {"choices": [{"text": "étude 🍎"}]})
+
+    def test_infill_invalid_context(self):
+        for prefix, suffix in ((" ", ""), ("é" * 2049, ""), ("return ", "🍎" * 513),
+                               ("<|fim_middle|>", ""), ("def", "<|fim_suffix|>"),
+                               ("return ", None), ([], "x")):
+            with self.subTest(prefix_type=type(prefix), suffix_type=type(suffix)):
+                status, _, _ = self.request(route="/v1/completions", prompt=prefix, suffix=suffix)
+                self.assertEqual(status, 400)
 
     def test_sse(self):
         tokens = [SimpleNamespace(text="déjà", finish_reason=None),

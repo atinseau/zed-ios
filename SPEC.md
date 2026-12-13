@@ -102,7 +102,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Fils persistants, archivage et revue de modifications multifichiers par bloc. | Profils et agents externes ACP. |
 | TOOL | Partiel | Lecture, répertoire et recherche de chemins ou de texte avec accord ou refus. | Serveurs MCP et autorisations par outil et projet. |
-| PRED | À porter | — | Prédiction en ligne et acceptation partielle. |
+| PRED | Partiel | Suggestion dans le texte, alternatives du fichier, acceptation par mot, ligne ou bloc. Qwen sur demande dans le simulateur. | Éditions prédictives de texte existant, saut entre fichiers, autres fournisseurs et configuration des exclusions. |
 | TASK | À porter | — | Exécution, interruption et retour vers les erreurs du projet. |
 | DEBUG | À porter | — | Session DAP, points d’arrêt, variables et pile. |
 | TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -225,6 +225,13 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `pane::ActivateNextItem` | Vim · :bn | Reprendre la saisie dans l’onglet suivant. | ZED_EX_OK |
 | `pane::CloseActiveItem` | Vim · :q | Vérifier que le brouillon exige une décision, annuler puis utiliser :wq et vérifier le fichier après fermeture. | ZED_EX_OK |
 | `workspace::Save` | Vim · :w | Enregistrer le résultat de la substitution globale. Comparer les octets du fichier, accents, emoji et fins de ligne CRLF compris. | ZED_EX_OK |
+| `editor::ShowEditPrediction` | ⌥Tab dans un fichier texte | Deux fins de bloc sont proposées. Le texte et le fichier sur disque restent intacts avant acceptation. | ZED_PRED_OK |
+| `editor::NextEditPrediction` | Chevron droit ou ⌥Tab | Afficher la deuxième proposition et contrôler sa valeur complète après Tab. | ZED_PRED_OK |
+| `editor::PreviousEditPrediction` | ⇧⌥Tab | Revenir à la proposition la plus récente après avoir avancé. | ZED_PRED_OK |
+| `editor::AcceptNextWordEditPrediction` | Mot ou ⌃⌘→ | Après « if r », n’insérer que « unning ». Le reste demeure en grisé. | ZED_PRED_OK |
+| `editor::AcceptNextLineEditPrediction` | Ligne ou ⌃⌘↓ | Compléter la première ligne et son saut de ligne. L’instruction indentée reste en attente. | ZED_PRED_OK |
+| `editor::AcceptEditPrediction` | Tout ou Tab | Appliquer la proposition active puis vérifier l’annulation, y compris le résultat de Qwen. | ZED_PRED_OK |
+| `editor::ToggleEditPrediction` | ⌃⌘E | Activer le calcul hors ligne pour la saisie suivante. Fermer la proposition avec la croix, couper le calcul et reprendre la saisie. | ZED_PRED_OK |
 
 ## 5. Architecture et migration
 
@@ -412,7 +419,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 1 039 | 1 034 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 367 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 396 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 398 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1051,3 +1058,15 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Essais reproductibles.** Après compilation, lancer `./ex-test.sh commande.png confirmation.png`. Le [pilote](test_ex.py) prépare des projets temporaires sur les profils local, Ce Mac et SFTP. Le [scénario GPUI](zed/crates/zed_ios/src/ex_smoke.rs) contrôle les positions UTF-16, le rappel, les marques, les plages, la casse, les captures, le remplacement par un espace, le tri, la confirmation tactile, l’annulation, le changement de révision, les panneaux et les onglets. Après `:w` et `:wq`, le pilote relit les octets, y compris les caractères accentués, l’emoji et les CRLF. Les dix entrées `ZED_EX_OK` de la section 4.2 décrivent des gestes de ce scénario, et non dix suites indépendantes.
 
 **Limites.** Commande sur une ligne de 4 096 octets au maximum. Motif et remplacement limités à 1 024 octets chacun. Limite de 10 000 remplacements par opération. Pas de shell, d’écriture partielle, de fermeture forcée ni de marques inter-fichiers. Les options de substitution acceptées sont `g`, `i`, `I`, `n` et `c`. Le test porte sur le Duo plié en portrait. Il reste à comparer les autres commandes Ex, la saisie avec clavier physique et les changements de posture pendant une revue. La présence d’une action dans le registre GPUI ne suffit pas à valider son comportement.
+
+### Prédictions dans Editor · `b25f0e6`
+
+**Parcours.** Dans le menu du langage, choisir **Prédictions…**. Le [guide](README.md#prédictions-dans-léditeur) décrit la saisie et les raccourcis. Le [délégué du port](zed/crates/zed_ios/src/predictions.rs) implémente `EditPredictionDelegate`. Le moteur du bureau présente le texte grisé et effectue les insertions, l’acceptation partielle et l’annulation. Le port conserve la suite uniquement si les caractères ajoutés correspondent au début de la proposition, avec le même préfixe et le même suffixe.
+
+**Sources.** Le [calcul local](zed/crates/zed_ios/src/prediction_text.rs) cherche jusqu’à six suites distinctes dans les lignes précédentes de l’onglet. Il traite les blocs indentés, évite de répéter le texte après le curseur et attend au moins 220 ms après une frappe automatique. La [requête Qwen](agent_local.py) est une action explicite du simulateur vers le service sur la boucle locale. Le client ignore les proxys, refuse les redirections et ne transmet ni chemin, ni historique de discussion, ni autres fichiers. Un extrait du brouillon quitte le simulateur pour le Mac, même si le document vient d’un serveur SSH. La sélection des chemins exclus est fixe. Elle complète les exclusions par défaut du bureau pour les documents iOS sans objet de fichier Zed.
+
+**Validité.** Vérifier la révision du buffer, la position du curseur et la génération de la requête avant de présenter la réponse. Abandonner la requête quand le document perd le focus. Ne pas interrompre le calcul hors ligne si le menu de complétion apparaît momentanément pendant la frappe. L’éditeur garde la priorité pour les complétions et les extraits. Fermer une prédiction ne doit pas modifier le document. Un déplacement du fichier ou d’un dossier parent retire le fournisseur attaché à l’onglet.
+
+**Reproduction.** Avec `./agent-local.sh` actif, lancer `./prediction-test.sh texte.png modele.png`. Le [pilote](test_predictions.py) vérifie que les fichiers du projet temporaire conservent leurs octets CRLF et UTF-8. Le [scénario](zed/crates/zed_ios/src/prediction_smoke.rs) ouvre le document, vérifie deux propositions, la navigation, la saisie UIKit, l’acceptation progressive, l’annulation, la désactivation, une réponse Qwen après changement d’onglet et une demande sur un fichier exclu. Sur le modèle de test, la suite acceptée de `def add(a, b):` puis `return ` est `a + b`. Cette observation ne mesure pas la qualité du modèle sur d’autres programmes. Les sept fiches `ZED_PRED_OK` partagent le même scénario.
+
+**Écarts.** Le déclenchement automatique utilise le contenu du fichier uniquement. Qwen est réservé à la boucle locale du simulateur. Les remplacements de code existant, les prédictions de la prochaine position d’édition, la navigation inter-fichiers, les réglages personnalisés par projet, les services commerciaux et la validation sur appareil restent ouverts. Les touches de ce scénario sont injectées dans GPUI. Il reste à vérifier leur interception par iOS avec un clavier physique.
