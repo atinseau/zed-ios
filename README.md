@@ -43,11 +43,13 @@ Depuis le dossier de travail sur le Mac Apple Silicon, exécuter `./agent-local.
 
 Ouvrir un fichier puis **Agent → Question** ou **Agent → Modifier**. L’adresse par défaut pour le simulateur est `http://127.0.0.1:18517/v1/chat/completions`, modèle `default_model`. **Serveur** et **Modèle** permettent de choisir un autre service compatible avec Chat Completions, sans authentification, en HTTPS ou en HTTP sur une adresse de boucle locale. Ne pas saisir de clé dans l’adresse. Sur téléphone physique il faut un service joignable depuis l’appareil.
 
-Chaque envoi transmet le chemin relatif du document, tout son texte actuel, y compris les modifications non enregistrées, et jusqu’à quatre échanges précédents au serveur sélectionné. Ne pas envoyer de secrets. Un fil reste en mémoire par onglet. **Nouveau** l’efface. Fermer le fichier ou changer de serveur ou de modèle efface les échanges concernés. La taille du fichier est limitée à 32 Kio et le modèle local limite aussi la longueur du contexte.
+Le fichier actif est toujours inclus. Pour poser une question ou demander une modification sur plusieurs fichiers du même projet, ouvrir leurs onglets, choisir **Joindre des fichiers**, cocher les autres chemins puis toucher **Terminé**. La sélection des pièces jointes vaut pour un seul envoi.
 
-**Modifier** demande le fichier complet en un bloc de code, puis affiche les différences. **Refuser** laisse le texte intact. **Appliquer** modifie le brouillon en une opération annulable. L’application est refusée si son contenu ne correspond plus au texte envoyé. Enregistrer explicitement puis ouvrir **Git** pour vérifier les modifications.
+Chaque envoi transmet au serveur le chemin et le texte de chaque fichier sélectionné, y compris les brouillons, et jusqu’à quatre échanges précédents. Une réponse antérieure peut citer une pièce jointe. **Nouveau** efface le fil de l’onglet avant une nouvelle demande. Fermer l’onglet propriétaire du fil ou changer de serveur ou de modèle efface les échanges concernés. Ne pas envoyer de secrets. Le texte des fichiers est limité à 32 Kio au total. Le modèle local impose aussi sa propre limite de contexte.
 
-Il s’agit d’un assistant sur le fichier actif. Le protocole ACP, les agents externes, les outils autonomes sur plusieurs fichiers, l’exécution de commandes et la conservation des conversations après fermeture restent à intégrer.
+**Modifier** présente un diff par fichier. Tous les blocs sont retenus au départ. Toucher une ligne marquée **Retenu** pour ignorer ce bloc ou **Tout retirer** pour repartir de zéro. **Refuser** laisse les fichiers intacts. **Appliquer** vérifie tous les onglets concernés avant de changer les brouillons. Si un fichier retenu a changé ou a été fermé, même rouvert depuis, relancer la demande ou exclure ses blocs. Annuler séparément dans chaque onglet. Enregistrer explicitement puis ouvrir **Git** pour vérifier les modifications.
+
+Le protocole ACP, les agents externes, les outils autonomes sur le dépôt, l’exécution de commandes et la conservation des conversations après fermeture restent à intégrer.
 
 ### Enregistrer et annuler
 
@@ -148,7 +150,7 @@ Avant de relancer `./run.sh`, enregistrer les modifications sur le Duo principal
 
 Le port reste partiel. La cible de bureau complète rencontre des dépendances incompatibles avec iOS, notamment pour la capture d’écran, la corbeille et les rapports de plantage. Le client de fichiers SSH ne lance pas le [serveur de développement distant Zed](https://zed.dev/docs/remote-development). La parité Git et Agent, les services de langage génériques, la complétion sémantique, le débogueur, les autres extensions exécutables, la collaboration, le terminal et l’exécution de projets restent à compléter.
 
-Pour inclure le modèle local dans le contrôle du simulateur, lancer `./agent-local.sh`, puis dans un autre terminal `SIMCTL_CHILD_ZED_IOS_MODEL_PORT=18517 ./qa.sh`. La suite sans modèle teste le refus des propositions périmées, l’application et l’annulation sur un fichier synthétique. Les deux modes vérifient Git local et Git sur le Mac jumelé dans des dépôts temporaires.
+Pour inclure le modèle local dans le contrôle du simulateur, lancer `./agent-local.sh`, puis dans un autre terminal `SIMCTL_CHILD_ZED_IOS_MODEL_PORT=18517 ./qa.sh`. La suite sans modèle teste les propositions sur un et deux fichiers synthétiques, le refus des propositions périmées, la sélection tactile des blocs et l’annulation. Le modèle local ajoute une question et deux demandes de modification dont une sur deux fichiers. Les deux modes vérifient Git local et Git sur le Mac jumelé dans des dépôts temporaires.
 
 Le test automatisé sur simulateur vérifie les quatre [commandes du clavier externe](#enregistrer-et-annuler) via UIKit, y compris l’annulation et le rétablissement après une sauvegarde et le changement d’onglet. Un essai distinct dans Device Hub avec la disposition QWERTY américaine a confirmé **⌘S**, **⌘Z** et **⇧⌘Z** dans l’éditeur, ainsi que le contenu du fichier à la réouverture. Le fonctionnement avec un clavier physique reste à vérifier.
 

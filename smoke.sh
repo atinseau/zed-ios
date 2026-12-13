@@ -31,9 +31,12 @@ grep -q '^ZED_IOS_EDIT_UNDO_OK' "$log"
 grep -q "^ZED_IOS_COMMANDS_OK" "$log"
 grep -q "^ZED_IOS_PALETTE_OK" "$log"
 grep -q "^ZED_IOS_AGENT_OK" "$log"
+grep -q "^ZED_IOS_AGENT_MULTI_OK" "$log"
+grep -q "^ZED_IOS_AGENT_TOUCH_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_MODEL_PORT:-} ]]; then
     grep -q '^ZED_IOS_AGENT_CHAT_OK' "$log"
     grep -q '^ZED_IOS_AGENT_MODEL_OK' "$log"
+    grep -q "^ZED_IOS_AGENT_MULTI_MODEL_OK" "$log"
 fi
 grep -q "^ZED_IOS_GIT_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_GIT_TOUCH_OK" "$log"

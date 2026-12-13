@@ -176,3 +176,20 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 **Preuves obtenues.** Sur le simulateur, deux appuis sur les boutons du diff ajoutent puis retirent un bloc. Sur le Duo et via le sous-système SSH du Mac de test, deux blocs du même fichier sont traités séparément. La suite du Mac vérifie avec Git les octets de l’index, l’ancien travail déjà indexé, le contenu du commit, les modes exécutables, les fins de ligne et les décalages après insertion ou suppression. Un verrou existant, un sens inversé ou une empreinte devenue invalide entraînent un refus.
 
 **Limites ouvertes.** Seuls les diffs complets des fichiers texte suivis modifiés sans changement de mode proposent des boutons par bloc. Il reste à couvrir la sélection ligne par ligne, les diffs volumineux, les changements non enregistrés, les conflits, les profils SSH génériques avec serveur distant, les interruptions en cours d’écriture et les quatre postures sur cette révision. La revue de code d’un agent avec acceptation par bloc reste distincte de l’indexation Git.
+
+### Agent · revue de plusieurs fichiers · `0467064`
+
+**Parcours AGENT.** Le fil appartient à l’onglet actif. L’utilisateur peut joindre d’autres onglets ouverts du projet pour une question ou une modification. La sélection est consommée lors de l’envoi. Les quatre derniers échanges accompagnent la requête et peuvent citer les fichiers joints. Le panneau affiche le serveur choisi avant envoi. Un nouveau fil permet de repartir sans historique.
+
+**Contrat de réponse.** Un seul fichier conserve le format bloc de code. Pour plusieurs fichiers, le modèle doit renvoyer du JSON avec un identifiant numérique fourni et le texte du fichier pour chaque changement. L’application rejette les identifiants hors sélection ou répétés, les chemins imposés par la réponse, les réponses interrompues, les remplacements vides et les diffs trop longs. Un fichier omis reste inchangé. Le total des textes envoyés est limité à 32 Kio. Les aperçus acceptent au plus 400 lignes et 64 Kio.
+
+**Décision et récupération.** Les blocs séparés par le diff sont cochés par défaut. Le compteur reste visible pendant la revue. Avant la première édition, vérifier pour chaque fichier retenu l’identité de l’onglet, le chemin, le contenu envoyé, le droit de modification et l’absence de composition en cours. Un échec bloque l’ensemble de la sélection. Appliquer les changements dans une transaction d’édition par fichier. L’utilisateur garde la main sur chaque enregistrement et chaque opération Git. Une annulation porte sur un seul onglet.
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| Contexte | Sur trois onglets synthétiques ouverts, le fichier actif et le seul fichier joint composent la requête. Le modèle local Qwen renvoie les deux modifications Python attendues. |
+| Refus | Un identifiant de proposition périmé, un changement dans le second document, sa protection en écriture ou la réouverture sous le même chemin bloquent l’application. Le premier texte est préservé. |
+| Revue tactile | Une proposition de test sur deux fichiers Rust est affichée sur Duo. L’appui sur le premier bloc l’exclut. Après validation, seul le thème change. Annuler restaure le texte initial. |
+| Calcul des blocs | Les tests Rust couvrent les lignes répétées, UTF-8, les fins de ligne, des changements séparés dans un fichier et les réponses ambiguës ou non autorisées. |
+
+**Reste à valider.** Le fil ne survit pas à la fermeture de l’onglet. La modification de documents non ouverts, l’agent ACP, les outils et autorisations, les réponses progressives, l’annulation groupée, les conflits avec un agent concurrent, les longs contextes et les quatre postures sur cette révision restent ouverts. Le test du modèle et le test tactile sont deux scénarios distincts. La capture montre le scénario tactile déterministe.
