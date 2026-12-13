@@ -216,7 +216,7 @@ dev::ShowWorkspaceError,OPS,1,0,0,,,,dev: show workspace error,0
 dev::ToggleFpsOverlay,OPS,1,1,1,,ctrl-alt-shift-p,,dev: toggle fps overlay,0
 dev::ToggleInspector,OPS,1,1,1,,cmd-alt-i,,dev: toggle inspector,0
 diagnostics::Deploy,LSP,1,1,0,,cmd-shift-m,,diagnostics: deploy,0
-diagnostics::DeployCurrentFile,LSP,1,1,0,,,,diagnostics: deploy current file,0
+diagnostics::DeployCurrentFile,LSP,1,1,1,,,,diagnostics: deploy current file,1
 diagnostics::ToggleDiagnosticsRefresh,LSP,1,1,0,,ctrl-r,,diagnostics: toggle diagnostics refresh,0
 diagnostics::ToggleWarnings,LSP,1,1,0,,,,diagnostics: toggle warnings,0
 edit_prediction::ClearHistory,PRED,1,1,0,,,,edit prediction: clear history,0

@@ -57,12 +57,22 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls ou rust-analyzer. |
 | Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
 | Renommer le symbole | F2 | Préparer le nouveau nom, examiner les changements puis les appliquer aux brouillons. |
+| Diagnostics du fichier | F8 puis F8 ou ⇧F8 | Demander une analyse du brouillon, puis naviguer entre les problèmes. |
 
 Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
 
 La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
 
-**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les six actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
+**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les sept actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
+
+### Vérifier le fichier actif sur Ce Mac
+
+1. Dans le menu du langage ou dans la palette, choisir **Diagnostics du fichier**. Cette commande relance toujours le contrôle. F8 ouvre aussi la liste quand aucune annotation n’est disponible.
+2. Les erreurs sont affichées en premier. Chaque entrée précise la ligne, le niveau, la source, le code et le message du serveur. Filtrer avec un code comme `2322`, du texte ou plusieurs mots. Toucher une entrée pour sélectionner sa plage dans le fichier. Les flèches et Entrée permettent aussi de choisir.
+3. Depuis l’éditeur, F8 et ⇧F8 parcourent les diagnostics. Chercher **diagnostics en ligne** dans la palette pour changer l’affichage dans le code.
+4. Après une modification, relancer le contrôle. Une modification dans un onglet peut affecter les autres fichiers gérés par le même serveur, donc le Duo efface leurs annotations.
+
+Les contrôles portent sur le fichier courant et les sources accessibles au profil jumelé. Les messages sont ceux du serveur, souvent en anglais. La vérification ne lance ni build, ni tests, ni commande de projet. Le contrôle HTML reste accessible par **Vérifier** avec l’extension installée.
 
 ### Renommer un symbole sur Ce Mac
 

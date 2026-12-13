@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -137,9 +137,14 @@ class Connection:
             raise NavigationError("Réponse du serveur de langage trop longue.")
         return json.loads(await self.process.stdout.readexactly(length))
 
-    async def dispatch(self, *, indexing=False):
+    async def dispatch(self, *, indexing=False, diagnostics_uri=None):
         while not (indexing and self.ready):
             message = await self.receive()
+            if diagnostics_uri and message.get("method") == "textDocument/publishDiagnostics":
+                published = message["params"]
+                if published["uri"] == diagnostics_uri and published.get("version") in (None, 1):
+                    return published["diagnostics"]
+                continue
             if message.get("method") == "experimental/serverStatus":
                 status = message["params"]
                 if status.get("health") == "error":
@@ -149,7 +154,7 @@ class Connection:
             if "id" not in message:
                 continue
             if "method" not in message:
-                if indexing or message["id"] != self.number:
+                if indexing or diagnostics_uri or message["id"] != self.number:
                     raise NavigationError("Réponse inattendue du serveur de langage.")
                 if "error" in message:
                     raise NavigationError("Cette opération a échoué sur le serveur de langage.")
@@ -161,13 +166,13 @@ class Connection:
             elif name == "workspace/workspaceFolders":
                 result = [{"uri": self.root.as_uri(), "name": "Duo"}]
             elif name in ("client/registerCapability", "client/unregisterCapability",
-                          "window/workDoneProgress/create", "window/showMessageRequest"):
+                          "window/workDoneProgress/create", "window/showMessageRequest",
+                          "workspace/diagnostic/refresh"):
                 result = None
             else:
                 await self.send(id=message["id"], error={"code": -32601, "message": "Unsupported"})
                 continue
             await self.send(id=message["id"], result=result)
-
 
     async def request(self, method, params):
         self.number += 1
@@ -196,7 +201,10 @@ async def connect(root, server):
             "capabilities": {
                 "experimental": {"serverStatusNotification": server == "rust-analyzer"},
                 "general": {"positionEncodings": ["utf-16"]},
+                "workspace": {"diagnostics": {"refreshSupport": True}},
                 "textDocument": {
+                    "diagnostic": {"relatedDocumentSupport": False},
+                    "publishDiagnostics": {"versionSupport": True},
                     "rename": {"prepareSupport": True},
                     "definition": {"linkSupport": True},
                     "typeDefinition": {"linkSupport": True},
@@ -277,15 +285,20 @@ def navigation_results(root, sources, locations, server):
         start, end = positions
         if end < start:
             raise NavigationError("Plage LSP invalide.")
-        if (name, start, end) in seen:
+        # Distinct diagnostic codes can apply to the exact same span.
+        diagnostic = target.get("diagnostic")
+        key = (name, start, end, diagnostic and (diagnostic["code"], diagnostic["message"], diagnostic["severity"]))
+        if key in seen:
             continue
         if len(hits) >= 300:
             partial = True
             break
-        seen.add((name, start, end))
+        seen.add(key)
         row = span["start"]["line"]
         hit = dict(path=name, start=start, end=end, line=row + 1,
                    preview=lines[row].strip()[:240], hash=digest)
+        if diagnostic:
+            hit["diagnostic"] = diagnostic
         if "replacement" in target:
             replacement = target["replacement"]
             if (span["end"]["line"] != row or start == end or not replacement.isprintable()
@@ -380,6 +393,62 @@ async def rename(rpc, params, root, sources, server, path, offset, change):
     return rename_results(root, sources, response, server)
 
 
+async def typescript_diagnostics(rpc, file):
+    # vtsls first publishes an empty list while semantic checks are still running.
+    # Ask its TypeScript service for the completed passes, with fixed commands.
+    def position(location):
+        return {"line": location["line"] - 1, "character": location["offset"] - 1}
+
+    items = []
+    for command in ("syntacticDiagnosticsSync", "semanticDiagnosticsSync", "suggestionDiagnosticsSync"):
+        result = await rpc.request("workspace/executeCommand", {
+            "command": "typescript.tsserverRequest",
+            "arguments": [command, {"file": str(file), "includeLinePosition": True}],
+        })
+        if not result or result.get("command") != command or not result.get("success"):
+            raise NavigationError("Diagnostic TypeScript incomplet.")
+        for item in result["body"]:
+            items.append({
+                "range": {"start": position(item["startLocation"]), "end": position(item["endLocation"])},
+                "code": item["code"], "source": "ts", "message": item["message"],
+                "tags": [1] if item.get("reportsUnnecessary") else [],
+                "severity": {"error": 1, "warning": 2, "message": 3, "suggestion": 4}[item["category"]],
+            })
+    return items
+
+
+async def diagnostics(rpc, root, sources, server, path, uri):
+    if server == "basedpyright":
+        items = await rpc.dispatch(diagnostics_uri=uri)
+    elif server == "rust-analyzer":
+        response = await rpc.request("textDocument/diagnostic", {
+            "textDocument": {"uri": uri}, "identifier": "rust-analyzer",
+        })
+        if response.get("kind") != "full":
+            raise NavigationError("Diagnostic Rust incomplet.")
+        items = response["items"]
+    else:
+        items = await typescript_diagnostics(rpc, root / path)
+    locations = []
+    for item in items:
+        severity = item.get("severity", 1)
+        message = item["message"]
+        if not isinstance(message, str) or not message.strip() or severity not in (1, 2, 3, 4):
+            raise NavigationError("Diagnostic invalide.")
+        locations.append({
+            "uri": uri, "range": item["range"],
+            "diagnostic": {"message": message[:2048], "severity": severity,
+                           "source": str(item.get("source") or server)[:64],
+                           "unnecessary": 1 in (item.get("tags") or []),
+                           "code": str(item.get("code", ""))[:128]},
+        })
+    # Keep errors visible above suggestions, including when truncating large lists.
+    locations.sort(key=lambda hit: hit["diagnostic"]["severity"])
+    result = navigation_results(root, sources, locations, server)
+    result["hits"].sort(key=lambda hit: hit["diagnostic"]["severity"])
+    return result
+
+
 async def query(root, sources, path, offset, method, change=None, manifests=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
@@ -405,11 +474,14 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
     if method == "references":
         params["context"] = {"includeDeclaration": True}
     async with connect(root, server) as rpc:
+        if server == "rust-analyzer":
+            # Opening an overlay before loading the crate can suppress native diagnostics.
+            await rpc.dispatch(indexing=True)
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
-        if server == "rust-analyzer":
-            await rpc.dispatch(indexing=True)
+        if method == "diagnostics":
+            return await diagnostics(rpc, root, sources, server, path, uri)
         if server == "basedpyright" and method in ("references", "rename"):
             for name, text in sources.items():
                 if name != path:

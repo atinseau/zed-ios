@@ -19,7 +19,7 @@ SIMCTL_CHILD_ZED_IOS_SMOKE=1 SIMCTL_CHILD_RUST_BACKTRACE=1 \
     xcrun simctl launch --console --terminate-running-process "$device" org.local.zed.ios >"$log" 2>&1 &
 console_pid=$!
 trap 'if kill -0 "$console_pid" 2>/dev/null; then xcrun simctl terminate "$device" org.local.zed.ios; fi' EXIT
-for ((i=0;i<210;i++)); do
+for ((i=0;i<300;i++)); do
     if grep -Eq '^ZED_IOS_WINDOW_OK|^Smoke failed:' "$log"; then break; fi
     if ! kill -0 "$console_pid" 2>/dev/null; then break; fi
     sleep 0.25
@@ -57,6 +57,7 @@ if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_PROJECT_REPLACE_SSH_OK" "$log"
     grep -q "^ZED_IOS_TYPESCRIPT_OK" "$log"
     grep -q "^ZED_IOS_RUST_OK" "$log"
+    grep -q "^ZED_IOS_DIAGNOSTICS_OK" "$log"
     grep -q "^ZED_IOS_SAVE_ALL_SSH_OK" "$log"
     grep -q "^ZED_IOS_RENAME_OK" "$log"
     grep -q "^ZED_IOS_LSP_OK" "$log"

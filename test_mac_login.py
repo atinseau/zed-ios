@@ -70,6 +70,60 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_diagnostics_drafts(self):
+        for path, broken, clean, code, target in [
+            ("demo.py", 'label = "🍎"; n: int = "prix"\n', "n: int = 1\n", "reportAssignmentType", '"prix"'),
+            ("demo.ts", 'const label = "🍎"; const n: number = "prix";\n', "const n: number = 1;\n", "2322", "n"),
+            ("lib.rs", 'pub fn f() { let _ = "🍎"; let _n: i32 = "prix"; }\n',
+             "pub fn f() {}\n", "E0308", '"prix"'),
+        ]:
+            with self.subTest(path=path):
+                (self.root / path).write_text(clean)
+                result = await self.navigation(path, broken, "diagnostics", symbol="prix")
+                self.assertIn("Ok", result)
+                hits = result["Ok"]["hits"]
+                errors = [h for h in hits if h["diagnostic"]["code"] == code]
+                self.assertEqual(len(errors), 1, hits)
+                error, = errors
+                self.assertEqual(error["diagnostic"]["severity"], 1)
+                self.assertEqual(broken.encode()[error["start"]:error["end"]].decode(), target)
+                self.assertEqual(error["path"], path)
+                self.assertEqual((self.root / path).read_text(), clean)
+                result = await self.navigation(path, clean, "diagnostics", symbol=clean[0])
+                self.assertEqual(result["Ok"]["hits"], [])
+
+    async def test_diagnostics_rust_syntax(self):
+        draft = "pub fn f() { let _ = ; }\n"
+        (self.root / "lib.rs").write_text(draft)
+        result = await self.navigation("lib.rs", draft, "diagnostics", symbol="let")
+        hit = next(h for h in result["Ok"]["hits"] if h["diagnostic"]["code"] == "syntax-error")
+        self.assertEqual(hit["start"], draft.index(";"))
+        self.assertEqual(hit["end"], hit["start"])
+
+    async def test_diagnostics_version_and_scope(self):
+        from paired_lsp import Connection
+        from unittest.mock import AsyncMock
+        rpc = Connection(None, self.root)
+        def publish(uri, version, diagnostics):
+            return {"method": "textDocument/publishDiagnostics", "params": {
+                "uri": uri, "version": version, "diagnostics": diagnostics}}
+        path = (self.root / "main.py").as_uri()
+        rpc.receive = AsyncMock(side_effect=[
+            publish((self.root / "other.py").as_uri(), 1, ["other"]),
+            publish(path, 0, ["stale"]),
+            publish(path, 1, ["current"]),
+        ])
+        self.assertEqual(await rpc.dispatch(diagnostics_uri=path), ["current"])
+
+    async def test_diagnostics_import(self):
+        source = 'import { cost } from "./cost";\nconst amount: number = cost();\n'
+        (self.root / "main.ts").write_text(source)
+        (self.root / "cost.ts").write_text("export function cost(){return 42;}\n")
+        result = await self.navigation("main.ts", source, "diagnostics", symbol="amount",
+                                       **{"cost.ts": 'export function cost(){return "error";}\n'})
+        self.assertIn("2322", [h["diagnostic"]["code"] for h in result["Ok"]["hits"]])
+        self.assertIn("Err", await self.navigation("main.ts", source, "workspace/executeCommand"))
+
     async def test_navigation_rust(self):
         (self.root / "src").mkdir()
         (self.root / "src/lib.rs").write_text("mod calc;\n")
