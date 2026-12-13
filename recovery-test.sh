@@ -65,6 +65,47 @@ def records():
     return result
 
 
+settings = journal.parent / f'qa-settings-{run}.json'
+focus = source / 'focus.txt'
+focus.write_text('🦀 prix\n' + 'montant\n'*120)
+(source/'pin.txt').write_text('épinglé\n')
+settings.write_text(json.dumps({'recent':[source.name,focus.name],'open_tabs':['duo.txt',focus.name,'pin.txt']}))
+settings.chmod(0o600)
+
+
+def restored_layout(stage, written=None):
+    marker = journal.parent / f'qa-{stage}-{run}.ok'
+    launch(stage)
+    wait_for(marker.is_file, stage)
+    assert marker.read_text()=='ok', marker.read_text()
+    if written:
+        def saved():
+            layout=json.loads(settings.read_bytes()).get('layout')
+            return layout and written(layout)
+        wait_for(saved,stage+' checkpoint')
+        assert settings.stat().st_mode & 0o077 == 0
+    sim('terminate', device, app)
+    marker.unlink()
+
+
+restored_layout('layout-seed',lambda v:v['pair']['zoom'] and v['tabs']['pin.txt']['pinned'])
+restored_layout('layout-mirror',lambda v:v['active']=='duo.txt' and v['pair']['other']=='focus.txt'
+                and v['tabs']['duo.txt']['position']['ranges']==[[[0,1],[0,5]]])
+restored_layout('layout-pair')
+assert 'montant' not in settings.read_text() and original.read_bytes()==b'local\r\n'
+focus.unlink()
+original.write_text('🦀')
+restored_layout('layout-shrunk')
+assert original.read_text()=='🦀' and not focus.exists()
+original.write_bytes(b'local\r\n')
+record=json.loads(settings.read_bytes())
+record['layout']={'active':False,'tabs':None}
+settings.write_text(json.dumps(record))
+restored_layout('layout-invalid')
+settings.unlink()
+(source/'pin.txt').unlink()
+print('ZED_IOS_LAYOUT_RESTART_OK legacy · pin · split · mirror · ratio · zoom · multicursor · scroll · missing · shorter · invalid')
+
 threads = journal.parent / f'qa-threads-{run}.sqlite'
 restored = journal.parent / f'qa-thread-{run}.ok'
 def saved_thread():

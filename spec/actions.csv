@@ -765,17 +765,17 @@ outline_panel::ToggleFocus,NAV,1,1,0,,cmd-shift-b,,outline panel: toggle focus,0
 outline_panel::ToggleSymbols,NAV,1,1,0,,,,outline panel: toggle symbols,0
 outline_panel::UnfoldDirectory,NAV,1,1,0,,,,outline panel: unfold directory,0
 pane::ActivateItem,PANE,1,1,1,,ctrl-1 · ctrl-2 · ctrl-3 · ctrl-4 · ctrl-5 · ctrl-6 · ctrl-7 · ctrl-8 · ctrl-9 · Vim · [ shift-b · Vim · shift-b,,pane: activate item,0
-pane::ActivateLastItem,PANE,1,1,1,,ctrl-0 · Vim · ] shift-b · Vim · shift-b,,pane: activate last item,0
-pane::ActivateNextItem,PANE,1,1,1,,alt-cmd-right · cmd-} · ctrl-tab · Vim · ] b · Vim · ctrl-pagedown · Vim · g n · Vim · shift-l · Vim · b · Vim · ctrl-w g t · Vim · ctrl-w ctrl-g t,,pane: activate next item,0
-pane::ActivatePreviousItem,PANE,1,1,1,,alt-cmd-left · cmd-{ · ctrl-shift-tab · Vim · [ b · Vim · ctrl-pageup · Vim · g p · Vim · shift-h · Vim · b · Vim · ctrl-w g shift-t · Vim · ctrl-w ctrl-g shift-t,,pane: activate previous item,0
-pane::AlternateFile,PANE,1,1,1,,Vim · ctrl-^ · Vim · g a,,pane: alternate file,0
-pane::CloseActiveItem,PANE,1,1,1,,cmd-w · Vim · shift-z shift-q · Vim · shift-z shift-z · Vim · space w q · Vim · ctrl-w ctrl-c · Vim · ctrl-w c · Vim · ctrl-w ctrl-q · Vim · ctrl-w q,,pane: close active item,0
-pane::CloseAllItems,PANE,1,1,1,,cmd-k w · Vim · ctrl-w ctrl-a · Vim · ctrl-w a,,pane: close all items,0
-pane::CloseCleanItems,PANE,1,1,1,,cmd-k u,,pane: close clean items,0
-pane::CloseItemsToTheLeft,PANE,1,1,1,,cmd-k e,,pane: close items to the left,0
-pane::CloseItemsToTheRight,PANE,1,1,1,,cmd-k t,,pane: close items to the right,0
+pane::ActivateLastItem,PANE,1,1,1,,ctrl-0 · Vim · ] shift-b · Vim · shift-b,,pane: activate last item,1
+pane::ActivateNextItem,PANE,1,1,1,,alt-cmd-right · cmd-} · ctrl-tab · Vim · ] b · Vim · ctrl-pagedown · Vim · g n · Vim · shift-l · Vim · b · Vim · ctrl-w g t · Vim · ctrl-w ctrl-g t,,pane: activate next item,1
+pane::ActivatePreviousItem,PANE,1,1,1,,alt-cmd-left · cmd-{ · ctrl-shift-tab · Vim · [ b · Vim · ctrl-pageup · Vim · g p · Vim · shift-h · Vim · b · Vim · ctrl-w g shift-t · Vim · ctrl-w ctrl-g shift-t,,pane: activate previous item,1
+pane::AlternateFile,PANE,1,1,1,,Vim · ctrl-^ · Vim · g a,,pane: alternate file,1
+pane::CloseActiveItem,PANE,1,1,1,,cmd-w · Vim · shift-z shift-q · Vim · shift-z shift-z · Vim · space w q · Vim · ctrl-w ctrl-c · Vim · ctrl-w c · Vim · ctrl-w ctrl-q · Vim · ctrl-w q,,pane: close active item,1
+pane::CloseAllItems,PANE,1,1,1,,cmd-k w · Vim · ctrl-w ctrl-a · Vim · ctrl-w a,,pane: close all items,1
+pane::CloseCleanItems,PANE,1,1,1,,cmd-k u,,pane: close clean items,1
+pane::CloseItemsToTheLeft,PANE,1,1,1,,cmd-k e,,pane: close items to the left,1
+pane::CloseItemsToTheRight,PANE,1,1,1,,cmd-k t,,pane: close items to the right,1
 pane::CloseMultibufferItems,PANE,1,1,1,,,,pane: close multibuffer items,0
-pane::CloseOtherItems,PANE,1,1,1,,alt-cmd-t,pane::CloseInactiveItems,pane: close other items,0
+pane::CloseOtherItems,PANE,1,1,1,,alt-cmd-t,pane::CloseInactiveItems,pane: close other items,1
 pane::DeploySearch,FIND,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search,1
 pane::GoBack,NAV,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back,1
 pane::GoForward,NAV,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward,1
@@ -783,8 +783,8 @@ pane::GoToNewerTag,PANE,1,1,1,,,,pane: go to newer tag,0
 pane::GoToOlderTag,PANE,1,1,1,,Vim · ctrl-t,,pane: go to older tag,0
 pane::JoinAll,PANE,1,1,1,,,,pane: join all,1
 pane::JoinIntoNext,PANE,1,1,1,,,,pane: join into next,1
-pane::ReopenClosedItem,PANE,1,1,1,,cmd-shift-t,,pane: reopen closed item,0
-pane::RevealInProjectPanel,PANE,1,1,1,,cmd-shift-e,,pane: reveal in project panel,0
+pane::ReopenClosedItem,PANE,1,1,1,,cmd-shift-t,,pane: reopen closed item,1
+pane::RevealInProjectPanel,PANE,1,1,1,,cmd-shift-e,,pane: reveal in project panel,1
 pane::SplitAndMoveDown,PANE,1,1,1,,,,pane: split and move down,1
 pane::SplitAndMoveLeft,PANE,1,1,1,,,,pane: split and move left,1
 pane::SplitAndMoveRight,PANE,1,1,1,,,,pane: split and move right,1
@@ -795,11 +795,11 @@ pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split le
 pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Vim · space w v · Vim · space w r,,pane: split right,1
 pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up,1
 pane::SplitVertical,PANE,1,1,1,,Vim · ctrl-w ctrl-v · Vim · ctrl-w v,,pane: split vertical,1
-pane::SwapItemLeft,PANE,1,1,1,,ctrl-shift-pageup,,pane: swap item left,0
-pane::SwapItemRight,PANE,1,1,1,,ctrl-shift-pagedown,,pane: swap item right,0
-pane::TogglePinTab,PANE,1,1,1,,cmd-k shift-enter,,pane: toggle pin tab,0
+pane::SwapItemLeft,PANE,1,1,1,,ctrl-shift-pageup,,pane: swap item left,1
+pane::SwapItemRight,PANE,1,1,1,,ctrl-shift-pagedown,,pane: swap item right,1
+pane::TogglePinTab,PANE,1,1,1,,cmd-k shift-enter,,pane: toggle pin tab,1
 pane::TogglePreviewTab,PANE,1,1,1,,,,pane: toggle preview tab,0
-pane::UnpinAllTabs,PANE,1,1,1,,,,pane: unpin all tabs,0
+pane::UnpinAllTabs,PANE,1,1,1,,,,pane: unpin all tabs,1
 picker::ConfirmCompletion,CMD,1,1,0,,tab,,picker: confirm completion,0
 picker::ConfirmInput,CMD,1,1,0,,alt-enter · cmd-alt-enter,,picker: confirm input,0
 picker::MultiSelectNext,CMD,1,1,0,,tab,,picker: multi select next,0
