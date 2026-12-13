@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction", "inlayHint"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -204,6 +204,7 @@ async def connect(root, server):
                 "general": {"positionEncodings": ["utf-16"]},
                 "workspace": {"diagnostics": {"refreshSupport": True}},
                 "textDocument": {
+                    "inlayHint": {"resolveSupport": {"properties": ["textEdits"]}},
                     "codeAction": {
                         "codeActionLiteralSupport": {"codeActionKind": {"valueSet": ["", "quickfix", "refactor", "source"]}},
                         "dataSupport": True, "resolveSupport": {"properties": ["edit"]},
@@ -229,9 +230,15 @@ async def connect(root, server):
             raise NavigationError("Encodage de positions non pris en charge.")
         await rpc.send(method="initialized", params={})
         if server == "vtsls":
+            hints = {
+                "parameterNames": {"enabled": "all", "suppressWhenArgumentMatchesName": False},
+                "variableTypes": {"enabled": True, "suppressWhenTypeMatchesName": False},
+                "parameterTypes": {"enabled": True}, "propertyDeclarationTypes": {"enabled": True},
+                "functionLikeReturnTypes": {"enabled": True}, "enumMemberValues": {"enabled": True},
+            }
             await rpc.send(method="workspace/didChangeConfiguration",
-                           params={"settings": {"javascript": {"suggest": {"autoImports": False}},
-                               "typescript": {"suggest": {"autoImports": False},
+                           params={"settings": {"javascript": {"suggest": {"autoImports": False}, "inlayHints": hints},
+                               "typescript": {"suggest": {"autoImports": False}, "inlayHints": hints,
                                "disableAutomaticTypeAcquisition": True, "tsserver": {"useSyntaxServer": "never"},
                            }}})
         elif server == "basedpyright":
@@ -683,6 +690,84 @@ def signature_results(response, server):
     return result
 
 
+def clean_hint(raw, lines):
+    def position(point):
+        row, column = point["line"], point["character"]
+        if type(row) is not int or not 0 <= row < len(lines):
+            raise NavigationError("Ligne d’indice invalide.")
+        byte_index(lines[row], column)
+        return {"line": row, "character": column}
+
+    label = raw["label"]
+    if isinstance(label, list):
+        # Never pass commands, locations in the temporary tree or server data to iOS.
+        if any(part.get("command") for part in label):
+            return None
+        label = "".join(part["value"] for part in label)
+    if not isinstance(label, str) or not label.strip() or len(label.encode()) > 1024 or not label.isprintable():
+        return None
+    hint = dict(label=label, position=position(raw["position"]),
+                paddingLeft=raw.get("paddingLeft") is True, paddingRight=raw.get("paddingRight") is True)
+    if type(raw.get("kind")) is int and raw["kind"] in (1, 2):
+        hint["kind"] = raw["kind"]
+    changes = raw.get("textEdits") or []
+    if len(changes) > 32:
+        return None
+    edits = []
+    spans = []
+    for change in changes:
+        if set(change) != {"range", "newText"}:
+            return None
+        start = position(change["range"]["start"])
+        end = position(change["range"]["end"])
+        text = change["newText"].replace("\r\n", "\n")
+        if "\0" in text or "\r" in text or len(text.encode()) > 8192:
+            return None
+        spans.append(((start["line"], start["character"]), (end["line"], end["character"])))
+        edits.append({"range": {"start": start, "end": end}, "newText": text})
+    if edits:
+        spans.sort()
+        if (any(start > end for start, end in spans)
+                or any(a[1] > b[0] or a[0] == b[0] for a, b in zip(spans, spans[1:]))):
+            return None
+        hint["textEdits"] = edits
+    return hint
+
+
+async def inlay_hints(rpc, source, uri, server):
+    lines = source.split("\n")
+    items = await rpc.request("textDocument/inlayHint", {
+        "textDocument": {"uri": uri},
+        "range": {"start": {"line": 0, "character": 0}, "end": to_position(source, len(source.encode()))},
+    }) or []
+    hints = []
+    partial = len(items) > 512
+    remaining = 128
+    for item in items[:512]:
+        try:
+            if item.get("data") is not None and not item.get("textEdits"):
+                if remaining:
+                    remaining -= 1
+                    try:
+                        resolved = await rpc.request("inlayHint/resolve", item)
+                        if resolved and resolved.get("position") == item["position"] and resolved.get("label") == item["label"]:
+                            item = resolved
+                        else:
+                            partial = True
+                    except NavigationError:
+                        partial = True
+                else:
+                    partial = True
+            hint = clean_hint(item, lines)
+        except (ValueError, KeyError, TypeError, AttributeError, NavigationError):
+            hint = None
+        if hint is None:
+            partial = True
+        elif hint not in hints:
+            hints.append(hint)
+    return dict(server=server, hints=hints, hits=[], description="", partial=partial)
+
+
 async def query(root, sources, path, offset, method, change=None, manifests=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
@@ -716,6 +801,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
+        if method == "inlayHint":
+            return await inlay_hints(rpc, sources[path], uri, server)
         if method == "codeAction":
             return await code_actions(rpc, root, sources, server, path, uri, offset)
         if method == "diagnostics":

@@ -224,7 +224,7 @@ edit_prediction::RatePredictions,PRED,1,1,0,,ctrl-cmd-z,,edit prediction: rate p
 edit_prediction::ResetOnboarding,PRED,1,1,0,,,,edit prediction: reset onboarding,0,,,
 edit_prediction::ToggleMenu,PRED,1,1,0,,ctrl-cmd-i,,edit prediction: toggle menu,0,,,
 editor::AcceptEditPrediction,PRED,1,1,1,,alt-tab · tab · Vim · tab,,editor: accept edit prediction,1,,,
-editor::AcceptInlayHint,EDIT,1,1,1,,,,editor: accept inlay hint,0,,,
+editor::AcceptInlayHint,EDIT,1,1,1,,,,editor: accept inlay hint,0,Ce Mac · Accepter les indices sélectionnés,Accepter trois éditions Python à trois curseurs et un type Rust résolu. Annuler et vérifier le retour des indices. Un libellé TypeScript informatif ne modifie rien.,ZED_INLAY_OK
 editor::AcceptNextLineEditPrediction,PRED,1,1,1,,ctrl-cmd-down,,editor: accept next line edit prediction,1,,,
 editor::AcceptNextWordEditPrediction,PRED,1,1,1,,ctrl-cmd-right,editor::AcceptPartialCopilotSuggestion,editor: accept next word edit prediction,1,,,
 editor::AddSelectionAbove,EDIT,1,1,1,Ajouter un curseur au-dessus,cmd-ctrl-p · cmd-alt-up,,editor: add selection above,1,,,
@@ -506,7 +506,7 @@ editor::ToggleFoldAll,EDIT,1,1,1,,cmd-shift-enter,,editor: toggle fold all,1,,,
 editor::ToggleFoldRecursive,EDIT,1,1,1,,Vim · z shift-a,,editor: toggle fold recursive,1,,,
 editor::ToggleGitBlameInline,GIT,1,1,1,,,,editor: toggle git blame inline,1,,,
 editor::ToggleIndentGuides,EDIT,1,1,1,Guides d’indentation,,,editor: toggle indent guides,1,,,
-editor::ToggleInlayHints,EDIT,1,1,1,,ctrl-:,,editor: toggle inlay hints,1,,,
+editor::ToggleInlayHints,EDIT,1,1,1,,ctrl-:,,editor: toggle inlay hints,1,Ce Mac · ⌃: ou menu du langage,Afficher et masquer types et paramètres. Les indices restent distincts du texte. Vérifier la désactivation pendant une analyse et l’absence de requête sans jumelage.,ZED_INLAY_OK
 editor::ToggleInlineDiagnostics,LSP,1,1,1,,,,editor: toggle inline diagnostics,1,,,
 editor::ToggleInlineValues,EDIT,1,1,1,,,,editor: toggle inline values,1,,,
 editor::ToggleLineNumbers,EDIT,1,1,1,Afficher ou masquer les numéros de ligne,cmd-;,,editor: toggle line numbers,1,,,

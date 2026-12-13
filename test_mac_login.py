@@ -177,6 +177,43 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_inlay_hint_python_draft(self):
+        path = self.root / "main.py"
+        path.write_bytes(b"x = 0\r\n")
+        draft = 'def scale(x: int) -> int:\n    return x * 2\n"🍎"; v = scale(3)\n'
+        result = await self.navigation(path.name, draft, "inlayHint", "scale")
+        hints = result["Ok"]["hints"]
+        self.assertIn("x=", [item["label"] for item in hints])
+        hint = next(item for item in hints if item["label"] == ": int")
+        self.assertEqual(hint["position"], {"line": 2, "character": 7})
+        self.assertEqual(hint["textEdits"][0]["newText"], ": int")
+        self.assertEqual(path.read_bytes(), b"x = 0\r\n")
+
+    async def test_inlay_hint_javascript_labels(self):
+        (self.root / "app.js").write_text("")
+        source = 'function calc(price, count) {return price * count;}\n"🍎"; let sum = calc(3, 5);\n'
+        result = await self.navigation("app.js", source, "inlayHint", "calc")
+        hints = result["Ok"]["hints"]
+        self.assertIn("price:", [item["label"] for item in hints])
+        self.assertIn("count:", [item["label"] for item in hints])
+        for item in hints:
+            self.assertIsInstance(item["label"], str)
+            self.assertFalse({"data", "command", "location"} & item.keys())
+
+    async def test_inlay_hint_validation(self):
+        from paired_lsp import clean_hint, NavigationError
+        pos = dict(line=0, character=2)
+        def hint(**kw):
+            return clean_hint(dict(position=pos, label=": int", **kw), ["🍎ab"])
+        self.assertIsNone(clean_hint(dict(position=pos, label=[dict(value="x", command="run")]), ["🍎ab"]))
+        with self.assertRaises((UnicodeError, NavigationError)):
+            clean_hint(dict(position=dict(line=0, character=1), label="x"), ["🍎ab"])
+        change = dict(range=dict(start=pos, end=dict(line=0, character=4)), newText=": int")
+        self.assertIsNone(hint(textEdits=[change, change]))
+        self.assertIsNone(hint(textEdits=[dict(change, newText="x\0y")]))
+        self.assertIsNone(hint(textEdits=[dict(change, annotationId="op")]))
+        self.assertNotIn("textEdits", hint(data={"command": "run"}))
+
     async def test_code_action_spelling_and_import(self):
         (self.root / "prix.ts").write_text("export const count = 2;\n")
         original = self.root / "app.ts"

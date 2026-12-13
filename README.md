@@ -109,6 +109,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Commande | Raccourci | Résultat |
 | --- | --- | --- |
 | Compléter le code | ⌃Espace | Afficher les suggestions du serveur dans l’éditeur. |
+| Indices de type et de paramètre | ⌃: | Afficher ou masquer les indications du serveur dans l’éditeur actif. |
 | Corrections rapides | ⌘. | Afficher les modifications proposées au curseur par le serveur de langage de Ce Mac. |
 | Signature de la fonction | ⌘I | Afficher la liste des paramètres, la documentation disponible et les surcharges. |
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
@@ -151,6 +152,14 @@ Exemple à coller dans `typescript.json`
 Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher un nom, un préfixe ou une description dans la bibliothèque, puis toucher la ligne pour remplacer les sélections courantes. Utiliser ⇥ ou Tab pour avancer, ⇤ ou ⇧Tab pour revenir. Un même numéro de champ lie plusieurs emplacements. `$0` indique la position finale.
 
 Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
+
+### Lire et accepter les indices dans le code
+
+Dans un projet **Ce Mac**, ouvrir un fichier Python, Rust, JavaScript ou TypeScript, puis choisir **Indices de type et de paramètre** dans le menu du langage. Le raccourci ⌃: active ou masque les indices pour cet onglet. Le serveur peut par exemple afficher les noms des paramètres à côté de `total(2, 4)`.
+
+Quand il propose des modifications, placer le curseur sur l’indice ou sélectionner un passage qui en contient, puis choisir **Accepter les indices sélectionnés**. Plusieurs curseurs fonctionnent aussi. Les modifications restent dans le brouillon et ⌘Z les annule ensemble. Un indice purement informatif reste visuel.
+
+Sur le Duo QA, `./inlay-test.sh typescript.png python.png` teste l’affichage, la désactivation et l’acceptation dans des projets temporaires.
 
 ### Corriger le code sous le curseur
 

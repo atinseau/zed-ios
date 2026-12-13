@@ -94,7 +94,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
 | LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
-| LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections textuelles au curseur sur le brouillon actif via Ce Mac. | Refactorisations multifichiers, actions sur sélection et indices dans le texte. |
+| LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. | Refactorisations multifichiers, actions sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue, thèmes, HTML WebAssembly, installation tactile, réactivation et reprise. | Autres extensions exécutables, mises à jour et mode développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
 | GIT | Partiel | Diff, index par bloc, historique, attribution et branches en local et sur le Mac. | Dépôts multiples et opérations avancées sur l’historique. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures et les corrections, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections et indices, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -188,6 +188,8 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `editor::ToggleAutoSignatureHelp` | Ce Mac · menu du langage puis action GPUI | Activer dans cet éditeur, changer d’argument, vérifier l’indice courant et désactiver. | ZED_SIGNATURE_OK |
 | `editor::ToggleCodeActions` | Ce Mac · ⌘. ou Corrections rapides | Ouvrir la liste dans TypeScript après un emoji, la fermer, puis déplacer le curseur pour invalider une nouvelle liste. Aucun envoi en local ou en SFTP simple. | ZED_CODE_ACTION_OK |
 | `editor::ConfirmCodeAction` | Ce Mac · toucher ou Entrée | Corriger le nom TypeScript au toucher, annuler puis rétablir. Confirmer au clavier une annotation Python et un type Rust. Vérifier les originaux CRLF. | ZED_CODE_ACTION_OK |
+| `editor::ToggleInlayHints` | Ce Mac · ⌃: ou menu du langage | Afficher et masquer types et paramètres. Les indices restent distincts du texte. Vérifier la désactivation pendant une analyse et l’absence de requête sans jumelage. | ZED_INLAY_OK |
+| `editor::AcceptInlayHint` | Ce Mac · Accepter les indices sélectionnés | Accepter trois éditions Python à trois curseurs et un type Rust résolu. Annuler et vérifier le retour des indices. Un libellé TypeScript informatif ne modifie rien. | ZED_INLAY_OK |
 
 ## 5. Architecture et migration
 
@@ -564,7 +566,7 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 
 ### Critères d’acceptation LSP · corrections et indices
 
-Les quatre actions ci-dessous sont enregistrées dans le binaire. L’ouverture et la confirmation de la liste sont partiellement couvertes sur le Duo plié. Il reste à comparer les sélections, l’indicateur de ligne, les modifications multifichiers et les indices. Comparer les résultats au bureau avec le même serveur, les mêmes fichiers et la même sélection. Inclure un caractère hors du plan multilingue de base avant la sélection pour vérifier les positions UTF-16.
+Les quatre actions ci-dessous sont enregistrées dans le binaire. L’ouverture et la confirmation de la liste sont partiellement couvertes sur le Duo plié. Les indices sont testés avec un et trois curseurs. Il reste à comparer les actions sur sélection, l’indicateur de ligne, les modifications multifichiers et les indices après changement de posture du téléphone. Comparer les résultats au bureau avec le même serveur, les mêmes fichiers et la même sélection. Inclure un caractère hors du plan multilingue de base avant la sélection pour vérifier les positions UTF-16.
 
 | Commande et contexte | Geste et résultat attendus | Cas d’échec et retour |
 | --- | --- | --- |
@@ -574,6 +576,18 @@ Les quatre actions ci-dessous sont enregistrées dans le binaire. L’ouverture 
 | `editor::AcceptInlayHint` sur un indice modifiable | Pour une sélection puis plusieurs curseurs, résoudre les éditions proposées, appliquer le texte et annuler. Comparer contenu et curseurs au bureau. | Un indice sans édition possible demeure informatif. Vérifier les réponses vides, les plages en conflit et les réponses reçues après annulation. |
 
 Références dans la révision du port — [Fournisseur et validation des corrections](zed/crates/editor/src/code_actions.rs), [affichage et acceptation des indices](zed/crates/editor/src/inlays/inlay_hints.rs).
+
+### Critères d’acceptation LSP · formatage
+
+Le [gestionnaire de Zed](zed/crates/editor/src/editor.rs) demande un projet pour formater. Dans le port actuel, l’éditeur de texte s’ouvre sur un tampon autonome. L’enregistrement de `editor::Format` au focus texte ne prouve donc pas que le serveur a reçu une demande. Le [formateur HTML](zed/crates/zed_ios/src/html.rs) suit son propre parcours.
+
+| Commande | Contrat à porter et vérifier sur le Duo |
+| --- | --- |
+| `editor::Format` · ⇧⌘I | Utiliser le brouillon complet et les options effectives d’indentation du langage. Une seule transaction doit regrouper les changements. Vérifier la position du curseur, le défilement, le retour arrière et l’absence d’écriture automatique. Si le texte reste identique, préserver la pile de rétablissement. |
+| `editor::FormatSelections` | Déterminer la disponibilité à partir du fournisseur de formatage par plage du tampon sélectionné. Comparer un curseur seul, une sélection inversée puis deux sélections après un emoji. Tester le découpage par tampon, les conflits entre éditions et l’absence de modifications hors cible sur le fichier témoin. |
+| `workspace::Save` et `workspace::SaveWithoutFormat` | Comparer les modes manuel, à l’enregistrement et sur les lignes modifiées. Contrôler les espaces finaux, le dernier saut de ligne et les fins de ligne CRLF. Pour la sauvegarde sans formatage, vérifier l’absence de requête de formatage. Simuler une modification concurrente et un dépassement de délai. Préserver le brouillon le plus récent. |
+
+**Références.** Les [tests du bureau](zed/crates/editor/src/editor_tests.rs) couvrent entre autres la lecture seule, l’absence du fournisseur de plages, la surcharge de la tabulation, les délais et l’annulation. Le filtre `cargo test --locked -p editor --features util/debug-embed --lib format_` a exécuté 40 tests sur le Mac. Dans les versions installées, vtsls annonce les deux capacités, rust-analyzer le document entier et basedpyright aucune des deux. Deux essais identiques sur un fichier TypeScript temporaire ont donné cinq éditions sur deux lignes pour le document et deux éditions sur la deuxième ligne pour sa sélection. Le fichier sur disque est resté intact. Le script de mesure est fourni dans l’archive des sources sous `logs/format-probe.py`. Ces mesures concernent le service Mac. Elles ne valident pas encore le formatage de ces langages dans l’interface iOS.
 
 ### Complétion native dans l’éditeur · `28e1005`
 
@@ -936,3 +950,15 @@ Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs
 **Essais.** [code-action-test.sh](code-action-test.sh) exerce le Duo plié en portrait. Le [scénario GPUI](zed/crates/zed_ios/src/fix_smoke.rs) corrige `amunt` après un emoji au toucher, annule et rétablit, puis vérifie la fermeture lors d’un déplacement du curseur. Il confirme au clavier une annotation de diagnostic Python et un type Rust. Le [contrôle SSH](test_code_action.py) compare les fichiers CRLF originaux octet par octet et vérifie l’absence de requête de correction en local et en SFTP simple. Les [tests du service](test_mac_login.py) couvrent en plus un import TypeScript, la suppression de texte et le refus de modifications mixtes.
 
 **Reste à valider ou à porter.** Sélection étendue, indicateur de ligne, plusieurs documents, actions de commande, vue du diff avant confirmation, gestes dans les trois autres postures, clavier physique et appareil réel. Les titres proviennent des serveurs et peuvent être en anglais.
+
+### Indices de type et de paramètre · `c874cfc`
+
+**Parcours.** Le menu du langage et ⌃: activent ou masquent les indices dans l’éditeur actif d’un projet Ce Mac. L’affichage est désactivé à l’ouverture. Les caractères ajoutés à l’écran suivent le texte lorsque les lignes se replient. Quand le serveur fournit des éditions, **Accepter les indices sélectionnés** applique celles que recouvrent les sélections ou les curseurs. Les libellés sans édition restent informatifs. ⌘Z annule l’ensemble en une seule fois.
+
+**Rendu et cohérence.** Le [fournisseur iOS](zed/crates/zed_ios/src/hints.rs) utilise la même file SSH que les suggestions. Le Mac traite `textDocument/inlayHint` sur le brouillon de l’onglet et résout les éditions différées avant la fermeture du serveur. Le [convertisseur de Zed](zed/crates/project/src/lsp_command.rs) fournit les ancres et les espacements. La [couche d’affichage de l’éditeur](zed/crates/editor/src/inlays/paired_hints.rs) maintient les indices en dehors du texte. Sur iOS, le rendu ajuste les couleurs trop faibles avec le calcul de contraste APCA de Zed et une cible de 45. La teinte dépend du thème.
+
+Une édition invalide les indices des onglets du même serveur. Après 650 ms sans autre modification, l’éditeur actif redemande les indices s’ils restent activés. La fermeture de la vue ou la désactivation annule l’attente. Le résultat doit correspondre au document actif, à sa version et aux empreintes des brouillons de la même famille. L’acceptation vérifie à nouveau la version, les droits d’écriture, la visibilité, les plages en conflit et la composition en cours. Les libellés ne servent jamais à fabriquer une édition.
+
+**Essais reproductibles.** [inlay-test.sh](inlay-test.sh) exerce les profils local, Ce Mac et SFTP. Sur le Duo plié en portrait, le [scénario](zed/crates/zed_ios/src/hint_smoke.rs) vérifie que le type et les noms de paramètres TypeScript restent dans l’affichage après un emoji. Il impose successivement les dimensions GPUI 376 × 526, 638 × 294, 624 × 802, 828 × 504 puis 376 × 526. À chaque étape, il mesure les bornes, contrôle les libellés et compare le texte transmis au système de saisie avec la source initiale. Il copie ensuite le document et compare le presse-papiers à la source. Il désactive les indices pendant une requête, accepte trois éditions Python à trois curseurs, annule et attend le rafraîchissement. Il accepte aussi un type Rust obtenu par résolution. Les originaux CRLF restent inchangés. Aucun appel de ce type ne part du projet local ou SFTP simple. Les [tests du Mac](test_mac_login.py) couvrent en plus JavaScript, les coordonnées UTF-16 invalides, les commandes et les éditions qui se chevauchent.
+
+**Limites.** La demande couvre le document entier, avec au plus 512 indices examinés, 128 résolutions différées et 32 éditions par indice. Les liens, commandes et infobulles des libellés ne sont pas transmis. Vérifier encore le défilement dans les grands fichiers, le chargement à la demande par zone visible, les volets miroirs, le double toucher sur appareil et les transitions de posture du système. La matrice GPUI teste les dimensions utiles de la vue, sans manipuler la charnière.
