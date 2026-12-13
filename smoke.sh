@@ -39,8 +39,10 @@ if [[ -n ${SIMCTL_CHILD_ZED_DUO_TEST_AGENT:-} ]]; then
     grep -q '^ZED_IOS_STREAM_OK' "$log"
     grep -q '^ZED_IOS_TOOLS_OK' "$log"
     grep -q '^ZED_IOS_TOOLS_EDIT_OK' "$log"
+    grep -q '^ZED_IOS_AGENT_SEARCH_OK' "$log"
     if [[ -n ${SIMCTL_CHILD_ZED_IOS_MODEL_PORT:-} ]]; then
         grep -q '^ZED_IOS_TOOLS_MODEL_OK' "$log"
+        grep -q '^ZED_IOS_AGENT_SEARCH_MODEL_OK' "$log"
     fi
 fi
 grep -q "^ZED_IOS_PROJECT_SEARCH_OK local" "$log"
@@ -98,6 +100,7 @@ if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_SSH_OK" "$log"
     grep -q "^ZED_IOS_THREAD_SSH_OK" "$log"
     grep -q "^ZED_IOS_TOOLS_SSH_OK" "$log"
+    grep -q "^ZED_IOS_AGENT_SEARCH_SSH_OK" "$log"
 fi
 if grep -E 'panicked|failed:' "$log"; then exit 1; fi
 kill -0 "$console_pid"

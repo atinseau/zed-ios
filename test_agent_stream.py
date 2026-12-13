@@ -96,6 +96,23 @@ class LocalServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(data)["choices"][0]["message"]["content"], output)
 
+    def test_explicit_search(self):
+        for name, argument, value in [("grep", "regex", r"\bDuo.*"), ("find_path", "glob", "**/*.rs")]:
+            tools = [dict(type="function", function=dict(name=name))]
+            status, _, text = self.request(stream=False, tools=tools, messages=[
+                dict(role="user", content=f"File a.py:\nx = 2\n\n/{name} {value}")])
+            self.assertEqual(status, 200)
+            result = json.loads(text)["choices"][0]["message"]["tool_calls"][0]["function"]
+            self.assertEqual(result["name"], name)
+            self.assertEqual(json.loads(result["arguments"]), {argument: value})
+
+    def test_reject_invented_patterns(self):
+        for name, argument in [("grep", "regex"), ("find_path", "glob")]:
+            tools = [dict(type="function", function=dict(name=name))]
+            for args in [{argument: "other"}, {argument: "demo", "include_pattern": "*"}]:
+                with self.assertRaises(ValueError):
+                    agent_local.tool_message(json.dumps(dict(name=name, arguments=args)), tools, "Search demo")
+
     def test_bad_stream_flag(self):
         self.assertEqual(self.request(stream="false")[0], 400)
 
@@ -139,13 +156,29 @@ def stream_fixture():
         def tools(self, body):
             messages = body["messages"]
             tools = {t["function"]["name"] for t in body["tools"]}
-            if tools != {"read_file", "list_directory"} or body["parallel_tool_calls"] is not False:
+            if tools != {"read_file", "list_directory", "find_path", "grep"} or body["parallel_tool_calls"] is not False:
                 return self.send_error(400)
             results = [m for m in messages if m["role"] == "tool"]
             calls = [("list_directory", {"path": "lib"}),
                      ("read_file", {"path": "lib/a.py", "start_line": 2, "end_line": 2}),
                      ("read_file", {"path": "lib/private.py"})]
             expected = ["a.py\nprivate.py\n", "     2\tvaleur = 42\n", "Permission denied by user. Do not retry this request."]
+            searching = messages[1]["content"].endswith("Cherche dans duo_test")
+            if searching:
+                calls = [("find_path", {"glob": "duo_test/**/*"}),
+                         ("grep", {"regex": "function in nested module", "include_pattern": "duo_test/**/*.rs"}),
+                         ("grep", {"regex": "DuoSample", "include_pattern": "duo_test/*.txt", "context_lines": 0})]
+                expected = [None, None, "Permission denied by user. Do not retry this request."]
+                if any(w in str(messages) for w in ("IGNORE", "HIDDEN", "BINARY", "617", "private.pem", "skip.rs", "DISK_ONLY")):
+                    return self.send_error(403)
+                if results:
+                    result = results[0]["content"].splitlines()[1:]
+                    if result != ["duo_test/info.txt", "duo_test/test_syntax.rs"]:
+                        return self.send_error(422)
+                if len(results) >= 2:
+                    sample = results[1]["content"]
+                    if not all(s in sample for s in ["test_syntax.rs", "nested_function", "L10-14", "Function in nested module"]):
+                        return self.send_error(422)
             if any(w in str(messages) for w in ("SECRET", "MODIFIED", ".env")):
                 return self.send_error(403)
             i = len(results)
@@ -153,7 +186,7 @@ def stream_fixture():
                 return self.send_error(409)
             for n, result in enumerate(results):
                 call = messages[2 + 2*n]["tool_calls"][0]
-                if (result["content"] != expected[n] or call["id"] != f"tool_{n}"
+                if ((expected[n] is not None and result["content"] != expected[n]) or call["id"] != f"tool_{n}"
                         or result["tool_call_id"] != call["id"]
                         or call["function"]["name"] != calls[n][0]
                         or json.loads(call["function"]["arguments"]) != calls[n][1]):
@@ -174,7 +207,7 @@ def stream_fixture():
                 send(dict(tool_calls=[dict(index=0, function=dict(arguments=payload[5:]))]))
                 send({}, "tool_calls")
             else:
-                send(dict(content="Le résultat est 42."))
+                send(dict(content="Dans nested_function." if searching else "Le résultat est 42."))
                 send({}, "stop")
             self.wfile.write(b"data: [DONE]\n\n")
 
