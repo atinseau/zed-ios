@@ -4,12 +4,12 @@ activity_indicator::ShowErrorMessage,OPS,1,1,0,,,,activity indicator: show error
 agent::AddSelectionToThread,AGENT,1,1,1,,cmd->,"assistant::QuoteSelection, agent::QuoteSelection",agent: add selection to thread,0
 agent::AllowAlways,AGENT,1,1,0,,cmd-alt-y,,agent: allow always,0
 agent::AllowOnce,AGENT,1,1,0,,cmd-y,,agent: allow once,0
-agent::ArchiveSelectedThread,AGENT,1,1,0,,backspace · shift-backspace,,agent: archive selected thread,0
+agent::ArchiveSelectedThread,AGENT,1,1,1,,backspace · shift-backspace,,agent: archive selected thread,1
 agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call,0
 agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0
 agent::ChatWithFollow,AGENT,1,1,0,,cmd-enter,,agent: chat with follow,0
 agent::ClearMessageQueue,AGENT,1,1,0,,cmd-alt-backspace,,agent: clear message queue,0
-agent::CopyThreadToClipboard,AGENT,1,1,0,,,,agent: copy thread to clipboard,0
+agent::CopyThreadToClipboard,AGENT,1,1,1,,,,agent: copy thread to clipboard,1
 agent::CreateSkillFromUrl,AGENT,1,1,1,,,,agent: create skill from url,0
 agent::CycleFavoriteModels,AGENT,1,1,1,,alt-tab,,agent: cycle favorite models,0
 agent::CycleModeSelector,AGENT,1,1,0,,shift-tab,,agent: cycle mode selector,0
@@ -32,7 +32,7 @@ agent::ManageSkills,AGENT,1,1,1,,cmd-alt-l,"agent::OpenRulesLibrary, assistant::
 agent::NewExternalAgentThread,AGENT,1,1,0,,,,agent: new external agent thread,0
 agent::NewNativeAgentThreadFromSummary,AGENT,1,1,0,,,,agent: new native agent thread from summary,0
 agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread,0
-agent::NewThread,AGENT,1,1,0,,cmd-n,,agent: new thread,0
+agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1
 agent::OpenActiveThreadAsMarkdown,AGENT,1,1,0,,,,agent: open active thread as markdown,0
 agent::OpenAddContextMenu,AGENT,1,1,0,,ctrl-;,,agent: open add context menu,0
 agent::OpenAgentDiff,AGENT,1,1,0,,shift-ctrl-r,,agent: open agent diff,0
@@ -47,8 +47,8 @@ agent::Reject,AGENT,1,1,0,,cmd-alt-z,,agent: reject,0
 agent::RejectAll,AGENT,1,1,0,,shift-alt-z,,agent: reject all,0
 agent::RejectOnce,AGENT,1,1,0,,cmd-alt-z,,agent: reject once,0
 agent::RemoveFirstQueuedMessage,AGENT,1,1,0,,cmd-shift-backspace,,agent: remove first queued message,0
-agent::RemoveSelectedThread,AGENT,1,1,0,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread,0
-agent::RenameSelectedThread,AGENT,1,1,0,,shift-r,,agent: rename selected thread,0
+agent::RemoveSelectedThread,AGENT,1,1,1,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread,1
+agent::RenameSelectedThread,AGENT,1,1,1,,shift-r,,agent: rename selected thread,1
 agent::RerunRulesToSkillsMigration,AGENT,1,1,0,,,,agent: rerun rules to skills migration,0
 agent::ResetAgentZoom,AGENT,1,1,1,,,,agent: reset agent zoom,0
 agent::ResetFastModeWarnings,AGENT,1,1,0,,,,agent: reset fast mode warnings,0
@@ -77,7 +77,7 @@ agent::SendNextQueuedMessage,AGENT,1,1,0,,cmd-shift-alt-enter,,agent: send next 
 agent::Toggle,AGENT,1,1,1,,,,agent: toggle,0
 agent::ToggleCommandPattern,AGENT,1,1,0,,,,agent: toggle command pattern,0
 agent::ToggleFastMode,AGENT,1,1,0,,cmd-alt-.,,agent: toggle fast mode,0
-agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus,0
+agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus,1
 agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelector, assistant2::ToggleModelSelector",agent: toggle model selector,0
 agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0
 agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0
@@ -87,10 +87,10 @@ agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle stee
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0
 agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0
 agent::UndoLastReject,AGENT,1,1,0,,shift-alt-u,,agent: undo last reject,0
-agents_sidebar::FocusSidebarFilter,AGENT,1,1,1,,cmd-f · Vim · /,,agents sidebar: focus sidebar filter,0
+agents_sidebar::FocusSidebarFilter,AGENT,1,1,1,,cmd-f · Vim · /,,agents sidebar: focus sidebar filter,1
 agents_sidebar::ImportThreads,AGENT,1,0,1,,,,agents sidebar: import threads,0
 agents_sidebar::NewThreadInGroup,AGENT,1,1,0,,cmd-n · Vim · o · Vim · shift-o,,agents sidebar: new thread in group,0
-agents_sidebar::ToggleThreadHistory,AGENT,1,1,0,,cmd-g,,agents sidebar: toggle thread history,0
+agents_sidebar::ToggleThreadHistory,AGENT,1,1,1,,cmd-g,,agents sidebar: toggle thread history,1
 agents_sidebar::ToggleThreadSwitcher,AGENT,1,1,1,,ctrl-tab · ctrl-shift-tab,,agents sidebar: toggle thread switcher,0
 app_menu::ActivateMenuLeft,CMD,1,1,0,,,,app menu: activate menu left,0
 app_menu::ActivateMenuRight,CMD,1,1,0,,,,app menu: activate menu right,0

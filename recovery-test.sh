@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sqlite3
 import sys
 import time
 import uuid
@@ -64,6 +65,32 @@ def records():
     return result
 
 
+threads = journal.parent / f'qa-threads-{run}.sqlite'
+restored = journal.parent / f'qa-thread-{run}.ok'
+def saved_thread():
+    if not threads.is_file():
+        return False
+    try:
+        connection = sqlite3.connect(threads.as_uri()+'?mode=ro', uri=True)
+        try:
+            row = connection.execute('SELECT title, turns FROM threads WHERE id=?', (run,)).fetchone()
+            return row and row[0] == 'Reprise 🦀' and json.loads(row[1]) == [['Reprise 🦀', 'Réponse locale']]
+        finally:
+            connection.close()
+    except sqlite3.OperationalError:
+        return False
+
+launch('thread-save')
+wait_for(saved_thread, 'Écriture du fil')
+assert threads.stat().st_mode & 0o077 == 0
+sim('terminate', device, app)
+launch('thread-open')
+wait_for(restored.is_file, 'Reprise du fil après redémarrage')
+assert restored.read_bytes() == b'ok' and original.read_bytes() == b'local\r\n'
+sim('terminate', device, app)
+threads.unlink()
+restored.unlink()
+print('ZED_IOS_THREAD_RESTART_OK private sqlite · UTF-8 · history · no edit')
 bad = journal / f'{uuid.uuid4()}.json'
 launch('discard')
 wait_for(lambda: records() == {False: local}, 'Écriture initiale')
