@@ -68,6 +68,12 @@ def connections(text):
     return entries
 
 
+def unicode_text(value):
+    # json5 can leave escaped non-BMP characters as two surrogate code units.
+    # Strict decoding combines valid pairs and rejects isolated halves.
+    return value.encode("utf-16-le", "surrogatepass").decode("utf-16-le")
+
+
 def profiles(home, errors=None):
     if errors is None:
         errors = []
@@ -97,10 +103,8 @@ def profiles(home, errors=None):
                 and isinstance(user, str) and re.fullmatch(r"[a-zA-Z0-9._-]+", user)
                 and (label is None or isinstance(label, str))):
             raise ValueError("Invalid profile")
-        entry = dict(label=label or alias, user=user, host=host, port=port, root=root)
-        # Reject unpaired surrogates before they can invalidate the whole export.
-        for value in (entry["label"], root):
-            value.encode("utf-8")
+        entry = dict(label=unicode_text(label or alias), user=user, host=host, port=port,
+                     root=unicode_text(root))
         if entry not in result:
             result.append(entry)
 
@@ -130,8 +134,11 @@ def profiles(home, errors=None):
             if projects and not folders:
                 continue
             for folder in folders or ["."]:
-                add(connection["host"], connection.get("username"), connection.get("port"),
-                    folder, connection.get("nickname"))
+                try:
+                    add(connection["host"], connection.get("username"), connection.get("port"),
+                        folder, connection.get("nickname"))
+                except ValueError:
+                    errors.append("profil")
         except ValueError:
             errors.append("profil")
     return result

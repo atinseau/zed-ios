@@ -247,6 +247,21 @@ class ImportTests(unittest.TestCase):
                           for entry in json.loads(self.destination.read_text())],
                          [("first", "."), ("second", "/code")])
 
+    def test_unicode_project_siblings(self):
+        self.settings.write_text(r"""{ssh_connections: [
+            {host:"private", username:"bob", nickname:"Lab \ud83e\udd80",
+             projects:[{paths:["/\ud800", "/good", "/\ud83e\udd80", "/\udc00", "/🦀"]}]},
+            {host:"invalid", username:"bob", nickname:"\ud800"},
+            {host:"next", username:"alice"}
+        ]}""")
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertNotIn("private", warning.getvalue())
+        entries = json.loads(self.destination.read_text())
+        self.assertEqual([(row["label"], row["root"]) for row in entries],
+                         [("Lab 🦀", "/good"), ("Lab 🦀", "/🦀"), ("next", ".")])
+
     def test_unconditional_ssh_options(self):
         (self.home / ".ssh").mkdir()
         config = self.home / ".ssh/config"
