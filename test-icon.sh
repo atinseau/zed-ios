@@ -22,7 +22,9 @@ for name in CommandLine.arguments.dropFirst() {
     for y in 0..<size {
         for x in 0..<size {
             let color = icon.colorAt(x: x, y: y)!.usingColorSpace(.sRGB)!
-            if x == 60 || y == 60 {
+            // Ignore the rounded corners of the system mask. The whole
+            // central cross, including the edges, must be opaque.
+            if (size / 4 ..< size * 3 / 4).contains(x) || (size / 4 ..< size * 3 / 4).contains(y) {
                 precondition(color.alphaComponent > 0.99, "Unexpected transparent rim")
             }
             if color.alphaComponent > 0.99 && min(color.redComponent, color.greenComponent, color.blueComponent) > 0.92 {
@@ -34,8 +36,10 @@ for name in CommandLine.arguments.dropFirst() {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((82...94).contains(width) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((94...98).contains(width) && (94...98).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
-    print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · solid edges")
+    let margins = [left, top, size - 1 - right, size - 1 - bottom]
+    precondition(margins.allSatisfy { (11...13).contains($0) }, "Logo too close to the mask or too small")
+    print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 SWIFT
