@@ -50,7 +50,7 @@ Installer [HTML](https://zed.dev/extensions/html) et ouvrir un fichier .html, .h
 
 Les trois commandes manuelles sont limitées à **512 Kio** de texte UTF-8. Même sous ce seuil, Zed peut refuser un document trop complexe, par exemple si l’analyse dépasse 128 niveaux d’imbrication. Le résultat du formatage est limité à 2 Mio.
 
-**Formater** laisse le contenu des balises `<style>` et `<script>` intact si le document entier dépasse 16 384 unités de code UTF-16, contient plus de 128 accolades ouvrantes `{` ou comporte plus de 128 espaces ou tabulations consécutifs. Le reste du HTML peut toujours être reformaté dans les limites ci-dessus.
+**Formater** conserve le contenu des balises `<style>` et `<script>`, quelle que soit sa longueur. Il préserve aussi le texte des balises `<title>`, `<textarea>` et `<pre>`. Le reste du HTML peut toujours être reformaté dans les limites ci-dessus.
 
 Le port vérifie les empreintes SHA-256 de l’archive et du composant. Il interprète le module de cette version avec wasmi pour initialiser l’extension et déterminer la commande et les options du serveur. Un adaptateur appelle localement vscode-html-languageservice et parse5 dans JavaScriptCore. Aucun processus Node n’est lancé sur iOS. L’adaptateur couvre cette version de HTML uniquement. Les autres modules WebAssembly et les versions futures requièrent un portage ou une validation.
 
