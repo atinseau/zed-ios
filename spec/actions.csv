@@ -547,13 +547,13 @@ git::Blame,GIT,1,1,1,,cmd-alt-g b,editor::ToggleGitBlame,git: blame,1
 git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch,1
 git::Cancel,GIT,1,1,1,,escape,,git: cancel,0
 git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch,1
-git::Clone,GIT,1,1,1,,,,git: clone,0
+git::Clone,SYNC,1,1,1,,,,git: clone,0
 git::Commit,GIT,1,1,1,,cmd-enter,,git: commit,0
 git::CompareWithBranch,GIT,1,1,0,,,,git: compare with branch,0
 git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name,1
 git::CopyFilePermalink,GIT,1,1,1,,,,git: copy file permalink,0
 git::CreatePullRequest,SYNC,1,1,1,,,,git: create pull request,0
-git::CreateRemote,GIT,1,1,1,,,,git: create remote,0
+git::CreateRemote,SYNC,1,1,1,,,,git: create remote,1
 git::CreateTagAtHead,GIT,1,1,1,,,,git: create tag at head,0
 git::CreateWorktree,GIT,1,1,1,,,,git: create worktree,0
 git::Diff,GIT,1,1,0,,shift-ctrl-d · ctrl-g d,,git: diff,0
@@ -561,8 +561,8 @@ git::DiffBranch,GIT,1,1,0,,,git::BranchDiff,git: diff branch,0
 git::DiffHead,GIT,1,1,0,,,,git: diff head,0
 git::DropCurrentStash,GIT,1,1,0,,ctrl-shift-backspace,,git: drop current stash,0
 git::ExpandCommitEditor,GIT,1,1,1,,shift-escape,,git: expand commit editor,0
-git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch,0
-git::FetchFrom,SYNC,1,1,1,,,,git: fetch from,0
+git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch,1
+git::FetchFrom,SYNC,1,1,1,,,,git: fetch from,1
 git::FileHistory,GIT,1,1,1,,,,git: file history,1
 git::ForcePush,SYNC,1,1,1,,ctrl-g shift-up,,git: force push,0
 git::GenerateCommitMessage,GIT,1,1,1,,alt-tab,,git: generate commit message,0
@@ -573,10 +573,10 @@ git::OpenFilePermalink,GIT,1,1,1,,,,git: open file permalink,0
 git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files,0
 git::OpenWorktreeInNewWindow,GIT,1,1,1,,,,git: open worktree in new window,0
 git::PopCurrentStash,GIT,1,1,0,,ctrl-shift-space,,git: pop current stash,0
-git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull,0
+git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull,1
 git::PullRebase,SYNC,1,1,1,,ctrl-g shift-down,,git: pull rebase,0
-git::Push,SYNC,1,1,1,,ctrl-g up,,git: push,0
-git::PushTo,SYNC,1,1,1,,,,git: push to,0
+git::Push,SYNC,1,1,1,,ctrl-g up,,git: push,1
+git::PushTo,SYNC,1,1,1,,,,git: push to,1
 git::RenameBranch,GIT,1,1,1,,,,git: rename branch,1
 git::Restore,GIT,1,1,1,,cmd-alt-z · Vim · g shift-r · Vim · p,editor::RevertSelectedHunks,git: restore,1
 git::RestoreAndNext,GIT,1,1,1,,cmd-alt-z,,git: restore and next,1

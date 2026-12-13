@@ -64,6 +64,11 @@ if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_GIT_MAC_OK" "$log"
     grep -q "^ZED_IOS_GIT_BLOCKS_OK SSH" "$log"
     grep -q "^ZED_IOS_GIT_HISTORY_OK SSH" "$log"
+    if [[ -n ${SIMCTL_CHILD_ZED_DUO_TEST_GIT:-} ]]; then
+        grep -q "^ZED_IOS_SYNC_OK local" "$log"
+        grep -q "^ZED_IOS_SYNC_OK SSH" "$log"
+        grep -q "^ZED_IOS_SYNC_TOUCH_OK" "$log"
+    fi
     grep -q "^ZED_IOS_BRANCH_OK SSH" "$log"
     grep -q "^ZED_IOS_BLAME_OK SSH" "$log"
     grep -q "^ZED_IOS_PROJECT_SEARCH_OK SSH" "$log"

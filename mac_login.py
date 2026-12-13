@@ -398,7 +398,10 @@ async def start(root, allowed, host, identity=None):
                         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                         stderr=asyncio.subprocess.DEVNULL, cwd=root,
                         env={"HOME": "/var/empty", "PATH": "/usr/bin:/bin",
-                             "ZED_PROJECT": f"{identity.st_dev}:{identity.st_ino}"})
+                             "ZED_PROJECT": f"{identity.st_dev}:{identity.st_ino}",
+                             **({"ZED_DUO_TEST_CERT": os.environ["ZED_DUO_TEST_CERT"]}
+                                if root.parent.parent == BASE / "logs" and root.parent.name.startswith("qa-project-")
+                                and "ZED_DUO_TEST_CERT" in os.environ else {})})
                     try:
                         output, _ = await child.communicate(request)
                     finally:

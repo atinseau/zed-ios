@@ -73,6 +73,8 @@ assert set(groups) <= {row[0] for row in matrix}
 
 def classify(name):
     ns, _, verb = name.partition('::')
+    if name in ('git::Clone', 'git::CreateRemote'):
+        return 'SYNC'
     if ns in ('git', 'git_panel', 'workspace') and re.search('Push|Fetch|Pull|GitRemote|PullRequest', verb):
         return 'SYNC'
     if name in ('pane::GoBack', 'pane::GoForward'):
