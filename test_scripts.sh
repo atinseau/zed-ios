@@ -145,6 +145,8 @@ case "$2" in
         echo ZED_MARKET_SNIPPET_FIXTURES_OK
         printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL GIT_TOUCH AGENT AGENT_MULTI AGENT_TOUCH PROJECT_TOUCH PROJECT_REPLACE FINDER SYMBOLS HISTORY SAVE_ALL WORD_COMPLETION SNIPPET WINDOW
         echo ZED_IOS_GIT_BLOCKS_OK local
+        echo ZED_IOS_GIT_HISTORY_OK local
+        if [[ -z ${NO_HISTORY_TOUCH:-} ]]; then echo ZED_IOS_GIT_LOG_TOUCH_OK; fi
         echo ZED_IOS_PROJECT_SEARCH_OK local
         if [[ -z ${NO_PALETTE:-} ]]; then echo ZED_IOS_PALETTE_OK; fi
         exec /bin/sleep 15
@@ -171,6 +173,7 @@ if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
 mv primary.id duo.id
 [[ ! -s calls ]] || exit 1
 if NO_PALETTE=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
+if NO_HISTORY_TOUCH=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
 for selector in '' qa.id; do
     : > calls
     scenario=success bash smoke.sh ${selector:+"$selector"} >/dev/null 2> warning

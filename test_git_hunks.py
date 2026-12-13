@@ -58,6 +58,58 @@ class HunkTests(unittest.TestCase):
     def indexed(self):
         return self.git("show", ":" + self.file.name)
 
+    def test_file_history_matches_git(self):
+        self.seed(b"before\r\n")
+        (self.root / "other").write_text("non pertinent")
+        self.git("add", "other")
+        self.git("commit", "-qm", "autre fichier")
+        self.file.write_bytes("après 🦀\r\n".encode())
+        self.git("add", "--", self.file.name)
+        self.git("commit", "-qm", "Modification\n\nCorps du message")
+        self.file.write_bytes(b"index\n")
+        self.git("add", "--", self.file.name)
+        self.file.write_bytes(b"worktree\n")
+        key = self.call("Status")["revision"]
+        before = (self.root / ".git/index").read_bytes()
+        path = self.file.name
+        expected = self.git("--literal-pathspecs", "log", "--format=%H", "--", path).decode().splitlines()
+        page = self.call({"History": {"path": path}}, key)["log"]
+        self.assertEqual(len(expected), 2)
+        self.assertEqual([e["id"] for e in page["entries"]], expected)
+        self.assertEqual(page["entries"][0]["author"], "Duo QA")
+        for term in ("qa CORPS", expected[0][:10], "modification"):
+            hits = self.call({"History": dict(path=path, filter=term)}, key)["log"]["entries"]
+            self.assertEqual([e["id"] for e in hits], expected[:1])
+            self.assertIsNone(hits[0]["graph"])
+        self.assertFalse(self.call({"History": dict(path=path, filter="autre")}, key)["log"]["entries"])
+        self.call({"History": dict(filter="a" * 257)}, key, fail=True)
+        cmd = {"History": dict(path=path, selected=expected[0], file=path)}
+        detail = self.call(cmd, key)["log"]["detail"]
+        self.assertEqual(detail["message"].strip(), "Modification\n\nCorps du message")
+        diff = self.git("--literal-pathspecs", "show", "--format=", expected[0], "--", path).decode()
+        self.assertEqual(detail["patch"].split("@@", 1)[1], diff.split("@@", 1)[1])
+        self.assertEqual((self.root / ".git/index").read_bytes(), before)
+        self.assertEqual(self.file.read_bytes(), b"worktree\n")
+        self.file.write_bytes(b"concurrent update\n")
+        self.call(cmd, key, fail=True)
+
+    def test_history_file_pages_and_object_scope(self):
+        for i in range(52):
+            (self.root / f"{i:02}.txt").write_text(f"ligne {i}\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "lot")
+        oid = self.git("rev-parse", "HEAD").decode().strip()
+        key = self.call("Status")["revision"]
+        cmd = dict(selected=oid, part=1, file="51.txt")
+        detail = self.call({"History": cmd}, key)["log"]["detail"]
+        self.assertEqual(detail["total"], 52)
+        self.assertFalse(detail["more"])
+        self.assertEqual(len(detail["files"]), 4)
+        self.assertIn("+ligne 51", detail["patch"])
+        for bad in (dict(file="00.txt"), dict(file="../51.txt"), dict(selected=oid[:8]),
+                    dict(selected="HEAD"), dict(part=2), dict(parent=1)):
+            self.call({"History": {**cmd, **bad}}, key, fail=True)
+
     def test_partial_index_both_directions_and_commit(self):
         gap = b"unchanged\r\n" * 12
         def content(left, middle, right):

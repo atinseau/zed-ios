@@ -563,7 +563,7 @@ git::DropCurrentStash,GIT,1,1,0,,ctrl-shift-backspace,,git: drop current stash,0
 git::ExpandCommitEditor,GIT,1,1,1,,shift-escape,,git: expand commit editor,0
 git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch,0
 git::FetchFrom,SYNC,1,1,1,,,,git: fetch from,0
-git::FileHistory,GIT,1,1,1,,,,git: file history,0
+git::FileHistory,GIT,1,1,1,,,,git: file history,1
 git::ForcePush,SYNC,1,1,1,,ctrl-g shift-up,,git: force push,0
 git::GenerateCommitMessage,GIT,1,1,1,,alt-tab,,git: generate commit message,0
 git::Init,GIT,1,1,1,,,,git: init,0
@@ -615,12 +615,12 @@ git::ViewStash,GIT,1,1,1,,,,git: view stash,0
 git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,0
 git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes,0
 git::Worktree,GIT,1,1,1,,cmd-ctrl-w,,git: worktree,0
-git_graph::CopyCommitSha,GIT,1,1,0,,,,git graph: copy commit sha,0
+git_graph::CopyCommitSha,GIT,1,1,1,,,,git graph: copy commit sha,0
 git_graph::CopyCommitTag,GIT,1,1,0,,,,git graph: copy commit tag,0
 git_graph::FocusNextTabStop,GIT,1,1,0,,tab · Vim · tab,,git graph: focus next tab stop,0
 git_graph::FocusPreviousTabStop,GIT,1,1,0,,shift-tab · Vim · shift-tab,,git graph: focus previous tab stop,0
-git_graph::FocusSearch,GIT,1,1,0,,,,git graph: focus search,0
-git_graph::Open,GIT,1,1,0,,,,git graph: open,0
+git_graph::FocusSearch,GIT,1,1,1,,,,git graph: focus search,0
+git_graph::Open,GIT,1,1,1,,,,git graph: open,1
 git_graph::OpenAtCommit,GIT,1,1,0,,,,git graph: open at commit,0
 git_graph::OpenCommitView,GIT,1,1,0,,,,git graph: open commit view,0
 git_graph::ScrollDown,GIT,1,1,0,,Vim · ctrl-d,,git graph: scroll down,0

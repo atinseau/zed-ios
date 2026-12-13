@@ -136,9 +136,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 692 | 687 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 714 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 308 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 695 | 690 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 711 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 310 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -370,3 +370,17 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 **Reste ouvert.** Tester d’autres structures de paquets, les mises à jour et les extensions mixtes contenant un moteur exécutable. Vérifier les quatre postures, le lecteur d’écran, le clavier physique et les grosses bibliothèques sur appareil. La bibliothèque intégrée du bureau, les variables nommées et l’actualisation automatique des extraits de projet restent à porter. EXT et SNIP restent partiels.
 
 **Reproductibilité.** Les premiers essais en charge ont dépassé les attentes de recherche et de stockage du simulateur. Une relance complète avec le même binaire a franchi ces étapes. Le lanceur laisse jusqu’à trois minutes à la suite intégrée. Les délais internes des opérations et les contrôles du résultat restent inchangés. La latence sous pression mémoire reste à mesurer sur appareil.
+
+### Historique Git et révisions · `076c23e`
+
+**Accès.** Depuis Git, ouvrir Historique pour le dépôt ou Ce fichier pour le chemin actif. Dans l’éditeur, la commande GPUI `git::FileHistory` du bureau et le menu du langage donnent accès à ce dernier parcours. Le port expose aussi `git_graph::Open` dans le contexte du fichier, `git_graph::FocusSearch` dans la liste et `git_graph::CopyCommitSha` dans une révision. Aucun bouton supplémentaire dans la barre d’édition. Le panneau s’ouvre sur le côté si la largeur le permet et prend la place du fichier en mode compact.
+
+**Lecture.** À partir de HEAD, parcourir les commits par ordre topologique et temporel. Suivre les liens entre les parents à travers les pages. Pour une fusion, proposer un diff par parent. Pour le premier commit, comparer à l’arbre vide. Toucher une ligne de commit pour ouvrir son message et ses chemins, puis un chemin pour lire le diff. Revenir successivement au commit, à sa page puis à l’état Git. Copier le SHA complet depuis le détail. Le graphe représente les commits accessibles depuis HEAD. En recherche ou sur un seul chemin, retirer les traits pour éviter de présenter deux résultats comme directement reliés.
+
+**Filtrage.** Rechercher sans distinction de casse, par mots cumulés sur le message, l’auteur et l’identifiant. Conserver la portée du chemin et la page quand on revient du détail. Un chemin intervient si son contenu ou son mode diffère d’au moins un parent. Le filtre de chemin est littéral et ne suit pas les renommages. Les bornes sont de 256 octets pour la recherche, 4 096 caractères pour le message, 4 096 commits parcourus, 24 résultats et 48 chemins par page. Les diffs respectent les limites d’aperçu Git existantes. Au-delà de six colonnes, conserver les résultats sans tracé.
+
+**Contrôles.** Le client local et le service typé du Mac jumelé utilisent libgit2. N’accepter que les identifiants présents sur la page accessible et les fichiers du parent et de la page choisis. Refuser une révision périmée. Dans les deux transports, lire un commit initial UTF-8 alors que le même fichier comporte deux blocs de travail dont un indexé. Contrôler que le diff de révision les ignore et que l’index reste utilisable. Les tests Mac comparent aussi le journal et les lignes du diff avec Git en ligne de commande sur un nom avec espaces, crochets et emoji. Les tests Rust couvrent notamment une fusion, les liens entre pages, une suppression et un commit isolé.
+
+**Simulateur.** Ouvrir un fichier avec le clavier prêt, déclencher `git::FileHistory`, toucher le premier commit et son chemin, contrôler la modification de la limite de 30 à 40, revenir au graphe et rechercher `DUO seuil`. Vérifier les deux résultats, le texte du document, le fichier sur disque et les octets de l’index. Le banc de test attend maintenant jusqu’à environ dix secondes pour les opérations de stockage et de recherche de projet, sans modifier les délais du produit.
+
+**Ouvert.** Branches hors de la lignée de HEAD, tags, historique au-delà d’un renommage, attribution ligne par ligne, graphe complet sur les grands dépôts et navigation clavier dans les colonnes. Vérifier la copie dans le presse-papiers, les fusions au toucher, les quatre postures et VoiceOver. Le panneau d’historique nécessite une version à jour du service Git sur le Mac. Les profils SFTP seuls conservent leurs capacités précédentes.
