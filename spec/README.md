@@ -2,6 +2,10 @@
 
 Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, la recherche et les filtres fonctionnent hors ligne. Les liens du manuel supposent la présence du dépôt Zed voisin. Le [contrat produit](../SPEC.md) définit les exigences et le niveau de preuve. [actions.csv](actions.csv) contient une ligne par identifiant de l’union des trois registres. Le champ `focus_texte` signale un gestionnaire annoncé par GPUI sur un onglet texte de test.
 
+## Lire les parcours
+
+Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
+
 ## Origine et reproduction
 
 Depuis la racine du port, utiliser les outils de `setup.sh` et le checkout correspondant. Le relevé du bureau installé suppose Zed 1.32.0. Si la référence change, mettre à jour les versions du générateur, les libellés, les contrôles de taille et la spécification après examen des écarts. La version du Mac est figée dans le rapport livré.

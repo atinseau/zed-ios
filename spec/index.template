@@ -34,7 +34,7 @@ const get=s=>document.querySelector(s)
 const [q,group,mode,main,more]=['#q','#group','#mode','main','#more'].map(get)
 const sections={matrix:'Parcours',actions:'Actions',settings:'Réglages',manual:'Manuel'}
 const info={
- matrix:'État de départ et preuves demandées, par lot de réalisation. Une famille reste ouverte jusqu’à validation de ses parcours sur le Duo.',
+ matrix:'Couverture actuelle sur Duo et prochains écarts par famille. Ouvrir les critères de parité pour retrouver le résultat attendu et le test de référence.',
  actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le focus correspond à un document texte ouvert. Le menu recense les commandes d’édition, y compris les groupes repliables. Les familles et touches sont indicatives et dépendent du contexte.',
  settings:'Entrées du manuel 1.34. Contrôler la valeur par défaut, les surcharges, la persistance et la prise en compte dans le projet. La ligne renvoie à reference/all-settings.md.',
  manual:'Pages référencées dans le sommaire de Zed. Utiliser ces pages pour vérifier aussi les parcours sans commande dédiée. Les liens nécessitent les sources locales.'}
@@ -48,7 +48,11 @@ function add(parent,tag,value,cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e
 }
 function show(section,chosen=''){
- current=section;q.value='';mode.hidden=section!=='actions';mode.selectedIndex=0
+ current=section;q.value='';mode.hidden=!['actions','matrix'].includes(section)
+ mode.replaceChildren()
+ const options=section==='matrix'?['Tous les états',...new Set(data.matrix.map(a=>a[6]))]:Object.keys(filters)
+ for(const k of options)mode.add(new Option(k,k))
+ mode.selectedIndex=0
  for(const b of get('nav').children)b.setAttribute('aria-pressed',String(b.id===section))
  group.replaceChildren(new Option('Tous les groupes',''))
  const labels=section==='actions'?data.matrix.map(a=>[a[0],a[0]+' · '+a[2]]):
@@ -59,6 +63,7 @@ function show(section,chosen=''){
 function refresh(){
  const words=fold(q.value.trim()).split(/\s+/)
  rows=data[current].filter(a=>(!group.value||a[1]===group.value)
+   &&(current!=='matrix'||mode.selectedIndex===0||a[6]===mode.value)
    &&(current!=='actions'||filters[mode.value](a))&&words.every(w=>fold(a.join(' ')).includes(w)))
  limit=50;paint()
 }
@@ -68,8 +73,12 @@ function paint(){
  for(const a of rows.slice(0,limit)){
   const item=add(main,'article','')
   if(current==='matrix'){
-   add(item,'code',a[0]+'   /   LOT '+a[1]+'   ·   '+a[3]);add(item,'h2',a[2])
-   add(item,'p',a[4]);add(item,'p','Preuve attendue — '+a[5],'accent')
+   add(item,'code',a[0]+'   /   LOT '+a[1]+'   ·   '+a[6]);add(item,'h2',a[2])
+   if(a[7]!=='—')add(item,'p',a[7],'accent')
+   add(item,'p','À traiter · '+a[8])
+   const detail=add(item,'details','')
+   add(detail,'summary','Critères de parité')
+   add(detail,'p',a[4]);add(detail,'p','Preuve attendue · '+a[5]);add(detail,'small','État de départ · '+a[3])
    const n=data.actions.filter(v=>v[1]===a[0]).length
    if(n)add(item,'button','Explorer les actions associées ('+n+')').onclick=()=>{show('actions',a[0]);get('nav').scrollIntoView()}
   }else if(current==='actions'){
@@ -98,7 +107,6 @@ function paint(){
 for(const [id,label] of Object.entries(sections)){
  const b=add(get('nav'),'button',label+' · '+data[id].length);b.id=id;b.onclick=()=>show(id)
 }
-for(const k of Object.keys(filters))mode.add(new Option(k,k))
 q.oninput=group.onchange=mode.onchange=refresh
 get('#reset').onclick=()=>show(current)
 more.onclick=()=>{limit+=50;paint()}

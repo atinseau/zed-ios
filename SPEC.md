@@ -75,6 +75,46 @@ Les états décrivent le **point de départ**. « Partiel » indique un parcours
 | OS | 5 | Intégration système | À vérifier | Ouverture par URL et association de fichiers, partage, presse-papiers, plusieurs fenêtres, cycle de vie, demande d’accès aux dossiers et équivalents des intentions CLI de l’hôte. | Ouvrir un chemin à une ligne donnée depuis une autre application, revenir après suspension et révoquer l’accès au dossier. |
 | OPS | 5 | Livraison et diagnostic | À vérifier | Accueil, aide, compatibilité de version, mise à jour et migration, confidentialité, télémétrie choisie, journaux expurgés, remontée de problème, mesures de fiabilité et inspection de développement. | Mise à niveau et retour avec données de test. Vérifier sauvegarde, démarrage hors ligne, diagnostic sans contenu et compatibilité avec deux versions de serveur. |
 
+### 4.1 Couverture actuelle du port
+
+Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vérifier. Les essais utilisent le simulateur et des projets temporaires. « Partiel » indique qu’au moins un parcours existe. « À vérifier » signale une validation insuffisante. Aucune famille n’est déclarée complète. Le [registre interactif](spec/Parite.html) associe chaque ligne à son exigence et aux commandes correspondantes.
+
+| Famille | État actuel | Parcours observé | Prochain écart à traiter |
+| --- | --- | --- | --- |
+| REC | Partiel | Brouillons, reprise des onglets locaux et SSH, épingles, vues et projets récents. | Reprise après interruption au milieu d’une sauvegarde distante. |
+| DOC | Partiel | Écriture avec contrôle du parent et du contenu, conflits et copies de secours. | Fichiers au-delà de 2 Mio et encodages autres que UTF-8. |
+| TRUST | Partiel | Vérification de l’empreinte SSH et approbation ponctuelle des outils. | Confiance configurable par dépôt et révocation en cours de session. |
+| DUO | Partiel | Répartition des vues testée sur quatre tailles et commandes tactiles. | Rotation pendant un dialogue, VoiceOver et composition multilingue. |
+| CMD | Partiel | Palette avec recherche et 126 commandes d’édition, clavier et toucher. | Vérifier les arguments et conditions de chaque commande restante. |
+| FILE | Partiel | Créer, renommer, déplacer, copier, annuler et restaurer en local et sur Ce Mac. | Dupliquer directement, sélection multiple et import depuis Fichiers. |
+| REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
+| ENV | À porter | — | Choisir les chaînes de compilation et environnements de projet. |
+| NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
+| FIND | Partiel | Recherche et remplacement multifichier avec aperçu local et SSH. | Résultats éditables et historique persistant des requêtes. |
+| PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
+| EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
+| LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
+| LSP | Partiel | Navigation, renommage, diagnostics et complétion sur Python, Rust et TypeScript via Ce Mac. | Corrections de code, signatures et indices dans le texte. |
+| EXT | Partiel | Catalogue, thèmes, HTML WebAssembly, installation tactile, réactivation et reprise. | Autres extensions exécutables, mises à jour et mode développement. |
+| SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
+| GIT | Partiel | Diff, index par bloc, historique, attribution et branches en local et sur le Mac. | Dépôts multiples et opérations avancées sur l’historique. |
+| SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
+| MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
+| AGENT | Partiel | Fils persistants, archivage et revue de modifications multifichiers par bloc. | Profils et agents externes ACP. |
+| TOOL | Partiel | Lecture, répertoire et recherche de chemins ou de texte avec accord ou refus. | Serveurs MCP et autorisations par outil et projet. |
+| PRED | À porter | — | Prédiction en ligne et acceptation partielle. |
+| TASK | À porter | — | Exécution, interruption et retour vers les erreurs du projet. |
+| DEBUG | À porter | — | Session DAP, points d’arrêt, variables et pile. |
+| TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
+| REPL | À porter | — | Exécuter des cellules et reprendre après interruption. |
+| VIEW | À porter | — | Aperçus Markdown, images, SVG et données tabulaires. |
+| COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
+| ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
+| PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
+| KEYS | Partiel | Raccourcis matériels par contexte et séquences de touches. | Personnalisation des liaisons et modes Vim et Helix. |
+| OS | À vérifier | Cycle de vie du simulateur et copie de chemins sous forme de texte. | Ouverture depuis une autre application et révocation d’accès. |
+| OPS | À vérifier | Builds ARM64 optimisés et reconstruction du code source depuis le patch. | Migration, mesures de fiabilité et essais de distribution sur appareil. |
+
 ## 5. Architecture et migration
 
 **Décision proposée.** Garder GPUI et le composant Editor de Zed. Rapprocher progressivement le modèle de documents, projets et actions des crates amont `project`, `workspace`, `remote`, `search`, `language`, `git` et `agent`. Mesurer les dépendances bloquantes sur les deux cibles ARM64 avant de choisir l’adaptateur de chaque service. La façade tactile traduit les intentions en actions partagées. Elle ne contient pas une deuxième implémentation du format Git, de LSP ou d’ACP.

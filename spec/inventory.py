@@ -37,6 +37,13 @@ matrix = [[v.strip() for v in line.strip('|').split('|')]
           for line in (out.parent / 'SPEC.md').read_text().splitlines()
           if re.match(r'^\| [A-Z]+ \| [0-9] \|', line)]
 assert matrix and all(len(row) == 6 for row in matrix)
+progress = [[v.strip() for v in line.strip('|').split('|')]
+            for line in (out.parent / 'SPEC.md').read_text().splitlines()
+            if re.match(r'^\| [A-Z]+ \| (?:Partiel|À porter|À vérifier) \|', line)]
+assert all(len(row) == 4 for row in progress)
+assert [row[0] for row in progress] == [row[0] for row in matrix]
+for family, current in zip(matrix, progress):
+    family.extend(current[1:])
 groups = {
     'CMD': 'action app_menu command_palette menu picker toast zed_mobile',
     'AGENT': 'agent agents_sidebar skill_creator',

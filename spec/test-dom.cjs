@@ -5,6 +5,12 @@ const doc=dom.window.document;
 const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
+for(const [state,n] of Object.entries({'Partiel':22,'À porter':9,'À vérifier':2})){
+ get('#mode').value=state;get('#mode').onchange();count(n);
+}
+get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput();count(1);
+assert(get('article code').textContent.includes('Partiel'));
+assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
 for(const [i,n] of [1411,1401,1399,720,681,126,5,12,380].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
@@ -48,4 +54,4 @@ get('#manual').click();count(190);get('#matrix').click();count(33);
 get('nav').scrollIntoView=()=>{};
 get('article button').click();
 assert(get('#group').value);
-console.log("ZED_SPEC_OK matrix actions filters context search settings pagination manual navigation");
+console.log("ZED_SPEC_OK matrix current coverage actions filters context search settings pagination manual navigation");
