@@ -191,43 +191,49 @@ async def terminal_roundtrip():
 class MacConfirmationTests(unittest.TestCase):
     def test_tasks_approval_on_private_tty(self):
         # Only the two synthetic printf commands above can reach this private TTY.
-        script = """
+        exercise_private_tty(self, "test_paired_tasks", (False, True, False, True))
+
+
+def exercise_private_tty(case, module, decisions):
+    script = """
 import asyncio, fcntl, termios
 fcntl.ioctl(0, termios.TIOCSCTTY, 0)
-from test_paired_tasks import terminal_roundtrip
+from MODULE import terminal_roundtrip
 asyncio.run(terminal_roundtrip())
 print("confirmed", flush=True)
-"""
-        master, slave = pty.openpty()
-        child = subprocess.Popen([sys.executable, "-c", script], stdin=slave, stdout=slave,
-                                 stderr=slave, start_new_session=True)
-        os.close(slave)
-        try:
-            for approve in (False, True, False, True):
-                output = b""
-                while b"avec Entr" not in output:
-                    self.assertTrue(select.select([master], [], [], 5)[0], output)
-                    chunk = os.read(master, 2048)
-                    self.assertTrue(chunk, output)
-                    output += chunk
-                self.assertIn(b"\\u001b[31m", output)
-                self.assertNotIn(b"\x1b[31m", output)
-                code = re.search(rb"tapant ([0-9a-f]{6}) ", output)[1]
-                os.write(master, (code if approve else b"") + b"\n")
+""".replace("MODULE", module)
+    master, slave = pty.openpty()
+    child = subprocess.Popen([sys.executable, "-c", script], stdin=slave, stdout=slave,
+                             stderr=slave, start_new_session=True)
+    os.close(slave)
+    try:
+        for approve in decisions:
             output = b""
-            while b"confirmed" not in output:
-                self.assertTrue(select.select([master], [], [], 5)[0], output)
+            while b"avec Entr" not in output:
+                case.assertTrue(select.select([master], [], [], 15)[0], output)
                 chunk = os.read(master, 2048)
-                self.assertTrue(chunk, output)
+                case.assertTrue(chunk, output)
                 output += chunk
-        finally:
-            os.close(master)
-            try:
-                child.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait(timeout=4)
-                raise
+            case.assertIn(b"\\u001b[31m", output)
+            case.assertNotIn(b"\x1b[31m", output)
+            if module == "test_paired_debug":
+                case.assertIn(b'"adapter": "LLDB"', output)
+            code = re.search(rb"tapant ([0-9a-f]{6}) ", output)[1]
+            os.write(master, (code if approve else b"") + b"\n")
+        output = b""
+        while b"confirmed" not in output:
+            case.assertTrue(select.select([master], [], [], 15)[0], output)
+            chunk = os.read(master, 2048)
+            case.assertTrue(chunk, output)
+            output += chunk
+    finally:
+        os.close(master)
+        try:
+            child.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=4)
+            raise
 
 
 if __name__ == "__main__":

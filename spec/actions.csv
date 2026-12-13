@@ -151,41 +151,41 @@ command_palette::Toggle,CMD,1,1,1,,cmd-shift-p · Vim · : · Helix · :,,comman
 console::WatchExpression,OPS,1,1,0,,alt-enter,,console: watch expression,0,,,
 context_server::Restart,TOOL,1,1,1,,,,context server: restart,0,,,
 copilot_edit_predictions::Reinstall,PRED,1,1,0,,,copilot::Reinstall,copilot edit predictions: reinstall,0,,,
-debug_panel::Toggle,DEBUG,1,1,1,,,,debug panel: toggle,0,,,
-debug_panel::ToggleFocus,DEBUG,1,1,1,,cmd-shift-d,,debug panel: toggle focus,0,,,
-debugger::ClearAllBreakpoints,DEBUG,1,1,0,,,,debugger: clear all breakpoints,0,,,
-debugger::Continue,DEBUG,1,1,0,,f5 · Helix · space shift-g c,,debugger: continue,0,,,
+debug_panel::Toggle,DEBUG,1,1,1,,,,debug panel: toggle,1,,,
+debug_panel::ToggleFocus,DEBUG,1,1,1,,cmd-shift-d,,debug panel: toggle focus,1,,,
+debugger::ClearAllBreakpoints,DEBUG,1,1,1,,,,debugger: clear all breakpoints,1,Action GPUI de suppression,Vider les points et attendre l’accusé de réception du Mac.,ZED_DEBUG_OK
+debugger::Continue,DEBUG,1,1,1,,f5 · Helix · space shift-g c,,debugger: continue,1,F5 pendant la pause,Lire Total = 42 et le code de sortie 0 sur Ce Mac.,ZED_DEBUG_OK
 debugger::ContinueThread,DEBUG,1,1,0,,,,debugger: continue thread,0,,,
 debugger::Detach,DEBUG,1,1,0,,,,debugger: detach,0,,,
 debugger::EvaluateSelectedText,DEBUG,1,1,1,,,,debugger: evaluate selected text,0,,,
-debugger::FocusBreakpointList,DEBUG,1,1,0,,,,debugger: focus breakpoint list,0,,,
-debugger::FocusConsole,DEBUG,1,1,0,,,,debugger: focus console,0,,,
-debugger::FocusFrames,DEBUG,1,1,0,,,,debugger: focus frames,0,,,
+debugger::FocusBreakpointList,DEBUG,1,1,1,,,,debugger: focus breakpoint list,1,Action GPUI des points,Sélectionner la liste pendant la pause.,ZED_DEBUG_OK
+debugger::FocusConsole,DEBUG,1,1,1,,,,debugger: focus console,1,Action GPUI de la console,Afficher la sortie avant la reprise.,ZED_DEBUG_OK
+debugger::FocusFrames,DEBUG,1,1,1,,,,debugger: focus frames,1,Action GPUI de la pile,"Afficher plus, main et le cadre système sur le Duo.",ZED_DEBUG_OK
 debugger::FocusLoadedSources,DEBUG,1,1,0,,,,debugger: focus loaded sources,0,,,
 debugger::FocusModules,DEBUG,1,1,0,,,,debugger: focus modules,0,,,
 debugger::FocusTerminal,DEBUG,1,1,0,,,,debugger: focus terminal,0,,,
-debugger::FocusVariables,DEBUG,1,1,0,,,,debugger: focus variables,0,,,
+debugger::FocusVariables,DEBUG,1,1,1,,,,debugger: focus variables,1,Action GPUI des variables,Revenir aux variables du cadre sélectionné.,ZED_DEBUG_OK
 debugger::GoToSelectedAddress,DEBUG,1,1,0,,,,debugger: go to selected address,0,,,
 debugger::NextBreakpointProperty,DEBUG,1,1,0,,right,,debugger: next breakpoint property,0,,,
 debugger::OpenProjectDebugTasks,DEBUG,1,1,1,,,,debugger: open project debug tasks,0,,,
-debugger::Pause,DEBUG,1,1,0,,f6 · Helix · space shift-g h,,debugger: pause,0,,,
+debugger::Pause,DEBUG,1,1,1,,f6 · Helix · space shift-g h,,debugger: pause,1,,,
 debugger::PreviousBreakpointProperty,DEBUG,1,1,0,,left,,debugger: previous breakpoint property,0,,,
 debugger::Rerun,DEBUG,1,1,0,,f5,debugger::RerunLastSession,debugger: rerun,0,,,
 debugger::RerunSession,DEBUG,1,1,0,,shift-cmd-f5,,debugger: rerun session,0,,,
 debugger::Restart,DEBUG,1,1,0,,Helix · space shift-g r,,debugger: restart,0,,,
 debugger::RunToCursor,DEBUG,1,1,1,,,,debugger: run to cursor,0,,,
-debugger::Start,DEBUG,1,1,0,,f4 · Helix · space shift-g l,,debugger: start,0,,,
+debugger::Start,DEBUG,1,1,1,,f4 · Helix · space shift-g l,,debugger: start,1,F4 puis Lancer,Lire le fichier JSONC sur les trois profils. Lancer uniquement le binaire temporaire autorisé sur Ce Mac.,ZED_DEBUG_OK
 debugger::StepBack,DEBUG,1,1,0,,,,debugger: step back,0,,,
-debugger::StepInto,DEBUG,1,1,0,,f11 · ctrl-f11 · Helix · space shift-g i,,debugger: step into,0,,,
-debugger::StepOut,DEBUG,1,1,0,,shift-f11 · Helix · space shift-g o,,debugger: step out,0,,,
-debugger::StepOver,DEBUG,1,1,0,,f7 · f10 · Helix · space shift-g n,,debugger: step over,0,,,
-debugger::Stop,DEBUG,1,1,0,,shift-f5 · Helix · space shift-g t,,debugger: stop,0,,,
+debugger::StepInto,DEBUG,1,1,1,,f11 · ctrl-f11 · Helix · space shift-g i,,debugger: step into,1,F11 sur l’appel de plus,Entrer dans plus et retrouver main comme appelant sur le Mac.,ZED_DEBUG_OK
+debugger::StepOut,DEBUG,1,1,1,,shift-f11 · Helix · space shift-g o,,debugger: step out,1,⇧F11 dans plus,Revenir à main et lire total égal à 42 après affectation.,ZED_DEBUG_OK
+debugger::StepOver,DEBUG,1,1,1,,f7 · f10 · Helix · space shift-g n,,debugger: step over,1,F10 dans plus,Lire delta égal à 2 après son initialisation.,ZED_DEBUG_OK
+debugger::Stop,DEBUG,1,1,1,,shift-f5 · Helix · space shift-g t,,debugger: stop,1,,,
 debugger::ToggleDataBreakpoint,DEBUG,1,1,0,,,,debugger: toggle data breakpoint,0,,,
 debugger::ToggleEnableBreakpoint,DEBUG,1,1,1,,space,,debugger: toggle enable breakpoint,0,,,
 debugger::ToggleExpandItem,DEBUG,1,1,0,,shift-alt-escape,,debugger: toggle expand item,0,,,
 debugger::ToggleIgnoreBreakpoints,DEBUG,1,1,0,,,,debugger: toggle ignore breakpoints,0,,,
 debugger::ToggleSessionPicker,DEBUG,1,1,0,,cmd-i,,debugger: toggle session picker,0,,,
-debugger::ToggleThreadPicker,DEBUG,1,1,0,,cmd-t,,debugger: toggle thread picker,0,,,
+debugger::ToggleThreadPicker,DEBUG,1,1,1,,cmd-t,,debugger: toggle thread picker,1,Action GPUI des fils,Retrouver le fil suspendu parmi les fils remontés par LLDB.,ZED_DEBUG_OK
 debugger::ToggleUserFrames,DEBUG,1,1,0,,,,debugger: toggle user frames,0,,,
 debugger::UnsetBreakpoint,DEBUG,1,1,1,,backspace,,debugger: unset breakpoint,0,,,
 dev::CopyAccessibilityTree,OPS,1,1,0,,,,dev: copy accessibility tree,0,,,
@@ -493,7 +493,7 @@ editor::ToggleBlockComments,EDIT,1,1,1,Commenter le bloc,cmd-k cmd-/ · shift-al
 editor::ToggleBookmark,EDIT,1,1,1,,,,editor: toggle bookmark,1,,,
 editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label,1,,,
 editor::ToggleBreadcrumb,EDIT,1,1,1,,,,editor: toggle breadcrumb,1,,,
-editor::ToggleBreakpoint,EDIT,1,1,1,,f9 · Helix · space shift-g b,,editor: toggle breakpoint,1,,,
+editor::ToggleBreakpoint,EDIT,1,1,1,,f9 · Helix · space shift-g b,,editor: toggle breakpoint,1,F9 dans demo.c,Créer le point à la ligne 11 sur les trois profils. Seul le Mac jumelé le transmet à LLDB.,ZED_DEBUG_OK
 editor::ToggleCase,EDIT,1,1,1,,,,editor: toggle case,1,,,
 editor::ToggleCodeActions,LSP,1,1,1,,cmd-. · Vim · g r a · Vim · g . · Vim · ctrl-x ctrl-l · Helix · space a,,editor: toggle code actions,1,Ce Mac · ⌘. ou Corrections rapides,"Ouvrir la liste dans TypeScript après un emoji, la fermer, puis déplacer le curseur pour invalider une nouvelle liste. Aucun envoi en local ou en SFTP simple.",ZED_CODE_ACTION_OK
 editor::ToggleCodeLens,EDIT,1,1,1,,,,editor: toggle code lens,1,,,

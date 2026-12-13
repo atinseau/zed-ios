@@ -34,4 +34,4 @@ if ! kill -0 "$host_pid" 2>/dev/null || ! grep -q '^SFTP 127' "$log"; then
     exit 1
 fi
 SIMCTL_CHILD_ZED_IOS_SSH_TEST=1 ./smoke.sh qa.id
-uv run --managed-python --python "$PWD/.venv/bin/python" python -m unittest -v test_mac_login test_git_hunks test_git_sync test_agent_stream test_paired_tasks
+uv run --managed-python --python "$PWD/.venv/bin/python" python -m unittest -v test_mac_login test_git_hunks test_git_sync test_agent_stream test_paired_tasks test_paired_debug

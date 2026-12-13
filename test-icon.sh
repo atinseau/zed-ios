@@ -11,17 +11,22 @@ if [[ $# != 0 && $# != 1 && $# != 3 ]]; then
     exit 2
 fi
 icons=()
-for package in build/Zed.app build/iphoneos/Zed.app; do
+packages=(build/Zed.app build/iphoneos/Zed.app)
+if [[ -n ${ZED_SIM_ICON_APP:-} ]]; then
+    packages=("$ZED_SIM_ICON_APP")
+fi
+for package in "${packages[@]}"; do
     test -s "$package/Assets.car"
     test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$package/Info.plist")" = AppIcon
     icons+=("$package/AppIcon60x60@2x.png")
 done
-xcrun swift - "${icons[@]}" "$@" <<'SWIFT'
+xcrun swift - "${#icons[@]}" "${icons[@]}" "$@" <<'SWIFT'
 import AppKit
 import Foundation
 
-let args = Array(CommandLine.arguments.dropFirst())
-for name in args.prefix(2) {
+let count = Int(CommandLine.arguments[1])!
+let args = Array(CommandLine.arguments.dropFirst(2))
+for name in args.prefix(count) {
     guard let icon = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: name))) else { fatalError(name) }
     let size = icon.pixelsWide
     precondition(size == 120 && icon.pixelsHigh == size)
@@ -54,13 +59,13 @@ for name in args.prefix(2) {
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 
-if args.count > 2 {
+if args.count > count {
     let size = 180
-    guard let data = try? Data(contentsOf: URL(fileURLWithPath: args[2])),
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: args[count])),
           let home = NSBitmapImageRep(data: data),
           let tile = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[0]))),
-          let x0 = Int(args.count == 5 ? args[3] : "81"),
-          let y0 = Int(args.count == 5 ? args[4] : "162"),
+          let x0 = Int(args.count == count + 3 ? args[count + 1] : "81"),
+          let y0 = Int(args.count == count + 3 ? args[count + 2] : "162"),
           (home.pixelsWide, home.pixelsHigh) == (1398, 2034),
           (0...home.pixelsWide-size).contains(x0), (0...home.pixelsHigh-size).contains(y0) else {
         print("Expected a 1398×2034 Duo screenshot and a valid tile origin")

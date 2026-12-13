@@ -273,6 +273,41 @@ Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F
 
 La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.
 
+### Déboguer un programme sur Ce Mac
+
+1. Sur le Mac, préparer un projet de confiance dans `mac-project/`. Compiler le programme avec ses symboles, par exemple `xcrun clang -g -O0 demo.c -o demo` depuis ce dossier. Le programme s’exécute avec les droits du compte Mac. Le dossier du projet ne limite pas les fichiers que le programme peut lire ou modifier.
+2. Ajouter un scénario à `mac-project/.zed/debug.json`. Le profil accepte les commentaires et les virgules finales.
+
+```json
+[
+  {
+    "label": "Calcul",
+    "adapter": "LLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/demo",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": []
+  }
+]
+```
+
+3. À la racine du port, lancer `./mac-ssh.sh --debug` dans un terminal interactif et ouvrir **SSH → Ce Mac** sur le Duo simulé. Le Mac doit disposer de `xcrun --find lldb-dap`. Pour autoriser également les tâches, utiliser `./mac-ssh.sh --tasks --debug`. Une seule tâche ou session peut s’exécuter à la fois.
+4. Dans un fichier, placer le curseur sur une instruction exécutable. Ouvrir le menu du langage puis **Déboguer…**, ou utiliser F4. Dans **Points**, toucher **Ajouter**. F9 bascule aussi le point depuis l’éditeur. Toucher **Lancer** à côté du scénario. Vérifier la commande, le dossier et les variables d’environnement sur le Mac. Saisir le code affiché pour ce lancement ou appuyer sur Entrée pour refuser.
+5. Après la suspension, toucher le nom du fichier pour ouvrir la source. **Locales** affiche les variables, **Pile** permet de choisir le cadre, **Fils** sélectionne le fil et **Console** affiche les sorties. Utiliser ⌘⇧D pour rouvrir le panneau. Le fermer laisse la session active.
+
+| Commande | Touche |
+| --- | --- |
+| Reprendre | F5 |
+| Pause | F6 |
+| Exécuter la ligne | F10 |
+| Entrer dans la fonction | F11 |
+| Sortir de la fonction | ⇧F11 |
+| Arrêter la session | ⇧F5 |
+
+Les points restent associés aux numéros de ligne pendant l’ouverture du projet. Après une modification, réenregistrer, recompiler et vérifier leur emplacement. Le profil local et le SFTP ordinaire permettent de lire les scénarios. Le lancement sur le Mac requiert le jumelage du simulateur. Les scénarios avec compilation automatique, attachement, adaptateur externe, TCP ou options LLDB inconnues sont indisponibles. La console sert à consulter la sortie.
+
+Pour reproduire les contrôles avec des fichiers temporaires, lancer `./debug-test.sh liste.png pause.png sortie.png pile.png`. Le test accepte uniquement sa propre commande. Les tests de refus et de coupure sont dans [test_paired_debug.py](test_paired_debug.py).
+
 ### Tâches du projet
 
 Depuis un fichier, ouvrir le menu du langage puis **Tâches du projet…**, chercher `task::Spawn` dans Actions ou utiliser ⇧⌘R. Sans onglet, toucher **Tâches** dans la barre du Duo. La liste lit `.zed/tasks.json` dans le dossier du projet. Elle accepte les commentaires et les virgules finales. En local et en SFTP simple, on peut consulter la liste et les commandes.
@@ -488,6 +523,8 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 ```
 
 L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg` sur un fond sombre pleine surface. `package.sh` prépare un catalogue Icon Composer, compilé par Xcode pour le simulateur et pour iPhoneOS. `test-icon.sh` vérifie les deux rendus de 120 pixels, le centrage du symbole de 104 × 104 pixels, ses quatre marges de 8 pixels (tolérance d’un pixel), la distance aux coins arrondis et l’opacité des bandes centrales jusqu’aux bords.
+
+Pour contrôler une archive, lancer `./test-archive-icon.sh chemin/vers/Zed-Duo-sim.zip controles-icone` avec un dossier de sortie neuf. Le script extrait le ZIP, vérifie la signature locale, crée un Duo temporaire et mesure le symbole en modes clair et sombre. Il conserve les captures et les mesures dans le dossier indiqué puis supprime son simulateur. Le test utilise directement la ressource du ZIP. Il suppose un Duo plié en portrait avec Zed sur la première case.
 
 Pour vérifier l’icône réellement installée, utiliser une capture originale du Duo plié en portrait (1 398 × 2 034 pixels, apparence standard). Sur un simulateur neuf avec Zed en haut à gauche, lancer `./test-icon.sh accueil.png`. Pour une autre case, ajouter les coordonnées du coin supérieur gauche de la tuile, en pixels. Le contrôle compare le dessin affiché au rendu compilé et mesure les quatre marges. La capture attendue contient un symbole de 158 × 158 pixels centré dans la tuile de 180 × 180 pixels. Le contrôle vérifie aussi le dégagement des pointes dans les coins arrondis.
 

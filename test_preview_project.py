@@ -49,6 +49,7 @@ async def run_preview(
             host = asyncssh.generate_private_key("ssh-ed25519")
             async with await mac.start(
                 root, asyncssh.read_public_key(pub), host, root.lstat(),
+                debug_approval=getattr(verify, "debug_approval", None) if mode == "mac" else None,
                 task_approval=getattr(verify, "task_approval", None) if mode == "mac" else None,
             ) as server:
                 remote = {
@@ -62,6 +63,7 @@ async def run_preview(
                 if mode == "mac":
                     config = {
                         "project_id": mac.project_id(root.lstat()),
+                        "debug": hasattr(verify, "debug_approval"),
                         "tasks": hasattr(verify, "task_approval"),
                         "preserves_metadata": True,
                         "server": remote,
@@ -96,7 +98,7 @@ async def run_preview(
                         stdout=log,
                         stderr=asyncio.subprocess.STDOUT,
                     )
-                    async with asyncio.timeout(70 if kind == "task" else 45):
+                    async with asyncio.timeout(70 if kind in ("task", "debug") else 45):
                         frames = (
                             dict(zip(names, images)) if mode == capture_mode else {}
                         )
@@ -116,7 +118,7 @@ async def run_preview(
                                         "--display=1",
                                         path,
                                     )
-                                    if kind == "task":
+                                    if kind in ("task", "debug"):
                                         (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                     del frames[name]
                             await asyncio.sleep(0.05)
