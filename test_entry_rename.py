@@ -33,7 +33,7 @@ async def conflict(data, run, sibling):
         (data / f"qa-tree-{action}-ready-{run}.ok").write_text("ok")
 
 
-async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen, duplicate_screen, scope_screen):
+async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen, duplicate_screen, scope_screen, find_screen):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -54,6 +54,9 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen,
         initial = dict(recent=[local.name, "duo.txt"], open_tabs=["duo.txt"])
         with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as trash:
             root = local if mode == "local" else Path(folder)
+            sample = root / "identifiants.txt"
+            original = "id1 id20 ID3 xid4\nid5 🦀 id1"
+            sample.write_text(original)
             scope = root / "zone [a], !b"
             (scope / "nested").mkdir(parents=True)
             neighbor = root / "zone [a], !b2"
@@ -121,7 +124,8 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen,
                                                       ("copy", copy_screen, .4),
                                                       ("trash", trash_screen, .4),
                                                       ("duplicate", duplicate_screen, .4),
-                                                      ("scope", scope_screen, .4)):
+                                                      ("scope", scope_screen, .4),
+                                                      ("find", find_screen, .4)):
                                 if not image:
                                     continue
                                 screen = data / f"qa-tree-{key}-{run}.ok"
@@ -189,6 +193,8 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen,
             assert (sibling / "archive/pending.txt").read_text() == "cut before duplication"
             assert (sibling / "archive/selection.txt").read_text() == "foo + foo + foo"
             assert all(p.read_text() == "duo-needle" for p in scoped)
+            assert sample.read_text() == original
+            print("ZED_BUFFER_FIND_OK",mode,"touch · shortcuts · scope · regex · case · word · history · captures · lookbehind · next · all · undo · multicursor · word under cursor · unchanged",flush=True)
             print("ZED_TREE_SEARCH_OK",mode,"touch · keyboard · folder · parent · root · literal path · preview · clear · unchanged",flush=True)
             print("ZED_TREE_DUPLICATE_OK", mode, "touch · Cmd-D · selection · paths · clipboards · interrupted · repeat · nested · no implicit selection", flush=True)
             (copy / "assets/icon.bin").write_bytes(b"modified")
@@ -236,4 +242,5 @@ if __name__ == "__main__":
                              sys.argv[4] if len(sys.argv) > 4 else None,
                              sys.argv[5] if len(sys.argv) > 5 else None,
                              sys.argv[6] if len(sys.argv) > 6 else None,
-                             sys.argv[7] if len(sys.argv) > 7 else None))
+                             sys.argv[7] if len(sys.argv) > 7 else None,
+                             sys.argv[8] if len(sys.argv) > 8 else None))

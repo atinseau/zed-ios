@@ -109,11 +109,11 @@ branch_picker::ShowAllBranches,GIT,1,1,1,,,,branch picker: show all branches,0,,
 branch_picker::ShowLocalBranches,GIT,1,1,1,,,,branch picker: show local branches,0,,,
 branch_picker::ShowRemoteBranches,GIT,1,1,1,,,,branch picker: show remote branches,0,,,
 branch_picker::ToggleFilterMenu,GIT,1,1,0,,cmd-k,,branch picker: toggle filter menu,0,,,
-buffer_search::Deploy,FIND,1,1,1,,cmd-f · cmd-alt-l · Vim · /,,buffer search: deploy,0,,,
-buffer_search::DeployReplace,FIND,1,1,1,,,,buffer search: deploy replace,0,,,
+buffer_search::Deploy,FIND,1,1,1,,cmd-f · cmd-alt-l · Vim · /,,buffer search: deploy,1,Éditeur · ⌥⌘L,Ouvre la recherche dans la sélection initiale. Un curseur seul laisse le formulaire fermé.,ZED_BUFFER_FIND_OK
+buffer_search::DeployReplace,FIND,1,1,1,,,,buffer search: deploy replace,1,Éditeur · ⌥⌘F,Ouvre les deux champs et place le focus sur le remplacement.,ZED_BUFFER_FIND_OK
 buffer_search::Dismiss,FIND,1,1,1,,escape · Vim · escape,,buffer search: dismiss,0,,,
 buffer_search::FocusEditor,FIND,1,1,1,,tab,,buffer search: focus editor,0,,,
-buffer_search::UseSelectionForFind,FIND,1,1,1,,cmd-e · Vim · *,,buffer search: use selection for find,0,,,
+buffer_search::UseSelectionForFind,FIND,1,1,1,,cmd-e · Vim · *,,buffer search: use selection for find,1,Éditeur · ⌘E,Mémorise le mot sous le curseur pour cet onglet. La barre reste fermée.,ZED_BUFFER_FIND_OK
 call_hierarchy::ShowIncomingCalls,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: show incoming calls,0,,,
 call_hierarchy::ShowOutgoingCalls,LSP,1,1,1,,,,call hierarchy: show outgoing calls,0,,,
 call_hierarchy::ToggleDirection,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: toggle direction,0,,,
@@ -886,19 +886,19 @@ repl::RunInPlace,REPL,1,1,0,,ctrl-alt-enter,,repl: run in place,0,,,
 repl::Sessions,REPL,1,1,0,,,,repl: sessions,0,,,
 repl::Shutdown,REPL,1,1,0,,,,repl: shutdown,0,,,
 search::FocusSearch,FIND,1,1,1,,cmd-f · cmd-shift-f,,search: focus search,0,,,
-search::NextHistoryQuery,FIND,1,1,0,,down,,search: next history query,0,,,
-search::PreviousHistoryQuery,FIND,1,1,0,,up,,search: previous history query,0,,,
-search::ReplaceAll,FIND,1,1,0,,cmd-enter,,search: replace all,0,,,
-search::ReplaceNext,FIND,1,1,0,,enter,,search: replace next,0,,,
-search::SelectAllMatches,FIND,1,1,0,,alt-enter,,search: select all matches,0,,,
-search::SelectNextMatch,FIND,1,1,1,,enter · cmd-g,,search: select next match,0,,,
-search::SelectPreviousMatch,FIND,1,1,1,,shift-enter · cmd-shift-g,,search: select previous match,0,,,
-search::ToggleCaseSensitive,FIND,1,1,1,,alt-cmd-c,,search: toggle case sensitive,0,,,
+search::NextHistoryQuery,FIND,1,1,1,,down,,search: next history query,0,Champ de recherche · ↓,"Récupère le brouillon en cours, même si sa syntaxe est incomplète.",ZED_BUFFER_FIND_OK
+search::PreviousHistoryQuery,FIND,1,1,1,,up,,search: previous history query,0,Champ de recherche · ↑,Retrouve le motif utilisé avant la modification de la requête.,ZED_BUFFER_FIND_OK
+search::ReplaceAll,FIND,1,1,1,,cmd-enter,,search: replace all,0,Remplacement · ⌘Entrée,"Applique les captures au brouillon en une transaction. Une annulation restaure le texte, y compris après une assertion arrière.",ZED_BUFFER_FIND_OK
+search::ReplaceNext,FIND,1,1,1,,enter,,search: replace next,0,Remplacement · Entrée,Remplace une seule occurrence par une référence accentuée et sélectionne la suivante.,ZED_BUFFER_FIND_OK
+search::SelectAllMatches,FIND,1,1,1,,alt-enter,,search: select all matches,0,Recherche · ⌥Entrée,Ferme la recherche et conserve les deux sélections dans l’éditeur.,ZED_BUFFER_FIND_OK
+search::SelectNextMatch,FIND,1,1,1,,enter · cmd-g,,search: select next match,1,Recherche ou éditeur · ⌘G,Passe du dernier résultat au premier ou atteint la prochaine occurrence après ⌘E.,ZED_BUFFER_FIND_OK
+search::SelectPreviousMatch,FIND,1,1,1,,shift-enter · cmd-shift-g,,search: select previous match,1,Recherche ou éditeur · ⇧⌘G,"Revient à la précédente occurrence, y compris au-delà du début du document.",ZED_BUFFER_FIND_OK
+search::ToggleCaseSensitive,FIND,1,1,1,,alt-cmd-c,,search: toggle case sensitive,0,Recherche · ⌥⌘C,Distingue id de ID dans la sélection.,ZED_BUFFER_FIND_OK
 search::ToggleIncludeIgnored,FIND,1,1,1,,cmd-shift-i,,search: toggle include ignored,0,,,
-search::ToggleRegex,FIND,1,1,0,,alt-cmd-x · alt-cmd-g,,search: toggle regex,0,,,
-search::ToggleReplace,FIND,1,1,0,,cmd-shift-h,,search: toggle replace,0,,,
-search::ToggleSelection,FIND,1,1,0,,cmd-alt-l,,search: toggle selection,0,,,
-search::ToggleWholeWord,FIND,1,1,0,,alt-cmd-w,,search: toggle whole word,0,,,
+search::ToggleRegex,FIND,1,1,1,,alt-cmd-x · alt-cmd-g,,search: toggle regex,0,Recherche · ⌥⌘X,Interprète les groupes capturés et les assertions arrière. Une expression mal formée signale une erreur.,ZED_BUFFER_FIND_OK
+search::ToggleReplace,FIND,1,1,1,,cmd-shift-h,,search: toggle replace,0,Recherche · … puis Remplacer ou ⌥⌘F,Affiche ou replie le champ de remplacement.,ZED_BUFFER_FIND_OK
+search::ToggleSelection,FIND,1,1,1,,cmd-alt-l,,search: toggle selection,0,Recherche · ⌥⌘L,Alterne entre les deux résultats de la sélection initiale et les quatre du fichier.,ZED_BUFFER_FIND_OK
+search::ToggleWholeWord,FIND,1,1,1,,alt-cmd-w,,search: toggle whole word,0,Recherche · ⌥⌘W,Écarte la correspondance au milieu de xid4.,ZED_BUFFER_FIND_OK
 settings_editor::CollapseNavEntry,PREF,1,1,0,,left · Vim · h,,settings editor: collapse nav entry,0,,,
 settings_editor::ExpandNavEntry,PREF,1,1,0,,right · Vim · l,,settings editor: expand nav entry,0,,,
 settings_editor::FocusFile,PREF,1,1,0,,ctrl-1 · ctrl-2 · ctrl-3 · ctrl-4 · ctrl-5 · ctrl-6 · ctrl-7 · ctrl-8 · ctrl-9 · ctrl-0,,settings editor: focus file,0,,,

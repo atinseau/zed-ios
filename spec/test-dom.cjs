@@ -12,22 +12,24 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,722,679,126,5,12,380,21].entries()){
+for(const [i,n] of [1411,1401,1399,731,670,126,5,12,385,36].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
  const log=require('node:fs').readFileSync(process.argv[2],'utf8').split(/\r?\n/);
  const cards=[...doc.querySelectorAll('main article')];
- assert.equal(cards.length,21);
+ assert.equal(cards.length,36);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_TREE_[A-Z_]+_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
- console.log('ZED_SPEC_EVIDENCE_OK 21 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 36 cards · local · mac · sftp');
 }
+get('#q').value='ZED_BUFFER_FIND_OK';get('#q').oninput();count(15);
+assert(get('main').textContent.includes('assertion arrière'));
 get('#q').value='ZED_TREE_DUPLICATE_OK';get('#q').oninput();count(4);
 assert(get('main').textContent.includes('presse-papiers système'));
 get('#reset').click();

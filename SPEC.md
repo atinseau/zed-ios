@@ -90,7 +90,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | À porter | — | Choisir les chaînes de compilation et environnements de projet. |
 | NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
-| FIND | Partiel | Recherche dans un dossier et remplacement multifichier avec aperçu local et SSH. | Résultats éditables et historique persistant des requêtes. |
+| FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
 | LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
@@ -142,6 +142,21 @@ Le [scénario de l’explorateur](test_entry_rename.py) et les [contrôles GPUI]
 | `project_panel::Trash` | Fichiers · ⌫, Suppr ou ⌘⌫ | Confirmation systématique en local et sur Ce Mac. L’opération est refusée en SFTP simple. | ZED_TREE_TRASH_OK |
 | `project_panel::Undo` | Fichiers · ⌘Z | Retour arrière sur déplacement et renommage. L’annulation d’une copie nécessite une corbeille. | ZED_TREE_MOVE_OK |
 | `project_panel::Redo` | Fichiers · ⇧⌘Z | Un déplacement annulé peut être rejoué sans perdre l’onglet ni son épingle. | ZED_TREE_MOVE_OK |
+| `buffer_search::Deploy` | Éditeur · ⌥⌘L | Ouvre la recherche dans la sélection initiale. Un curseur seul laisse le formulaire fermé. | ZED_BUFFER_FIND_OK |
+| `buffer_search::UseSelectionForFind` | Éditeur · ⌘E | Mémorise le mot sous le curseur pour cet onglet. La barre reste fermée. | ZED_BUFFER_FIND_OK |
+| `buffer_search::DeployReplace` | Éditeur · ⌥⌘F | Ouvre les deux champs et place le focus sur le remplacement. | ZED_BUFFER_FIND_OK |
+| `search::ToggleSelection` | Recherche · ⌥⌘L | Alterne entre les deux résultats de la sélection initiale et les quatre du fichier. | ZED_BUFFER_FIND_OK |
+| `search::ToggleRegex` | Recherche · ⌥⌘X | Interprète les groupes capturés et les assertions arrière. Une expression mal formée signale une erreur. | ZED_BUFFER_FIND_OK |
+| `search::ToggleWholeWord` | Recherche · ⌥⌘W | Écarte la correspondance au milieu de xid4. | ZED_BUFFER_FIND_OK |
+| `search::ToggleCaseSensitive` | Recherche · ⌥⌘C | Distingue id de ID dans la sélection. | ZED_BUFFER_FIND_OK |
+| `search::SelectNextMatch` | Recherche ou éditeur · ⌘G | Passe du dernier résultat au premier ou atteint la prochaine occurrence après ⌘E. | ZED_BUFFER_FIND_OK |
+| `search::SelectPreviousMatch` | Recherche ou éditeur · ⇧⌘G | Revient à la précédente occurrence, y compris au-delà du début du document. | ZED_BUFFER_FIND_OK |
+| `search::PreviousHistoryQuery` | Champ de recherche · ↑ | Retrouve le motif utilisé avant la modification de la requête. | ZED_BUFFER_FIND_OK |
+| `search::NextHistoryQuery` | Champ de recherche · ↓ | Récupère le brouillon en cours, même si sa syntaxe est incomplète. | ZED_BUFFER_FIND_OK |
+| `search::ToggleReplace` | Recherche · … puis Remplacer ou ⌥⌘F | Affiche ou replie le champ de remplacement. | ZED_BUFFER_FIND_OK |
+| `search::ReplaceNext` | Remplacement · Entrée | Remplace une seule occurrence par une référence accentuée et sélectionne la suivante. | ZED_BUFFER_FIND_OK |
+| `search::ReplaceAll` | Remplacement · ⌘Entrée | Applique les captures au brouillon en une transaction. Une annulation restaure le texte, y compris après une assertion arrière. | ZED_BUFFER_FIND_OK |
+| `search::SelectAllMatches` | Recherche · ⌥Entrée | Ferme la recherche et conserve les deux sélections dans l’éditeur. | ZED_BUFFER_FIND_OK |
 
 ## 5. Architecture et migration
 
@@ -261,6 +276,16 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
 | Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
 
+### Critères d’acceptation FIND · Chercher et remplacer dans le fichier
+
+| Situation | Résultat requis |
+| --- | --- |
+| Ouvrir la recherche avec une sélection active | Conserver ses limites pendant la navigation et les remplacements. Rendre la portée visible et permettre de l’enlever. Une sélection vide ne doit jamais élargir implicitement une demande de remplacement. |
+| Changer le motif ou modifier le document pendant une recherche longue | Écarter les résultats du motif, de la version ou de l’onglet précédent. Bloquer les transformations tant que l’index est incomplet. |
+| Utiliser une assertion arrière suivie d’une capture puis le remplacement `$1ème` | Reproduire le résultat du moteur de Zed 1.34. Garder les accents et les caractères non BMP. |
+| Remplacer toutes les occurrences puis annuler | Modifier seulement le brouillon. Une seule annulation restaure le texte et son état propre. Vérifier les octets du fichier original en local et à distance. |
+| Ouvrir les options sur le Duo | Garder les deux flèches accessibles et le menu repliable. Réserver la seconde ligne au remplacement à la demande. |
+
 ### Critères d’acceptation FIND · Chercher dans un dossier
 
 | Sélection ou geste | Résultat requis |
@@ -293,9 +318,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 727 | 722 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 679 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 736 | 731 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 670 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 385 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -781,3 +806,11 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
 
 Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 86 × 86 pixels. Le contrôle vérifie aussi le centrage et les bords sur les axes médians. Une comparaison de l’écran d’accueil avant et après installation sur le simulateur confirme la suppression du cadre blanc. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+
+### Recherche et remplacement du fichier · `248d011`
+
+Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs) sur un instantané du tampon, y compris pour un brouillon SSH. Les [options et contrôles de taille](zed/crates/zed_ios/src/buffer_find.rs) s’appliquent avant la transaction d’édition. La [barre de recherche](zed/crates/zed_ios/src/search.rs) conserve des ancres pour délimiter le texte initialement sélectionné. Elle recalcule les positions après une modification. La saisie, les options et les requêtes récentes restent propres à l’onglet. Les opérations du panneau de recherche globale gardent leur moteur et leur aperçu distincts.
+
+**Essai reproductible.** Sur le simulateur de validation, exécuter `./entry-rename-test.sh` après installation du paquet optimisé. Dans chaque profil, ouvrir `identifiants.txt`, limiter la recherche à la première ligne et vérifier que le compteur passe de quatre à deux occurrences après filtrage de la casse et des mots entiers. Basculer vers le document entier, puis rétablir les deux occurrences. Vérifier la saisie erronée, l’historique, le passage par le menu tactile, les remplacements successifs et leur annulation. Le scénario vérifie aussi la navigation vers un mot situé après un emoji et une assertion arrière suivie d’une capture. Le processus hôte relit le fichier original avant de produire `ZED_BUFFER_FIND_OK` pour chaque profil.
+
+**Bornes actuelles.** Les champs acceptent une ligne et 1 024 octets par motif ou remplacement. Les opérations de sélection et de remplacement groupées acceptent jusqu’à 10 000 résultats. Le brouillon final est limité à 2 Mio. La taille du fichier multipliée par le nombre de signes dollar du remplacement regex est bornée à 16 Mio pour limiter les expansions. Au-delà de 8 Kio, la recherche se fait en arrière-plan. L’historique des 50 requêtes récentes est en mémoire et disparaît à la fermeture de l’onglet. Les résultats globaux éditables, la persistance de l’historique, la saisie multiligne et le surlignage simultané de toutes les occurrences restent à réaliser.
