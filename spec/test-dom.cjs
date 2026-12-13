@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1034,367,126,5,12,395,86].entries()){
+for(const [i,n] of [1411,1401,1399,1034,367,126,5,12,395,94].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,14 +25,15 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,86);
+ assert.equal(cards.length,94);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
+ for(const scope of ['local','mac','sftp'])assert(log.some(l=>l.startsWith('ZED_MODAL_SEARCH_OK '+scope+' ') && ['Vim','Helix','regex','word','count','delete','visual','touch','cancel','stale','scroll','async'].every(tag=>l.includes(tag))));
  for(const scope of ['local','mac','sftp'])assert(log.some(l=>l.startsWith('ZED_MODAL_OK '+scope+' ') && ['Vim','Helix','UIKit','touch','tabs','count','restart','undo'].every(tag=>l.includes(tag))));
  assert(log.some(l=>l.startsWith('ZED_FORMAT_OK mac ') && l.includes('multisélection') && l.includes('stale') && l.includes('bypass') && l.includes('save all')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_FORMAT_OK '+mode+' unpaired')));
@@ -43,7 +44,12 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 86 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 94 cards · local · mac · sftp');
+}
+get('#q').value='ZED_MODAL_SEARCH_OK';get('#q').oninput();count(8);
+for(const [action,key] of [['HelixSelectNext','Helix · n'],['HelixSelectPrevious','Helix · shift-n'],['MoveToNextMatch','Vim · n']]){
+ const card=[...doc.querySelectorAll('article')].find(a=>a.querySelector('h2').textContent==='vim::'+action);
+ assert(card?.textContent.includes('Raccourcis du bureau · '+key),action);
 }
 get('#q').value='ZED_MODAL_OK';get('#q').oninput();count(15);
 get('#q').value='ZED_FORMAT_OK';get('#q').oninput();count(2);

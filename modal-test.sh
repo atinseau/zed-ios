@@ -10,4 +10,5 @@ temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 vim=${1:-$temp/vim.png}
 helix=${2:-$temp/helix.png}
-uv run --managed-python --python .venv/bin/python python test_modal.py "$device" "$vim" "$helix"
+search=${3:-$temp/search.png}
+uv run --managed-python --python .venv/bin/python python test_modal.py "$device" "$vim" "$helix" "$search"

@@ -165,10 +165,17 @@ Le bouton à droite des onglets indique le moteur et le mode. Toucher **NORMAL**
 | Vim · `d` puis `w` | Supprimer jusqu’au début du mot suivant. Avec `2dw`, supprimer deux mots. |
 | Vim · `v` puis `w` | Étendre la sélection visuelle. |
 | Vim · `gt`, `gT`, `2gt` | Aller à l’onglet suivant, au précédent ou au deuxième. |
+| Vim · `/` ou `?` | Chercher vers la fin ou vers le début. Taper le motif puis toucher la coche ou appuyer sur Retour. Échap ou Annuler rétablit le défilement d’origine. |
+| Vim · `*` et `#` | Chercher le mot entier sous le curseur vers l’avant ou l’arrière. |
+| Vim · `n`, `N`, `2n` | Continuer dans le sens choisi, l’inverser pour un saut ou avancer de deux résultats. |
+| Vim · `v/` ou `d/` | Étendre la sélection ou supprimer jusqu’au résultat confirmé. Pour annuler la suppression, taper `u`. |
+| Helix · `/` puis `n` ou `N` | Sélectionner la prochaine occurrence ou la précédente. |
 | Helix · `x` puis `d` | Sélectionner la ligne puis la supprimer. |
 | Vim ou Helix · `u` | Annuler. |
 
-Taper les commandes touche par touche. Une chaîne collée de plusieurs caractères en mode normal ne déclenche pas une suite d’actions. Les champs de formulaire gardent la saisie standard. Les commandes Ex, la recherche modale et les raccourcis complexes de clavier externe restent à vérifier ou à intégrer.
+Taper les commandes touche par touche. Une chaîne collée de plusieurs caractères en mode normal ne déclenche pas une suite d’actions. Les champs de formulaire gardent la saisie standard. Les commandes Ex et les raccourcis complexes de clavier externe restent à vérifier ou à intégrer.
+
+Le compteur de recherche affiche le rang du résultat et le total. Par exemple, `m.t` peut correspondre à « mot » dans « motard ». Le motif reste propre à l’onglet. Valider le champ vide réutilise le motif précédent. Le champ accepte une seule ligne de 1 024 octets au maximum. Une expression incorrecte ou sans résultat laisse le champ ouvert. Si le texte ou la sélection change pendant une recherche, l’éditeur abandonne la commande en attente.
 
 ### Formater du code sur Ce Mac
 

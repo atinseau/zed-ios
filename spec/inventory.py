@@ -120,7 +120,19 @@ for keymap in ('default-macos', 'specific-overrides-macos', 'vim'):
             if isinstance(command, str):
                 context = section.get('context', 'global')
                 contexts[command].append(f'{keymap} · {key} · {context} {args}'.strip())
-                binding = ('Vim · ' if keymap == 'vim' else '') + key
+                prefix = ''
+                if keymap == 'vim':
+                    # Zed ships both sets of bindings in vim.json. Preserve
+                    # the complete condition in details for shared contexts.
+                    if 'helix_mode' in context:
+                        prefix = 'Helix · '
+                    elif 'helix_' in context:
+                        modes = re.findall(r'vim_(?:mode|operator) == (\w+)', context)
+                        prefix = ('Helix · ' if modes and all(m.startswith('helix_') for m in modes)
+                                  else 'Vim / Helix · ')
+                    else:
+                        prefix = 'Vim · '
+                binding = prefix + key
                 if binding not in shortcuts[command]:
                     shortcuts[command].append(binding)
 

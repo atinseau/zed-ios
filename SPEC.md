@@ -111,7 +111,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
-| KEYS | Partiel | Raccourcis par contexte, Vim et Helix natifs, mouvements, sélections, compteurs, onglets et reprise du mode. | Personnalisation des liaisons, commandes Ex, recherche modale, raccourcis avec modificateurs et validation des claviers physiques. |
+| KEYS | Partiel | Raccourcis par contexte, Vim et Helix natifs, mouvements, sélections, compteurs, onglets, recherche modale et reprise du mode. | Personnalisation des liaisons, commandes Ex, recherche multiligne, raccourcis avec modificateurs et validation des claviers physiques. |
 | OS | À vérifier | Cycle de vie du simulateur et copie de chemins sous forme de texte. | Ouverture depuis une autre application et révocation d’accès. |
 | OPS | À vérifier | Builds ARM64 optimisés et reconstruction du code source depuis le patch. | Migration, mesures de fiabilité et essais de distribution sur appareil. |
 
@@ -207,6 +207,14 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `vim::HelixSelectLine` | Helix · x | Sélectionner la première ligne entière avant la suppression. | ZED_MODAL_OK |
 | `vim::HelixDelete` | Helix · d après x | La ligne suivante commence par un caractère accentué. Vérifier son emoji et annuler. | ZED_MODAL_OK |
 | `vim::HelixInsert` | Helix · i | Entrer en insertion puis revenir en mode normal par le clavier UIKit. | ZED_MODAL_OK |
+| `vim::Search` | Vim · / ou ? puis saisie | Comparer le deuxième résultat de m.t, revenir en arrière avec le motif précédent, annuler une saisie. Dans un fichier de 2 502 lignes vérifier le retour au défilement initial. | ZED_MODAL_SEARCH_OK |
+| `vim::SearchSubmit` | Retour, coche tactile et validation par commande GPUI | Vérifier le résultat accentué, refuser une expression incorrecte, annuler la suppression si le curseur ou la révision change pendant la recherche. | ZED_MODAL_SEARCH_OK |
+| `vim::MoveToNext` | Vim · * | Depuis « mot », ignorer « motard » et rejoindre le mot entier après l’emoji. | ZED_MODAL_SEARCH_OK |
+| `vim::MoveToPrevious` | Vim · # | Revenir au premier mot entier et mémoriser le sens inverse. | ZED_MODAL_SEARCH_OK |
+| `vim::MoveToNextMatch` | Vim · n ou 2n | Suivre le sens mémorisé, franchir le bord du fichier et compter deux résultats. Après annulation, réutiliser le dernier motif confirmé. | ZED_MODAL_SEARCH_OK |
+| `vim::MoveToPreviousMatch` | Vim · N | Inverser le sens pour un saut et vérifier la position exacte en UTF-16. | ZED_MODAL_SEARCH_OK |
+| `vim::HelixSelectNext` | Helix · n | Passer du début de bravo au début de charlie, en sélectionnant les deux caractères du résultat. | ZED_MODAL_SEARCH_OK |
+| `vim::HelixSelectPrevious` | Helix · N | Deux retours successifs sélectionnent les deux premières lettres de bravo puis d’alpha. | ZED_MODAL_SEARCH_OK |
 
 ## 5. Architecture et migration
 
@@ -1005,3 +1013,19 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Essais.** [modal-test.sh](modal-test.sh) enchaîne trois lancements avec des projets jetables. Le [banc d’essai](test_modal.py) transmet le seul réglage de mode enregistré au lancement suivant. Le [scénario sur simulateur](zed/crates/zed_ios/src/modal_smoke.rs) utilise la méthode `insertText:` du composant UIKit actif, des raccourcis GPUI, le bouton tactile et Échap. Il teste la suppression d’un ou deux mots, les retours arrière, une insertion avec emoji, le mode visuel et le passage entre onglets avec ou sans compteur. Il vérifie la sélection puis la suppression d’une ligne dans Helix, la reprise des modes et le retour à l’édition standard. Les originaux CRLF et le second fichier restent intacts dans les trois projets. La suite `cargo test --locked -p vim --features util/debug-embed --lib` a aussi exécuté 594 tests sur Mac.
 
 **Limites.** La mesure du focus texte de la section 9 correspond au mode standard. Les 262 commandes `vim::` sont inscrites au registre et aucune ne s’annonce dans ce contexte. Les deux commandes d’activation restent disponibles. Les commandes déclarées dans le registre ne sont pas toutes disponibles selon le mode et le contexte. Restent notamment les commandes Ex, la recherche modale, les raccourcis personnalisés, la validation des registres et macros, les touches mortes et les combinaisons Ctrl ou Option sur un clavier physique. Les tests de ce lot utilisent le Duo plié en portrait. Il reste à rejouer les gestes pendant les transitions entre écrans et avec des méthodes de saisie multilingues.
+
+### Recherche Vim et Helix · `b0163c4`
+
+**Intégration.** En l’absence du panneau de bureau, les [actions de recherche de Vim](zed/crates/vim/src/normal/search.rs) transmettent au [Duo](zed/crates/zed_ios/src/modal_find.rs) le sens de recherche, le compteur et les options de l’action. La détection du mot est commune au bureau et au Duo. Le moteur de recherche de Zed parcourt un instantané du brouillon local, Mac ou SFTP. Le formulaire ne fait aucun appel au serveur. En validant, le [moteur modal](zed/crates/vim/src/ios.rs) reçoit la cible sous forme d’ancres. Vim réutilise son moteur de mouvements et d’opérateurs. Helix sélectionne le résultat.
+
+**Interface.** Le champ, le sens, le rang et la coche occupent une rangée temporaire. La frappe montre la cible et fait défiler le texte si nécessaire. Échap ou **Annuler** ferme le champ et restitue le défilement sans changer la sélection. La validation conserve le motif et ses options dans l’onglet. Un champ vide reprend le motif précédent. Le contrôle `n` poursuit dans le sens de la dernière recherche Vim confirmée, `N` l’inverse pour un saut. Le calcul du [rang](zed/crates/zed_ios/src/buffer_find.rs) boucle dans les deux sens et réduit le compteur modulo le nombre de correspondances.
+
+**Validation.** Pour un instantané de plus de 8 192 octets, la recherche se fait en arrière-plan. La saisie diffère l’aperçu de 80 ms. La validation lance le calcul sans délai. Avant de déplacer le curseur ou d’exécuter un opérateur, vérifier le focus, le document, le mode, la révision, les sélections et l’absence d’un autre opérateur. Un changement de cible invalide la commande. L’annulation abandonne le travail restant.
+
+**Reproduction.** Sur un Duo QA plié en portrait, exécuter `./modal-test.sh vim.png helix.png recherche.png`. Le [scénario](zed/crates/zed_ios/src/modal_smoke.rs) utilise la saisie UIKit, un toucher sur la coche, les touches GPUI et la commande de validation. Les fichiers jetables contiennent « mot » et « motard », des accents, un emoji et un fichier de 2 502 lignes en CRLF. Vérifier le retour à l’origine du défilement, l’annulation de la suppression, le refus d’une révision ou sélection obsolète et la position UTF-16 du dernier résultat. Le [pilote](test_modal.py) compare les fichiers sur disque après chaque exécution.
+
+**Écarts à vérifier.** Les commandes Ex, les variantes de recherche sur plusieurs sélections ou en bloc, la reprise entre onglets et les macros restent à comparer au bureau. La prévisualisation colore la cible active. Le champ reprend les limites de la recherche dans un fichier, soit un motif sur une ligne de 1 024 octets maximum. Il reste à tester les transitions de posture pendant une recherche et le clavier externe sur appareil.
+
+**Comparaison avec le bureau.** Les tests de référence sont [test_search, test_d_search, test_backwards_n et test_v_search](zed/crates/vim/src/normal/search.rs) et [test_helix_select_next_match](zed/crates/vim/src/helix.rs). L’index affiche les raccourcis Helix dans les contextes qui lui sont réservés et garde la condition GPUI complète dans le détail de chaque commande.
+
+**Contrôle de la disposition · `f58dff5`.** Sur le simulateur avec le clavier logiciel, une première mesure de 382 × 281 points ne suffit pas pour l’affichage Markdown superposé en deux vues. Le [scénario Markdown](zed/crates/zed_ios/src/workspace_smoke.rs) attend désormais le retour de la place nécessaire après la fermeture du clavier, puis exige une vue partagée. Avec le clavier ouvert, le bouton en forme d’œil permet de passer du texte à l’aperçu. Ce second commit ne touche que les tests du simulateur.
