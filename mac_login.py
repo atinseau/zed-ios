@@ -501,14 +501,14 @@ async def start(root, allowed, host, identity=None, trash_root=None):
 
     git_lock = asyncio.Lock()
 
-    navigation_lock = asyncio.Lock()
+    navigation_queue = paired_lsp.NavigationQueue()
 
     async def paired_request(process):
         if process.subsystem == "zed-trash":
             return await serve_trash(process, root, identity, trash_root, git_lock)
         if process.subsystem == "zed-navigation":
             return await paired_lsp.serve(
-                process, navigation_lock,
+                process, navigation_queue,
                 lambda server, buffers: navigation_sources(root, identity, server, buffers))
         if process.subsystem != "zed-git" or process.command or git_lock.locked():
             process.exit(1)

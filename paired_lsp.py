@@ -19,7 +19,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction", "inlayHint"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction", "inlayHint", "formatting", "rangeFormatting"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -226,6 +226,7 @@ async def connect(root, server):
                 },
             },
         })
+        rpc.capabilities = result["capabilities"]
         if result["capabilities"].get("positionEncoding", "utf-16") != "utf-16":
             raise NavigationError("Encodage de positions non pris en charge.")
         await rpc.send(method="initialized", params={})
@@ -768,11 +769,18 @@ async def inlay_hints(rpc, source, uri, server):
     return dict(server=server, hints=hints, hits=[], description="", partial=partial)
 
 
-async def query(root, sources, path, offset, method, change=None, manifests=None):
+async def query(root, sources, path, offset, method, change=None, manifests=None, formatting=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
         raise NavigationError("Cette requête ne correspond pas au projet.")
     root = root.resolve()
+    if method in ("formatting", "rangeFormatting"):
+        import paired_format
+        source = sources[path]
+        options, ranges = paired_format.options_for(formatting, source, method == "rangeFormatting")
+        if server != "vtsls":
+            result = await paired_format.native_format(server, path, source, options, ranges, manifests or {})
+            return paired_format.report(server, source, result)
     for name, text in sources.items():
         dest = root / name
         if Path(name).is_absolute() or ".." in Path(name).parts or family(name) != server:
@@ -801,6 +809,9 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
+        if method in ("formatting", "rangeFormatting"):
+            result = await paired_format.lsp_format(rpc, uri, source, options, ranges)
+            return paired_format.report(server, source, result)
         if method == "inlayHint":
             return await inlay_hints(rpc, sources[path], uri, server)
         if method == "codeAction":
@@ -840,10 +851,34 @@ async def navigate(request, load_sources):
     sources, manifests = await asyncio.to_thread(load_sources, family(path), buffers)
     with TemporaryDirectory(prefix="zed-lsp-") as directory:
         return await query(Path(directory), sources, path, request["offset"], method,
-                           request.get("change"), manifests)
+                           request.get("change"), manifests, request.get("formatting"))
 
 
-async def serve(process, lock, load_sources):
+class NavigationQueue:
+    """One running analysis and one pending draft across all paired sessions."""
+
+    def __init__(self):
+        self.slots = asyncio.BoundedSemaphore(2)
+        self.lock = asyncio.Lock()
+
+    @asynccontextmanager
+    async def turn(self):
+        busy = "Analyse déjà en cours sur le Mac. Réessayez dans quelques secondes."
+        if self.slots.locked():
+            raise NavigationError(busy)
+        async with self.slots:
+            try:
+                async with asyncio.timeout(3):
+                    await self.lock.acquire()
+            except TimeoutError as error:
+                raise NavigationError(busy) from error
+            try:
+                yield
+            finally:
+                self.lock.release()
+
+
+async def serve(process, queue, load_sources):
     if process.command:
         process.exit(1)
         return
@@ -853,9 +888,7 @@ async def serve(process, lock, load_sources):
             if not 0 < size <= MAX_FRAME:
                 raise NavigationError("Brouillons trop volumineux.")
             request = json.loads(await process.stdin.readexactly(size))
-            if lock.locked():
-                raise NavigationError("Analyse déjà en cours sur le Mac. Réessayez dans quelques secondes.")
-            async with lock:
+            async with queue.turn():
                 result = await navigate(request, load_sources)
             output = json.dumps({"Ok": result}, ensure_ascii=False).encode()
             if len(output) > 2 * 1024 * 1024:

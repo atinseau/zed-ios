@@ -326,8 +326,8 @@ editor::FoldAtLevel_9,EDIT,1,1,1,,cmd-k cmd-9,,editor: fold at level 9,1,,,
 editor::FoldFunctionBodies,EDIT,1,1,1,,,,editor: fold function bodies,1,,,
 editor::FoldRecursive,EDIT,1,1,1,Replier récursivement,cmd-k cmd-[ · Vim · z shift-c,,editor: fold recursive,1,,,
 editor::FoldSelectedRanges,EDIT,1,1,1,Replier les sélections,Vim · z f,,editor: fold selected ranges,1,,,
-editor::Format,LSP,1,1,1,,cmd-shift-i,,editor: format,1,,,
-editor::FormatSelections,LSP,1,1,1,,,,editor: format selections,0,,,
+editor::Format,LSP,1,1,1,,cmd-shift-i,,editor: format,1,Ce Mac · ⇧⌘I et commande UIKit,"Formater le brouillon TypeScript, répéter sur le texte identique, annuler et rétablir. Ignorer une réponse périmée. Vérifier Rust, Python, l’enregistrement simple, groupé et sans formatage.",ZED_FORMAT_OK
+editor::FormatSelections,LSP,1,1,1,,,,editor: format selections,0,Ce Mac · Formater les sélections,Envoyer deux sélections TypeScript après un emoji. Préserver la ligne intermédiaire et annuler les deux corrections ensemble.,ZED_FORMAT_OK
 editor::GoToDeclaration,EDIT,1,1,1,,ctrl-f12 · Vim · g shift-d,,editor: go to declaration,1,,,
 editor::GoToDeclarationSplit,EDIT,1,1,1,,alt-ctrl-f12,,editor: go to declaration split,1,,,
 editor::GoToDefinition,LSP,1,1,1,,f12 · Vim · ctrl-] · Vim · g d,,editor: go to definition,1,,,

@@ -109,6 +109,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Commande | Raccourci | Résultat |
 | --- | --- | --- |
 | Compléter le code | ⌃Espace | Afficher les suggestions du serveur dans l’éditeur. |
+| Formater le fichier | ⇧⌘I | Reformater le brouillon actif dans un langage compatible. |
 | Indices de type et de paramètre | ⌃: | Afficher ou masquer les indications du serveur dans l’éditeur actif. |
 | Corrections rapides | ⌘. | Afficher les modifications proposées au curseur par le serveur de langage de Ce Mac. |
 | Signature de la fonction | ⌘I | Afficher la liste des paramètres, la documentation disponible et les surcharges. |
@@ -152,6 +153,12 @@ Exemple à coller dans `typescript.json`
 Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher un nom, un préfixe ou une description dans la bibliothèque, puis toucher la ligne pour remplacer les sélections courantes. Utiliser ⇥ ou Tab pour avancer, ⇤ ou ⇧Tab pour revenir. Un même numéro de champ lie plusieurs emplacements. `$0` indique la position finale.
 
 Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
+
+### Formater du code sur Ce Mac
+
+Relancer `setup.sh` pour installer Ruff, puis redémarrer le service Ce Mac. Ouvrir un fichier depuis le Mac jumelé. Dans le menu du langage, choisir **Formater le fichier** (⇧⌘I). JavaScript et TypeScript passent par vtsls, Python par Ruff et Rust par rustfmt. **Formater les sélections** est disponible pour les trois premiers langages, jusqu’à 64 plages. Un formateur peut étendre la sélection à une instruction. ⌘Z annule le formatage d’un fichier en une fois.
+
+Le formatage manuel modifie le brouillon. Pour l’appliquer aussi avec ⌘S et **Tout enregistrer**, activer **Formater à l’enregistrement** dans chaque onglet concerné. Ce choix dure jusqu’à la fermeture de l’onglet. **Enregistrer sans formater** permet de le contourner. Si le formatage échoue ou si le texte a changé depuis la demande, le brouillon reste disponible et l’enregistrement s’arrête. Le service utilise les options d’indentation de l’éditeur et des outils isolés. Les configurations de formateur du dépôt et les commandes externes personnalisées ne sont pas chargées.
 
 ### Lire et accepter les indices dans le code
 

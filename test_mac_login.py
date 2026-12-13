@@ -168,14 +168,115 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((self.root / "source").read_text(), "keep")
         self.assertFalse((self.root / "hardlink").exists())
 
-    async def navigation(self, path, text, method="definition", symbol="total", change=None, **more):
-        request = dict(path=path, buffers={path: text, **more}, method=method, change=change,
+    async def navigation(self, path, text, method="definition", symbol="total", change=None, formatting=None, **more):
+        request = dict(path=path, buffers={path: text, **more}, method=method, change=change, formatting=formatting,
                        offset=text.encode().rfind(symbol.encode()) + 1)
         data = json.dumps(request).encode()
         response = await self.conn.run(subsystem="zed-navigation", encoding=None,
                                       input=len(data).to_bytes(4, "big") + data, timeout=21, check=True)
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
+
+    async def test_navigation_queue(self):
+        import asyncio
+        import paired_lsp
+        queue = paired_lsp.NavigationQueue()
+        started = asyncio.Event()
+        async def pending():
+            async with queue.turn():
+                started.set()
+        async with queue.turn():
+            waiter = asyncio.create_task(pending())
+            await asyncio.sleep(0)
+            self.assertFalse(started.is_set())
+            with self.assertRaises(paired_lsp.NavigationError):
+                async with queue.turn():
+                    self.fail("Only one waiting draft allowed")
+        await asyncio.wait_for(waiter, 1)
+        self.assertTrue(started.is_set())
+        async with queue.turn():
+            cancelled = asyncio.create_task(pending())
+            await asyncio.sleep(0)
+            cancelled.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await cancelled
+            self.assertFalse(queue.slots.locked())
+
+    async def test_format_during_signature(self):
+        import asyncio
+        import paired_lsp
+        running = asyncio.Event()
+        (self.root / "a.py").write_text("x=3\n")
+        original = paired_lsp.navigate
+
+        async def analyze(request, load_sources):
+            if request["method"] == "signatureHelp":
+                running.set()
+                await asyncio.sleep(0.25)
+                return {"server": "basedpyright", "hits": []}
+            return await original(request, load_sources)
+
+        with patch.object(paired_lsp, "navigate", analyze):
+            first = asyncio.create_task(self.navigation("a.py", "len(", "signatureHelp"))
+            await asyncio.wait_for(running.wait(), 2)
+            result = await self.navigation("a.py", "x=3\n", "formatting",
+                                           formatting=dict(tabSize=4, insertSpaces=True, ranges=[]))
+            self.assertIn("Ok", await first)
+            self.assertEqual(result["Ok"]["formatted"]["text"], "x = 3\n")
+
+    async def test_format_drafts(self):
+        import hashlib
+        for path, draft, expected in [
+            ("main.rs", "fn main(){let a=1;}\n", "fn main() {\n  let a = 1;\n}\n"),
+            ("main.py", "x=3\n", "x = 3\n"),
+            ("main.ts", '"🍎";let a=1;\n', '"🍎"; let a = 1;\n'),
+        ]:
+            target = self.root / path
+            target.write_bytes(b"// original\r\n")
+            options = dict(tabSize=2, insertSpaces=True, ranges=[])
+            response = await self.navigation(path, draft, "formatting", formatting=options)
+            output = response["Ok"]["formatted"]
+            self.assertEqual(bytes(output["hash"]), hashlib.sha256(draft.encode()).digest())
+            self.assertEqual(output["text"], expected)
+            self.assertEqual(target.read_bytes(), b"// original\r\n")
+
+    async def test_format_ranges(self):
+        for path, prefix, binding in [("a.ts", '"🍎";', "let "), ("a.py", "# 🍎", "")]:
+            (self.root / path).write_text("")
+            start = prefix + "\n"
+            draft = start + "".join(binding + x + "=1;\n" for x in "abc")
+            ranges = []
+            for name in "ac":
+                pos = draft.encode().index((binding + name).encode())
+                ranges.append(dict(start=pos, end=pos + len(binding) + 3))
+            options = dict(tabSize=4, insertSpaces=True, ranges=ranges)
+            response = await self.navigation(path, draft, "rangeFormatting", formatting=options)
+            result = response["Ok"]["formatted"]["text"]
+            self.assertIn("a = 1", result)
+            self.assertIn("b=1", result)
+            self.assertIn("c = 1", result)
+
+    async def test_format_invalid(self):
+        path = self.root / "main.rs"
+        path.write_text("")
+        opts = dict(tabSize=4, insertSpaces=True)
+        for ranges in [[], [dict(start=0, end=1)], [dict(start=0, end=3)] * 2, [dict(start=0, end=4)]]:
+            response = await self.navigation(path.name, "🍎", "rangeFormatting",
+                                             formatting=dict(opts, ranges=ranges))
+            self.assertIn("Err", response)
+        for value in (True, 0, "4", 100):
+            response = await self.navigation(path.name, "", "formatting",
+                                             formatting=dict(opts, tabSize=value, ranges=[]))
+            self.assertIn("Err", response)
+
+    async def test_format_edits(self):
+        from paired_format import apply_edits, NavigationError
+        def edit(a, b, text):
+            return dict(range=dict(start=dict(line=0, character=a), end=dict(line=0, character=b)), newText=text)
+        first = edit(2, 4, "a")
+        self.assertEqual(apply_edits("🍎xyz", [first, first]), "🍎az")
+        with self.assertRaises(NavigationError):
+            apply_edits("🍎xyz", [first, edit(3, 5, "b")])
 
     async def test_inlay_hint_python_draft(self):
         path = self.root / "main.py"
