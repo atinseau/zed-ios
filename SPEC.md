@@ -153,6 +153,20 @@ Le [panneau Projet du bureau](zed/crates/project_panel/src/project_panel.rs) ser
 | Renommer un parent, un enfant puis annuler et rétablir les deux opérations dans Fichiers | Suivre le dossier courant pendant la navigation. Préserver la pile en cas d’échec. Dans l’éditeur, ⌘Z et ⇧⌘Z continuent à agir sur le texte. |
 | Refaire le parcours en local, avec Ce Mac et via une connexion SFTP manuelle | Comparer les noms et le contenu sur disque, la copie de reprise avant sauvegarde et les chemins mémorisés après sauvegarde. |
 
+### Critères d’acceptation FILE · Déplacer entre dossiers
+
+Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/project_panel.rs) définit la destination et la génération d’un nom disponible. Couper un élément laisse la source sur disque. Le déplacement prend effet à la confirmation du stockage. Ne jamais convertir un échec en copie suivie d’une suppression.
+
+| Situation à reproduire | Résultat requis |
+| --- | --- |
+| Couper, presser Échap puis vérifier le dossier | Conserver le nom et les données de départ. Effacer l’opération en attente. Un autre projet ne doit pas recevoir le collage. |
+| Couper au clavier, remonter puis sélectionner un dossier voisin | ← ou ⌘↑ retrouve le dossier quitté. ⌥↓ et ⌥↑ changent de dossier sélectionné. → affiche son contenu. ⌘V déplace dans le dossier sélectionné ou dans le dossier courant si la sélection désigne un fichier. |
+| Couper un dossier au toucher et tenter de le coller dans un descendant | Refuser le cycle, conserver la source et permettre de corriger la destination sans recommencer. |
+| Déplacer `name.py` vers un dossier contenant déjà `name.py` et `name copy.py` | Obtenir `name copy 1.py` et conserver les deux originaux. Pour un dossier, garder le nom entier avant le suffixe. |
+| Une cible est créée entre la lecture de la liste et la publication | Refuser l’écrasement. Vérifier la source et la destination. Ne pas avancer dans l’historique si l’opération échoue. |
+| Déplacer un fichier épinglé et modifié, annuler, rétablir, enregistrer | Garder le même éditeur. La copie de reprise puis l’écriture doivent viser le bon chemin. Si le parent d’origine a été remplacé, refuser une annulation vers ce parent dès que son identité est disponible. |
+| Utiliser Renommer avec un chemin relatif dans un sous-dossier existant | Déplacer et renommer en une opération. Rejeter les chemins absolus, les segments vides, `..`, `.git` et les destinations déjà occupées. |
+
 ## 9. Mesure actuelle et historique des essais
 
 L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
@@ -162,8 +176,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 716 | 711 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 690 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 723 | 718 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 683 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -603,4 +617,14 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 **Essais.** Le [scénario Duo](entry-rename-test.sh) et le [contrôle sur disque](test_entry_rename.py) utilisent trois projets temporaires. Vérifier la saisie Unicode, l’annulation par Échap, les commandes de création, le menu tactile, les collisions, les deux annulations puis les deux rétablissements après changement de dossier, le passage de Rust à Python, la sauvegarde et la réouverture. [Trois essais du serveur](test_mac_login.py) couvrent le remplacement de la source ou du parent, la création concurrente de la cible et l’identité d’un enfant après aller-retour du dossier. Neuf tests du panneau Projet du bureau servent de référence.
 
-**Écarts.** Le renommage reste dans le même dossier. Le renommage de la racine, la mise à jour des imports par serveur de langage, le déplacement collectif et les changements portant uniquement sur la casse d’un nom déjà occupé sur un volume insensible à la casse restent ouverts. Un enregistrement atomique peut changer l’identité du fichier et empêcher un retour arrière. Les métadonnées SFTP ordinaires ne distinguent pas deux objets de mêmes attributs. Les essais du profil manuel utilisent un serveur local de test et ne couvrent pas tous les serveurs tiers.
+**Écarts à cette révision.** Le renommage restait dans le même dossier. Le déplacement entre dossiers est décrit ci-dessous. Le renommage de la racine, la mise à jour des imports par serveur de langage, le déplacement collectif et les changements portant uniquement sur la casse d’un nom déjà occupé sur un volume insensible à la casse restent ouverts. Un enregistrement atomique peut changer l’identité du fichier et empêcher un retour arrière. Les métadonnées SFTP ordinaires ne distinguent pas deux objets de mêmes attributs. Les essais du profil manuel utilisent un serveur local de test et ne couvrent pas tous les serveurs tiers.
+
+### Déplacement dans un projet · `f1ff180`
+
+**Périmètre.** Le [panneau Fichiers](zed/crates/zed_ios/src/view.rs) propose **Couper** au toucher et ⌘X au clavier. Pendant le choix de destination, **Coller ici** et le nom de la source occupent la ligne d’ouverture et de recherche. La croix annule. Le menu d’un dossier propose aussi **Coller** dans ce dossier. Le [contrôleur](zed/crates/zed_ios/src/entry_rename.rs) relie sept commandes du contexte `project_panel` au parcours mobile. Ce sont `Cut`, `Paste`, `ExpandSelectedEntry`, `CollapseSelectedEntry`, `SelectParent`, `SelectNextDirectory` et `SelectPrevDirectory`. Les flèches horizontales changent le dossier affiché sur Duo. L’arborescence dépliable du bureau reste à reproduire.
+
+**Transaction.** Le [choix du nom](zed/crates/zed_ios/src/storage.rs) réserve les noms existants et les chemins des onglets ouverts. Le collage génère un suffixe en cas de collision. Un chemin explicite ou un retour arrière exige le nom exact. Le [stockage local](zed/crates/zed_ios/src/storage_local.rs) passe les descripteurs des deux dossiers à `renameatx_np` en mode exclusif. Le [client SFTP](zed/crates/zed_ios/src/ssh.rs) vérifie la racine et les deux dossiers, puis demande un renommage v3 sans remplacement. Il actualise les attributs des deux parents dans l’historique quand il dispose des relevés correspondants. Pour Ce Mac, les identités viennent du service appairé. Un fichier ouvert reçoit son nouveau parent pour les sauvegardes. Les onglets sous un dossier déplacé conservent leurs parents immédiats.
+
+**Vérifications.** Le [scénario du simulateur](zed/crates/zed_ios/src/workspace_smoke.rs) déplace un fichier Unicode renommé en Python en présence de deux homonymes, annule et rétablit le déplacement, vérifie le brouillon puis enregistre. Il déplace ensuite un dossier contenant deux onglets et teste la saisie d’un chemin relatif dans Renommer. Le [contrôle final](test_entry_rename.py) compare le contenu sur disque et les quatre onglets mémorisés avec trois configurations de stockage. Les [tests du serveur](test_mac_login.py) remplacent le dossier de destination ou créent une cible concurrente. La suite de référence du panneau Projet couvre 21 cas sur le bureau, dont plusieurs restent à porter.
+
+**Écarts à suivre.** Une seule sélection par opération. Le premier collage consomme la coupe. Le bureau la convertit en copie. Restent à couvrir la duplication, le presse-papiers de fichiers partagé avec d’autres apps, les déplacements entre racines, le glisser-déposer, les opérations multiples et la suppression réversible. L’essai du profil manuel passe par un serveur de test en boucle locale. Il n’établit pas le comportement de tous les serveurs SFTP.

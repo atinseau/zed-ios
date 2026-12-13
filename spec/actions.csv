@@ -811,16 +811,16 @@ picker::ToggleMultiSelect,CMD,1,1,0,,cmd-shift-s,,picker: toggle multi select,0
 picker::TogglePreview,CMD,1,1,0,,cmd-alt-p,,picker: toggle preview,0
 project_bookmarks::Toggle,NAV,1,1,0,,,,project bookmarks: toggle,0
 project_panel::CollapseAllEntries,FILE,1,1,0,,cmd-left,,project panel: collapse all entries,0
-project_panel::CollapseSelectedEntry,FILE,1,1,0,,left · Vim · h,,project panel: collapse selected entry,0
+project_panel::CollapseSelectedEntry,FILE,1,1,1,,left · Vim · h,,project panel: collapse selected entry,0
 project_panel::CollapseSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: collapse selected entry and children,0
 project_panel::CompareMarkedFiles,FILE,1,1,0,,alt-d · Vim · z d,,project panel: compare marked files,0
 project_panel::Copy,FILE,1,1,0,,cmd-c,,project panel: copy,0
-project_panel::Cut,FILE,1,1,0,,cmd-x,,project panel: cut,0
+project_panel::Cut,FILE,1,1,1,,cmd-x,,project panel: cut,0
 project_panel::Delete,FILE,1,1,0,,cmd-delete · cmd-alt-backspace · Vim · shift-d,,project panel: delete,0
 project_panel::DownloadFromRemote,FILE,1,1,0,,,,project panel: download from remote,0
 project_panel::Duplicate,FILE,1,1,0,,cmd-d,,project panel: duplicate,0
 project_panel::ExpandAllEntries,FILE,1,1,0,,cmd-right,,project panel: expand all entries,0
-project_panel::ExpandSelectedEntry,FILE,1,1,0,,right · Vim · l,,project panel: expand selected entry,0
+project_panel::ExpandSelectedEntry,FILE,1,1,1,,right · Vim · l,,project panel: expand selected entry,0
 project_panel::ExpandSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: expand selected entry and children,0
 project_panel::FoldDirectory,FILE,1,1,0,,,,project panel: fold directory,0
 project_panel::NewDirectory,FILE,1,1,1,,alt-cmd-n · Vim · d,,project panel: new directory,0
@@ -833,7 +833,7 @@ project_panel::OpenPermanent,FILE,1,1,0,,Vim · enter · Vim · t,,project panel
 project_panel::OpenSplitHorizontal,FILE,1,1,0,,Vim · o,,project panel: open split horizontal,0
 project_panel::OpenSplitVertical,FILE,1,1,0,,Vim · v,,project panel: open split vertical,0
 project_panel::OpenSvgPreview,FILE,1,1,0,,,,project panel: open svg preview,0
-project_panel::Paste,FILE,1,1,0,,cmd-v,,project panel: paste,0
+project_panel::Paste,FILE,1,1,1,,cmd-v,,project panel: paste,0
 project_panel::QuickLook,FILE,1,0,0,,cmd-y,,project panel: quick look,0
 project_panel::Redo,FILE,1,1,1,,cmd-shift-z,,project panel: redo,0
 project_panel::RemoveFromProject,FILE,1,1,0,,,,project panel: remove from project,0
@@ -845,11 +845,11 @@ project_panel::ScrollCursorTop,FILE,1,1,0,,Vim · z t,,project panel: scroll cur
 project_panel::ScrollDown,FILE,1,1,0,,Vim · ctrl-d,,project panel: scroll down,0
 project_panel::ScrollUp,FILE,1,1,0,,Vim · ctrl-u,,project panel: scroll up,0
 project_panel::SelectNextDiagnostic,FILE,1,1,0,,Vim · ] d,,project panel: select next diagnostic,0
-project_panel::SelectNextDirectory,FILE,1,1,0,,Vim · },,project panel: select next directory,0
+project_panel::SelectNextDirectory,FILE,1,1,1,,Vim · },,project panel: select next directory,0
 project_panel::SelectNextGitEntry,FILE,1,1,0,,Vim · ] c,,project panel: select next git entry,0
-project_panel::SelectParent,FILE,1,1,0,,Vim · -,,project panel: select parent,0
+project_panel::SelectParent,FILE,1,1,1,,Vim · -,,project panel: select parent,0
 project_panel::SelectPrevDiagnostic,FILE,1,1,0,,Vim · [ d,,project panel: select prev diagnostic,0
-project_panel::SelectPrevDirectory,FILE,1,1,0,,Vim · {,,project panel: select prev directory,0
+project_panel::SelectPrevDirectory,FILE,1,1,1,,Vim · {,,project panel: select prev directory,0
 project_panel::SelectPrevGitEntry,FILE,1,1,0,,Vim · [ c,,project panel: select prev git entry,0
 project_panel::Toggle,FILE,1,1,1,,,,project panel: toggle,0
 project_panel::ToggleFocus,FILE,1,1,1,,cmd-shift-e,,project panel: toggle focus,0

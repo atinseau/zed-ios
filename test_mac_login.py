@@ -412,6 +412,48 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.open("folder/file", "w")
         self.assertEqual((outside / "file").read_text(), "protected")
 
+    async def test_tree_move_identity(self):
+        src = self.root / "source"
+        dst = self.root / "target"
+        src.mkdir()
+        dst.mkdir()
+        file = src / "config.py"
+        file.write_text("answer = 42\n")
+        original = file.stat()
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/source/config.py")
+            target = await sftp.realpath("//current/target/config.py")
+            dst.rename(self.root / "previous")
+            dst.mkdir()
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, target)
+            self.assertTrue(file.is_file())
+            self.assertFalse((dst / file.name).exists())
+            fresh = await sftp.realpath("//current/target/config.py")
+            self.assertNotEqual(fresh, target)
+            await sftp.rename(ticket, fresh)
+            self.assertTrue(os.path.samestat(original, (dst / file.name).stat()))
+            self.assertFalse(file.exists())
+            inverse = await sftp.realpath("//rename/target/config.py")
+            await sftp.rename(inverse, await sftp.realpath("//current/source/config.py"))
+        self.assertTrue(os.path.samestat(original, file.stat()))
+
+    async def test_tree_move_collision(self):
+        folder = self.root / "src"
+        folder.mkdir()
+        (folder / "main").write_text("new")
+        target = self.root / "archive"
+        target.mkdir()
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/src")
+            destination = await sftp.realpath("//current/archive/src")
+            (target / "src").mkdir()
+            (target / "src/main").write_text("old")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, destination)
+        self.assertEqual((target / "src/main").read_text(), "old")
+        self.assertEqual((folder / "main").read_text(), "new")
+
     async def test_tree_rename_identity(self):
         src = self.root / "src"
         src.mkdir()
