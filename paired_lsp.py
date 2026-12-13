@@ -8,11 +8,13 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import tomllib
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 SERVERS = Path.home() / "Library/Application Support/Zed/languages"
 LANGUAGES = {
+    ".rs": "rust",
     ".py": "python", ".pyi": "python",
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
@@ -27,11 +29,85 @@ class NavigationError(Exception):
 
 def family(path):
     language = LANGUAGES.get(Path(path).suffix)
+    if language == "rust":
+        return "rust-analyzer"
     if language:
         return "basedpyright" if language == "python" else "vtsls"
 
 
-def command(server):
+# Rust sources may refer to other files. Only expose the staged tree, and
+# never grant the analyzer permission to start Cargo, rustc or a macro server.
+RUST_PROFILE = """(version 1)
+(deny default)
+(import "dyld-support.sb")
+(allow process-exec* (literal (param "BIN")))
+(allow sysctl-read file-read-metadata)
+(allow file-read* (literal (param "BIN")) (subpath "/System") (subpath "/usr/lib")
+       (literal "/dev/null") (literal "/dev/urandom") (subpath (param "ROOT")))
+(allow file-write* (subpath (param "ROOT")) (literal "/dev/null"))
+"""
+
+
+def rust_project(sources, active, manifests):
+    # Generate the module roots ourselves. Never use a supplied rust-project.json
+    # or ask Cargo for metadata on an untrusted checkout.
+    roots = {}
+    libraries = {}
+    for folder, text in manifests.items():
+        try:
+            manifest = tomllib.loads(text)
+        except (ValueError, RecursionError):
+            continue
+        package = manifest.get("package")
+        library = manifest.get("lib", {})
+        if not isinstance(package, dict) or not isinstance(library, dict):
+            continue
+        edition = package.get("edition")
+        if edition not in ("2015", "2018", "2021", "2024"):
+            edition = "2024"
+        name = library.get("name", package.get("name"))
+        if not isinstance(name, str) or not name.replace("-", "_").isidentifier():
+            continue
+        lib = library.get("path", "src/lib.rs")
+        if isinstance(lib, str) and (folder / lib).as_posix() in sources:
+            root = folder / lib
+            libraries[folder] = root
+            roots[root] = (name.replace("-", "_"), edition, None)
+        bins = manifest.get("bin", [])
+        if isinstance(bins, list):
+            for entry in [*bins, {"path": "src/main.rs"}]:
+                path = entry.get("path") if isinstance(entry, dict) else None
+                if isinstance(path, str) and (folder / path).as_posix() in sources:
+                    roots.setdefault(folder / path, (None, edition, folder))
+    for name in sources:
+        path = Path(name)
+        if path.name in ("lib.rs", "main.rs") or path.parent.name in ("bin", "examples", "tests"):
+            roots.setdefault(path, (None, "2024", None))
+    path = Path(active)
+    if not any(path.is_relative_to(root.parent) for root in roots):
+        roots[path] = (None, "2024", None)
+    crates = []
+    indices = {root: i for i, root in enumerate(sorted(roots))}
+    for root, index in indices.items():
+        name, edition, package = roots[root]
+        library = libraries.get(package)
+        deps = []
+        if library and library != root:
+            deps.append({"crate": indices[library], "name": roots[library][0]})
+        crates.append(dict(display_name=name or f"duo_{index}", root_module=root.as_posix(),
+                           edition=edition, deps=deps, cfg=[], env={}, is_workspace_member=True))
+    return {"crates": crates}
+
+
+def command(server, root):
+    if server == "rust-analyzer":
+        folder = SERVERS / server
+        binary = next((p for p in sorted(folder.glob("rust-analyzer-????-??-??"), reverse=True)
+                       if not p.is_symlink() and p.is_file() and os.access(p, os.X_OK)), None)
+        if binary is None:
+            raise NavigationError("Installez rust-analyzer dans Zed sur le Mac.")
+        return ["/usr/bin/sandbox-exec", "-D", f"ROOT={root}", "-D", f"BIN={binary}",
+                "-p", RUST_PROFILE, str(binary)]
     node = shutil.which("node")
     package = SERVERS / server / "node_modules"
     script = package / ("basedpyright/langserver.index.js" if server == "basedpyright"
@@ -46,6 +122,7 @@ class Connection:
         self.process = process
         self.root = root
         self.number = 0
+        self.ready = False
 
     async def send(self, **payload):
         data = json.dumps(dict(jsonrpc="2.0", **payload), ensure_ascii=False).encode()
@@ -60,15 +137,19 @@ class Connection:
             raise NavigationError("Réponse du serveur de langage trop longue.")
         return json.loads(await self.process.stdout.readexactly(length))
 
-    async def request(self, method, params):
-        self.number += 1
-        await self.send(id=self.number, method=method, params=params)
-        while True:
+    async def dispatch(self, *, indexing=False):
+        while not (indexing and self.ready):
             message = await self.receive()
+            if message.get("method") == "experimental/serverStatus":
+                status = message["params"]
+                if status.get("health") == "error":
+                    raise NavigationError("rust-analyzer ne peut pas indexer ces modules.")
+                self.ready = status.get("quiescent") is True
+                continue
             if "id" not in message:
                 continue
             if "method" not in message:
-                if message["id"] != self.number:
+                if indexing or message["id"] != self.number:
                     raise NavigationError("Réponse inattendue du serveur de langage.")
                 if "error" in message:
                     raise NavigationError("Cette opération a échoué sur le serveur de langage.")
@@ -88,10 +169,16 @@ class Connection:
             await self.send(id=message["id"], result=result)
 
 
+    async def request(self, method, params):
+        self.number += 1
+        await self.send(id=self.number, method=method, params=params)
+        return await self.dispatch()
+
+
 @asynccontextmanager
 async def connect(root, server):
     process = await asyncio.create_subprocess_exec(
-        *command(server), cwd=root, start_new_session=True,
+        *command(server, root), cwd=root, start_new_session=True,
         env={"HOME": str(root), "TMPDIR": str(root), "PATH": "/usr/bin:/bin",
              "LANG": "en_US.UTF-8", "NO_COLOR": "1"},
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -102,7 +189,12 @@ async def connect(root, server):
         result = await rpc.request("initialize", {
             "processId": None, "rootUri": root.as_uri(),
             "workspaceFolders": [{"uri": root.as_uri(), "name": "Duo"}],
+            **({"initializationOptions": {
+                "cargo": {"buildScripts": {"enable": False}},
+                "procMacro": {"enable": False}, "checkOnSave": False,
+            }} if server == "rust-analyzer" else {}),
             "capabilities": {
+                "experimental": {"serverStatusNotification": server == "rust-analyzer"},
                 "general": {"positionEncodings": ["utf-16"]},
                 "textDocument": {
                     "rename": {"prepareSupport": True},
@@ -121,7 +213,7 @@ async def connect(root, server):
                            params={"settings": {"typescript": {
                                "disableAutomaticTypeAcquisition": True, "tsserver": {"useSyntaxServer": "never"},
                            }}})
-        else:
+        elif server == "basedpyright":
             await rpc.send(method="workspace/didChangeConfiguration",
                            params={"settings": {"basedpyright": {"analysis": {"diagnosticMode": "workspace"}}}})
         yield rpc
@@ -213,6 +305,14 @@ def validate_name(server, name):
         raise NavigationError("Nom vide ou trop long.")
     if server == "basedpyright":
         valid = name.isidentifier() and not keyword.iskeyword(name)
+    elif server == "rust-analyzer":
+        reserved = set("""
+            _ as async await break const continue crate dyn else enum extern false fn for if
+            impl in let loop match mod move mut pub ref return self Self static struct super
+            trait true type unsafe use where while abstract become box do final gen macro
+            override priv try typeof unsized virtual yield
+        """.split())
+        valid = name.isidentifier() and name not in reserved
     else:
         reserved = {
             "break", "case", "catch", "class", "const", "continue", "debugger", "default",
@@ -280,7 +380,7 @@ async def rename(rpc, params, root, sources, server, path, offset, change):
     return rename_results(root, sources, response, server)
 
 
-async def query(root, sources, path, offset, method, change=None):
+async def query(root, sources, path, offset, method, change=None, manifests=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
         raise NavigationError("Cette requête ne correspond pas au projet.")
@@ -298,6 +398,8 @@ async def query(root, sources, path, offset, method, change=None):
                                 "module": "esnext", "moduleResolution": "bundler", "jsx": "preserve"},
             "typeAcquisition": {"enable": False},
         }))
+    elif server == "rust-analyzer":
+        (root / "rust-project.json").write_text(json.dumps(rust_project(sources, path, manifests or {})))
     uri = (root / path).as_uri()
     params = {"textDocument": {"uri": uri}, "position": to_position(sources[path], offset)}
     if method == "references":
@@ -306,6 +408,8 @@ async def query(root, sources, path, offset, method, change=None):
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
+        if server == "rust-analyzer":
+            await rpc.dispatch(indexing=True)
         if server == "basedpyright" and method in ("references", "rename"):
             for name, text in sources.items():
                 if name != path:
@@ -332,9 +436,10 @@ async def navigate(request, load_sources):
             or not isinstance(buffers, dict) or path not in buffers
             or any(not isinstance(text, str) for text in buffers.values())):
         raise NavigationError("Demande de navigation invalide.")
-    sources = await asyncio.to_thread(load_sources, family(path), buffers)
+    sources, manifests = await asyncio.to_thread(load_sources, family(path), buffers)
     with TemporaryDirectory(prefix="zed-lsp-") as directory:
-        return await query(Path(directory), sources, path, request["offset"], method, request.get("change"))
+        return await query(Path(directory), sources, path, request["offset"], method,
+                           request.get("change"), manifests)
 
 
 async def serve(process, lock, load_sources):

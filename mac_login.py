@@ -293,6 +293,7 @@ def navigation_sources(root, identity, server, buffers):
     # Only ordinary sources cross into the private language-server workspace.
     # Do not let a project choose an executable, compiler plugin or settings file.
     sources = {}
+    manifests = {}
     total = 0
     visited = 0
     descriptor = os.open(root, DIRECTORY)
@@ -308,7 +309,8 @@ def navigation_sources(root, identity, server, buffers):
             dirs[:] = [name for name in dirs if not name.startswith(".") and
                        name not in ("node_modules", "__pycache__", "target", "venv")]
             for name in names:
-                if name.startswith(".") or paired_lsp.family(name) != server:
+                manifest = server == "rust-analyzer" and name == "Cargo.toml"
+                if name.startswith(".") or (not manifest and paired_lsp.family(name) != server):
                     continue
                 path = (Path(folder) / name).as_posix()
                 expected = os.stat(name, dir_fd=parent, follow_symlinks=False)
@@ -316,7 +318,9 @@ def navigation_sources(root, identity, server, buffers):
                     continue
                 if len(sources) >= 1000 or expected.st_size > 2 * 1024 * 1024:
                     raise paired_lsp.NavigationError("Projet trop grand pour la navigation.")
-                if path in buffers:
+                if manifest and expected.st_size > 128 * 1024:
+                    continue
+                if not manifest and path in buffers:
                     text = buffers[path]
                 else:
                     with document(parent, name, expected) as fd:
@@ -327,6 +331,9 @@ def navigation_sources(root, identity, server, buffers):
                 total += len(text.encode())
                 if total > 16 * 1024 * 1024:
                     raise paired_lsp.NavigationError("Projet trop grand pour la navigation.")
+                if manifest:
+                    manifests[Path(folder)] = text
+                    continue
                 sources[path] = text.replace("\r\n", "\n").replace("\r", "\n")
     except asyncssh.Error as error:
         raise paired_lsp.NavigationError("Source indisponible.") from error
@@ -334,7 +341,7 @@ def navigation_sources(root, identity, server, buffers):
         os.close(descriptor)
     if not buffers.keys() <= sources.keys():
         raise paired_lsp.NavigationError("Un onglet est absent du projet ou exclu de l’analyse.")
-    return sources
+    return sources, manifests
 
 
 async def start(root, allowed, host, identity=None):

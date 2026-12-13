@@ -56,6 +56,7 @@ if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_PROJECT_SEARCH_OK SSH" "$log"
     grep -q "^ZED_IOS_PROJECT_REPLACE_SSH_OK" "$log"
     grep -q "^ZED_IOS_TYPESCRIPT_OK" "$log"
+    grep -q "^ZED_IOS_RUST_OK" "$log"
     grep -q "^ZED_IOS_SAVE_ALL_SSH_OK" "$log"
     grep -q "^ZED_IOS_RENAME_OK" "$log"
     grep -q "^ZED_IOS_LSP_OK" "$log"

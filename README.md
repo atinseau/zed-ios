@@ -45,7 +45,7 @@ Toucher une ligne ou appuyer sur Entrée pour rejoindre la déclaration. ↑ et 
 
 ### Navigation par serveur de langage sur Ce Mac
 
-Le profil **SSH → Ce Mac** utilise les serveurs installés par Zed Desktop. Pour Python, le serveur est BasedPyright. Pour JavaScript, JSX, TypeScript et TSX, il s’agit de vtsls. Le processus qui lance `./mac-ssh.sh` doit avoir accès à Node dans son `PATH`. Les essais ont utilisé Node 26.14.0, BasedPyright 1.40.2 et vtsls 0.3.0. Les deux serveurs sont nécessaires pour rejouer la suite `./qa.sh`.
+Le profil **SSH → Ce Mac** utilise les serveurs installés par Zed Desktop. Pour Python, le serveur est BasedPyright. Pour JavaScript, JSX, TypeScript et TSX, il s’agit de vtsls. Le processus qui lance `./mac-ssh.sh` doit avoir accès à Node dans son `PATH`. Les essais ont utilisé Node 26.14.0, BasedPyright 1.40.2 et vtsls 0.3.0. Les tests Rust utilisent le binaire `rust-analyzer` 0.3.3146 installé par Zed dans son dossier `languages/rust-analyzer` et le bac à sable de macOS. Les trois serveurs sont nécessaires pour rejouer la suite `./qa.sh`.
 
 Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 
@@ -54,13 +54,15 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
 | Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
 | Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
-| Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls. |
+| Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls ou rust-analyzer. |
 | Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
 | Renommer le symbole | F2 | Préparer le nouveau nom, examiner les changements puis les appliquer aux brouillons. |
 
 Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
 
 La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
+
+**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les six actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
 
 ### Renommer un symbole sur Ce Mac
 

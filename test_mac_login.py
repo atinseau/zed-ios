@@ -70,6 +70,74 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
 
+    async def test_navigation_rust(self):
+        (self.root / "src").mkdir()
+        (self.root / "src/lib.rs").write_text("mod calc;\n")
+        draft = 'mod calc;\npub fn run()->i32 { let _ = "🌍"; calc::total() }\n'
+        module = "/// Valeur TTC\r\npub fn total()->i32 {42}\r\n"
+        (self.root / "src/calc.rs").write_bytes(module.encode())
+        (self.root / "build.rs").write_text("fn main(){ panic!() }")
+        (self.root / "Cargo.toml").write_text("invalid [")
+        (self.root / "rust-project.json").write_text("invalid")
+        result = await self.navigation("src/lib.rs", draft)
+        self.assertIn("Ok", result)
+        self.assertEqual(result["Ok"]["server"], "rust-analyzer")
+        hit, = result["Ok"]["hits"]
+        self.assertEqual((hit["path"], hit["start"]), ("src/calc.rs", module.replace("\r","").index("total")))
+        docs = await self.navigation("src/lib.rs", draft, "hover")
+        self.assertIn("Valeur TTC", docs["Ok"]["description"])
+        refs = await self.navigation("src/lib.rs", draft, "references")
+        self.assertEqual([(h["path"], h["start"]) for h in refs["Ok"]["hits"]],
+                         [("src/calc.rs", hit["start"]), ("src/lib.rs", draft.encode().index(b"total"))])
+
+    async def test_rename_rust(self):
+        source = "mod calc;\nfn total(){}\nfn main(){ total(); calc::total(); }\n"
+        (self.root / "main.rs").write_text(source)
+        (self.root / "calc.rs").write_text("pub fn total(){}\n")
+        result = await self.navigation("main.rs", source, "rename", change={"old":"total","new":"montant"})
+        self.assertIn("Ok", result)
+        hits = result["Ok"]["hits"]
+        self.assertEqual([(h["path"], h["start"], h["edit"]["after"]) for h in hits],
+                         [("calc.rs", 7, "montant"), ("main.rs", source.rindex("total"), "montant")])
+        self.assertEqual((self.root / "main.rs").read_text(), source)
+        for word in ("fn", "self", "_", "gen", "$x"):
+            from paired_lsp import validate_name, NavigationError
+            with self.assertRaises(NavigationError):
+                validate_name("rust-analyzer", word)
+
+    async def test_rust_package(self):
+        (self.root / "src").mkdir()
+        (self.root / "Cargo.toml").write_text(
+            '[package]\nname = "my-clock"\nedition = "2021"\n[lib]\npath = "src/clock.rs"\n')
+        lib = "pub mod system;\npub use system::RealClock;\n"
+        module = "pub trait Clock {}\npub struct RealClock;\nimpl Clock for RealClock {}\n"
+        main = "fn main(){ let actual = my_clock::RealClock; let _ = actual; }\n"
+        for name, text in [("clock", lib), ("system", module), ("main", main)]:
+            (self.root / f"src/{name}.rs").write_text(text)
+        result = await self.navigation("src/main.rs", main, "typeDefinition", symbol="actual")
+        hit, = result["Ok"]["hits"]
+        self.assertEqual((hit["path"], hit["line"]), ("src/system.rs", 2))
+        result = await self.navigation("src/system.rs", module, "implementation", symbol="Clock {}\npub")
+        self.assertEqual([h["line"] for h in result["Ok"]["hits"]], [3])
+        result = await self.navigation("src/system.rs", module, "references", symbol="RealClock")
+        self.assertEqual({h["path"] for h in result["Ok"]["hits"]},
+                         {"src/clock.rs", "src/main.rs", "src/system.rs"})
+
+    async def test_rust_scope(self):
+        from mac_login import navigation_sources
+        outside = self.root.parent / "secret.rs"
+        outside.write_text("pub fn total(){}")
+        (self.root / "secret.rs").symlink_to(outside)
+        (self.root / "target").mkdir()
+        (self.root / "target/generated.rs").write_text("pub fn total(){}")
+        source = 'mod secret;\nfn main(){ secret::total(); }\n'
+        (self.root / "main.rs").write_text(source)
+        self.assertEqual(navigation_sources(self.root, self.root.stat(), "rust-analyzer", {}),
+                         ({"main.rs": source}, {}))
+        result = await self.navigation("main.rs", source)
+        self.assertEqual(result["Ok"]["hits"], [])
+        self.assertIn("Err", await self.navigation("secret.rs", "pub fn total(){}"))
+
     async def test_rename_python_draft(self):
         original = "total = 42\n"
         draft = "from calc import total\nprint('🌍', total(3))\n"
@@ -135,7 +203,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         (self.root / "main.py").write_text("total = 1")
         (self.root / "pyrightconfig.json").write_text("{}")
         self.assertEqual(navigation_sources(self.root, self.root.stat(), "basedpyright", {}),
-                         {"main.py": "total = 1"})
+                         ({"main.py": "total = 1"}, {}))
         for path in ("../outside.py", "link.py", "alias.py", "other/outside.py", ".git/ignored.py"):
             self.assertIn("Err", await self.navigation(path, "total"))
         self.assertIn("Err", await self.navigation("main.py", "total", "workspace/executeCommand"))
