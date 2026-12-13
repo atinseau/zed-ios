@@ -65,6 +65,25 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncssh.PermissionDenied):
             await self.connect(asyncssh.generate_private_key("ssh-ed25519"))
 
+    async def test_git_is_not_a_shell(self):
+        for command in ("zed-git", "git status"):
+            with self.assertRaises(asyncssh.ChannelOpenError):
+                await self.conn.run(command, timeout=3)
+        with self.assertRaises(asyncssh.ChannelOpenError):
+            await self.conn.create_process(subsystem="unrelated")
+        with self.assertRaises(asyncssh.ChannelOpenError):
+            await self.conn.create_process()
+
+    async def test_git_metadata_is_private(self):
+        (self.root / ".git").mkdir()
+        (self.root / ".git/config").write_bytes(b"fixture")
+        async with self.conn.start_sftp_client() as sftp:
+            self.assertNotIn(".git", await sftp.listdir("."))
+            for name in (".git/config",".GIT/config"):
+                with self.assertRaises(asyncssh.SFTPError):
+                    await sftp.open(name,"wb")
+        self.assertEqual((self.root / ".git/config").read_bytes(),b"fixture")
+
     async def test_no_exec(self):
         with self.assertRaises(asyncssh.ChannelOpenError):
             await self.conn.run("true",timeout=3)

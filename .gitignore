@@ -3,6 +3,8 @@
 /.cargo/
 /.rustup/
 /.venv/
+/.agent-cache/
+/revue/
 /rustup-init
 /target/
 /target-dev/

@@ -46,6 +46,8 @@ echo 'return 19' > bin/env.sh
 cat > bin/cargo <<'STUB'
 #!/bin/bash
 pwd > "$ROOT/cargo-directory"
+mkdir -p "$CARGO_TARGET_DIR/release-fast"
+printf 'paired helper\n' > "$CARGO_TARGET_DIR/release-fast/zed_ios"
 STUB
 chmod +x bin/cargo
 for script in dev.sh desktop.sh release.sh; do
@@ -53,6 +55,7 @@ for script in dev.sh desktop.sh release.sh; do
     CDPATH="$fixture/other" bash "$script"
     [[ $(cat cargo-directory) == "$fixture/zed" ]] || exit 1
 done
+grep -qx "paired helper" build/zed-git
 
 primary_id=AAAAAAAA-1111-2222-3333-444444444444
 qa_id=BBBBBBBB-1111-2222-3333-444444444444
@@ -139,7 +142,7 @@ echo "$*" >> calls
 case "$2" in
     launch)
         echo "$$" > console.pid
-        printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL WINDOW
+        printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL AGENT WINDOW
         exec /bin/sleep 15
         ;;
     terminate) kill "$(cat console.pid)" ;;

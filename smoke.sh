@@ -19,7 +19,7 @@ SIMCTL_CHILD_ZED_IOS_SMOKE=1 SIMCTL_CHILD_RUST_BACKTRACE=1 \
     xcrun simctl launch --console --terminate-running-process "$device" org.local.zed.ios >"$log" 2>&1 &
 console_pid=$!
 trap 'if kill -0 "$console_pid" 2>/dev/null; then xcrun simctl terminate "$device" org.local.zed.ios; fi' EXIT
-for ((i=0;i<80;i++)); do
+for ((i=0;i<140;i++)); do
     if grep -q '^ZED_IOS_WINDOW_OK' "$log"; then break; fi
     if ! kill -0 "$console_pid" 2>/dev/null; then break; fi
     sleep 0.25
@@ -29,9 +29,15 @@ cat "$log"
 grep -q '^ZED_IOS_WINDOW_OK' "$log"
 grep -q '^ZED_IOS_EDIT_UNDO_OK' "$log"
 grep -q "^ZED_IOS_COMMANDS_OK" "$log"
+grep -q "^ZED_IOS_AGENT_OK" "$log"
+if [[ -n ${SIMCTL_CHILD_ZED_IOS_MODEL_PORT:-} ]]; then
+    grep -q '^ZED_IOS_AGENT_CHAT_OK' "$log"
+    grep -q '^ZED_IOS_AGENT_MODEL_OK' "$log"
+fi
+grep -q "^ZED_IOS_GIT_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_LANGUAGES_OK" "$log"
-if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then grep -q "^ZED_IOS_SSH_OK" "$log"; fi
+if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then grep -q "^ZED_IOS_GIT_MAC_OK" "$log"; grep -q "^ZED_IOS_SSH_OK" "$log"; fi
 if grep -E 'panicked|failed:' "$log"; then exit 1; fi
 kill -0 "$console_pid"
 echo "OK — Zed iOS ($device)"

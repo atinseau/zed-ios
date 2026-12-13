@@ -29,7 +29,7 @@ DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 def components(path):
     parts = [part for part in path.split(b"/") if part not in (b"", b".")]
-    if b".." in parts or b"\0" in path:
+    if b".." in parts or b"\0" in path or any(part.lower() == b".git" for part in parts):
         raise asyncssh.SFTPPermissionDenied("Invalid project path")
     return parts
 
@@ -215,6 +215,8 @@ class Files(asyncssh.SFTPServer):
                 for count, entry in enumerate(entries, 1):
                     if count > MAX_ENTRIES:
                         raise asyncssh.SFTPFailure(f"Dossier trop volumineux (limite de {MAX_ENTRIES} entrées)")
+                    if entry.name.lower() == ".git":
+                        continue
                     try:
                         info = metadata(directory, entry.name)
                     except (FileNotFoundError, asyncssh.SFTPPermissionDenied):
@@ -292,16 +294,67 @@ async def start(root, allowed, host, identity=None):
     if not stat.S_ISDIR(identity.st_mode):
         raise ValueError("Invalid SFTP root")
 
+    class PairedSession(asyncssh.SSHServerProcess):
+        def shell_requested(self):
+            return False
+
+        def exec_requested(self, command):
+            return False
+
+        def subsystem_requested(self, subsystem):
+            return subsystem in ("sftp", "zed-git")
+
     class Login(asyncssh.SSHServer):
+        def session_requested(self):
+            return PairedSession(paired_git, lambda chan: Files(chan, root, identity), 3, False)
+
         def public_key_auth_supported(self):
             return True
 
         def validate_public_key(self, username, key):
             return username == "duo" and key == allowed
 
+    git_lock = asyncio.Lock()
+
+    async def paired_git(process):
+        if process.subsystem != "zed-git" or process.command or git_lock.locked():
+            process.exit(1)
+            return
+        try:
+            async with asyncio.timeout(15), git_lock:
+                size = int.from_bytes(await process.stdin.readexactly(4), "big")
+                if not 0 < size <= 16384:
+                    raise ValueError("taille")
+                request = await process.stdin.readexactly(size)
+                descriptor = os.open(root, DIRECTORY)
+                try:
+                    if project_id(os.fstat(descriptor)) != project_id(identity):
+                        raise ValueError("dossier")
+                    # Feed a typed request to one fixed executable, never a shell or Git CLI.
+                    child = await asyncio.create_subprocess_exec(
+                        BASE / "build/zed-git", "--paired-git",
+                        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.DEVNULL, cwd=root,
+                        env={"HOME": "/var/empty", "PATH": "/usr/bin:/bin",
+                             "ZED_PROJECT": f"{identity.st_dev}:{identity.st_ino}"})
+                    try:
+                        output, _ = await child.communicate(request)
+                    finally:
+                        if child.returncode is None:
+                            child.kill()
+                            await child.wait()
+                finally:
+                    os.close(descriptor)
+                if child.returncode or not 0 < len(output) <= 2 * 1024 * 1024:
+                    raise ValueError("réponse")
+        except (OSError, ValueError, asyncio.IncompleteReadError):
+            output = json.dumps({"Err": "Git indisponible. Vérifiez le projet et relancez le serveur Mac mis à jour."}).encode()
+        process.stdout.write(len(output).to_bytes(4, "big") + output)
+        process.exit(0)
+
     return await asyncssh.create_server(
         Login, "127.0.0.1", 0, server_host_keys=[host],
-        sftp_factory=lambda chan: Files(chan, root, identity), sftp_version=3, encoding=None,
+        encoding=None,
         login_timeout=8, allow_pty=False, agent_forwarding=False, config=None)
 
 @contextmanager
