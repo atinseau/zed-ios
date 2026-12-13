@@ -42,6 +42,22 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
 - La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON, CSS et Markdown. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
 
+### Examiner une image
+
+Dans **Fichiers** ou l’ouverture rapide (⌘P), choisir une image du projet local, de **Ce Mac** ou d’un serveur SFTP. Le lecteur affiche le nom, le format détecté, les dimensions et la taille. Il s’ouvre en lecture seule et garde les brouillons de code en mémoire.
+
+| Action | Geste | Clavier |
+| --- | --- | --- |
+| Voir l’image entière | **Ajuster** | ⇧⌘0 |
+| Agrandir ou réduire | Pincer ou toucher **+** et **−** | ⌘= et ⌘− |
+| Revenir à 100 % et recentrer | Toucher le pourcentage | ⌘0 ou ⌘1 |
+| Se déplacer | Faire glisser l’image | Défilement au pavé tactile |
+| Fermer | Toucher **×** | Échap ou ⌘W |
+
+Le Duo place les commandes dans la bande latérale ou supérieure disponible. En l’absence de bande, elles rejoignent le titre si la largeur suffit et passent sous l’image sur une petite surface. **Ajuster** conserve les proportions et la taille d’origine des petites images.
+
+Le lecteur reconnaît PNG, JPEG, GIF, WebP, BMP, TIFF, ICO et PNM. Il accepte au maximum 16 Mio par fichier, 4 096 pixels par côté, 48 Mio de pixels décodés et 240 trames. Les fichiers SVG restent accessibles sous forme de code. Pour relire une image modifiée ailleurs, fermer puis rouvrir le lecteur.
+
 ### Lire et modifier du Markdown
 
 Ouvrir un fichier `.md`, `.mdx`, `.mdwn`, `.mdc` ou `.markdown`. Dans le menu **Markdown** en haut de l’éditeur, choisir le mode de lecture.
@@ -351,6 +367,8 @@ L’icône iOS utilise le dessin vectoriel officiel `assets/images/zed_logo.svg`
 Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python sign-development.py` après `./device.sh`. Le script cherche un unique certificat avec profil iOS compatible, signe une copie dans un dossier temporaire, puis vérifie la signature, les droits et le profil après extraction. Aucune soumission à Apple. L’IPA contient un profil personnel avec les identifiants des appareils enregistrés. Le conserver privé. L’archive source ne contient ni certificat, ni profil, ni IPA, ni configuration de serveur personnelle.
 
 ## Vérification et limites
+
+Sur le Duo de test en portrait, lancer `./image-test.sh` pour contrôler l’ouverture locale et SSH, le zoom, les gestes et le retour à l’éditeur. Pour conserver les deux captures, passer deux chemins en arguments, par exemple `./image-test.sh ajustee.png taille-reelle.png`. Le contrôle compare les pixels visibles dans les deux vues. `./markdown-test.sh` vérifie séparément les aperçus du texte.
 
 Sur le Duo de test configuré, lancer `./entry-rename-test.sh` pour contrôler les renommages, déplacements et copies de fichiers et dossiers sur le stockage local, via **Ce Mac** et via un profil SFTP manuel. Le test utilise des projets temporaires et le réseau local de la machine.
 

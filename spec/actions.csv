@@ -658,11 +658,11 @@ highlights_tree_view::ToggleSemanticTokens,LANG,1,1,0,,,,highlights tree view: t
 highlights_tree_view::ToggleSyntaxTokens,LANG,1,1,0,,,,highlights tree view: toggle syntax tokens,0,,,
 highlights_tree_view::ToggleTextHighlights,LANG,1,1,0,,,,highlights tree view: toggle text highlights,0,,,
 icon_theme_selector::Toggle,PREF,1,1,1,,,,icon theme selector: toggle,0,,,
-image_viewer::FitToView,VIEW,1,1,0,,cmd-shift-0,,image viewer: fit to view,0,,,
-image_viewer::ResetZoom,VIEW,1,1,0,,cmd-0,,image viewer: reset zoom,0,,,
-image_viewer::ZoomIn,VIEW,1,1,0,,cmd-= · cmd-+,,image viewer: zoom in,0,,,
-image_viewer::ZoomOut,VIEW,1,1,0,,cmd--,,image viewer: zoom out,0,,,
-image_viewer::ZoomToActualSize,VIEW,1,1,0,,cmd-1,,image viewer: zoom to actual size,0,,,
+image_viewer::FitToView,VIEW,1,1,1,,cmd-shift-0,,image viewer: fit to view,0,Image · Ajuster ou ⇧⌘0,"Centre l’image entière, en conservant ses proportions. Le test vérifie l’échelle réelle dans la surface visible.",ZED_IMAGE_OK
+image_viewer::ResetZoom,VIEW,1,1,1,,cmd-0,,image viewer: reset zoom,0,Image · pourcentage ou ⌘0,Affiche 100 % et réinitialise le déplacement.,ZED_IMAGE_OK
+image_viewer::ZoomIn,VIEW,1,1,1,,cmd-= · cmd-+,,image viewer: zoom in,0,Image · + ou ⌘=,"Multiplie le zoom par 1,1 dans le scénario.",ZED_IMAGE_OK
+image_viewer::ZoomOut,VIEW,1,1,1,,cmd--,,image viewer: zoom out,0,Image · − ou ⌘−,"Annule un incrément de zoom, dans les limites du lecteur.",ZED_IMAGE_OK
+image_viewer::ZoomToActualSize,VIEW,1,1,1,,cmd-1,,image viewer: zoom to actual size,0,Image · ⌘1,Revient à 100 % après un geste et interrompt l’inertie du défilement.,ZED_IMAGE_OK
 inline_assistant::ThumbsDownResult,CMD,0,1,0,,,,inline assistant: thumbs down result,0,,,
 inline_assistant::ThumbsUpResult,CMD,0,1,0,,,,inline assistant: thumbs up result,0,,,
 journal::NewJournalEntry,EDIT,1,1,0,,,,journal: new journal entry,0,,,

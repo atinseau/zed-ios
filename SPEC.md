@@ -107,7 +107,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | DEBUG | À porter | — | Session DAP, points d’arrêt, variables et pile. |
 | TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
 | REPL | À porter | — | Exécuter des cellules et reprendre après interruption. |
-| VIEW | Partiel | Aperçu Markdown GPUI en direct, seul, partagé ou suivi, tâches et liens internes. | Images, SVG, données tabulaires, ressources incorporées, reprise et synchronisation complète du défilement. |
+| VIEW | Partiel | Markdown en direct, tâches et liens internes. Lecteur d’images local et SSH avec zoom, déplacement et ajustement. | Aperçu SVG, données tabulaires, images intégrées au Markdown, onglets d’images persistants, synchronisation du défilement. |
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui de l’aperçu](test_markdown_preview.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -169,6 +169,11 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui de l’aperçu](
 | `markdown::ScrollToBottom` | Aperçu · ⌘↓ | La vue descend vers la fin du guide. | ZED_MARKDOWN_OK |
 | `markdown::ScrollUpByItem` | Aperçu · ⌥↑ | Remontée par élément, sens du déplacement vérifié. | ZED_MARKDOWN_OK |
 | `markdown::ScrollDownByItem` | Aperçu · ⌥↓ | Descente par élément, sens du déplacement vérifié. | ZED_MARKDOWN_OK |
+| `image_viewer::FitToView` | Image · Ajuster ou ⇧⌘0 | Centre l’image entière, en conservant ses proportions. Le test vérifie l’échelle réelle dans la surface visible. | ZED_IMAGE_OK |
+| `image_viewer::ZoomIn` | Image · + ou ⌘= | Multiplie le zoom par 1,1 dans le scénario. | ZED_IMAGE_OK |
+| `image_viewer::ZoomOut` | Image · − ou ⌘− | Annule un incrément de zoom, dans les limites du lecteur. | ZED_IMAGE_OK |
+| `image_viewer::ResetZoom` | Image · pourcentage ou ⌘0 | Affiche 100 % et réinitialise le déplacement. | ZED_IMAGE_OK |
+| `image_viewer::ZoomToActualSize` | Image · ⌘1 | Revient à 100 % après un geste et interrompt l’inertie du défilement. | ZED_IMAGE_OK |
 
 ## 5. Architecture et migration
 
@@ -288,6 +293,14 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
 | Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
 
+### Critères d’acceptation VIEW · Lecteur d’images
+
+- Depuis Fichiers et l’ouverture rapide, ouvrir une image en local, via Ce Mac et via SFTP manuel. Vérifier le format détecté, les dimensions, le poids et le contenu du premier rendu, avant toute interaction.
+- Afficher le fichier entier sans agrandir une petite image. Déplacer la vue au doigt et ajuster le zoom autour du point de pincement. Les cinq commandes de Zed doivent être utilisables sur le clavier externe. Un recentrage arrête l’inertie du geste précédent.
+- Déplacer les commandes dans la bande disponible du Duo, sans recouvrir l’heure. Garder une seule série de commandes. À la rotation, recalculer la vue ajustée et préserver un zoom manuel.
+- Vérifier les GIF et WebP animés, la transparence et les changements de thème. Tester des fichiers corrompus, tronqués, trop grands et inaccessibles. Le lecteur ne peut ni remplacer un brouillon, ni écrire des pixels dans un fichier texte.
+- Fermer puis rouvrir le lecteur. Vérifier la libération de l’image, la désactivation du geste et le retour au bon document. Pour la parité complète, ajouter la conservation des onglets d’images et la prise en compte des changements sur disque.
+
 ### Critères d’acceptation VIEW · Aperçu Markdown
 
 - Ouvrir un guide local, puis distant, afficher le rendu seul et revenir au même éditeur. Garder la sélection, les fins de ligne et l’historique.
@@ -338,8 +351,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 746 | 741 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 660 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 751 | 746 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 655 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 388 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -844,3 +857,13 @@ Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs
 **Validation.** Exécuter `./markdown-test.sh` sur le Duo QA. Le [scénario](test_markdown_preview.py) ouvre un guide local, puis deux projets de test sur SSH en boucle locale, via Ce Mac et via SFTP manuel. Il vérifie le changement de titre en direct, le retour au code, les déplacements du rendu dans les deux sens, les appuis sur le titre, le lien interne et la case, l’annulation, le rejet d’une interaction périmée et le suivi de `notes%20duo.md#annexe`. Il relit les originaux, fins de ligne CRLF comprises, avant d’émettre `ZED_MARKDOWN_OK`.
 
 **Portée des mesures.** Les événements GPUI et captures proviennent du simulateur en portrait. Le calcul du partage est vérifié sur six surfaces utiles en points. Il empile à 340 × 510 et 570 × 767, juxtapose à 660 × 212 et 855 × 490, et bascule en panneau unique à 340 × 230 et 680 × 140. Les rotations et le pliage en cours de saisie restent à vérifier en conditions réelles. Le test des flèches mesure le sens du défilement, sans comparaison pixel par pixel avec le bureau.
+
+### Lecteur d’images · `e728150`
+
+**Parcours.** Le [lecteur](zed/crates/zed_ios/src/picture.rs) ouvre une image en lecture seule depuis Fichiers et l’ouverture rapide. Un chemin d’image ne crée aucun éditeur texte. La vue occupe temporairement l’espace de travail. Elle désactive les commandes de modification, installe un geste de pincement UIKit et le retire à la fermeture. Elle demande également à GPUI de libérer l’image. Les cinq commandes, l’échelle initiale, les incréments et le calcul du zoom autour d’un point proviennent du [lecteur de Zed](zed/crates/image_viewer/src/viewport.rs). Un retour à 100 % interrompt l’inertie du dernier glissement.
+
+**Données.** Le lecteur ouvre les fichiers locaux via le descripteur du dossier. Les deux parcours SSH valident le chemin canonique du projet, et Ce Mac vérifie aussi l’identité du parent. La lecture binaire et le [décodage](zed/crates/zed_ios/src/raster.rs) ont lieu hors de l’interface. Les plafonds du lecteur sont de 16 Mio sur disque, 4 096 pixels par côté, 48 Mio de pixels RGBA cumulés et 240 trames. Ces plafonds ne modifient pas la limite du texte. Les tests Rust vérifient les sept formats fixes, une animation GIF à deux trames avec ses délais, les canaux de couleur, les dimensions et les rejets.
+
+**Preuves.** Le [scénario sur simulateur](zed/crates/zed_ios/src/picture_smoke.rs) ouvre la capture PNG de Zed sous le nom `Écran.PNG` depuis un brouillon modifié. Il vérifie la zone réellement dessinée, les cinq commandes au clavier, quatre boutons au toucher, le rappel UIKit avec une échelle de 1,5, le glissement, le recentrage, la fermeture, la réouverture par recherche de fichier et deux erreurs de lecture. Le [contrôle hôte](test_image_viewer.py) relit les originaux pour chaque profil, local, Ce Mac et SFTP manuel sur un serveur de test en boucle locale. Il émet `ZED_IMAGE_OK` par profil. Le [test visuel](image-test.sh) compare les captures locales avant interaction et à taille réelle. Il rejette une première vue vide ou deux rendus identiques avant d’émettre `ZED_IMAGE_PIXELS_OK`.
+
+**Portée.** Sur le simulateur Duo, la surface réelle testée est en portrait avec bande à droite. Cinq configurations calculées vérifient le placement en bas, dans le titre, à gauche, à droite ou en haut. Le pincement est testé par invocation du rappel UIKit. La détection physique à deux doigts, les transitions réelles de pliage et de rotation, WebP animé à l’écran, la restauration des onglets d’images, le rechargement automatique et le réglage de l’unité de taille restent à vérifier ou à porter.
