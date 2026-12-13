@@ -247,6 +247,31 @@ class ImportTests(unittest.TestCase):
                           for entry in json.loads(self.destination.read_text())],
                          [("first", "."), ("second", "/code")])
 
+    def test_unconditional_ssh_options(self):
+        (self.home / ".ssh").mkdir()
+        config = self.home / ".ssh/config"
+        config.write_text(
+            "User deploy\nPort=2222\nUser later\nHost build\n"
+            " HostName build.example\n User local\n Port 3333\n"
+            "Host *\n HostName ignored\nMatch all\n HostName ignored\nHost next\n")
+        self.settings.write_text("""{ssh_connections: [
+            {host:"build", projects:[{paths:["/code"]}]},
+            {host:"build", username:"explicit", port:44},
+            {host:"zed-only"}
+        ]}""")
+        self.assertEqual([(row["host"], row["user"], row["port"], row["root"])
+                          for row in profiles(self.home)], [
+            ("build.example", "deploy", 2222, "."),
+            ("next", "deploy", 2222, "."),
+            ("build.example", "deploy", 2222, "/code"),
+            ("build.example", "explicit", 44, "."),
+            ("zed-only", "deploy", 2222, "."),
+        ])
+        config.write_text("Host *\n User ignored\nMatch all\n Port 8888\nHost build\n")
+        with patch("import_hosts.getpass.getuser", return_value="fallback"):
+            first = profiles(self.home)[0]
+        self.assertEqual((first["user"], first["port"]), ("fallback", 22))
+
     def test_metadata(self):
         with TemporaryDirectory() as home:
             folder=Path(home)

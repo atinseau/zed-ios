@@ -30,7 +30,8 @@ def read_optional(path):
 
 def ssh_aliases(text, errors):
     aliases = {}
-    groups = []
+    defaults = {}
+    groups = [defaults]
     for line in text.splitlines():
         try:
             words = shlex.split(re.sub(r"^(\s*\w+)\s*=\s*", r"\1 ", line), comments=True)
@@ -39,17 +40,20 @@ def ssh_aliases(text, errors):
             groups = []
             continue
         if len(words) < 2:
+            if words and words[0].lower() in ("host", "match"):
+                errors.append("SSH")
+                groups = []
             continue
         key, value = words[0].lower(), words[1]
         if key == "match":
             groups = []
         elif key == "host":
-            groups = [aliases.setdefault(name, {}) for name in words[1:]
+            groups = [aliases.setdefault(name, defaults.copy()) for name in words[1:]
                       if re.fullmatch(r"[a-zA-Z0-9._:-]+", name)]
         elif key in ("hostname", "user", "port"):
             for group in groups:
                 group.setdefault(key, value)
-    return aliases
+    return aliases, defaults
 
 
 def connections(text):
@@ -68,9 +72,9 @@ def profiles(home, errors=None):
     if errors is None:
         errors = []
     try:
-        aliases = ssh_aliases(read_optional(home / ".ssh/config"), errors)
+        aliases, defaults = ssh_aliases(read_optional(home / ".ssh/config"), errors)
     except (OSError, ValueError):
-        aliases = {}
+        aliases, defaults = {}, {}
         errors.append("SSH")
     try:
         entries = connections(read_optional(home / ".config/zed/settings.json"))
@@ -80,7 +84,7 @@ def profiles(home, errors=None):
 
     result = []
     def add(alias, user=None, port=None, root=".", label=None):
-        options = aliases.get(alias, {})
+        options = aliases.get(alias, defaults)
         host = options.get("hostname", alias)
         if user is None:
             user = options.get("user") or getpass.getuser()
