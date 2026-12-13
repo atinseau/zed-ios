@@ -127,6 +127,19 @@ Les états décrivent le **point de départ**. « Partiel » indique un parcours
 
 La matrice et l’inventaire servent de référence pour les développements suivants. Les tests ajoutés après le point de départ sont consignés séparément pour garder l’historique vérifiable.
 
+### Critères d’acceptation FILE et REM · Sélecteur de projets récents
+
+**À développer.** Le [sélecteur de référence](zed/crates/recent_projects/src/recent_projects.rs) distingue dossiers ouverts, groupes de la fenêtre et projets récents. Sur Duo, proposer **Projets → Récents** et la commande `projects::OpenRecent` via ⌥⌘O ou ⌃R lorsque le contexte du clavier le permet. Présenter le sélecteur dans la barre latérale ou en panneau temporaire selon l’espace disponible. Rendre le focus, la position et la sélection à l’éditeur sur annulation.
+
+| Situation à reproduire | Résultat requis |
+| --- | --- |
+| Deux projets locaux et un projet SSH nommés `clock` | Distinguer les emplacements et l’hôte. Éviter les doublons entre dossiers ouverts et récents. Rechercher par nom et chemin sans contacter les serveurs. |
+| Revenir au premier projet local après avoir travaillé dans un second puis quitté l’app | Relire ses fichiers et restaurer ses propres onglets, épingles et volets. Une disposition différente reste disponible pour chaque projet. |
+| Choisir un projet distant alors que le Mac est indisponible | Conserver le projet actif, les modifications et le profil. Ne jamais ouvrir ou créer un dossier local homonyme. Proposer de réessayer après reconnexion. |
+| Effacer une entrée en haut, au milieu puis en bas d’une liste défilée | Préserver le défilement et une sélection valide, y compris après filtrage. Ne supprimer aucun fichier, profil SSH ou brouillon. Vérifier la disparition de l’entrée après redémarrage. |
+| Activer une ligne au toucher ou valider au clavier pendant un changement de posture | Effectuer une seule ouverture. En présence de modifications, permettre de revenir au document sans perte. |
+| Demander explicitement une nouvelle fenêtre | Vérifier une fenêtre indépendante sur le bureau. Garder l’écart ouvert sur Duo tant que le port ne sait pas séparer les espaces de travail. |
+
 ## 9. Mesure actuelle et historique des essais
 
 L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
@@ -138,7 +151,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 707 | 702 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 699 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 378 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 379 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -537,4 +550,18 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 **Vérifications.** Comparer 19 tests du bureau relatifs aux onglets et aux volets. Sur Duo, détacher au toucher, protéger une épingle, permuter, passer d’un bord à l’autre, rouvrir après réécriture externe et révéler le dernier fichier d’un dossier de 41 entrées. Simuler une annulation, un conflit, une sauvegarde et un abandon sur plusieurs fichiers. Le [test de reprise](recovery-test.sh) ferme le processus entre cinq lancements avec des réglages isolés. Il part de l’ancien format, vérifie deux vues du même fichier puis deux fichiers différents, les sélections multiples, la position de lecture, un fichier absent, une ligne raccourcie à un emoji et une disposition mal formée. Vérifier également l’absence de contenu source dans la disposition.
 
-**Écarts.** La reprise automatique porte sur le dernier projet local. Les sessions distantes, les fenêtres multiples, les groupes imbriqués, la prévisualisation d’un onglet, le glisser-déposer des onglets et la restauration des plis restent ouverts. La réouverture d’onglets fermés reste limitée à la session courante.
+**Écarts.** La reprise automatique porte sur le dernier projet local. La reprise SSH explicite est décrite ci-dessous. Les fenêtres multiples, les groupes imbriqués, la prévisualisation d’un onglet, le glisser-déposer des onglets et la restauration des plis restent ouverts. La réouverture d’onglets fermés reste limitée à la session courante.
+
+### Reprise explicite des onglets SSH · `5c5834d`
+
+**Périmètre REM et PANE.** Le [gestionnaire de reprise SSH](zed/crates/zed_ios/src/remote_session.rs) distingue deux intentions dans un même panneau. Toucher un profil ouvre le dossier. Toucher **Reprendre** relit la dernière série de fichiers ouverts sur ce profil. Le bouton indique le nombre de chemins mémorisés et le nom du fichier actif. Il disparaît pour le projet déjà ouvert avec des onglets. La commande `projects::OpenRemote` ouvre **SSH** avec ⌃⌘O. Avec ⌃⇧⌘O, elle affiche le dossier courant d’une connexion existante ou le panneau des serveurs. Le registre des actions déclarées au focus d’un texte passe de 378 à 379.
+
+**Persistance.** Conserver la reprise locale au démarrage sans lancer de connexion SSH. Dans les réglages privés, conserver les 16 dernières dispositions distantes avec au plus 12 chemins relatifs chacune. Conserver onglet actif, épingles, sélections, défilement et double vue selon les règles de la reprise locale. Les noms de fichiers sont lisibles dans les réglages. La disposition exclut texte, identifiants de connexion en clair et clés privées. Les brouillons ont leur propre journal. Fermer le dernier onglet ou supprimer le profil enregistré efface sa disposition.
+
+**Contrôle de la destination.** Pour un profil classique, lier la disposition à l’utilisateur, l’hôte, le port, la racine configurée et l’empreinte approuvée. Pour **Ce Mac**, accepter un nouveau jumelage valide pour le même identifiant de projet. Dans les deux cas, vérifier la clé d’hôte puis la racine résolue avant de transmettre les chemins. Grouper la lecture des documents dans une connexion SFTP. Contrôler à nouveau la racine pendant et après les lectures. Réutiliser les contrôles de lecture, de droits et d’identité du dossier parent applicables à un fichier ouvert individuellement. La liste du dossier peut nécessiter une autre connexion.
+
+**Reprise partielle.** Signaler les fichiers inaccessibles et afficher les autres. Si le fichier actif a disparu, sélectionner le premier disponible. Conserver le projet en cours si tous les fichiers manquent, si le serveur ne répond plus pendant la lecture ou si une modification locale survient pendant le transfert. Aucun enregistrement à distance ne découle de la reprise.
+
+**Vérification.** Le [test sur Duo](remote-resume-test.sh) pilote [deux serveurs de test](test_remote_resume.py) et douze lancements séparés. Il vérifie la rotation du jumelage, un autre projet, une entrée de reprise mal formée, une racine modifiée avant tout envoi de chemin, la commande clavier et le toucher de **Reprendre**, une saisie concurrente, la fermeture du dernier fichier, l’absence de tous les fichiers, la reprise sur profil classique, le refus d’une clé différente et le retrait du profil. Dans les deux modes, modifier un fichier et en supprimer un autre pendant l’arrêt. Vérifier le texte relu, l’épingle, la sélection, la disposition et l’accès au dossier courant.
+
+**Écarts REM.** Le test emploie la boucle locale du Mac avec un Duo simulé. La reprise des services du serveur distant officiel de Zed, les tunnels, la continuité d’un processus distant, la reconnexion après une coupure réseau sur appareil physique et la fusion de brouillons restent à vérifier ou à développer.

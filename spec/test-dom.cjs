@@ -6,9 +6,12 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,702,699,126,5,12,378].entries()){
+for(const [i,n] of [1411,1401,1399,702,699,126,5,12,379].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
+get('#reset').click();
+get('#group').value='FILE';get('#mode').selectedIndex=8;
+get('#q').value='projects::openremote';get('#q').oninput();count(1);
 get('#reset').click();
 get('#group').value='PANE';get('#mode').selectedIndex=8;
 for(const [term,n] of [['pane::alternatefile',1],['pane::revealinprojectpanel',1],['pane::activate',3],['pane::close',6],['pane::swapitem',2],['pane::reopencloseditem',1],['pane::togglepintab',1],['pane::unpinalltabs',1],['pane::split',10],['pane::join',2],['workspace::swappane',5],['workspace::togglezoom',1],['workspace::resetpanesizes',1],['workspace::activate',7]]){

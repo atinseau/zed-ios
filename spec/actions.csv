@@ -868,7 +868,7 @@ projects::InitializeDevContainer,FILE,1,1,0,,,,projects: initialize dev containe
 projects::OpenDevContainer,FILE,1,1,1,,,,projects: open dev container,0
 projects::OpenFolderInWsl,FILE,1,0,0,,,,projects: open folder in wsl,0
 projects::OpenRecent,FILE,1,1,1,,alt-cmd-o · ctrl-r,,projects: open recent,0
-projects::OpenRemote,FILE,1,1,1,,ctrl-cmd-o · ctrl-cmd-shift-o,,projects: open remote,0
+projects::OpenRemote,FILE,1,1,1,,ctrl-cmd-o · ctrl-cmd-shift-o,,projects: open remote,1
 projects::OpenWsl,FILE,1,0,0,,,,projects: open wsl,0
 recent_projects::AddToWorkspace,FILE,1,1,0,,cmd-shift-enter,,recent projects: add to workspace,0
 recent_projects::RemoveSelected,FILE,1,1,0,,shift-backspace,,recent projects: remove selected,0

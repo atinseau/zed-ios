@@ -272,6 +272,12 @@ Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh
 
 ## Serveurs SSH
 
+Ouvrir **SSH** ou appuyer sur ⌃⌘O. Toucher le serveur pour parcourir le dossier. Pour retrouver les fichiers ouverts la dernière fois, toucher **Reprendre** sous son nom. Cette ligne indique le nombre d’onglets mémorisés et le fichier actif. Dans une session SSH, ⌃⇧⌘O ouvre le dossier courant dans **Fichiers**.
+
+Le démarrage reste local. La reprise relit les fichiers sur le serveur et rétablit la disposition des volets. Elle laisse les brouillons dans **Projets**. Si un fichier manque, Zed indique son chemin. Si aucun fichier ne peut être relu, le projet actuel reste ouvert.
+
+Zed retient jusqu’à 12 chemins par profil et 16 sessions dans les réglages de l’app. Fermer le dernier onglet SSH supprime cette reprise. Retirer un serveur enregistré efface aussi sa disposition. Pour **Ce Mac**, relancer le serveur de jumelage sur le même dossier. Un serveur classique doit garder son identité SSH et le même chemin résolu.
+
 Le client SSH édite les fichiers distants via SFTP. Le profil jumelé Ce Mac propose aussi Git et la navigation par serveur de langage. Le client ne donne accès à aucun shell distant. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
 
 **SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. En saisie manuelle, le nom d’utilisateur et le chemin ne peuvent contenir ni `%` ni caractères nécessitant un encodage dans l’URL, comme les espaces ou les lettres accentuées. Les caractères de contrôle, les segments `.` et `..`, les barres obliques doubles dans le chemin et les barres obliques inverses sont refusés. Pour ouvrir `/Projets/Été 2026`, saisir par exemple `bob@mac/Projets`, puis choisir **Été 2026** dans **Fichiers**. L’import depuis Zed sur Mac accepte aussi ce chemin complet.
@@ -314,6 +320,8 @@ Environnement utilisé sur Apple Silicon avec Xcode 27.2, outils Metal, runtime 
 Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python sign-development.py` après `./device.sh`. Le script cherche un unique certificat avec profil iOS compatible, signe une copie dans un dossier temporaire, puis vérifie la signature, les droits et le profil après extraction. Aucune soumission à Apple. L’IPA contient un profil personnel avec les identifiants des appareils enregistrés. Le conserver privé. L’archive source ne contient ni certificat, ni profil, ni IPA, ni configuration de serveur personnelle.
 
 ## Vérification et limites
+
+Après la création du Duo de test par `./qa.sh`, lancer `./remote-resume-test.sh` pour contrôler la reprise SSH sur douze lancements successifs de l’app. Le test utilise des projets temporaires et des serveurs sur la boucle locale. Il accepte un chemin de capture PNG en argument. Lancer séparément `./recovery-test.sh` pour la reprise locale et les brouillons.
 
 Avant de relancer `./run.sh`, enregistrer les modifications sur le Duo principal. Le script réinstalle et redémarre l’application. Les scripts `./qa.sh` et `./market-test.sh` créent un Duo QA distinct au besoin. Pour rejouer les contrôles locaux sans serveur SSH, utiliser `./smoke.sh`. Il exige un Duo QA déjà configuré dans `qa.id` et ne relance Zed que sur ce simulateur.
 
