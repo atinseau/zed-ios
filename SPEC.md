@@ -166,3 +166,13 @@ Le tableau précédent garde la mesure initiale de 19 actions. L’[inventaire a
 | DUO · ergonomie | Contrôler l’affichage du résultat actif avec le clavier logiciel sur simulateur. Les groupes limitent la hauteur initiale de la liste. | Vérifier les quatre postures sur cette révision, le lecteur d’écran et les tailles de texte agrandies. |
 
 Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur les fichiers. Le compteur de 126 concerne exclusivement les actions d’édition. Le classement personnalisé par historique, les profils de touches, les commandes avec arguments personnalisés et les intégrations de projet restent ouverts. La parité de la palette et les seuils de livraison demeurent à valider.
+
+### Contrôle de source par bloc · `1c19451`
+
+**Parcours GIT.** Le panneau distingue l’index des modifications sur disque. Un bloc du diff peut être ajouté à l’index ou retiré. La liste est recalculée après l’opération. Le fichier de travail, les blocs non sélectionnés et les autres éléments de l’index doivent rester intacts. Le commit continue de valider la totalité de l’index.
+
+**Frontière de confiance.** L’hôte du dépôt calcule les blocs avec libgit2. La requête indique le chemin, le sens, la révision du dépôt et l’empreinte du bloc. L’hôte reprend le verrou de l’index, vérifie la révision et retrouve les octets à partir du diff recalculé. Aucun contenu de remplacement envoyé par le client n’est utilisé. La publication de l’index passe par un renommage atomique. Un verrou existant laisse l’opération en attente d’une nouvelle tentative manuelle.
+
+**Preuves obtenues.** Sur le simulateur, deux appuis sur les boutons du diff ajoutent puis retirent un bloc. Sur le Duo et via le sous-système SSH du Mac de test, deux blocs du même fichier sont traités séparément. La suite du Mac vérifie avec Git les octets de l’index, l’ancien travail déjà indexé, le contenu du commit, les modes exécutables, les fins de ligne et les décalages après insertion ou suppression. Un verrou existant, un sens inversé ou une empreinte devenue invalide entraînent un refus.
+
+**Limites ouvertes.** Seuls les diffs complets des fichiers texte suivis modifiés sans changement de mode proposent des boutons par bloc. Il reste à couvrir la sélection ligne par ligne, les diffs volumineux, les changements non enregistrés, les conflits, les profils SSH génériques avec serveur distant, les interruptions en cours d’écriture et les quatre postures sur cette révision. La revue de code d’un agent avec acceptation par bloc reste distincte de l’indexation Git.
