@@ -273,6 +273,15 @@ Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F
 
 La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.
 
+### Choisir un environnement Python sur Ce Mac
+
+1. Ouvrir le dossier du projet avec **Ce Mac** puis un fichier Python. Dans le menu des actions de l’éditeur, toucher **Environnement Python…** ou utiliser ⌃⌥P.
+2. Choisir un environnement détecté, par exemple `.venv`. Pour un autre dossier du projet, toucher **Ajouter** (⇧⌘A dans la liste) et saisir un chemin relatif comme `outils/texte` ou `outils/texte/bin/python`. Les flèches et Entrée permettent de sélectionner une ligne.
+3. Toucher **Vérifier** pour relancer l’analyse avec les sources Python et les déclarations de types de cet environnement. Les dépendances natives, les liens et les fichiers de démarrage Python sont exclus de la copie d’analyse. Le formatage conserve sa version de Ruff.
+4. Pour exécuter une tâche, démarrer le partage avec `./mac-ssh.sh --tasks`, puis ouvrir **Tâches**. Le Mac préfixe `PATH` avec le dossier `bin` du choix actif et définit `VIRTUAL_ENV`. Les modèles de tâches peuvent employer `$ZED_CUSTOM_PYTHON_ACTIVE_ZED_TOOLCHAIN`. Vérifier le programme et l’environnement sur le Mac avant chaque accord. Le choix s’applique à toutes les tâches du projet, y compris celles qui lancent un autre langage.
+
+Zed mémorise le choix pour ce projet distant. **Par défaut** retire la sélection. **Oublier** ou la touche d’effacement retire une entrée ajoutée manuellement et conserve son dossier. Si le Mac signale un environnement remplacé, rouvrir le sélecteur et le choisir à nouveau. L’analyse seule ne nécessite pas `--tasks`. Les projets de l’iPhone et les profils SFTP simples n’exécutent aucun interpréteur via ce panneau.
+
 ### Déboguer un programme sur Ce Mac
 
 1. Sur le Mac, préparer un projet de confiance dans `mac-project/`. Compiler le programme avec ses symboles, par exemple `xcrun clang -g -O0 demo.c -o demo` depuis ce dossier. Le programme s’exécute avec les droits du compte Mac. Le dossier du projet ne limite pas les fichiers que le programme peut lire ou modifier.

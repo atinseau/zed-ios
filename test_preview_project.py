@@ -98,7 +98,7 @@ async def run_preview(
                         stdout=log,
                         stderr=asyncio.subprocess.STDOUT,
                     )
-                    async with asyncio.timeout(70 if kind in ("task", "debug") else 45):
+                    async with asyncio.timeout(70 if kind in ("task", "debug", "env") else 45):
                         frames = (
                             dict(zip(names, images)) if mode == capture_mode else {}
                         )
@@ -118,7 +118,7 @@ async def run_preview(
                                         "--display=1",
                                         path,
                                     )
-                                    if kind in ("task", "debug"):
+                                    if kind in ("task", "debug", "env"):
                                         (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                     del frames[name]
                             await asyncio.sleep(0.05)
@@ -129,6 +129,29 @@ async def run_preview(
                         saved = json.loads(settings.read_text())
                         for key in carry:
                             carry[key] = saved[key]
+                    if kind == "env" and mode == "mac":
+                        await asyncio.to_thread(sim, "terminate", device, app)
+                        await asyncio.wait_for(proc.wait(), 10)
+                        saved = json.loads(settings.read_text())
+                        choices = saved["python_toolchains"]
+                        assert len(choices) == 1
+                        assert next(iter(choices.values()))["active"]["directory"] == "outils/texte"
+                        # Keep the actual saved toolchain data and restore the test's local entry point.
+                        mac.save(settings, dict(initial, python_toolchains=choices))
+                        marker.unlink()
+                        stage = "tree-env-resume"
+                        marker = data / f"qa-{stage}-{run}.ok"
+                        env["SIMCTL_CHILD_ZED_IOS_RECOVERY_STAGE"] = stage
+                        proc = await asyncio.create_subprocess_exec(
+                            "xcrun", "simctl", "launch", "--console", device, app,
+                            env=env, stdout=log, stderr=asyncio.subprocess.STDOUT)
+                        async with asyncio.timeout(35):
+                            while not marker.exists():
+                                if proc.returncode is not None:
+                                    raise RuntimeError("Toolchain resume failed")
+                                await asyncio.sleep(.1)
+                        if marker.read_text() != "ok":
+                            raise RuntimeError("Toolchain resume " + marker.read_text())
                     verify(mode)
     finally:
         if proc and proc.returncode is None:

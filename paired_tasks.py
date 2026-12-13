@@ -10,6 +10,8 @@ import signal
 import stat
 import sys
 
+import paired_toolchains
+
 
 class Refused(Exception):
     pass
@@ -100,14 +102,20 @@ async def stop_group(child):
 
 
 async def run(root, identity, req, approve, send):
+    selection = req.pop("toolchain", None) if isinstance(req, dict) else None
     cwd = validate(root, identity, req)
     req["cwd"] = str(cwd)
+    overrides = req["env"]
+    if selection is not None:
+        req["env"] = paired_toolchains.task_environment(root, identity, selection, overrides)
     await send({"status": "approval"})
     async with asyncio.timeout(90):
         if not await approve(req):
             raise Refused("Tâche refusée sur le Mac.")
     if validate(root, identity, req) != cwd:
         raise Refused("Dossier modifié pendant la confirmation.")
+    if selection is not None and paired_toolchains.task_environment(root, identity, selection, overrides) != req["env"]:
+        raise Refused("Environnement Python modifié pendant la confirmation.")
     env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "TMPDIR", "SHELL") if k in os.environ}
     env.update(TERM="dumb", NO_COLOR="1")
     env.update(req["env"])
@@ -169,7 +177,7 @@ async def serve(process, root, identity, lock, approve):
 
     try:
         result = await request()
-    except Refused as exc:
+    except (Refused, paired_toolchains.Invalid) as exc:
         result = {"error": str(exc)}
     except TimeoutError:
         result = {"error": "Délai dépassé. Tâche arrêtée."}

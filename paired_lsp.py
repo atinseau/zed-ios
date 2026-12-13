@@ -769,7 +769,7 @@ async def inlay_hints(rpc, source, uri, server):
     return dict(server=server, hints=hints, hits=[], description="", partial=partial)
 
 
-async def query(root, sources, path, offset, method, change=None, manifests=None, formatting=None):
+async def query(root, sources, path, offset, method, change=None, manifests=None, formatting=None, environment=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
         raise NavigationError("Cette requête ne correspond pas au projet.")
@@ -788,6 +788,20 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open("x", encoding="utf-8") as file:
             file.write(text)
+    if environment is not None:
+        version, files = environment
+        def stage_dependencies():
+            packages = root / ".duo-packages"
+            packages.mkdir()
+            for relative, data in files.items():
+                dest = packages / relative
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
+            (root / "pyrightconfig.json").write_text(json.dumps({
+                "extraPaths": [packages.name], "pythonVersion": version,
+                "exclude": [packages.name],
+            }))
+        await asyncio.to_thread(stage_dependencies)
     if server == "vtsls":
         (root / "tsconfig.json").write_text(json.dumps({
             "compilerOptions": {"allowJs": True, "checkJs": True, "noEmit": True,
@@ -848,10 +862,21 @@ async def navigate(request, load_sources):
             or not isinstance(buffers, dict) or path not in buffers
             or any(not isinstance(text, str) for text in buffers.values())):
         raise NavigationError("Demande de navigation invalide.")
-    sources, manifests = await asyncio.to_thread(load_sources, family(path), buffers)
+    selection = request.get("toolchain")
+    environment = None
+    if selection is None:
+        sources, manifests = await asyncio.to_thread(load_sources, family(path), buffers)
+    else:
+        import paired_toolchains
+        if family(path) != "basedpyright":
+            raise NavigationError("Environnement Python incompatible.")
+        try:
+            sources, manifests, environment = await asyncio.to_thread(load_sources, family(path), buffers, selection)
+        except paired_toolchains.Invalid as error:
+            raise NavigationError(str(error)) from error
     with TemporaryDirectory(prefix="zed-lsp-") as directory:
         return await query(Path(directory), sources, path, request["offset"], method,
-                           request.get("change"), manifests, request.get("formatting"))
+                           request.get("change"), manifests, request.get("formatting"), environment)
 
 
 class NavigationQueue:

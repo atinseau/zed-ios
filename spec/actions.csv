@@ -967,8 +967,8 @@ theme::ToggleMode,PREF,1,1,1,,cmd-k cmd-shift-t,,theme: toggle mode,0,,,
 theme_selector::Reload,PREF,1,1,0,,,,theme selector: reload,0,,,
 theme_selector::Toggle,PREF,1,1,1,,cmd-k cmd-t,,theme selector: toggle,0,,,
 toast::RunAction,CMD,1,1,1,,alt-shift-enter,,toast: run action,0,,,
-toolchain::AddToolchain,ENV,1,1,0,,cmd-k cmd-m · cmd-shift-a,,toolchain: add toolchain,0,,,
-toolchain::Select,ENV,1,1,0,,,,toolchain: select,0,,,
+toolchain::AddToolchain,ENV,1,1,1,,cmd-k cmd-m · cmd-shift-a,,toolchain: add toolchain,1,"⇧⌘A depuis le panneau, saisir outils/texte/bin/python","Sur Ce Mac, retrouver une erreur str vers int à la ligne 2 et la sortie bleu. Relancer, retrouver le choix puis oublier le chemin. Les profils non jumelés n’exposent pas l’ajout.",ZED_TOOLCHAIN_OK
+toolchain::Select,ENV,1,1,1,,,,toolchain: select,1,"⌃⌥P, toucher .venv puis utiliser les flèches et Entrée","Sur Ce Mac, lire le type et le résultat 42. Après changement, vérifier le retour au bon interpréteur et l’effacement des diagnostics. Les profils non jumelés indiquent la limite.",ZED_TOOLCHAIN_OK
 variable_list::AddWatch,DEBUG,1,1,0,,alt-enter,,variable list: add watch,0,,,
 variable_list::CollapseSelectedEntry,DEBUG,1,1,0,,left,,variable list: collapse selected entry,0,,,
 variable_list::CopyVariableName,DEBUG,1,1,0,,cmd-alt-c,,variable list: copy variable name,0,,,

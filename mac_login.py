@@ -20,6 +20,7 @@ import asyncssh
 import paired_lsp
 import paired_tasks
 import paired_debug
+import paired_toolchains
 from import_hosts import app_data, save
 
 BASE = Path(__file__).resolve().parent
@@ -315,7 +316,7 @@ def project_id(identity):
     return hashlib.sha256(key.encode("ascii")).hexdigest()
 
 
-def navigation_sources(root, identity, server, buffers):
+def navigation_sources(root, identity, server, buffers, toolchain=None):
     # Only ordinary sources cross into the private language-server workspace.
     # Do not let a project choose an executable, compiler plugin or settings file.
     sources = {}
@@ -334,6 +335,9 @@ def navigation_sources(root, identity, server, buffers):
                 raise paired_lsp.NavigationError("Trop de fichiers pour la navigation.")
             dirs[:] = [name for name in dirs if not name.startswith(".") and
                        name not in ("node_modules", "__pycache__", "target", "venv")]
+            if "pyvenv.cfg" in names:
+                dirs.clear()
+                continue
             for name in names:
                 manifest = server == "rust-analyzer" and name == "Cargo.toml"
                 if name.startswith(".") or (not manifest and paired_lsp.family(name) != server):
@@ -367,6 +371,8 @@ def navigation_sources(root, identity, server, buffers):
         os.close(descriptor)
     if not buffers.keys() <= sources.keys():
         raise paired_lsp.NavigationError("Un onglet est absent du projet ou exclu de l’analyse.")
+    if toolchain is not None:
+        return sources, manifests, paired_toolchains.dependencies(root, identity, toolchain)
     return sources, manifests
 
 
@@ -493,7 +499,7 @@ async def start(root, allowed, host, identity=None, trash_root=None, *, task_app
                 return debug_approval is not None
             if subsystem == "zed-tasks":
                 return task_approval is not None
-            return subsystem in ("sftp", "zed-git", "zed-navigation", "zed-trash")
+            return subsystem in ("sftp", "zed-toolchains", "zed-git", "zed-navigation", "zed-trash")
 
     class Login(asyncssh.SSHServer):
         def session_requested(self):
@@ -511,6 +517,8 @@ async def start(root, allowed, host, identity=None, trash_root=None, *, task_app
     navigation_queue = paired_lsp.NavigationQueue()
 
     async def paired_request(process):
+        if process.subsystem == "zed-toolchains":
+            return await paired_toolchains.serve(process, root, identity)
         if process.subsystem == "zed-debug" and debug_approval is not None:
             return await paired_debug.serve(process, root, identity, task_lock, debug_approval)
         if process.subsystem == "zed-tasks" and task_approval is not None:
@@ -520,7 +528,7 @@ async def start(root, allowed, host, identity=None, trash_root=None, *, task_app
         if process.subsystem == "zed-navigation":
             return await paired_lsp.serve(
                 process, navigation_queue,
-                lambda server, buffers: navigation_sources(root, identity, server, buffers))
+                lambda server, buffers, toolchain=None: navigation_sources(root, identity, server, buffers, toolchain))
         if process.subsystem != "zed-git" or process.command or git_lock.locked():
             process.exit(1)
             return

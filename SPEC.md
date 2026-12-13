@@ -1,6 +1,6 @@
 # Zed sur iPhone Duo • Spécification de parité
 
-**Version 1 · 13 décembre 2026 · Projet local `ios/duo`**
+**Version 1 · mise à jour le 14 décembre 2026 · Projet local `ios/duo`**
 
 ## 1. Contrat produit
 
@@ -88,7 +88,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | CMD | Partiel | Palette avec recherche et 126 commandes d’édition, clavier et toucher. | Vérifier les arguments et conditions de chaque commande restante. |
 | FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
-| ENV | À porter | — | Choisir les chaînes de compilation et environnements de projet. |
+| ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
 | NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py), [celui des tâches](test_tasks_duo.py), [celui du débogueur](test_debug_duo.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py), [celui des tâches](test_tasks_duo.py), [celui du débogueur](test_debug_duo.py), [celui des environnements Python](test_toolchains_duo.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -250,6 +250,8 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `debugger::ClearAllBreakpoints` | Action GPUI de suppression | Vider les points et attendre l’accusé de réception du Mac. | ZED_DEBUG_OK |
 | `debugger::FocusConsole` | Action GPUI de la console | Afficher la sortie avant la reprise. | ZED_DEBUG_OK |
 | `debugger::Continue` | F5 pendant la pause | Lire Total = 42 et le code de sortie 0 sur Ce Mac. | ZED_DEBUG_OK |
+| `toolchain::Select` | ⌃⌥P, toucher .venv puis utiliser les flèches et Entrée | Sur Ce Mac, lire le type et le résultat 42. Après changement, vérifier le retour au bon interpréteur et l’effacement des diagnostics. Les profils non jumelés indiquent la limite. | ZED_TOOLCHAIN_OK |
+| `toolchain::AddToolchain` | ⇧⌘A depuis le panneau, saisir outils/texte/bin/python | Sur Ce Mac, retrouver une erreur str vers int à la ligne 2 et la sortie bleu. Relancer, retrouver le choix puis oublier le chemin. Les profils non jumelés n’exposent pas l’ajout. | ZED_TOOLCHAIN_OK |
 
 ## 5. Architecture et migration
 
@@ -435,9 +437,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 052 | 1 047 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 354 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 416 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 054 | 1 049 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 352 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 418 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -949,7 +951,7 @@ Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dé
 
 Le [contrôle des ressources](test-icon.sh) vérifie le catalogue, sa déclaration dans Info.plist et les rendus compilés pour le simulateur et pour iPhoneOS. Le symbole blanc mesure 104 × 104 pixels sur 120 × 120, avec 8 pixels de marge de chaque côté.
 
-Sur le Duo plié en portrait, le [comparatif avec repères](revue/icone/index.html) montre le passage de 146 à 158 pixels sur 180, après un [cadrage intermédiaire à 154](revue/icone/logo-after.png). Les captures en [mode clair](revue/icone/logo-158.png) et [mode sombre](revue/icone/logo-sombre.png) donnent quatre marges de 11 pixels. Une variante à 160 pixels touchait les coins arrondis. Pour détecter ce défaut, `./test-icon.sh accueil.png` mesure aussi la somme minimale des distances d’un pixel blanc aux deux bords adjacents. Sur cette grille, la limite admise est de 30 pixels, contre 28 pour la variante rejetée. Le contrôle compare le dessin installé à la ressource compilée avec une tolérance de 5 % pour le changement de résolution. Le [contrôle de l’archive](test-archive-icon.sh) installe le ZIP sur un Duo neuf et vérifie les deux apparences en utilisant sa ressource compilée. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+Sur le Duo plié en portrait, le [comparatif avec repères](revue/icone/index.html) montre le passage de 146 à 158 pixels sur 180, après un [cadrage intermédiaire à 154](revue/icone/logo-after.png). Les captures en [mode clair](revue/icone/logo-158.png) et [mode sombre](revue/icone/logo-sombre.png) donnent quatre marges de 11 pixels. Une variante à 160 pixels touchait les coins arrondis. Pour détecter ce défaut, `./test-icon.sh accueil.png` mesure aussi la somme minimale des distances d’un pixel blanc aux deux bords adjacents. Sur cette grille, la limite admise est de 30 pixels, contre 28 pour la variante rejetée. Le contrôle compare le dessin installé à la ressource compilée avec une tolérance de 5 % pour le changement de résolution. Le [contrôle de l’archive](test-archive-icon.sh) installe le ZIP sur un Duo neuf et vérifie les deux apparences en utilisant sa ressource compilée. Le ZIP `83f5791` conserve ce cadrage sur une installation neuve en [clair](revue/environnements/env-home.png) et en [sombre](revue/environnements/env-dark.png). Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
 
 ### Recherche et remplacement du fichier · `248d011`
 
@@ -1124,3 +1126,17 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Validation.** Les [essais GPUI](zed/crates/zed_ios/src/debug_smoke.rs) lisent une configuration avec commentaire et virgule finale dans les trois profils. Seul Ce Mac lance le binaire C compilé pour le test. Le pilote accepte exclusivement sa propre commande. Les captures montrent [le lancement](revue/debogage/db-list.png), [les variables locales](revue/debogage/db-paused.png), [la pile](revue/debogage/db-stack.png) et [la sortie](revue/debogage/db-output.png). La séquence vérifie la ligne 11, `input = 40`, l’entrée dans `plus`, `delta = 2` et le retour à `main` avec `total = 42`. Les [tests du service](test_paired_debug.py) couvrent aussi le refus, les chemins hors projet, les commandes périmées, la sélection d’un cadre, le changement de point, la pause, l’arrêt et la fin du processus à la déconnexion.
 
 **Écarts.** Le [guide](README.md#déboguer-un-programme-sur-ce-mac) précise les scénarios LLDB pris en charge. Restent notamment les adaptateurs tiers, la compilation intégrée, l’attachement, les conditions, les expressions surveillées, les points dans la gouttière, la persistance, les sessions multiples, les tests physiques et les autres hôtes SSH. Les tests du serveur exercent le refus puis l’accord sur un pseudo-terminal privé. Le ZIP du simulateur a été extrait et son parcours de débogage rejoué sur un troisième Duo.
+
+### Environnements Python du projet · `83f5791`
+
+**Parcours.** Le [sélecteur](zed/crates/zed_ios/src/toolchain_view.rs) s’ouvre depuis le menu d’un fichier Python ou avec ⌃⌥P. Il conserve l’espace de l’éditeur une fois refermé. La sélection suit l’identité du projet jumelé. Les [actions communes](zed/crates/zed_actions/src/lib.rs) servent au [module Desktop](zed/crates/toolchain_selector/src/toolchain_selector.rs) et au [port Duo](zed/crates/zed_ios/src/toolchains.rs). Une sélection produit un objet `language::Toolchain` pour les variables de tâches.
+
+**Découverte.** Le [service SSH](paired_toolchains.py) reconnaît les environnements Python 3 sous le dossier partagé. Il inspecte `.venv`, `venv`, `env`, `.env` et les 128 premières entrées de chacun des dossiers `.venvs`, `envs` et `.tox`. Il accepte 16 chemins personnalisés et renvoie jusqu’à 64 choix. Il vérifie le fichier `pyvenv.cfg`, l’entrée `bin/python` et le dossier de paquets. Une empreinte identifie le choix afin de détecter le remplacement du dossier ou de l’entrée de l’interpréteur. Elle ne certifie pas le contenu des paquets ou la cible finale d’un lien.
+
+**Analyse.** Le [service de langage](paired_lsp.py) prépare un espace temporaire pour basedpyright, avec la version déclarée et les sources de dépendances du choix actif. Il lit au plus 4 096 fichiers ordinaires `.py`, `.pyi` ou `py.typed`, 4 Mio par fichier, 48 Mio au total et 25 000 entrées. Il exclut les liens, le code natif, les fichiers `.pth` et les scripts de démarrage. Il ne lance pas l’interpréteur sélectionné. Le changement de choix invalide les diagnostics et les réponses en cours liées à l’ancien environnement.
+
+**Exécution.** Le [service des tâches](paired_tasks.py) affiche les variables effectives sur le Mac et vérifie à nouveau la sélection après l’accord. Le droit d’exécuter requiert `--tasks`. Sélectionner un environnement n’accorde aucune permission de lancement. Le [guide](README.md#choisir-un-environnement-python-sur-ce-mac) précise la portée et la remise à zéro.
+
+**Validation.** Les [tests du Mac](test_toolchains.py) créent deux environnements temporaires dans le même dépôt. Le [scénario GPUI](zed/crates/zed_ios/src/toolchain_smoke.rs) piloté par [le test Duo](test_toolchains_duo.py) sélectionne [.venv](revue/environnements/env-number.png), puis ajoute [outils/texte](revue/environnements/env-text.png). Le même import fournit successivement un entier puis une chaîne. Contrôler le [diagnostic de type](revue/environnements/env-diagnostics.png) et les résultats des tâches, d’abord 42 puis [bleu](revue/environnements/env-output.png). Vérifier la réouverture, les flèches, l’oubli du chemin et le retour au choix par défaut. Les profils local et SFTP simple doivent rester sans exécution.
+
+**Écarts.** Restent la création de nouveaux environnements depuis le Duo, les gestionnaires externes, les interpréteurs hors du projet, les sélections par sous-dossier, les autres langages, les conteneurs et la transmission du choix au débogueur et au terminal. Un essai sur iPhone physique reste nécessaire.
