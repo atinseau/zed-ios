@@ -235,9 +235,9 @@ editor::ApplyDiffHunk,EDIT,1,1,1,,,,editor: apply diff hunk,1
 editor::AutoIndent,EDIT,1,1,1,Indenter automatiquement,,,editor: auto indent,1
 editor::Backspace,EDIT,1,1,1,,shift-backspace · ctrl-h · backspace · Vim · ctrl-h,,editor: backspace,1
 editor::Backtab,EDIT,1,1,1,,shift-tab,,editor: backtab,1
-editor::BlameHover,LSP,1,1,1,,cmd-k cmd-b · Vim · g B,,editor: blame hover,1
-editor::BlamePreviousRevision,EDIT,1,1,1,,,,editor: blame previous revision,0
-editor::BlameRevision,EDIT,1,1,1,,,,editor: blame revision,0
+editor::BlameHover,GIT,1,1,1,,cmd-k cmd-b · Vim · g B,,editor: blame hover,1
+editor::BlamePreviousRevision,GIT,1,1,1,,,,editor: blame previous revision,0
+editor::BlameRevision,GIT,1,1,1,,,,editor: blame revision,0
 editor::Cancel,EDIT,1,1,1,,escape · Vim · ctrl-[ · Vim · ctrl-x ctrl-z · Vim · escape,,editor: cancel,1
 editor::CancelEditReviewComment,EDIT,1,1,1,,,,editor: cancel edit review comment,0
 editor::CancelFlycheck,EDIT,1,1,1,,,,editor: cancel flycheck,0
@@ -403,7 +403,7 @@ editor::OpenContextMenu,EDIT,1,1,1,,,,editor: open context menu,1
 editor::OpenDocs,EDIT,1,1,1,,,,editor: open docs,0
 editor::OpenExcerpts,EDIT,1,1,1,,alt-enter · Vim · g space,,editor: open excerpts,1
 editor::OpenExcerptsSplit,EDIT,1,1,1,,cmd-alt-enter · Vim · ctrl-w space · Vim · ctrl-w g space,,editor: open excerpts split,1
-editor::OpenGitBlameCommit,EDIT,1,1,1,,,,editor: open git blame commit,0
+editor::OpenGitBlameCommit,GIT,1,1,1,,,,editor: open git blame commit,1
 editor::OpenPermalinkToLine,EDIT,1,1,1,,,,editor: open permalink to line,1
 editor::OpenSelectedFilename,EDIT,1,1,1,,Vim · g f,editor::OpenFile,editor: open selected filename,1
 editor::OpenSelectionsInMultibuffer,EDIT,1,1,1,,alt-enter,,editor: open selections in multibuffer,1
@@ -504,7 +504,7 @@ editor::ToggleFocus,EDIT,1,1,1,,Vim · enter,,editor: toggle focus,0
 editor::ToggleFold,EDIT,1,1,1,Replier / déplier,cmd-k cmd-l · Vim · z a,,editor: toggle fold,1
 editor::ToggleFoldAll,EDIT,1,1,1,,cmd-shift-enter,,editor: toggle fold all,1
 editor::ToggleFoldRecursive,EDIT,1,1,1,,Vim · z shift-a,,editor: toggle fold recursive,1
-editor::ToggleGitBlameInline,EDIT,1,1,1,,,,editor: toggle git blame inline,1
+editor::ToggleGitBlameInline,GIT,1,1,1,,,,editor: toggle git blame inline,1
 editor::ToggleIndentGuides,EDIT,1,1,1,Guides d’indentation,,,editor: toggle indent guides,1
 editor::ToggleInlayHints,EDIT,1,1,1,,ctrl-:,,editor: toggle inlay hints,1
 editor::ToggleInlineDiagnostics,LSP,1,1,1,,,,editor: toggle inline diagnostics,1

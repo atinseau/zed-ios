@@ -80,6 +80,8 @@ def classify(name):
     if name == 'pane::DeploySearch':
         return 'FIND'
     if ns == 'editor':
+        if 'Blame' in verb:
+            return 'GIT'
         if 'Snippet' in verb:
             return 'SNIP'
         if re.search('Completion|Definition|Diagnostic|CodeAction|Rename|References|Hover|Format|Implementation|SignatureHelp', verb):

@@ -58,6 +58,47 @@ class HunkTests(unittest.TestCase):
     def indexed(self):
         return self.git("show", ":" + self.file.name)
 
+    def test_blame_matches_porcelain_without_worktree_text(self):
+        self.seed("alpha\r\nlait\r\nligne à conserver\r\nfin".encode())
+        self.file.write_bytes("alpha\r\ncafé 🦀\r\nligne à conserver\r\nfin".encode())
+        self.git("add", "--", self.file.name)
+        self.git("commit", "-qm", "Deuxième")
+        self.file.write_bytes(b"index seulement\n")
+        self.git("add", "--", self.file.name)
+        self.file.write_bytes(b"working contents\n")
+        status = self.call("Status")["revision"]
+        before = (self.root / ".git/index").read_bytes()
+        cmd = {"Blame": self.file.name}
+        data = self.call(cmd)["attribution"]
+        lines = self.git("--literal-pathspecs", "blame", "--line-porcelain", "HEAD", "--", self.file.name).splitlines()
+        expected = [l.split()[0].decode() for l in lines if l and len(l.split()[0]) == 40 and l[40:41] == b" "]
+        actual = []
+        for span in data["spans"]:
+            actual += [data["commits"][span["commit"]]["sha"]] * (span["end"] - span["start"])
+        self.assertEqual(len(expected), 4)
+        self.assertEqual(expected, actual)
+        self.assertEqual(data["head"], self.git("rev-parse", "HEAD").decode().strip())
+        self.assertNotIn("ligne à conserver", json.dumps(data, ensure_ascii=False))
+        self.assertNotIn("working contents", json.dumps(data))
+        page = self.call({"BlameCommit": actual[1]})["log"]
+        self.assertEqual(page["detail"]["message"].strip(), "Deuxième")
+        self.assertEqual(self.call("Status")["revision"], status)
+        self.assertEqual((self.root / ".git/index").read_bytes(), before)
+        self.assertEqual(self.file.read_bytes(), b"working contents\n")
+
+    def test_blame_only_tracked_blobs_and_reachable_commits(self):
+        self.seed(b"file\n")
+        alias = self.root / "alias"
+        alias.symlink_to("missing")
+        self.git("add", "--", "alias")
+        self.git("commit", "-qm", "link")
+        alias.unlink()
+        for path in ["alias", ".git/config", "../outside", "missing", "a\x00b"]:
+            self.call({"Blame": path}, fail=True)
+        hidden = self.git("commit-tree", "HEAD^{tree}", "-m", "unreachable").decode().strip()
+        for oid in [hidden, "HEAD", "0" * 40, "HEAD:README"]:
+            self.call({"BlameCommit": oid}, fail=True)
+
     def test_file_history_matches_git(self):
         self.seed(b"before\r\n")
         (self.root / "other").write_text("non pertinent")
