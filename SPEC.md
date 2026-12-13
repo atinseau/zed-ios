@@ -193,3 +193,20 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 | Calcul des blocs | Les tests Rust couvrent les lignes répétées, UTF-8, les fins de ligne, des changements séparés dans un fichier et les réponses ambiguës ou non autorisées. |
 
 **Reste à valider.** Le fil ne survit pas à la fermeture de l’onglet. La modification de documents non ouverts, l’agent ACP, les outils et autorisations, les réponses progressives, l’annulation groupée, les conflits avec un agent concurrent, les longs contextes et les quatre postures sur cette révision restent ouverts. Le test du modèle et le test tactile sont deux scénarios distincts. La capture montre le scénario tactile déterministe.
+
+### Recherche et remplacement dans le projet · `8824405`
+
+**Parcours FIND.** Utiliser le bouton de recherche du panneau Fichiers, la palette ou ⇧⌘F dans l’éditeur. Chercher dans le projet en respectant les règles des fichiers `.gitignore` et `.ignore` sur disque, avec une option pour les inclure. Les onglets ouverts remplacent le texte des chemins rencontrés par celui du brouillon. Une recherche distante utilise une session SFTP et analyse le texte sur le Duo. Les correspondances indiquent chemin, ligne et colonne en caractères Unicode. L’ouverture vérifie l’empreinte du contenu normalisé avant la sélection.
+
+**Remplacement.** Le texte est littéral par défaut. Les regex Rust permettent des groupes capturés. Chaque aperçu montre une occurrence avec son contexte. Cocher les occurrences puis appliquer. Un fichier fermé est lu à nouveau. Pour un onglet présent pendant la recherche, vérifier son identité et son texte. Préparer tous les documents avant la première transaction. Si un fichier n’est plus disponible, a changé ou ne peut pas être modifié, arrêter la sélection entière. Chaque onglet concerné reçoit une seule transaction annulable. L’enregistrement et la vérification des conflits sur disque restent séparés.
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| Local et SSH | Recherche regex dans deux fichiers sous un sous-dossier temporaire. Vérification des deux chemins, du motif retrouvé et de la ligne 14 dans chaque fichier. |
+| Duo compact | Envoi de ⇧⌘F via UIKit. Une requête en cours est remplacée. Un fichier ignoré et un fichier exclu par motif sont écartés. Le résultat du brouillon inclut le texte non enregistré. Un appui sélectionne le bon intervalle UTF-16 après un emoji et une fin de ligne CRLF. Un texte modifié provoque un refus de sélection. |
+| Remplacement local | Trois fichiers, quatre occurrences, trois retenues. Une écriture externe sur le dernier fichier bloque toutes les modifications. Au second essai, le bouton Appliquer change les trois onglets et préserve l’occurrence exclue. Vérification de l’annulation par fichier et des octets sur disque. |
+| Moteur | Tests Rust des accents, mots entiers, casse, filtres, regex invalide, groupes capturés, remplacement littéral et plafond de résultats. |
+
+**Inventaire.** Le registre du Duo contient désormais 691 actions, dont 296 déclarées avec le focus dans un fichier texte. `zed_mobile::FindProject` s’ajoute aux commandes locales. Les 685 identifiants partagés avec la 1.34 et les 126 commandes d’édition du menu restent inchangés. L’union des trois registres contient 1 412 identifiants.
+
+**Limites à lever.** Comparer directement avec les résultats de Zed sur le même corpus de référence, y compris les regex avancées, la configuration du projet et les chemins ignorés. Tester le remplacement bout en bout sur SSH, la reprise après coupure et les quatre postures. Étendre l’historique des recherches, les sélections et l’annulation groupée. Les limites actuelles du parcours sont documentées dans le guide. Les résultats d’un parcours incomplet sont signalés. Aucun test de cette révision ne certifie la parité complète du moteur.

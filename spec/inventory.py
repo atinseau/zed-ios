@@ -75,6 +75,8 @@ def classify(name):
     ns, _, verb = name.partition('::')
     if ns in ('git', 'git_panel', 'workspace') and re.search('Push|Fetch|Pull|GitRemote|PullRequest', verb):
         return 'SYNC'
+    if name == 'pane::DeploySearch':
+        return 'FIND'
     if ns == 'editor':
         if re.search('Completion|Definition|Diagnostic|CodeAction|Rename|References|Hover|Format|Implementation|SignatureHelp', verb):
             return 'LSP'
@@ -83,7 +85,7 @@ def classify(name):
     if ns in ('zed', 'workspace', 'zed_mobile'):
         for pattern, group in [('Extension', 'EXT'), ('Remote|Ssh', 'REM'), ('Settings|Theme', 'PREF'),
                                ('SignIn|SignOut|Account', 'ACCOUNT'), ('Save', 'DOC'), ('Keymap', 'KEYS'),
-                               ('File|Project', 'FILE'), ('FindText', 'FIND')]:
+                               ('FindText|FindProject', 'FIND'), ('File|Project', 'FILE')]:
             if re.search(pattern, verb):
                 return group
     return by_namespace.get(ns, 'CMD')

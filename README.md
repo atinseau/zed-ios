@@ -20,6 +20,17 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
 - La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON et CSS. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
 
+### Rechercher et remplacer dans le projet
+
+Dans **Fichiers**, toucher la loupe du dossier. Depuis l’éditeur, utiliser **⇧⌘F** ou chercher **Chercher dans le projet** dans la palette. La recherche parcourt le projet ouvert, local ou distant. Pour les fichiers présents dans les onglets, le contenu de l’éditeur a priorité sur le disque. Toucher un résultat ouvre son onglet et sélectionne l’occurrence. Relancer la recherche si le texte a changé.
+
+- Les boutons sous la requête activent la sensibilité à la casse, les mots entiers, les expressions régulières Rust et les filtres de chemins. Par exemple, `*.rs, !tests/, !src/generated/**` inclut les sources Rust en écartant deux dossiers.
+- Les règles des fichiers `.gitignore` et `.ignore` rencontrés sur disque sont prises en compte par défaut. **Inclure les fichiers ignorés** les désactive. Les liens symboliques, `.git` et les chemins non pris en charge par le stockage restent exclus.
+- Toucher **Remplacer…** et saisir le texte souhaité. Laisser le champ vide pour supprimer. En mode regex, `$1` et `${nom}` reprennent des groupes capturés et `$$` insère un dollar. **Aperçu** relance la recherche. Les changements proposés sont cochés par défaut. Toucher une occurrence pour l’exclure ou **Tout retirer** pour repartir de zéro.
+- **Appliquer** vérifie les fichiers sélectionnés et place les modifications dans leurs onglets, sans écriture sur disque. Un fichier protégé ou un contenu différent de l’aperçu bloque l’opération. Annuler et enregistrer par onglet. La vérification d’un onglet déjà ouvert porte sur son brouillon. Une modification externe sur disque est contrôlée à l’enregistrement.
+
+La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.
+
 ### Git
 
 Dans un projet local ou le projet jumelé **Ce Mac**, ouvrir **Git** dans la barre du Duo ou dans ☰. Pour un nouveau projet, **Initialiser Git** crée un dépôt avec la branche `main`. Pour un dépôt existant, le dossier ouvert doit être sa racine.

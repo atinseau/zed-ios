@@ -33,6 +33,9 @@ grep -q "^ZED_IOS_PALETTE_OK" "$log"
 grep -q "^ZED_IOS_AGENT_OK" "$log"
 grep -q "^ZED_IOS_AGENT_MULTI_OK" "$log"
 grep -q "^ZED_IOS_AGENT_TOUCH_OK" "$log"
+grep -q "^ZED_IOS_PROJECT_SEARCH_OK local" "$log"
+grep -q "^ZED_IOS_PROJECT_TOUCH_OK" "$log"
+grep -q "^ZED_IOS_PROJECT_REPLACE_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_MODEL_PORT:-} ]]; then
     grep -q '^ZED_IOS_AGENT_CHAT_OK' "$log"
     grep -q '^ZED_IOS_AGENT_MODEL_OK' "$log"
@@ -46,6 +49,7 @@ grep -q "^ZED_IOS_LANGUAGES_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_GIT_MAC_OK" "$log"
     grep -q "^ZED_IOS_GIT_BLOCKS_OK SSH" "$log"
+    grep -q "^ZED_IOS_PROJECT_SEARCH_OK SSH" "$log"
     grep -q "^ZED_IOS_SSH_OK" "$log"
 fi
 if grep -E 'panicked|failed:' "$log"; then exit 1; fi

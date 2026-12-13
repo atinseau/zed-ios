@@ -142,8 +142,9 @@ echo "$*" >> calls
 case "$2" in
     launch)
         echo "$$" > console.pid
-        printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL GIT_TOUCH AGENT AGENT_MULTI AGENT_TOUCH WINDOW
+        printf 'ZED_IOS_%s_OK\n' COMMANDS LANGUAGES EDIT_UNDO LOCAL GIT_LOCAL GIT_TOUCH AGENT AGENT_MULTI AGENT_TOUCH PROJECT_TOUCH PROJECT_REPLACE WINDOW
         echo ZED_IOS_GIT_BLOCKS_OK local
+        echo ZED_IOS_PROJECT_SEARCH_OK local
         if [[ -z ${NO_PALETTE:-} ]]; then echo ZED_IOS_PALETTE_OK; fi
         exec /bin/sleep 15
         ;;

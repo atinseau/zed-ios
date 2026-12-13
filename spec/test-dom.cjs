@@ -5,8 +5,8 @@ const doc=dom.window.document;
 const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
-get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,685,716,126,5,12,295].entries()){
+get('#actions').click();count(1412);
+for(const [i,n] of [1412,1401,1399,685,716,126,6,12,296].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();get('#q').value='editor::selectnext';get('#q').oninput();assert.ok(get('details').textContent.includes('replace_newest'))

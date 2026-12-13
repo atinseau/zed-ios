@@ -776,7 +776,7 @@ pane::CloseItemsToTheLeft,PANE,1,1,1,,cmd-k e,,pane: close items to the left,0
 pane::CloseItemsToTheRight,PANE,1,1,1,,cmd-k t,,pane: close items to the right,0
 pane::CloseMultibufferItems,PANE,1,1,1,,,,pane: close multibuffer items,0
 pane::CloseOtherItems,PANE,1,1,1,,alt-cmd-t,pane::CloseInactiveItems,pane: close other items,0
-pane::DeploySearch,PANE,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search,0
+pane::DeploySearch,FIND,1,1,1,,cmd-shift-f · cmd-shift-h · Vim · g / · Vim · space /,,pane: deploy search,0
 pane::GoBack,PANE,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back,0
 pane::GoForward,PANE,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward,0
 pane::GoToNewerTag,PANE,1,1,1,,,,pane: go to newer tag,0
@@ -1398,6 +1398,7 @@ zed::ToggleBaseKeymapSelector,KEYS,1,1,0,,,,zed: toggle base keymap selector,0
 zed::ToggleFullScreen,CMD,1,1,0,,fn-f · ctrl-cmd-f,,zed: toggle full screen,0
 zed::Unbind,CMD,1,1,1,,,,zed: unbind,0
 zed::Zoom,CMD,1,1,0,,,,zed: zoom,0
+zed_mobile::FindProject,FIND,0,0,1,,,,,1
 zed_mobile::FindText,FIND,0,0,1,,,,,1
 zed_mobile::NewFile,FILE,0,0,1,,,,,1
 zed_mobile::ShowActions,CMD,0,0,1,,,,,1
