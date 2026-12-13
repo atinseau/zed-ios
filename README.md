@@ -44,7 +44,7 @@ Installer [HTML](https://zed.dev/extensions/html) et ouvrir un fichier .html, .h
 
 Les commandes manuelles acceptent jusqu’à 512 Kio. Le port vérifie les empreintes SHA-256 de l’archive et du composant. Il interprète le module de cette version avec wasmi pour initialiser l’extension et déterminer la commande et les options du serveur. Un adaptateur appelle localement vscode-html-languageservice et parse5 dans JavaScriptCore. Aucun processus Node n’est lancé sur iOS. L’adaptateur couvre cette version de HTML uniquement. Les autres modules WebAssembly et les versions futures requièrent un portage ou une validation.
 
-Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, seules les extensions de thèmes JSON compatibles sont admises. Les limites sont de 4 Mio compressés et 12 Mio décompressés. Les mises à jour automatiques restent à intégrer.
+Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, seules les extensions de thèmes JSON compatibles sont admises. Chaque archive est limitée à 4 Mio compressés, 12 Mio décompressés et 64 fichiers ordinaires. Zed accepte jusqu’à 32 extensions installées et 512 variantes de thèmes au total, avec un maximum de 128 variantes par extension. Les mises à jour automatiques restent à intégrer.
 
 Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh`. Le script utilise uniquement le Duo QA. Il installe Catppuccin, Tokyo Night et HTML, applique les thèmes, vérifie le module HTML et les commandes locales. Il relance l’application, désinstalle ces trois extensions puis les réinstalle et contrôle la restauration.
 
