@@ -34,6 +34,15 @@ Dans **Fichiers**, toucher **Ouvrir** ou utiliser **⌘P** depuis l’éditeur. 
 
 Les commandes de position sont également disponibles dans le menu du langage et la palette. L’historique reste en mémoire pendant la session du projet. La liste propose les 100 meilleurs résultats. Si le parcours est incomplet, elle l’indique. Les résultats utilisent les noms de fichiers du projet. L’app vérifie à l’ouverture qu’un fichier est lisible et respecte les limites de l’éditeur.
 
+### Aller à un symbole
+
+Ouvrir le menu du langage ou rechercher la commande dans la palette.
+
+- **Plan du fichier** (⇧⌘O) liste les déclarations de l’onglet, y compris les modifications en cours. Les méthodes apparaissent sous leur type. Saisir `Cache chrg` pour retrouver `charger` dans `impl Cache`.
+- **Symboles du projet** (⌘T) parcourt les fichiers des langages pris en charge dans le projet local ou SSH. Le chemin distingue les déclarations de même nom. Sur SSH, l’iPhone lit par SFTP les fichiers concernés pour les analyser localement. Un grand dépôt peut donner des résultats partiels.
+
+Toucher une ligne ou appuyer sur Entrée pour rejoindre la déclaration. ↑ et ↓ déplacent la sélection, Échap ferme le panneau et ⌃− permet de revenir. Si le texte a changé après la recherche, relancer celle-ci. Le plan s’appuie sur les règles syntaxiques de Zed. La recherche des références ou d’une définition par serveur de langage reste à réaliser.
+
 ### Rechercher et remplacer dans le projet
 
 Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F** ou chercher **Chercher dans le projet** dans la palette. La recherche parcourt le projet ouvert, local ou distant. Pour les fichiers présents dans les onglets, le contenu de l’éditeur a priorité sur le disque. Toucher un résultat ouvre son onglet et sélectionne l’occurrence. Relancer la recherche si le texte a changé.

@@ -745,7 +745,7 @@ onboarding::Finish,OPS,1,1,0,,cmd-enter,,onboarding: finish,0
 onboarding::OpenAccount,OPS,1,1,0,,alt-shift-a,,onboarding: open account,0
 onboarding::ResetHints,OPS,1,1,0,,,,onboarding: reset hints,0
 onboarding::SignIn,OPS,1,1,0,,alt-tab,,onboarding: sign in,0
-outline::Toggle,NAV,1,1,1,,cmd-shift-o · Vim · g s · Vim · g shift-o · Vim · space s,,outline: toggle,0
+outline::Toggle,NAV,1,1,1,,cmd-shift-o · Vim · g s · Vim · g shift-o · Vim · space s,,outline: toggle,1
 outline_panel::CollapseAllEntries,NAV,1,1,0,,,,outline panel: collapse all entries,0
 outline_panel::CollapseSelectedEntry,NAV,1,1,0,,left · Vim · h,,outline panel: collapse selected entry,0
 outline_panel::ExpandAllEntries,NAV,1,1,0,,,,outline panel: expand all entries,0
@@ -863,7 +863,7 @@ project_search::SearchInNew,FIND,1,1,0,,cmd-enter,,project search: search in new
 project_search::ToggleAllSearchResults,FIND,1,1,0,,cmd-shift-enter,,project search: toggle all search results,0
 project_search::ToggleFilters,FIND,1,1,0,,cmd-shift-j,,project search: toggle filters,0
 project_search::ToggleFocus,FIND,1,1,0,,escape · cmd-f,,project search: toggle focus,0
-project_symbols::Toggle,NAV,1,1,1,,cmd-t · Vim · g shift-s · Vim · space shift-s,,project symbols: toggle,0
+project_symbols::Toggle,NAV,1,1,1,,cmd-t · Vim · g shift-s · Vim · space shift-s,,project symbols: toggle,1
 projects::InitializeDevContainer,FILE,1,1,0,,,,projects: initialize dev container,0
 projects::OpenDevContainer,FILE,1,1,1,,,,projects: open dev container,0
 projects::OpenFolderInWsl,FILE,1,0,0,,,,projects: open folder in wsl,0
