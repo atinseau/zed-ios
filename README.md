@@ -26,6 +26,8 @@ Dans Device Hub, ⌘S a laissé le point de modification visible. L’écriture 
 
 Les projets locaux et SFTP acceptent les fichiers texte UTF-8 de 2 Mio au maximum, sans octet nul. Au-delà de **512 entrées** dans un dossier, Zed refuse d’en afficher le contenu. Les entrées masquées ou non prises en charge comptent dans cette limite.
 
+Chaque nom de fichier ou de dossier est limité à **200 octets en UTF-8**. Zed masque les entrées dont le nom dépasse cette limite ou contient `/`, `\` ou un caractère de contrôle. Il refuse aussi de les créer. Un nom de projet local ne peut pas commencer par un point.
+
 Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de version 4, sans distinction de casse. Il masque ces entrées et refuse de les créer. Un nom comme `.zed-notes` reste utilisable.
 
 ## Extensions
@@ -52,7 +54,9 @@ Pour reproduire le test connecté, exécuter `./market-test.sh` après `./run.sh
 
 Le client SSH sert uniquement à éditer des fichiers distants via SFTP. Il ne fournit ni terminal ni exécution de commandes sur le serveur. Il refuse les noms distants contenant le caractère de remplacement Unicode (U+FFFD), même si ce caractère fait partie du nom d’origine. Ce caractère peut aussi signaler une erreur de décodage.
 
-**SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. Pour un serveur classique, utiliser **Copier la clé publique** pour autoriser la clé Ed25519 de l’installation sur le compte distant. La clé privée est générée dans le trousseau de l’application. Comparer l’empreinte affichée à celle communiquée par l’administrateur avant d’accepter une première connexion. Un changement d’empreinte bloque la connexion.
+**SSH → Ajouter un serveur** accepte `utilisateur@hote:22/chemin` ou `ssh://utilisateur@hote`. Sans chemin, la session ouvre le répertoire par défaut du serveur SFTP. En saisie manuelle, le nom d’utilisateur et le chemin ne peuvent contenir ni `%` ni caractères nécessitant un encodage dans l’URL, comme les espaces ou les lettres accentuées. Pour ouvrir `/Projets/Été 2026`, saisir par exemple `bob@mac/Projets`, puis choisir **Été 2026** dans **Fichiers**. L’import depuis Zed sur Mac accepte aussi ce chemin complet.
+
+Pour un serveur classique, utiliser **Copier la clé publique** pour autoriser la clé Ed25519 de l’installation sur le compte distant. La clé privée est générée dans le trousseau de l’application. Comparer l’empreinte affichée à celle communiquée par l’administrateur avant d’accepter une première connexion. Un changement d’empreinte bloque la connexion.
 
 Le lanceur du simulateur principal importe les hôtes littéraux de `~/.ssh/config` et les entrées simples de `ssh_connections` dans `~/.config/zed/settings.json`. Le script lit les noms, utilisateurs, ports et chemins. Il ignore les clés, les jokers, Include, ProxyJump, les commandes et les règles Match. Un utilisateur omis prend le nom du compte Mac. Utiliser `IMPORT_HOSTS=0 ./run.sh` pour ignorer l’import et conserver la liste existante. Sur un appareil physique, saisir les profils dans l’application. La synchronisation automatique des profils avec le Mac reste à faire.
 
