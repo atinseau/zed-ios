@@ -35,6 +35,7 @@ grep -q "^ZED_IOS_AGENT_OK" "$log"
 grep -q "^ZED_IOS_AGENT_MULTI_OK" "$log"
 grep -q "^ZED_IOS_AGENT_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_THREADS_OK" "$log"
+grep -q "^ZED_IOS_PANES_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_DUO_TEST_AGENT:-} ]]; then
     grep -q '^ZED_IOS_STREAM_OK' "$log"
     grep -q '^ZED_IOS_TOOLS_OK' "$log"

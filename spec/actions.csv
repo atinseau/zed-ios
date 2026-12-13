@@ -781,20 +781,20 @@ pane::GoBack,NAV,1,1,1,,ctrl-- · Vim · ctrl-o,,pane: go back,1
 pane::GoForward,NAV,1,1,1,,ctrl-_ · Vim · ctrl-i,,pane: go forward,1
 pane::GoToNewerTag,PANE,1,1,1,,,,pane: go to newer tag,0
 pane::GoToOlderTag,PANE,1,1,1,,Vim · ctrl-t,,pane: go to older tag,0
-pane::JoinAll,PANE,1,1,1,,,,pane: join all,0
-pane::JoinIntoNext,PANE,1,1,1,,,,pane: join into next,0
+pane::JoinAll,PANE,1,1,1,,,,pane: join all,1
+pane::JoinIntoNext,PANE,1,1,1,,,,pane: join into next,1
 pane::ReopenClosedItem,PANE,1,1,1,,cmd-shift-t,,pane: reopen closed item,0
 pane::RevealInProjectPanel,PANE,1,1,1,,cmd-shift-e,,pane: reveal in project panel,0
-pane::SplitAndMoveDown,PANE,1,1,1,,,,pane: split and move down,0
-pane::SplitAndMoveLeft,PANE,1,1,1,,,,pane: split and move left,0
-pane::SplitAndMoveRight,PANE,1,1,1,,,,pane: split and move right,0
-pane::SplitAndMoveUp,PANE,1,1,1,,,,pane: split and move up,0
-pane::SplitDown,PANE,1,1,1,,cmd-k down · ctrl-alt-down · cmd-j · Vim · space w s · Vim · space w d,,pane: split down,0
-pane::SplitHorizontal,PANE,1,1,1,,Vim · ctrl-w shift-s · Vim · ctrl-w ctrl-s · Vim · ctrl-w s,,pane: split horizontal,0
-pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split left,0
-pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Vim · space w v · Vim · space w r,,pane: split right,0
-pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up,0
-pane::SplitVertical,PANE,1,1,1,,Vim · ctrl-w ctrl-v · Vim · ctrl-w v,,pane: split vertical,0
+pane::SplitAndMoveDown,PANE,1,1,1,,,,pane: split and move down,1
+pane::SplitAndMoveLeft,PANE,1,1,1,,,,pane: split and move left,1
+pane::SplitAndMoveRight,PANE,1,1,1,,,,pane: split and move right,1
+pane::SplitAndMoveUp,PANE,1,1,1,,,,pane: split and move up,1
+pane::SplitDown,PANE,1,1,1,,cmd-k down · ctrl-alt-down · cmd-j · Vim · space w s · Vim · space w d,,pane: split down,1
+pane::SplitHorizontal,PANE,1,1,1,,Vim · ctrl-w shift-s · Vim · ctrl-w ctrl-s · Vim · ctrl-w s,,pane: split horizontal,1
+pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split left,1
+pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Vim · space w v · Vim · space w r,,pane: split right,1
+pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up,1
+pane::SplitVertical,PANE,1,1,1,,Vim · ctrl-w ctrl-v · Vim · ctrl-w v,,pane: split vertical,1
 pane::SwapItemLeft,PANE,1,1,1,,ctrl-shift-pageup,,pane: swap item left,0
 pane::SwapItemRight,PANE,1,1,1,,ctrl-shift-pagedown,,pane: swap item right,0
 pane::TogglePinTab,PANE,1,1,1,,cmd-k shift-enter,,pane: toggle pin tab,0
@@ -1245,15 +1245,15 @@ window::MergeAllWindows,PANE,1,1,0,,,,window: merge all windows,0
 window::MoveTabToNewWindow,PANE,1,1,0,,,,window: move tab to new window,0
 window::ShowNextWindowTab,PANE,1,1,0,,,,window: show next window tab,0
 window::ShowPreviousWindowTab,PANE,1,1,0,,,,window: show previous window tab,0
-workspace::ActivateLastPane,PANE,1,1,1,,,,workspace: activate last pane,0
-workspace::ActivateNextPane,PANE,1,1,1,,Vim · ctrl-w w · Vim · ctrl-w ctrl-w,,workspace: activate next pane,0
+workspace::ActivateLastPane,PANE,1,1,1,,,,workspace: activate last pane,1
+workspace::ActivateNextPane,PANE,1,1,1,,Vim · ctrl-w w · Vim · ctrl-w ctrl-w,,workspace: activate next pane,1
 workspace::ActivateNextWindow,PANE,1,1,1,,,,workspace: activate next window,0
 workspace::ActivatePane,PANE,1,1,1,,cmd-1 · cmd-2 · cmd-3 · cmd-4 · cmd-5 · cmd-6 · cmd-7 · cmd-8 · cmd-9,,workspace: activate pane,0
-workspace::ActivatePaneDown,PANE,1,1,1,,cmd-k cmd-down · Vim · space w j · Vim · ctrl-w down · Vim · ctrl-w ctrl-j · Vim · ctrl-w j,,workspace: activate pane down,0
-workspace::ActivatePaneLeft,PANE,1,1,1,,cmd-k cmd-left · Vim · space w h · Vim · ctrl-w left · Vim · ctrl-w ctrl-h · Vim · ctrl-w h,,workspace: activate pane left,0
-workspace::ActivatePaneRight,PANE,1,1,1,,cmd-k cmd-right · Vim · space w l · Vim · ctrl-w right · Vim · ctrl-w ctrl-l · Vim · ctrl-w l,,workspace: activate pane right,0
-workspace::ActivatePaneUp,PANE,1,1,1,,cmd-k cmd-up · Vim · space w k · Vim · ctrl-w up · Vim · ctrl-w ctrl-k · Vim · ctrl-w k,,workspace: activate pane up,0
-workspace::ActivatePreviousPane,PANE,1,1,1,,Vim · ctrl-w p · Vim · ctrl-w ctrl-p · Vim · ctrl-w shift-w · Vim · ctrl-w ctrl-shift-w,,workspace: activate previous pane,0
+workspace::ActivatePaneDown,PANE,1,1,1,,cmd-k cmd-down · Vim · space w j · Vim · ctrl-w down · Vim · ctrl-w ctrl-j · Vim · ctrl-w j,,workspace: activate pane down,1
+workspace::ActivatePaneLeft,PANE,1,1,1,,cmd-k cmd-left · Vim · space w h · Vim · ctrl-w left · Vim · ctrl-w ctrl-h · Vim · ctrl-w h,,workspace: activate pane left,1
+workspace::ActivatePaneRight,PANE,1,1,1,,cmd-k cmd-right · Vim · space w l · Vim · ctrl-w right · Vim · ctrl-w ctrl-l · Vim · ctrl-w l,,workspace: activate pane right,1
+workspace::ActivatePaneUp,PANE,1,1,1,,cmd-k cmd-up · Vim · space w k · Vim · ctrl-w up · Vim · ctrl-w ctrl-k · Vim · ctrl-w k,,workspace: activate pane up,1
+workspace::ActivatePreviousPane,PANE,1,1,1,,Vim · ctrl-w p · Vim · ctrl-w ctrl-p · Vim · ctrl-w shift-w · Vim · ctrl-w ctrl-shift-w,,workspace: activate previous pane,1
 workspace::ActivatePreviousWindow,PANE,1,1,1,,,,workspace: activate previous window,0
 workspace::AddFolderToProject,FILE,1,1,1,,cmd-shift-a,,workspace: add folder to project,0
 workspace::ClearAllNotifications,PANE,1,1,1,,,,workspace: clear all notifications,0
@@ -1304,7 +1304,7 @@ workspace::Reload,PANE,1,1,1,,,,workspace: reload,0
 workspace::ReopenLastPicker,PANE,1,1,1,,cmd-k cmd-p,,workspace: reopen last picker,0
 workspace::ResetActiveDockSize,PANE,1,1,1,,ctrl-alt-0,,workspace: reset active dock size,0
 workspace::ResetOpenDocksSize,PANE,1,1,1,,ctrl-alt-),,workspace: reset open docks size,0
-workspace::ResetPaneSizes,PANE,1,1,1,,,,workspace: reset pane sizes,0
+workspace::ResetPaneSizes,PANE,1,1,1,,,,workspace: reset pane sizes,1
 workspace::RestoreBanner,PANE,1,1,1,,,,workspace: restore banner,0
 workspace::Save,DOC,1,1,1,,cmd-s,,workspace: save,1
 workspace::SaveAll,DOC,1,1,1,,cmd-alt-s,,workspace: save all,1
@@ -1313,11 +1313,11 @@ workspace::SaveWithoutFormat,DOC,1,1,1,,cmd-k s,,workspace: save without format,
 workspace::SendKeystrokes,PANE,1,1,1,,Vim · z enter · Vim · z - · Vim · z ^ · Vim · z + · Vim · z .,,workspace: send keystrokes,0
 workspace::ShutdownDebugAdapters,PANE,1,1,1,,,,workspace: shutdown debug adapters,0
 workspace::SuppressNotification,PANE,1,1,1,,,,workspace: suppress notification,0
-workspace::SwapPaneAdjacent,PANE,1,1,1,,Vim · ctrl-w x · Vim · ctrl-w ctrl-x,,workspace: swap pane adjacent,0
-workspace::SwapPaneDown,PANE,1,1,1,,cmd-k shift-down · Vim · ctrl-w shift-down,,workspace: swap pane down,0
-workspace::SwapPaneLeft,PANE,1,1,1,,cmd-k shift-left · Vim · ctrl-w shift-left,,workspace: swap pane left,0
-workspace::SwapPaneRight,PANE,1,1,1,,cmd-k shift-right · Vim · ctrl-w shift-right,,workspace: swap pane right,0
-workspace::SwapPaneUp,PANE,1,1,1,,cmd-k shift-up · Vim · ctrl-w shift-up,,workspace: swap pane up,0
+workspace::SwapPaneAdjacent,PANE,1,1,1,,Vim · ctrl-w x · Vim · ctrl-w ctrl-x,,workspace: swap pane adjacent,1
+workspace::SwapPaneDown,PANE,1,1,1,,cmd-k shift-down · Vim · ctrl-w shift-down,,workspace: swap pane down,1
+workspace::SwapPaneLeft,PANE,1,1,1,,cmd-k shift-left · Vim · ctrl-w shift-left,,workspace: swap pane left,1
+workspace::SwapPaneRight,PANE,1,1,1,,cmd-k shift-right · Vim · ctrl-w shift-right,,workspace: swap pane right,1
+workspace::SwapPaneUp,PANE,1,1,1,,cmd-k shift-up · Vim · ctrl-w shift-up,,workspace: swap pane up,1
 workspace::ToggleAllDocks,PANE,1,1,1,,alt-cmd-y,,workspace: toggle all docks,0
 workspace::ToggleBottomDock,PANE,1,1,1,,cmd-j,,workspace: toggle bottom dock,0
 workspace::ToggleCenteredLayout,PANE,1,1,1,,,,workspace: toggle centered layout,0
@@ -1330,7 +1330,7 @@ workspace::ToggleReadOnlyFile,FILE,1,1,1,,,,workspace: toggle read only file,1
 workspace::ToggleRightDock,PANE,1,1,1,,cmd-alt-b · cmd-r,,workspace: toggle right dock,0
 workspace::ToggleVimMode,PANE,1,1,0,,,,workspace: toggle vim mode,0
 workspace::ToggleWorktreeSecurity,PANE,1,1,1,,ctrl-cmd-s,,workspace: toggle worktree security,0
-workspace::ToggleZoom,PANE,1,1,1,,shift-escape,,workspace: toggle zoom,0
+workspace::ToggleZoom,PANE,1,1,1,,shift-escape,,workspace: toggle zoom,1
 workspace::Unfollow,PANE,1,1,1,,escape,,workspace: unfollow,0
 workspace::UseAgenticLayout,PANE,1,1,0,,,,workspace: use agentic layout,0
 workspace::UseClassicLayout,PANE,1,1,0,,,,workspace: use classic layout,0
