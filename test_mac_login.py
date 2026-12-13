@@ -260,6 +260,26 @@ class ImportTests(unittest.TestCase):
                           for entry in json.loads(self.destination.read_text())],
                          [("first", "."), ("second", "/code")])
 
+    def test_connection_arguments(self):
+        project = dict(host="private", username="bob", args=["-p", "2222"],
+                       projects=[dict(paths=["/code"])])
+        ordinary = dict(host="ordinary", username="alice", args=[], port=2200)
+        override = dict(host="other", username="bob", args=["-oHostName=private"])
+        self.settings.write_text(json.dumps(dict(ssh_connections=[project, ordinary, override])))
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertNotIn("private", warning.getvalue())
+        self.assertEqual(json.loads(self.destination.read_text()), [
+            dict(label="ordinary", host="ordinary", user="alice", port=2200, root=".")])
+
+        # A previous import may still point the project at port 22.
+        self.settings.write_text(json.dumps(dict(ssh_connections=[project])))
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertEqual(json.loads(self.destination.read_text()), [])
+
     def test_unicode_project_siblings(self):
         self.settings.write_text(r"""{ssh_connections: [
             {host:"private", username:"bob", nickname:"Lab \ud83e\udd80",

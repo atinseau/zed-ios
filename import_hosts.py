@@ -117,6 +117,11 @@ def profiles(home, errors=None):
         try:
             if not isinstance(connection, dict) or not isinstance(connection.get("host"), str):
                 raise ValueError("Invalid host")
+            # Desktop forwards these options to SSH. Ignoring them can change
+            # the host, user or port, and we only import literal profiles.
+            if connection.get("args") not in (None, []):
+                errors.append("args")
+                continue
             projects = connection.get("projects")
             if projects is not None and not isinstance(projects, list):
                 raise ValueError("Invalid projects")
@@ -149,7 +154,11 @@ def refresh(home, destination):
     entries = profiles(home, errors)
     if errors:
         print("Import SSH incomplet. Vérifiez les profils SSH et Zed.", file=sys.stderr)
-        if not entries or (destination.exists() and ("Zed" in errors or "SSH" in errors)):
+        # A complete read with only unsupported connections must also retire
+        # cached destinations imported without their SSH arguments.
+        if not entries and any(error != "args" for error in errors):
+            return
+        if destination.exists() and ("Zed" in errors or "SSH" in errors):
             return
     save(destination, entries)
     print(f"{len(entries)} profil(s) importé(s)")
