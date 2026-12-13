@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadrage de Zed sur le Duo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(20px,5vw,58px) 20px;max-width:760px;background:#191c22;color:#eef1f6;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;margin:8px 0}
+p{margin:6px 0 20px;color:#c5cbd6}
+header{color:#8ac2ff;font-weight:600}
+input{accent-color:#80bfff;inline-size:1.15rem;block-size:1.15rem;vertical-align:-3px;margin:0 6px 0 0}
+label{cursor:pointer;display:inline-block;padding:10px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:14px 0 24px}
+figure{margin:0;text-align:center;background:#242831;border:1px solid #383e4a;border-radius:14px;padding:20px 10px 24px}
+figure:last-child{border-color:#6fa6e3}
+h2{font-size:19px;margin:0 0 16px}
+.crop{width:218px;height:218px;position:relative;overflow:hidden;margin:auto;border-radius:6px}
+img{position:absolute;left:-62px;top:-143px;width:1398px;height:2034px;max-width:none}
+:checked~section .crop::before,:checked~section .crop::after{content:"";position:absolute;inset:19px;outline:1px dashed #79e1d7;z-index:1;pointer-events:none}
+:checked~section .crop::after{inset:calc(19px + var(--margin));outline:1px solid #ffbc65}
+figcaption{margin-top:16px;color:#c5cbd6;font-variant-numeric:tabular-nums}
+strong{font-size:19px;color:white}
+a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
+</style>
+<header>iPhone Duo · Écran d’accueil</header>
+<h1>Le cadrage de Zed</h1>
+<p>Le symbole blanc gagne huit pixels en largeur et en hauteur. Il garde le même centre et ses deux pointes restent à l’intérieur des coins arrondis.</p>
+<input type="checkbox" id="guides"><label for="guides">Afficher les limites de la tuile et du symbole</label>
+<section>
+<figure style="--margin:17px">
+<h2>Avant</h2>
+<div class="crop"><img src="logo-before.png" alt="Ancienne icône de Zed dans la première case du Duo"></div>
+<figcaption><strong>146 × 146 px</strong><br>Marge de 17 px par côté<br><a href="logo-before.png">Voir la capture originale</a></figcaption>
+</figure>
+<figure style="--margin:13px">
+<h2>Actuel</h2>
+<div class="crop"><img src="logo-after.png" alt="Icône de Zed avec le symbole agrandi et centré"></div>
+<figcaption><strong>154 × 154 px</strong><br>Marge de 13 px par côté<br><a href="logo-after.png">Voir la capture originale</a></figcaption>
+</figure>
+</section>
+<p>Captures du simulateur plié en portrait. Les deux vues utilisent la même échelle. Le tracé turquoise délimite la tuile de 180 × 180 pixels. Le tracé orange indique les extrémités du symbole blanc.</p>
+</html>

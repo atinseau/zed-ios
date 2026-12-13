@@ -4,17 +4,24 @@
 set -euo pipefail
 unset CDPATH
 cd "$(dirname "$0")"
+# Optional full-resolution screenshot of a clean folded Duo home screen.
+# Arguments 2 and 3 allow the icon to be located elsewhere on the grid.
+if [[ $# != 0 && $# != 1 && $# != 3 ]]; then
+    echo "Usage: $0 [home.png [left top]]" >&2
+    exit 2
+fi
 icons=()
 for package in build/Zed.app build/iphoneos/Zed.app; do
     test -s "$package/Assets.car"
     test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$package/Info.plist")" = AppIcon
     icons+=("$package/AppIcon60x60@2x.png")
 done
-xcrun swift - "${icons[@]}" <<'SWIFT'
+xcrun swift - "${icons[@]}" "$@" <<'SWIFT'
 import AppKit
 import Foundation
 
-for name in CommandLine.arguments.dropFirst() {
+let args = Array(CommandLine.arguments.dropFirst())
+for name in args.prefix(2) {
     guard let icon = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: name))) else { fatalError(name) }
     let size = icon.pixelsWide
     precondition(size == 120 && icon.pixelsHigh == size)
@@ -45,5 +52,47 @@ for name in CommandLine.arguments.dropFirst() {
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
     precondition(margins.allSatisfy { (8...10).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
+}
+
+if args.count > 2 {
+    let size = 180
+    guard let home = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[2]))),
+          let tile = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[0]))),
+          let x0 = Int(args.count == 5 ? args[3] : "81"),
+          let y0 = Int(args.count == 5 ? args[4] : "162"),
+          (home.pixelsWide, home.pixelsHigh) == (1398, 2034),
+          (0...home.pixelsWide-size).contains(x0), (0...home.pixelsHigh-size).contains(y0) else {
+        print("Expected a 1398×2034 Duo screenshot and a valid tile origin")
+        exit(1)
+    }
+    func white(_ image: NSBitmapImageRep, _ x: Int, _ y: Int) -> Bool {
+        let c = image.colorAt(x: x, y: y)!.usingColorSpace(.sRGB)!
+        return c.alphaComponent > 0.99 && min(c.redComponent, c.greenComponent, c.blueComponent) > 0.92
+    }
+    var left = size, right = 0, top = size, bottom = 0, mismatches = 0
+    for y in 0..<size {
+        for x in 0..<size {
+            // Compare pixel centres. Skip the wallpaper beyond the system mask.
+            let u = (2*x+1)/3, v = (2*y+1)/3
+            if tile.colorAt(x: u, y: v)!.alphaComponent < 0.99 { continue }
+            let mark = white(home, x0+x, y0+y)
+            if mark != white(tile, u, v) { mismatches += 1 }
+            if mark {
+                left = min(left,x)
+                right = max(right,x)
+                top = min(top,y)
+                bottom = max(bottom,y)
+            }
+        }
+    }
+    let margins = [left, top, size-1-right, size-1-bottom]
+    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · \(mismatches) mask differences"
+    guard margins.allSatisfy({ (12...14).contains($0) }),
+          abs(left+right-size+1) <= 2, abs(top+bottom-size+1) <= 2,
+          mismatches < size*size/20 else {
+        print("Unexpected installed icon · \(detail)")
+        exit(1)
+    }
+    print("ZED_DUO_ICON_OK \(detail)")
 }
 SWIFT
