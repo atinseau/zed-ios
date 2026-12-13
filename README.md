@@ -72,6 +72,8 @@ Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fi
 
 ### Essai avec ce Mac
 
+Si le serveur d’essai tournait déjà avant la mise à jour, l’arrêter avec Ctrl+C puis relancer `./mac-ssh.sh` depuis le dossier mis à jour. **Ce Mac** exige désormais que le serveur vérifie l’identité du dossier parent de chaque fichier. Cette exigence ne concerne pas les serveurs SFTP classiques.
+
 Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS.
 
 La session expire après une heure ou s’arrête avec Ctrl+C. Relancer `./mac-ssh.sh`. Si le projet **Ce Mac** est encore ouvert, toucher à nouveau **Enregistrer** ou **Enregistrer sous…** sans fermer les onglets modifiés. Zed vérifie le nouveau jumelage et contrôle toujours les conflits à l’enregistrement. Si le projet est fermé, ouvrir **SSH → Ce Mac** avec le nouveau profil.
