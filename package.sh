@@ -26,11 +26,27 @@ cleanup() {
 }
 trap cleanup EXIT
 app="$stage/Zed.app"
-catalog="$stage/Icons.xcassets"
-mkdir -p "$app" "$catalog/AppIcon.appiconset"
-cp zed/crates/zed/resources/app-icon@2x.png "$catalog/AppIcon.appiconset/Zed.png"
-cat > "$catalog/AppIcon.appiconset/Contents.json" <<'JSON'
-{"images":[{"filename":"Zed.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"xcode"}}
+# Let iOS provide the mask and material. The desktop PNG already contains
+# rounded corners, a shadow and transparent padding, which creates a second tile.
+catalog="$stage/AppIcon.icon"
+mkdir -p "$app" "$catalog/Assets"
+cp zed/assets/images/zed_logo.svg "$catalog/Assets/Zed.svg"
+cat > "$catalog/icon.json" <<'JSON'
+{
+  "fill": {"automatic-gradient": "extended-srgb:0.06500,0.07100,0.08500,1.00000"},
+  "groups": [{
+    "layers": [{
+      "image-name": "Zed.svg",
+      "name": "Zed",
+      "fill": {"solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"},
+      "glass": false,
+      "position": {"scale": 7.8, "translation-in-points": [0, 0]}
+    }],
+    "shadow": {"kind": "neutral", "opacity": 0.05},
+    "translucency": {"enabled": false, "value": 0.5}
+  }],
+  "supported-platforms": {"squares": ["iOS"]}
+}
 JSON
 partial="$stage/icon.plist"
 xcrun actool "$catalog" --compile "$app" --app-icon AppIcon --output-partial-info-plist "$partial" --platform "$platform" --minimum-deployment-target 17.0 --target-device iphone --output-format human-readable-text > "logs/icon-$platform.log"

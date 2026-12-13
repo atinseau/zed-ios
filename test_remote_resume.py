@@ -92,6 +92,12 @@ async def test(device, root, screenshot=None, recent_screenshot=None):
             if result != "ok":
                 raise RuntimeError(name + " " + result)
             snapshot()
+            if name in ("close", "manual-forget"):
+                # The UI marker precedes the debounced session write. Keep the process
+                # alive until the new state is durable, then check it again after exit.
+                async with asyncio.timeout(5):
+                    while snapshot().get("ssh_sessions"):
+                        await asyncio.sleep(.05)
             print("ZED_SSH_RESTART_STAGE_OK", name, flush=True)
         finally:
             sim("terminate", device, app)

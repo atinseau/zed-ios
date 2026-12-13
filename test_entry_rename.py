@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -32,7 +33,7 @@ async def conflict(data, run, sibling):
         (data / f"qa-tree-{action}-ready-{run}.ok").write_text("ok")
 
 
-async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen):
+async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen, duplicate_screen, scope_screen):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -53,6 +54,13 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
         initial = dict(recent=[local.name, "duo.txt"], open_tabs=["duo.txt"])
         with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as trash:
             root = local if mode == "local" else Path(folder)
+            scope = root / "zone [a], !b"
+            (scope / "nested").mkdir(parents=True)
+            neighbor = root / "zone [a], !b2"
+            neighbor.mkdir()
+            scoped = [scope / "source.txt", scope / "nested/unicode.txt", neighbor / "source.txt", root / "outside.txt"]
+            for path in scoped:
+                path.write_text("duo-needle")
             src = root / "src.v1"
             src.mkdir()
             (src / "東京.test.rs").write_text("42\n")
@@ -68,6 +76,8 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
             sibling = root / "src.v1-other"
             sibling.mkdir()
             (sibling / "archive").mkdir()
+            (sibling / "archive/selection.txt").write_text("foo + foo + foo")
+            (sibling / "pending.txt").write_text("cut before duplication")
             (sibling / "unsupported").mkdir()
             (sibling / "unsupported" / f".zed-{uuid.uuid4()}").write_text("reserved")
             (sibling / "name.py").write_text("taken\n")
@@ -109,7 +119,9 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
                             for key, image, delay in (("screen", screenshot, .95),
                                                       ("paste", move_screen, .35),
                                                       ("copy", copy_screen, .4),
-                                                      ("trash", trash_screen, .4)):
+                                                      ("trash", trash_screen, .4),
+                                                      ("duplicate", duplicate_screen, .4),
+                                                      ("scope", scope_screen, .4)):
                                 if not image:
                                     continue
                                 screen = data / f"qa-tree-{key}-{run}.ok"
@@ -137,10 +149,17 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
                         if checker:
                             checker.cancel()
                             await asyncio.gather(checker,return_exceptions=True)
-                        sim("terminate", device, app)
+                        # Preserve the first failure if the app has already exited.
+                        if sys.exc_info()[0] is not None:
+                            try:
+                                sim("terminate", device, app)
+                            except subprocess.CalledProcessError:
+                                pass
+                        else:
+                            sim("terminate", device, app)
             assert not (root / "src.next").exists()
             if mode != "local":
-                assert failures == [32768], failures
+                assert failures == [32768, 32768], failures
                 assert not (sibling / "interrupted copy").exists()
                 assert (interrupted / "first").read_text() == "intact"
                 assert (interrupted / "second").stat().st_size == 32768 + len(b"fail-copy-write")
@@ -150,7 +169,7 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
             assert not (new / "name.py").exists()
             assert (sibling / "name.py").read_text() == "taken\n"
             assert (sibling / "name copy.py").read_text() == "taken too\n"
-            for n in (1, 2):
+            for n in (1, 2, 3, 4):
                 clone = sibling / f"name copy {n}.py"
                 assert clone.read_text() == "taken\n" and not clone.samefile(sibling / "name.py")
             assert (sibling / "archive/ok.txt").read_text() == "unrelated\n"
@@ -160,6 +179,18 @@ async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen)
             assert (copy / "assets/build.sh").stat().st_mode & 0o100
             assert (copy / "empty").is_dir() and not list((copy / "empty").iterdir())
             assert (copy / "extras.txt").read_text() == "original\n"
+            duplicate = sibling / "src.next copy 1"
+            assert (duplicate / "assets/icon.bin").read_bytes() == binary
+            assert not (duplicate / "assets/icon.bin").samefile(new / "assets/icon.bin")
+            assert (duplicate / "assets/build.sh").stat().st_mode & 0o100
+            assert (duplicate / "empty").is_dir()
+            assert sorted(p.name for p in (new / "assets").iterdir()) == ["build.sh", "icon.bin"]
+            assert not (sibling / "pending.txt").exists()
+            assert (sibling / "archive/pending.txt").read_text() == "cut before duplication"
+            assert (sibling / "archive/selection.txt").read_text() == "foo + foo + foo"
+            assert all(p.read_text() == "duo-needle" for p in scoped)
+            print("ZED_TREE_SEARCH_OK",mode,"touch · keyboard · folder · parent · root · literal path · preview · clear · unchanged",flush=True)
+            print("ZED_TREE_DUPLICATE_OK", mode, "touch · Cmd-D · selection · paths · clipboards · interrupted · repeat · nested · no implicit selection", flush=True)
             (copy / "assets/icon.bin").write_bytes(b"modified")
             assert (new / "assets/icon.bin").read_bytes() == binary
             assert len(list(root.rglob(".zed-*"))) == 1
@@ -203,4 +234,6 @@ if __name__ == "__main__":
             asyncio.run(test(device, mode, sys.argv[2] if len(sys.argv) > 2 else None,
                              sys.argv[3] if len(sys.argv) > 3 else None,
                              sys.argv[4] if len(sys.argv) > 4 else None,
-                             sys.argv[5] if len(sys.argv) > 5 else None))
+                             sys.argv[5] if len(sys.argv) > 5 else None,
+                             sys.argv[6] if len(sys.argv) > 6 else None,
+                             sys.argv[7] if len(sys.argv) > 7 else None))

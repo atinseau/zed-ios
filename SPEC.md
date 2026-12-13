@@ -86,11 +86,11 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | TRUST | Partiel | Vérification de l’empreinte SSH et approbation ponctuelle des outils. | Confiance configurable par dépôt et révocation en cours de session. |
 | DUO | Partiel | Répartition des vues testée sur quatre tailles et commandes tactiles. | Rotation pendant un dialogue, VoiceOver et composition multilingue. |
 | CMD | Partiel | Palette avec recherche et 126 commandes d’édition, clavier et toucher. | Vérifier les arguments et conditions de chaque commande restante. |
-| FILE | Partiel | Créer, renommer, déplacer, copier, annuler et restaurer en local et sur Ce Mac. | Dupliquer directement, sélection multiple et import depuis Fichiers. |
+| FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | À porter | — | Choisir les chaînes de compilation et environnements de projet. |
 | NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
-| FIND | Partiel | Recherche et remplacement multifichier avec aperçu local et SSH. | Résultats éditables et historique persistant des requêtes. |
+| FIND | Partiel | Recherche dans un dossier et remplacement multifichier avec aperçu local et SSH. | Résultats éditables et historique persistant des requêtes. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
 | LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
@@ -114,6 +114,34 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | KEYS | Partiel | Raccourcis matériels par contexte et séquences de touches. | Personnalisation des liaisons et modes Vim et Helix. |
 | OS | À vérifier | Cycle de vie du simulateur et copie de chemins sous forme de texte. | Ouverture depuis une autre application et révocation d’accès. |
 | OPS | À vérifier | Builds ARM64 optimisés et reconstruction du code source depuis le patch. | Migration, mesures de fiabilité et essais de distribution sur appareil. |
+
+### 4.2 Essais par commande sur le Duo
+
+Le [scénario de l’explorateur](test_entry_rename.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+
+| Commande | Geste et contexte | Observation et limites | Preuve |
+| --- | --- | --- | --- |
+| `project_panel::OpenContextMenu` | Fichiers · ⇧F10 ou … | Le menu apparaît sur la ligne sélectionnée. | ZED_TREE_RENAME_OK |
+| `project_panel::NewFile` | Fichiers · ⌘N | Le champ de création apparaît et Échap annule. | ZED_TREE_RENAME_OK |
+| `project_panel::NewDirectory` | Fichiers · ⌥⌘N | Le champ de nom de dossier s’ouvre. | ZED_TREE_RENAME_OK |
+| `project_panel::Open` | Fichiers · Espace | L’entrée sélectionnée s’ouvre. | ZED_TREE_RENAME_OK |
+| `project_panel::Rename` | Fichiers · Entrée, F2 ou Renommer | Le nom est sélectionné sans l’extension d’un fichier. Les brouillons et les vues suivent le déplacement. | ZED_TREE_RENAME_OK |
+| `project_panel::Cut` | Fichiers · ⌘X ou Couper | La source reste à sa place jusqu’au collage. Échap annule la coupe. | ZED_TREE_MOVE_OK |
+| `project_panel::Copy` | Fichiers · ⌘C ou Copier | Le presse-papiers interne retient la source pour des collages répétés dans le projet. | ZED_TREE_COPY_OK |
+| `project_panel::Paste` | Fichiers · ⌘V ou Coller | Le nom est dédoublé et les sous-dossiers sont reproduits. Une erreur de transfert interrompt la copie. | ZED_TREE_COPY_OK |
+| `project_panel::Duplicate` | Fichiers · ⌘D ou Dupliquer | Une copie apparaît à côté de la source. La coupe précédente et le texte du presse-papiers système restent disponibles. | ZED_TREE_DUPLICATE_OK |
+| `editor::SelectNext` | Éditeur · ⌘D puis ⌘K ⌘D | Deux sélections sur trois occurrences. La seconde passe à la troisième occurrence sans dupliquer de fichier. | ZED_TREE_DUPLICATE_OK |
+| `workspace::CopyPath` | Fichiers · ⌥⌘C ou éditeur · ⌘K P | Le presse-papiers contient le chemin du conteneur local ou du serveur SFTP. La racine partagée du Mac reste virtuelle. | ZED_TREE_DUPLICATE_OK |
+| `workspace::CopyRelativePath` | Fichiers · ⌥⇧⌘C | Le chemin commence au premier dossier du projet. | ZED_TREE_DUPLICATE_OK |
+| `project_panel::NewSearchInDirectory` | Fichiers · ⌥⇧⌘F ou Chercher ici | La recherche cible le dossier ou le parent du fichier. Retirer le périmètre annule l’aperçu de remplacement. | ZED_TREE_SEARCH_OK |
+| `project_panel::ExpandSelectedEntry` | Fichiers · → | Le dossier sélectionné devient le dossier courant. Une seule branche est affichée. | ZED_TREE_MOVE_OK |
+| `project_panel::CollapseSelectedEntry` | Fichiers · ← | Le panneau remonte d’un niveau et sélectionne le dossier quitté. | ZED_TREE_MOVE_OK |
+| `project_panel::SelectParent` | Fichiers · ⌘↑ | Le dossier d’origine est sélectionné dans la liste du parent. | ZED_TREE_MOVE_OK |
+| `project_panel::SelectNextDirectory` | Fichiers · ⌥↓ | La sélection avance vers le dossier suivant. | ZED_TREE_MOVE_OK |
+| `project_panel::SelectPrevDirectory` | Fichiers · ⌥↑ | La sélection revient au dossier précédent. | ZED_TREE_MOVE_OK |
+| `project_panel::Trash` | Fichiers · ⌫, Suppr ou ⌘⌫ | Confirmation systématique en local et sur Ce Mac. L’opération est refusée en SFTP simple. | ZED_TREE_TRASH_OK |
+| `project_panel::Undo` | Fichiers · ⌘Z | Retour arrière sur déplacement et renommage. L’annulation d’une copie nécessite une corbeille. | ZED_TREE_MOVE_OK |
+| `project_panel::Redo` | Fichiers · ⇧⌘Z | Un déplacement annulé peut être rejoué sans perdre l’onglet ni son épingle. | ZED_TREE_MOVE_OK |
 
 ## 5. Architecture et migration
 
@@ -223,7 +251,7 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 
 ### Critères d’acceptation FILE · Dupliquer directement
 
-**À porter.** Dans le [clavier Mac](zed/assets/keymaps/default-macos.json), ⌘D déclenche `project_panel::Duplicate` dans Fichiers. Les [tests du panneau](zed/crates/project_panel/src/project_panel_tests.rs) distinguent cette commande d’une copie suivie d’un collage.
+**Implémentation partielle.** Dans le [clavier Mac](zed/assets/keymaps/default-macos.json), ⌘D déclenche `project_panel::Duplicate` dans Fichiers. Les [tests du panneau](zed/crates/project_panel/src/project_panel_tests.rs) distinguent cette commande d’une copie suivie d’un collage.
 
 | Scénario | Résultat requis |
 | --- | --- |
@@ -232,6 +260,15 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | Sélectionner la racine seule ou ne rien sélectionner | Ne rien créer et ne pas traiter le premier élément par défaut comme une sélection explicite. |
 | Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
 | Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
+
+### Critères d’acceptation FIND · Chercher dans un dossier
+
+| Sélection ou geste | Résultat requis |
+| --- | --- |
+| Sélectionner un dossier puis déclencher **Chercher ici** ou ⌥⇧⌘F | Reprendre le dossier exact depuis `project_panel::NewSearchInDirectory`. Rendre son chemin visible dans la recherche. Interroger les descendants et les brouillons correspondants. |
+| Sélectionner un fichier du projet | Cibler son parent. Depuis un fichier à la racine, retrouver le périmètre du projet entier. |
+| Utiliser deux dossiers voisins nommés `zone [a], !b` et `zone [a], !b2` | Limiter la lecture au premier sous-arbre. Combiner les règles d’exclusion héritées et les filtres choisis par l’utilisateur, sans interpréter le nom sélectionné comme un motif. |
+| Préparer des remplacements puis retirer la limite de dossier | Abandonner l’aperçu, invalider les réponses en vol et relancer une simple recherche. Ne modifier aucun fichier en élargissant la portée. |
 
 ### Critères d’acceptation FILE · Corbeille et historique des créations
 
@@ -256,8 +293,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 725 | 720 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 681 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 727 | 722 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 679 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -728,3 +765,19 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 **Vérifications.** Le [scénario Duo](test_entry_rename.py) exécute la séquence sur un projet local et sur une copie de travail temporaire du Mac. Il annule une copie, change l’original, place un homonyme au chemin de la copie, vérifie le refus de restauration puis le contenu restauré. Il restaure un dossier binaire après remise à zéro de l’historique en mémoire. Il teste la création d’un dossier et d’un fichier `[été] test.md`, le refus en présence d’un brouillon, l’annulation par Échap, l’enregistrement puis ⌘Z et ⇧⌘Z. Les [tests du service SSH](test_mac_login.py) couvrent aussi la substitution d’un parent, les liens, les chemins invalides et la falsification du chemin de restauration. Un test dédié interrompt la connexion après le déplacement mais avant l’accusé de réception. Il relance le service pour un autre projet, vérifie l’isolation puis restaure le fichier depuis le projet initial.
 
 **Limites.** La corbeille Zed exige le même volume que le projet. Un serveur SFTP simple ne fournit pas le service `zed-trash`. Les fichiers restent stockés jusqu’à leur restauration. Aucune purge automatique ni suppression définitive. Une entrée par opération. Restent à valider la réaction de l’interface Duo à une coupure SSH au moment de la réponse, une relance complète de l’app avec corbeille non vide, les changements de posture pendant le dialogue et les opérations sur sélection multiple. L’annulation d’un déplacement peut échouer après remplacement physique du fichier lors d’un enregistrement.
+
+### Duplication, chemins et recherche ciblée · `5222cfb`
+
+**Fichiers.** Le [menu de l’entrée](zed/crates/zed_ios/src/view.rs) propose **Dupliquer** et **Chercher ici** au toucher. Le [contrôleur](zed/crates/zed_ios/src/entry_rename.rs) partage le transfert vérifié de Copier avec Dupliquer. La destination est le dossier courant. Le presse-papiers de fichiers et le texte du presse-papiers iOS restent indépendants. Les [raccourcis GPUI](zed/crates/zed_ios/src/ios.rs) dirigent ⌘D vers l’éditeur de code ou la ligne active de Fichiers selon le focus. Une ligne absente ne déclenche pas une opération sur le premier fichier.
+
+**Recherche.** La [requête](zed/crates/zed_ios/src/project_search.rs) conserve le chemin littéral séparément des filtres. Le parcours des ancêtres charge les règles d’exclusion et écarte les dossiers voisins. La croix retire la limite de dossier et [invalide l’aperçu](zed/crates/zed_ios/src/project_find.rs) avant de chercher à nouveau. Le remplacement doit être demandé explicitement sur le nouveau périmètre.
+
+**Essais.** Contrôler les chemins copiés, les deux sélections dans le code, la saisie dans le champ de recherche et les raccourcis de Fichiers. Provoquer une erreur de transfert et vérifier que la coupe précédente reste utilisable après plusieurs duplications. Vérifier les octets, les scripts exécutables, les dossiers vides, les noms numérotés et le refus d’agir en l’absence de sélection. Refaire la recherche depuis un dossier, un fichier et la racine. Comparer les deux résultats ciblés aux quatre résultats globaux. Les [tests du Duo](test_entry_rename.py) contrôlent le contenu sur disque et la reprise de la coupe sur les trois profils.
+
+**Limites.** La duplication porte sur une entrée à la fois, avec les mêmes plafonds que la copie. Le chemin absolu SSH est relatif à l’espace de noms du serveur SFTP. Le service Ce Mac expose le projet à la racine `/`. Une URL de partage pour Fichiers, la sélection multiple et le transfert entre projets restent à intégrer.
+
+### Icône de l’app sur le Duo
+
+Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
+
+Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 86 × 86 pixels. Le contrôle vérifie aussi le centrage et les bords sur les axes médians. Une comparaison de l’écran d’accueil avant et après installation sur le simulateur confirme la suppression du cadre blanc. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.

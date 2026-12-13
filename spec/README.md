@@ -6,6 +6,8 @@ Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, 
 
 Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
 
+Dans **Actions**, le filtre **Essais Duo documentés** recherche les commandes de la section 4.2. Les champs `geste_duo`, `observation_duo` et `preuve_duo` du CSV décrivent le test effectué sur le simulateur. La colonne des touches indicatives décrit les références du bureau. Pour rapprocher chaque fiche des trois profils testés, passer le journal produit par `entry-rename-test.sh` ou le fichier `verification.txt` de la livraison à `node spec/test-dom.cjs`. Un refus attendu, par exemple pour la corbeille en SFTP, vérifie le comportement décrit sans prouver une prise en charge complète.
+
 ## Origine et reproduction
 
 Depuis la racine du port, utiliser les outils de `setup.sh` et le checkout correspondant. Le relevé du bureau installé suppose Zed 1.32.0. Si la référence change, mettre à jour les versions du générateur, les libellés, les contrôles de taille et la spécification après examen des écarts. La version du Mac est figée dans le rapport livré.

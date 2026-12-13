@@ -12,16 +12,34 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,720,681,126,5,12,380].entries()){
+for(const [i,n] of [1411,1401,1399,722,679,126,5,12,380,21].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
+if(process.argv[2]){
+ const log=require('node:fs').readFileSync(process.argv[2],'utf8').split(/\r?\n/);
+ const cards=[...doc.querySelectorAll('main article')];
+ assert.equal(cards.length,21);
+ for(const card of cards){
+  const marker=card.querySelector('code:last-of-type').textContent;
+  assert.match(marker,/^ZED_TREE_[A-Z_]+_OK$/);
+  for(const scope of ['local','mac','sftp']){
+   assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
+  }
+ }
+ console.log('ZED_SPEC_EVIDENCE_OK 21 cards · local · mac · sftp');
+}
+get('#q').value='ZED_TREE_DUPLICATE_OK';get('#q').oninput();count(4);
+assert(get('main').textContent.includes('presse-papiers système'));
 get('#reset').click();
 get('#group').value='FILE';get('#mode').selectedIndex=8;
 get('#q').value='projects::openremote';get('#q').oninput();count(1);
 get('#q').value='projects::openrecent';get('#q').oninput();count(1);
 get('#mode').selectedIndex=3;
-for(const name of ['recent_projects::removeselected','recent_projects::toggleactionsmenu','project_panel::rename','project_panel::trash','project_panel::undo','project_panel::redo','project_panel::opencontextmenu','project_panel::newfile','project_panel::newdirectory','project_panel::copy','project_panel::cut','project_panel::paste','project_panel::selectparent','project_panel::expandselectedentry','project_panel::collapseselectedentry','project_panel::selectnextdirectory','project_panel::selectprevdirectory']){
- get('#q').value=name;get('#q').oninput();count(1);
+for(const name of ['recent_projects::removeselected','recent_projects::toggleactionsmenu','project_panel::duplicate','project_panel::newsearchindirectory','workspace::copypath','workspace::copyrelativepath','project_panel::rename','project_panel::trash','project_panel::undo','project_panel::redo','project_panel::opencontextmenu','project_panel::newfile','project_panel::newdirectory','project_panel::copy','project_panel::cut','project_panel::paste','project_panel::selectparent','project_panel::expandselectedentry','project_panel::collapseselectedentry','project_panel::selectnextdirectory','project_panel::selectprevdirectory']){
+ get('#q').value=name;get('#q').oninput();
+ // Both workspace path actions have deprecated project_panel::Copy… aliases.
+ count(name==='project_panel::copy'?3:1);
+ assert.equal([...doc.querySelectorAll('article h2')].filter(el=>el.textContent.toLowerCase()===name).length,1);
 }
 get('#reset').click();
 get('#group').value='PANE';get('#mode').selectedIndex=8;

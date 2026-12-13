@@ -80,6 +80,8 @@ assert set(groups) <= {row[0] for row in matrix}
 
 def classify(name):
     ns, _, verb = name.partition('::')
+    if name in ('workspace::CopyPath', 'workspace::CopyRelativePath'):
+        return 'FILE'
     if name in ('git::Clone', 'git::CreateRemote'):
         return 'SYNC'
     if ns in ('git', 'git_panel', 'workspace') and re.search('Push|Fetch|Pull|GitRemote|PullRequest', verb):
@@ -122,6 +124,16 @@ for keymap in ('default-macos', 'specific-overrides-macos', 'vim'):
                 if binding not in shortcuts[command]:
                     shortcuts[command].append(binding)
 
+# Only indexed, replayable scenarios. A GPUI registration alone is insufficient.
+evidence = {}
+for line in (out.parent / 'SPEC.md').read_text().splitlines():
+    if not re.match(r'^\| `[a-z_]+::\w+` \| .* \| ZED_[A-Z_]+_OK \|$', line):
+        continue
+    name, gesture, result, marker = (v.strip() for v in line.strip('|').split('|'))
+    name = name.strip('`')
+    assert name in mobile and name not in evidence, name
+    evidence[name] = [gesture, result, marker]
+assert evidence
 actions = []
 details = {}
 for name in sorted(pinned.keys() | mac.keys() | mobile):
@@ -129,11 +141,12 @@ for name in sorted(pinned.keys() | mac.keys() | mobile):
     details[name] = [contexts[name], ref.get('schema'), ref.get('documentation') or '']
     actions.append([name, classify(name), int(name in pinned), int(name in mac),
                     int(name in mobile), touch.get(name, ''), ' · '.join(shortcuts[name]),
-                    ', '.join(ref.get('deprecated_aliases', [])), ref.get('human_name', ''), int(name in focused)])
+                    ', '.join(ref.get('deprecated_aliases', [])), ref.get('human_name', ''), int(name in focused),
+                    *evidence.get(name, ['', '', ''])])
 with (out / 'actions.csv').open('w', newline='') as f:
     writer = csv.writer(f, lineterminator='\n')
     writer.writerow(['action', 'famille_indicative', 'zed_1.34', 'mac_1.32', 'gpui_sim', 'menu_editeur',
-                     'touches_indicatives', 'alias', 'libelle', 'focus_texte'])
+                     'touches_indicatives', 'alias', 'libelle', 'focus_texte', 'geste_duo', 'observation_duo', 'preuve_duo'])
     for row in actions:
         writer.writerow(["'" + cell if isinstance(cell, str) and cell.startswith(('=', '+', '-', '@'))
                          else cell for cell in row])

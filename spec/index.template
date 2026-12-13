@@ -35,13 +35,14 @@ const [q,group,mode,main,more]=['#q','#group','#mode','main','#more'].map(get)
 const sections={matrix:'Parcours',actions:'Actions',settings:'Réglages',manual:'Manuel'}
 const info={
  matrix:'Couverture actuelle sur Duo et prochains écarts par famille. Ouvrir les critères de parité pour retrouver le résultat attendu et le test de référence.',
- actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le focus correspond à un document texte ouvert. Le menu recense les commandes d’édition, y compris les groupes repliables. Les familles et touches sont indicatives et dépendent du contexte.',
+ actions:'Registres de Zed 1.34, du Mac 1.32 et du simulateur. Une entrée GPUI ne garantit ni accès tactile ni exécution. Le focus correspond à un document texte ouvert. Le menu recense les commandes d’édition, y compris les groupes repliables. Le filtre « Essais Duo documentés » regroupe les parcours indexés avec une preuve dans les journaux. Les autres actions peuvent avoir été testées sans fiche individuelle.',
  settings:'Entrées du manuel 1.34. Contrôler la valeur par défaut, les surcharges, la persistance et la prise en compte dans le projet. La ligne renvoie à reference/all-settings.md.',
  manual:'Pages référencées dans le sommaire de Zed. Utiliser ces pages pour vérifier aussi les parcours sans commande dédiée. Les liens nécessitent les sources locales.'}
 const filters={
  'Tous les registres':a=>true,'Bureau 1.34':a=>a[2],'Mac 1.32':a=>a[3],
  'Commun 1.34 et iOS':a=>a[2]&&a[4],'Absent sur iOS · 1.34':a=>a[2]&&!a[4],
- 'Menu éditeur':a=>a[5],'iOS uniquement':a=>!a[2]&&!a[3],'Versions desktop différentes':a=>a[2]!==a[3], 'Focus texte · GPUI':a=>a[9]}
+ 'Menu éditeur':a=>a[5],'iOS uniquement':a=>!a[2]&&!a[3],'Versions desktop différentes':a=>a[2]!==a[3], 'Focus texte · GPUI':a=>a[9],
+ 'Essais Duo documentés':a=>a[12]}
 let current,rows,limit
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function add(parent,tag,value,cls=''){
@@ -86,7 +87,11 @@ function paint(){
    add(item,'h2',a[0]);add(item,'div',a[4]?'Enregistrée sur simulateur':'Absente du registre mobile · vérifier un éventuel équivalent',a[4]?'accent':'tag')
    if(a[9])add(item,'div','Déclarée avec le focus dans un fichier texte','tag')
    if(a[5])add(item,'div','Menu éditeur · '+a[5])
-   if(a[6])add(item,'p',a[6])
+   if(a[12]){
+    add(item,'p','Essai Duo · '+a[10],'accent')
+    add(item,'div',a[11]);add(item,'code',a[12])
+   }
+   if(a[6])add(item,'p','Raccourcis du bureau · '+a[6])
    if(a[7])add(item,'small','Alias · '+a[7])
    const [keys,schema,doc]=data.details[a[0]]
    if(keys.length || schema || doc){
