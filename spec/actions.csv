@@ -814,7 +814,7 @@ project_panel::CollapseAllEntries,FILE,1,1,0,,cmd-left,,project panel: collapse 
 project_panel::CollapseSelectedEntry,FILE,1,1,1,,left · Vim · h,,project panel: collapse selected entry,0
 project_panel::CollapseSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: collapse selected entry and children,0
 project_panel::CompareMarkedFiles,FILE,1,1,0,,alt-d · Vim · z d,,project panel: compare marked files,0
-project_panel::Copy,FILE,1,1,0,,cmd-c,,project panel: copy,0
+project_panel::Copy,FILE,1,1,1,,cmd-c,,project panel: copy,0
 project_panel::Cut,FILE,1,1,1,,cmd-x,,project panel: cut,0
 project_panel::Delete,FILE,1,1,0,,cmd-delete · cmd-alt-backspace · Vim · shift-d,,project panel: delete,0
 project_panel::DownloadFromRemote,FILE,1,1,0,,,,project panel: download from remote,0

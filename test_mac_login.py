@@ -412,6 +412,39 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.open("folder/file", "w")
         self.assertEqual((outside / "file").read_text(), "protected")
 
+    async def test_tree_copy_staging_replaced(self):
+        stage = self.root / ".zed-5c298963-c712-43ae-8428-424859aab923"
+        stage.write_text("staged")
+        async with self.conn.start_sftp_client() as sftp:
+            ticket = await sftp.realpath("//rename/" + stage.name)
+            target = await sftp.realpath("//current/result")
+            stage.rename(self.root / "previous")
+            stage.write_text("replacement")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.rename(ticket, target)
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.remove(ticket)
+        self.assertEqual(stage.read_text(), "replacement")
+        self.assertFalse((self.root / "result").exists())
+
+    async def test_tree_copy_strict_listing(self):
+        src = self.root / "src"
+        src.mkdir()
+        (src / "asset.bin").write_bytes(bytes(range(256)))
+        (src / "empty").mkdir()
+        async with self.conn.start_sftp_client() as sftp:
+            self.assertEqual(set(await sftp.listdir("//copy-tree/src")), {"asset.bin", "empty"})
+            (src / "link").symlink_to("asset.bin")
+            self.assertNotIn("link", await sftp.listdir("/src"))
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.listdir("//copy-tree/src")
+            (src / "link").unlink()
+            (src / ".git").mkdir()
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.listdir("//copy-tree/src")
+            with self.assertRaises(asyncssh.SFTPError):
+                await sftp.listdir("//copy-tree/../src")
+
     async def test_tree_move_identity(self):
         src = self.root / "source"
         dst = self.root / "target"

@@ -219,6 +219,11 @@ class Files(asyncssh.SFTPServer):
         return (b"//" if path.startswith(b"//") else b"/") + b"/".join(components(path))
 
     async def scandir(self, path):
+        # Normal browsing hides forbidden entries. A recursive copy must
+        # report them instead of silently publishing an incomplete folder.
+        strict = path.startswith(b"//copy-tree/")
+        if strict:
+            path = path.removeprefix(b"//copy-tree/")
         with self.parent(path) as (parent, name):
             directory = os.open(name, DIRECTORY, dir_fd=parent)
         try:
@@ -227,10 +232,14 @@ class Files(asyncssh.SFTPServer):
                     if count > MAX_ENTRIES:
                         raise asyncssh.SFTPFailure(f"Dossier trop volumineux (limite de {MAX_ENTRIES} entrées)")
                     if entry.name.lower() == ".git":
+                        if strict:
+                            raise asyncssh.SFTPPermissionDenied("Copie d’un dépôt imbriqué refusée")
                         continue
                     try:
                         info = metadata(directory, entry.name)
                     except (FileNotFoundError, asyncssh.SFTPPermissionDenied):
+                        if strict:
+                            raise asyncssh.SFTPPermissionDenied("Copie incomplète refusée")
                         continue
                     yield asyncssh.SFTPName(os.fsencode(entry.name),
                                             attrs=asyncssh.SFTPAttrs.from_local(info))
