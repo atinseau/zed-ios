@@ -56,10 +56,21 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
 | Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls. |
 | Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
+| Renommer le symbole | F2 | Préparer le nouveau nom, examiner les changements puis les appliquer aux brouillons. |
 
 Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
 
 La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
+
+### Renommer un symbole sur Ce Mac
+
+1. Placer le curseur sur la déclaration ou un usage. Toucher **Renommer le symbole** dans le menu du langage ou appuyer sur **F2**.
+2. Remplacer le nom sélectionné et toucher **Aperçu**. Selon le langage et le point de départ, le serveur peut renommer un alias local ou modifier plusieurs fichiers. Vérifier les lignes rouges et vertes sous chaque chemin.
+3. Toucher **Renommer** pour modifier les onglets. **Annuler** ferme le panneau sans changer le projet. Si un fichier a changé depuis l’aperçu, relancer celui-ci. Le Duo refuse les réponses partielles, les opérations sur les noms de fichiers et les changements qui se chevauchent.
+4. Utiliser **⌘Z** ou **⇧⌘Z** pour annuler ou rétablir les modifications ensemble tant que tous les onglets concernés sont ouverts et que le renommage reste la dernière transaction de chacun. Si les historiques divergent, les commandes agissent sur l’onglet actif. L’historique groupé est limité aux 32 derniers renommages multifichiers de la session.
+5. Pour écrire les brouillons, utiliser **Tout enregistrer** ou **⌥⌘S**. Cette commande inclut aussi les autres onglets modifiés du projet.
+
+L’aperçu accepte jusqu’à 300 modifications dans 12 fichiers. La qualité du renommage dépend des sources disponibles dans la copie temporaire. Vérifier les imports et les usages dynamiques avant d’enregistrer.
 
 ### Rechercher et remplacer dans le projet
 
@@ -104,6 +115,10 @@ Chaque envoi transmet au serveur le chemin et le texte de chaque fichier sélect
 Le protocole ACP, les agents externes, les outils autonomes sur le dépôt, l’exécution de commandes et la conservation des conversations après fermeture restent à intégrer.
 
 ### Enregistrer et annuler
+
+**Tout enregistrer** (⌥⌘S) est disponible dans le menu du fichier et la palette. Le Duo vérifie le contenu et le dossier de chaque fichier modifié avant la première écriture. Si un conflit est déjà présent, rien n’est écrit. Les enregistrements se font ensuite successivement avec un nouveau contrôle par fichier. Une erreur pendant cette phase peut laisser certains fichiers enregistrés. Le message indique le nombre d’écritures confirmées. Les autres brouillons et les modifications intervenues pendant le transfert restent à enregistrer.
+
+**Enregistrer sous…** (⇧⌘S) crée une copie. **Enregistrer sans formater** est également accessible dans la palette.
 
 - **Enregistrer** — Toucher la flèche bleue dans l’en-tête du document. Avant de quitter, vérifier que la coche apparaît et que le point de l’onglet disparaît.
 - **Annuler ou rétablir** — Clavier fermé, toucher le nom du langage (par exemple **HTML ⌄**), puis **Annuler** ou **Rétablir**. Clavier ouvert, utiliser les flèches du bandeau de saisie.
@@ -204,6 +219,6 @@ Le port reste partiel. La cible de bureau complète rencontre des dépendances i
 
 Pour inclure le modèle local dans le contrôle du simulateur, lancer `./agent-local.sh`, puis dans un autre terminal `SIMCTL_CHILD_ZED_IOS_MODEL_PORT=18517 ./qa.sh`. La suite sans modèle teste les propositions sur un et deux fichiers synthétiques, le refus des propositions périmées, la sélection tactile des blocs et l’annulation. Le modèle local ajoute une question et deux demandes de modification dont une sur deux fichiers. Les deux modes vérifient Git local et Git sur le Mac jumelé dans des dépôts temporaires.
 
-Le test automatisé sur simulateur vérifie les quatre [commandes du clavier externe](#enregistrer-et-annuler) via UIKit, y compris l’annulation et le rétablissement après une sauvegarde et le changement d’onglet. Un essai distinct dans Device Hub avec la disposition QWERTY américaine a confirmé **⌘S**, **⌘Z** et **⇧⌘Z** dans l’éditeur, ainsi que le contenu du fichier à la réouverture. Le fonctionnement avec un clavier physique reste à vérifier.
+Le test automatisé sur simulateur vérifie les [commandes du clavier externe](#enregistrer-et-annuler) via UIKit, y compris l’annulation et le rétablissement après une sauvegarde et le changement d’onglet. Un essai distinct dans Device Hub avec la disposition QWERTY américaine a confirmé **⌘S**, **⌘Z** et **⇧⌘Z** dans l’éditeur, ainsi que le contenu du fichier à la réouverture. Le fonctionnement avec un clavier physique reste à vérifier.
 
 Le test de palette passe par UIKit pour la navigation, la validation et Échap. Les autres raccourcis du bureau restent à vérifier ou à porter. Pour les tests de référence du bureau, exécuter `./test-editor.sh`. Le script place provisoirement le binaire de test hors du dépôt des scripts pour que Zed trouve les polices dans les sources du bureau. Utiliser les boutons pour fermer les menus et valider les formulaires. La validation sur appareil physique, les gestes complexes, le clavier logiciel en conditions réelles et la distribution App Store restent à faire.

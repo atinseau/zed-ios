@@ -61,14 +61,67 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((self.root / "source").read_text(), "keep")
         self.assertFalse((self.root / "hardlink").exists())
 
-    async def navigation(self, path, text, method="definition", symbol="total", **more):
-        request = dict(path=path, buffers={path: text, **more}, method=method,
+    async def navigation(self, path, text, method="definition", symbol="total", change=None, **more):
+        request = dict(path=path, buffers={path: text, **more}, method=method, change=change,
                        offset=text.encode().rfind(symbol.encode()) + 1)
         data = json.dumps(request).encode()
         response = await self.conn.run(subsystem="zed-navigation", encoding=None,
                                       input=len(data).to_bytes(4, "big") + data, timeout=21, check=True)
         self.assertEqual(int.from_bytes(response.stdout[:4], "big"), len(response.stdout) - 4)
         return json.loads(response.stdout[4:])
+
+    async def test_rename_python_draft(self):
+        original = "total = 42\n"
+        draft = "from calc import total\nprint('🌍', total(3))\n"
+        (self.root / "main.py").write_text(original)
+        (self.root / "calc.py").write_bytes(b"def total(n: int) -> int:\r\n    return n + 1\r\n")
+        (self.root / "second.py").write_text("from calc import total\nprint(total(4))\n")
+        (self.root / "unrelated.py").write_text("total = 1\nprint(total)\n")
+        prepared = await self.navigation("main.py", draft, "rename")
+        self.assertEqual(prepared["Ok"]["description"], "total")
+        result = await self.navigation("main.py", draft, "rename", change={"old": "total", "new": "coût"})
+        self.assertIn("Ok", result)
+        hits = result["Ok"]["hits"]
+        self.assertEqual([h["path"] for h in hits], ["calc.py", "main.py", "main.py", "second.py", "second.py"])
+        self.assertEqual(draft.encode()[hits[2]["start"]:hits[2]["end"]], b"total")
+        self.assertEqual({h["edit"]["after"] for h in hits}, {"coût"})
+        self.assertIn("🌍", hits[2]["edit"]["prefix"])
+        self.assertEqual((self.root / "main.py").read_text(), original)
+        self.assertIn("Err", await self.navigation("main.py", draft, "rename", change={"old":"x", "new":"foo"}))
+        self.assertIn("Err", await self.navigation("main.py", draft, "rename", change={"old":"total", "new":"class"}))
+
+    async def test_rename_typescript_alias_and_shorthand(self):
+        use = "import { total } from './calc'\nconsole.log('😀', total(1))\n"
+        impl = "export function total(n:number){return n+1}\n"
+        (self.root / "main.ts").write_text(use)
+        (self.root / "calc.ts").write_text(impl)
+        (self.root / "other.ts").write_text("import {total} from './calc'\nexport const data = { total }\n")
+        change = {"old": "total", "new": "amount"}
+        local = await self.navigation("main.ts", use, "rename", change=change)
+        self.assertEqual([hit["edit"]["after"] for hit in local["Ok"]["hits"]], ["total as amount", "amount"])
+        result = await self.navigation("calc.ts", impl, "rename", change=change)
+        self.assertEqual(len(result["Ok"]["hits"]), 5)
+        self.assertEqual(result["Ok"]["hits"][-1]["edit"]["after"], "total: amount")
+        self.assertEqual((self.root / "calc.ts").read_text(), impl)
+
+    async def test_rename_rejects_partial_or_ambiguous_edits(self):
+        from paired_lsp import NavigationError, rename_results
+        uri = (self.root / "a.py").as_uri()
+        outside = (self.root.parent / "other.py").as_uri()
+        def edit(start, end):
+            return {"newText": "name", "range": {"start":{"line":0,"character":start},
+                                                 "end":{"line":0,"character":end}}}
+        for change in [
+            {"changes": {uri: [edit(0, 3)], outside: [edit(0, 2)]}},
+            {"documentChanges": [{"kind": "rename", "oldUri": uri, "newUri": outside}]},
+            {"documentChanges": [{"textDocument": {"uri": uri, "version": 4}, "edits": [edit(0, 3)]}]},
+            {"changes": {uri: [edit(0, 3), edit(1, 4)]}},
+            {"changes": {uri: [edit(0, 2), edit(0, 2)]}},
+            {"changes": {uri: [edit(0, 7)]}},
+            {"changes": {uri: [edit(0, 5)] * 301}},
+        ]:
+            with self.assertRaises((NavigationError, UnicodeDecodeError)):
+                rename_results(self.root, {"a.py": "total 😀"}, change, "basedpyright")
 
     async def test_navigation_scope(self):
         from mac_login import navigation_sources

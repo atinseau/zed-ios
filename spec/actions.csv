@@ -1306,10 +1306,10 @@ workspace::ResetActiveDockSize,PANE,1,1,1,,ctrl-alt-0,,workspace: reset active d
 workspace::ResetOpenDocksSize,PANE,1,1,1,,ctrl-alt-),,workspace: reset open docks size,0
 workspace::ResetPaneSizes,PANE,1,1,1,,,,workspace: reset pane sizes,0
 workspace::RestoreBanner,PANE,1,1,1,,,,workspace: restore banner,0
-workspace::Save,DOC,1,1,1,,cmd-s,,workspace: save,0
-workspace::SaveAll,DOC,1,1,1,,cmd-alt-s,,workspace: save all,0
-workspace::SaveAs,DOC,1,1,1,,cmd-shift-s,,workspace: save as,0
-workspace::SaveWithoutFormat,DOC,1,1,1,,cmd-k s,,workspace: save without format,0
+workspace::Save,DOC,1,1,1,,cmd-s,,workspace: save,1
+workspace::SaveAll,DOC,1,1,1,,cmd-alt-s,,workspace: save all,1
+workspace::SaveAs,DOC,1,1,1,,cmd-shift-s,,workspace: save as,1
+workspace::SaveWithoutFormat,DOC,1,1,1,,cmd-k s,,workspace: save without format,1
 workspace::SendKeystrokes,PANE,1,1,1,,Vim · z enter · Vim · z - · Vim · z ^ · Vim · z + · Vim · z .,,workspace: send keystrokes,0
 workspace::ShutdownDebugAdapters,PANE,1,1,1,,,,workspace: shutdown debug adapters,0
 workspace::SuppressNotification,PANE,1,1,1,,,,workspace: suppress notification,0

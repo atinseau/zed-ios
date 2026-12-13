@@ -20,7 +20,7 @@ SIMCTL_CHILD_ZED_IOS_SMOKE=1 SIMCTL_CHILD_RUST_BACKTRACE=1 \
 console_pid=$!
 trap 'if kill -0 "$console_pid" 2>/dev/null; then xcrun simctl terminate "$device" org.local.zed.ios; fi' EXIT
 for ((i=0;i<210;i++)); do
-    if grep -q '^ZED_IOS_WINDOW_OK' "$log"; then break; fi
+    if grep -Eq '^ZED_IOS_WINDOW_OK|^Smoke failed:' "$log"; then break; fi
     if ! kill -0 "$console_pid" 2>/dev/null; then break; fi
     sleep 0.25
 done
@@ -36,6 +36,7 @@ grep -q "^ZED_IOS_AGENT_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_PROJECT_SEARCH_OK local" "$log"
 grep -q "^ZED_IOS_PROJECT_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_SYMBOLS_OK" "$log"
+grep -q "^ZED_IOS_SAVE_ALL_OK" "$log"
 grep -q "^ZED_IOS_FINDER_OK" "$log"
 grep -q "^ZED_IOS_HISTORY_OK" "$log"
 grep -q "^ZED_IOS_PROJECT_REPLACE_OK" "$log"
@@ -55,6 +56,8 @@ if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_PROJECT_SEARCH_OK SSH" "$log"
     grep -q "^ZED_IOS_PROJECT_REPLACE_SSH_OK" "$log"
     grep -q "^ZED_IOS_TYPESCRIPT_OK" "$log"
+    grep -q "^ZED_IOS_SAVE_ALL_SSH_OK" "$log"
+    grep -q "^ZED_IOS_RENAME_OK" "$log"
     grep -q "^ZED_IOS_LSP_OK" "$log"
     grep -q "^ZED_IOS_SYMBOLS_SSH_OK" "$log"
     grep -q "^ZED_IOS_FINDER_SSH_OK" "$log"

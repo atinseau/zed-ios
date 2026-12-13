@@ -3,6 +3,7 @@ import asyncio
 from contextlib import asynccontextmanager
 import hashlib
 import json
+import keyword
 import os
 from pathlib import Path
 import shutil
@@ -16,7 +17,7 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover"}
+METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -104,6 +105,7 @@ async def connect(root, server):
             "capabilities": {
                 "general": {"positionEncodings": ["utf-16"]},
                 "textDocument": {
+                    "rename": {"prepareSupport": True},
                     "definition": {"linkSupport": True},
                     "typeDefinition": {"linkSupport": True},
                     "implementation": {"linkSupport": True},
@@ -190,13 +192,95 @@ def navigation_results(root, sources, locations, server):
             break
         seen.add((name, start, end))
         row = span["start"]["line"]
-        hits.append(dict(path=name, start=start, end=end, line=row + 1,
-                         preview=lines[row].strip()[:240], hash=digest))
+        hit = dict(path=name, start=start, end=end, line=row + 1,
+                   preview=lines[row].strip()[:240], hash=digest)
+        if "replacement" in target:
+            replacement = target["replacement"]
+            if (span["end"]["line"] != row or start == end or not replacement.isprintable()
+                    or len(replacement.encode()) > 1024 or end - start > 1024):
+                raise NavigationError("Cette modification ne peut pas être prévisualisée.")
+            line = lines[row].encode()
+            left, right = start - starts[row], end - starts[row]
+            hit["edit"] = dict(before=line[left:right].decode(), after=replacement,
+                               prefix=line[:left].decode()[-50:], suffix=line[right:].decode()[:50])
+        hits.append(hit)
     hits.sort(key=lambda hit: (hit["path"], hit["start"]))
     return dict(server=server, hits=hits, partial=partial, description="")
 
 
-async def query(root, sources, path, offset, method):
+def validate_name(server, name):
+    if not isinstance(name, str) or not name or len(name.encode()) > 256:
+        raise NavigationError("Nom vide ou trop long.")
+    if server == "basedpyright":
+        valid = name.isidentifier() and not keyword.iskeyword(name)
+    else:
+        reserved = {
+            "break", "case", "catch", "class", "const", "continue", "debugger", "default",
+            "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for",
+            "function", "if", "import", "in", "instanceof", "new", "null", "return", "super",
+            "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with",
+        }
+        valid = name.replace("$", "_").isidentifier() and name not in reserved
+    if not valid:
+        raise NavigationError("Identifiant non valide pour ce langage.")
+
+
+def rename_results(root, sources, response, server):
+    if not isinstance(response, dict) or ("changes" in response) == ("documentChanges" in response):
+        raise NavigationError("Le serveur ne propose aucun renommage compatible.")
+    if "changes" in response:
+        groups = response["changes"].items()
+    else:
+        groups = []
+        for group in response["documentChanges"]:
+            document = group.get("textDocument")
+            if not document or "kind" in group or document.get("version") not in (None, 1):
+                raise NavigationError("Renommage de fichier ou version incompatible.")
+            groups.append((document["uri"], group["edits"]))
+    locations = []
+    for uri, edits in groups:
+        for edit in edits:
+            if "annotationId" in edit or not isinstance(edit.get("newText"), str):
+                raise NavigationError("Modification LSP non prise en charge.")
+            locations.append({"uri": uri, "range": edit["range"], "replacement": edit["newText"]})
+    if not locations or len(locations) > 300:
+        raise NavigationError("Le renommage doit concerner entre 1 et 300 occurrences.")
+    result = navigation_results(root, sources, locations, server)
+    hits = result["hits"]
+    if result["partial"] or len(hits) != len(locations):
+        raise NavigationError("Renommage incomplet ou hors projet. Aucune modification.")
+    previous = None
+    for hit in hits:
+        if previous and hit["path"] == previous["path"] and hit["start"] < previous["end"]:
+            raise NavigationError("Les modifications du serveur se chevauchent.")
+        previous = hit
+    return result
+
+
+async def rename(rpc, params, root, sources, server, path, offset, change):
+    prepared = await rpc.request("textDocument/prepareRename", params)
+    if not prepared or prepared.get("defaultBehavior"):
+        raise NavigationError("Placez le curseur sur un symbole pouvant être renommé.")
+    target = {"uri": params["textDocument"]["uri"], "range": prepared.get("range", prepared)}
+    result = navigation_results(root, sources, [target], server)
+    hit, = result["hits"]
+    if not hit["start"] <= offset <= hit["end"] or hit["start"] == hit["end"]:
+        raise NavigationError("Sélection non valide.")
+    old = sources[path].encode()[hit["start"]:hit["end"]].decode()
+    if len(old.encode()) > 256 or not old.isprintable():
+        raise NavigationError("Ce symbole ne peut pas être renommé.")
+    if change is None:
+        result["description"] = old
+        return result
+    name = change["new"]
+    validate_name(server, name)
+    if change["old"] != old or name == old:
+        raise NavigationError("Symbole modifié ou nom identique.")
+    response = await rpc.request("textDocument/rename", dict(params, newName=name))
+    return rename_results(root, sources, response, server)
+
+
+async def query(root, sources, path, offset, method, change=None):
     server = family(path)
     if method not in METHODS or not server or path not in sources:
         raise NavigationError("Cette requête ne correspond pas au projet.")
@@ -222,12 +306,14 @@ async def query(root, sources, path, offset, method):
         await rpc.send(method="textDocument/didOpen", params={"textDocument": {
             "uri": uri, "languageId": LANGUAGES[Path(path).suffix], "version": 1, "text": sources[path],
         }})
-        if server == "basedpyright" and method == "references":
+        if server == "basedpyright" and method in ("references", "rename"):
             for name, text in sources.items():
                 if name != path:
                     await rpc.send(method="textDocument/didOpen", params={"textDocument": {
                         "uri": (root / name).as_uri(), "languageId": "python", "version": 1, "text": text,
                     }})
+        if method == "rename":
+            return await rename(rpc, params, root, sources, server, path, offset, change)
         response = await rpc.request("textDocument/" + method, params)
     if method == "hover":
         contents = (response or {}).get("contents", [])
@@ -248,7 +334,7 @@ async def navigate(request, load_sources):
         raise NavigationError("Demande de navigation invalide.")
     sources = await asyncio.to_thread(load_sources, family(path), buffers)
     with TemporaryDirectory(prefix="zed-lsp-") as directory:
-        return await query(Path(directory), sources, path, request["offset"], method)
+        return await query(Path(directory), sources, path, request["offset"], method, request.get("change"))
 
 
 async def serve(process, lock, load_sources):
