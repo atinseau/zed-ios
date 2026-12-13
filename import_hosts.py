@@ -80,8 +80,11 @@ def profiles(home, errors=None):
     try:
         aliases, defaults = ssh_aliases(read_optional(home / ".ssh/config"), errors)
     except (OSError, ValueError):
-        aliases, defaults = {}, {}
         errors.append("SSH")
+        return []
+    # Even an explicit Zed user and port can still depend on HostName.
+    if "SSH" in errors:
+        return []
     try:
         entries = connections(read_optional(home / ".config/zed/settings.json"))
     except (OSError, ValueError, RecursionError):

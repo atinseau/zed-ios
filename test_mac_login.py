@@ -280,6 +280,27 @@ class ImportTests(unittest.TestCase):
             self.settings.write_text(text)
             self.assertEqual(profiles(self.home), [])
 
+    def test_unreadable_ssh_config(self):
+        self.settings.write_text('{ssh_connections:[{host:"build",projects:[{paths:["/code"]}]}]}')
+        config = self.home / ".ssh/config"
+        config.parent.mkdir()
+        config.write_bytes(b"Host build\n HostName build.example\n User deploy\n Port 2222\n# \xff")
+        with redirect_stderr(io.StringIO()) as warning:
+            refresh(self.home, self.destination)
+            self.assertFalse(self.destination.exists())
+            self.destination.write_text("previous")
+            refresh(self.home, self.destination)
+        self.assertEqual(self.destination.read_text(), "previous")
+        self.assertIn("incomplet", warning.getvalue())
+        self.assertNotIn("build", warning.getvalue())
+
+    def test_missing_ssh_config(self):
+        self.settings.write_text('{ssh_connections:[{host:"build",projects:[{paths:["/code"]}]}]}')
+        with patch("import_hosts.getpass.getuser", return_value="fallback"):
+            refresh(self.home, self.destination)
+        self.assertEqual(json.loads(self.destination.read_text()), [
+            dict(label="build", host="build", user="fallback", port=22, root="/code")])
+
     def test_bad_source(self):
         (self.home / ".ssh").mkdir()
         (self.home / ".ssh/config").write_text("Host valid\n User bob")
