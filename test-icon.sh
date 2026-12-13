@@ -47,16 +47,17 @@ for name in args.prefix(2) {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((100...104).contains(width) && (100...104).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((103...105).contains(width) && (103...105).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
-    precondition(margins.allSatisfy { (8...10).contains($0) }, "Logo too close to the mask or too small")
+    precondition(margins.allSatisfy { (7...9).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 
 if args.count > 2 {
     let size = 180
-    guard let home = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[2]))),
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: args[2])),
+          let home = NSBitmapImageRep(data: data),
           let tile = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[0]))),
           let x0 = Int(args.count == 5 ? args[3] : "81"),
           let y0 = Int(args.count == 5 ? args[4] : "162"),
@@ -70,12 +71,19 @@ if args.count > 2 {
         return c.alphaComponent > 0.99 && min(c.redComponent, c.greenComponent, c.blueComponent) > 0.92
     }
     var left = size, right = 0, top = size, bottom = 0, mismatches = 0
+    // On the installed Duo tile the system curve meets the mark when
+    // the sum of its distances to two adjacent edges drops to 28 px.
+    // Test the diagonal too, including pixels outside the compiled mask.
+    var cornerInset = size
     for y in 0..<size {
         for x in 0..<size {
+            let mark = white(home, x0+x, y0+y)
+            if mark {
+                cornerInset = min(cornerInset, min(x, size-1-x) + min(y, size-1-y))
+            }
             // Compare pixel centres. Skip the wallpaper beyond the system mask.
             let u = (2*x+1)/3, v = (2*y+1)/3
             if tile.colorAt(x: u, y: v)!.alphaComponent < 0.99 { continue }
-            let mark = white(home, x0+x, y0+y)
             if mark != white(tile, u, v) { mismatches += 1 }
             if mark {
                 left = min(left,x)
@@ -86,8 +94,9 @@ if args.count > 2 {
         }
     }
     let margins = [left, top, size-1-right, size-1-bottom]
-    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · \(mismatches) mask differences"
-    guard margins.allSatisfy({ (12...14).contains($0) }),
+    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner inset \(cornerInset) · \(mismatches) mask differences"
+    guard cornerInset >= 30, (157...159).contains(right-left+1), (157...159).contains(bottom-top+1),
+          margins.allSatisfy({ (10...12).contains($0) }),
           abs(left+right-size+1) <= 2, abs(top+bottom-size+1) <= 2,
           mismatches < size*size/20 else {
         print("Unexpected installed icon · \(detail)")
