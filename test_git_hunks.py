@@ -429,6 +429,86 @@ class HunkTests(unittest.TestCase):
             self.call(bad, preview["revision"], fail=True)
             self.assertEqual(self.indexed(), b"before\n")
 
+    def merge_fixture(self):
+        names = [self.file.name, "copie.txt"]
+        self.git("branch", "-m", "main")
+        for branch, content in (("base", "base"), ("incoming", "entrant"), ("main", "actuel")):
+            if branch == "incoming":
+                self.git("checkout", "-qb", "incoming")
+            if branch == "main":
+                self.git("checkout", "-q", "main")
+            for name in names:
+                (self.root / name).write_text(content + "\n")
+            self.git("add", "--all")
+            self.git("commit", "-qm", content)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("merge", "--no-edit", "incoming")
+        partial = self.root / "partial"
+        partial.write_bytes(b"index\n")
+        self.git("add", "partial")
+        partial.write_bytes(b"index\nworktree\n")
+        return names
+
+    def resolution(self, path):
+        import hashlib
+        return {"Resolve": dict(path=path.name, digest=hashlib.sha256(path.read_bytes()).hexdigest())}
+
+    def test_merge_two_parents_and_partial_index(self):
+        first, second = self.merge_fixture()
+        parents = self.git("rev-parse", "HEAD", "MERGE_HEAD").splitlines()
+        status = self.call("Status")
+        self.assertEqual(status["merge_head"].encode(), parents[1])
+        self.assertEqual({f["path"] for f in status["files"] if f["kind"] == "!"}, {first, second})
+        self.call({"FinishMerge": "too early"}, status["revision"], True)
+        for name in [first, second]:
+            path = self.root / name
+            path.write_bytes("fusion 🦀\r\n".encode())
+            after = self.call(self.resolution(path), self.call("Status")["revision"])
+            self.assertEqual(self.git("show", ":" + name), path.read_bytes())
+            self.assertEqual(self.git("show", ":partial"), b"index\n")
+            self.assertEqual((self.root / "partial").read_bytes(), b"index\nworktree\n")
+            if name == first:
+                self.assertIn(second.encode(), self.git("-c", "core.quotePath=false", "ls-files", "-u"))
+                self.call({"FinishMerge": "too early"}, after["revision"], True)
+        self.assertEqual(self.git("ls-files", "-u"), b"")
+        self.call({"Commit": "ordinary"}, after["revision"], True)
+        done = self.call({"FinishMerge": "Fusion sur Duo"}, after["revision"])
+        self.assertNotIn("merge_head", done)
+        self.assertEqual(self.git("show", "-s", "--format=%P", "HEAD").split(), parents)
+        self.assertEqual(self.git("show", "HEAD:partial"), b"index\n")
+        self.assertEqual(self.git("diff", "--name-only"), b"partial\n")
+        for name in ("MERGE_HEAD", "AUTO_MERGE", "MERGE_MODE", "MERGE_MSG"):
+            self.assertFalse((self.root / ".git" / name).exists(), name)
+
+    def test_merge_rejects_stale_markers_and_lock(self):
+        self.merge_fixture()
+        status = self.call("Status")
+        index = self.root / ".git/index"
+        original, head = index.read_bytes(), self.git("rev-parse", "HEAD")
+        cmd = self.resolution(self.file)
+        self.call(cmd, status["revision"], True)
+        for data in [b"=======\r\n", b"before\r<<<<<<< HEAD\r", b">>>>>>> feature\n", b"||||||| base\n", b"abc\0bin"]:
+            self.file.write_bytes(data)
+            self.call(self.resolution(self.file), self.call("Status")["revision"], True)
+        self.file.write_text("manual resolution\n")
+        current = self.call("Status")["revision"]
+        self.call(self.resolution(self.file), status["revision"], True)
+        self.call(cmd, current, True)
+        self.call({"Resolve": dict(path="../partial", digest="")}, current, True)
+        lock = self.root / ".git/index.lock"
+        lock.write_bytes(b"other writer")
+        self.call(self.resolution(self.file), current, True)
+        self.assertEqual(lock.read_bytes(), b"other writer")
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual(index.read_bytes(), original)
+
+    def test_merge_rejects_changed_parent(self):
+        self.merge_fixture()
+        self.file.write_text("manual resolution\n")
+        current = self.call("Status")["revision"]
+        (self.root / ".git/MERGE_HEAD").write_bytes(self.git("rev-parse", "HEAD"))
+        self.call(self.resolution(self.file), current, True)
+        self.assertTrue(self.git("ls-files", "-u"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue, thèmes, HTML WebAssembly, installation tactile, réactivation et reprise. | Autres extensions exécutables, mises à jour et mode développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Diff, index par bloc, historique, attribution et branches en local et sur le Mac. | Dépôts multiples et opérations avancées sur l’historique. |
+| GIT | Partiel | Diff, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Fils persistants, archivage et revue de modifications multifichiers par bloc. | Profils et agents externes ACP. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -232,6 +232,10 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `editor::AcceptNextLineEditPrediction` | Ligne ou ⌃⌘↓ | Compléter la première ligne et son saut de ligne. L’instruction indentée reste en attente. | ZED_PRED_OK |
 | `editor::AcceptEditPrediction` | Tout ou Tab | Appliquer la proposition active puis vérifier l’annulation, y compris le résultat de Qwen. | ZED_PRED_OK |
 | `editor::ToggleEditPrediction` | ⌃⌘E | Activer le calcul hors ligne pour la saisie suivante. Fermer la proposition avec la croix, couper le calcul et reprendre la saisie. | ZED_PRED_OK |
+| `editor::GoToHunk` | ⌘F8 pendant la revue | Passer du premier conflit au second dans un texte diff3, sur les trois profils. | ZED_MERGE_OK |
+| `editor::GoToPreviousHunk` | ⇧⌘F8 pendant la revue | Revenir au premier bloc. Vérifier Actuel, Entrant et Base avec annulation puis Les deux et Entrant. | ZED_MERGE_OK |
+| `git::StageFile` | Action GPUI en local ou Marquer résolu sur Ce Mac | Refuser le brouillon, puis indexer le texte enregistré. Préserver la partie hors index d’un autre fichier. En SFTP, seul le fichier est enregistré. | ZED_MERGE_OK |
+| `git::Commit` | ⌘Entrée dans le panneau Git compact | Ouvrir la confirmation, saisir un message puis vérifier les deux parents du commit en local et sur Ce Mac. L’index SFTP reste inchangé. | ZED_MERGE_OK |
 
 ## 5. Architecture et migration
 
@@ -419,7 +423,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 1 039 | 1 034 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 367 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 398 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 399 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1070,3 +1074,13 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Reproduction.** Avec `./agent-local.sh` actif, lancer `./prediction-test.sh texte.png modele.png`. Le [pilote](test_predictions.py) vérifie que les fichiers du projet temporaire conservent leurs octets CRLF et UTF-8. Le [scénario](zed/crates/zed_ios/src/prediction_smoke.rs) ouvre le document, vérifie deux propositions, la navigation, la saisie UIKit, l’acceptation progressive, l’annulation, la désactivation, une réponse Qwen après changement d’onglet et une demande sur un fichier exclu. Sur le modèle de test, la suite acceptée de `def add(a, b):` puis `return ` est `a + b`. Cette observation ne mesure pas la qualité du modèle sur d’autres programmes. Les sept fiches `ZED_PRED_OK` partagent le même scénario.
 
 **Écarts.** Le déclenchement automatique utilise le contenu du fichier uniquement. Qwen est réservé à la boucle locale du simulateur. Les remplacements de code existant, les prédictions de la prochaine position d’édition, la navigation inter-fichiers, les réglages personnalisés par projet, les services commerciaux et la validation sur appareil restent ouverts. Les touches de ce scénario sont injectées dans GPUI. Il reste à vérifier leur interception par iOS avec un clavier physique.
+
+### Résolution des conflits Git · `e80ba27` et `9482fb0`
+
+**Parcours.** Dans un dépôt où une fusion a déjà commencé, ouvrir le fichier « ! » depuis Git. Le [panneau de revue](zed/crates/zed_ios/src/conflicts.rs) utilise les régions de `project::ConflictSet` et leurs ancres. Les couleurs de l’éditeur identifient les deux versions. Chaque choix passe par une transaction de l’éditeur. Une modification du texte invalide les gestes portant sur l’ancienne révision. La croix libère la place et conserve le brouillon. Une structure ambiguë ou plus de 512 blocs empêche la résolution assistée.
+
+**Index et commit.** L’enregistrement, l’indexation du fichier et le commit ont chacun leur propre geste. Le [service](zed/crates/zed_ios/src/git_merge.rs) vérifie le contenu UTF-8 enregistré, l’empreinte SHA-256 et l’absence de marqueurs avant d’indexer un chemin. Le [verrou de l’index](zed/crates/zed_ios/src/git_index.rs) protège la publication. La révision inclut les entrées de conflit et le parent entrant. Seul un index sans conflit peut être validé avec HEAD et MERGE_HEAD pour parents. Après le commit, nettoyer les fichiers temporaires de fusion et la référence directe `AUTO_MERGE` si elle existe. Le message est obligatoire. Sur le Duo plié, le panneau Git conserve le focus pour ⌘Entrée quand il remplace l’éditeur.
+
+**Reproduction.** Lancer `./merge-test.sh panneau.png revue.png index.png`. Le [pilote GPUI](zed/crates/zed_ios/src/merge_smoke.rs) exerce deux blocs diff3. Le [contrôle indépendant](test_merge.py) compare les octets UTF-8, les fins de ligne CRLF, les deux parents, l’index et le fichier de travail à l’aide de Git. Le [test du service](test_git_hunks.py) couvre les refus sur changement de parent, verrou concurrent, révision périmée ou marqueurs résiduels.
+
+**Limites.** Le SFTP simple conserve les commandes de revue et l’enregistrement du texte. Le dépôt doit être local ou jumelé à Ce Mac pour modifier l’index. Les suppressions, les conflits binaires, les marqueurs personnalisés, le rebase, l’autostash et les fusions multiples exigent encore une intervention sur ordinateur. Le commit libgit2 n’exécute pas les hooks et ne signe pas le résultat. Les lignes composées de séparateurs identiques aux marqueurs sont traitées avec prudence et peuvent bloquer une validation.
