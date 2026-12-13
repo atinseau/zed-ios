@@ -2,6 +2,7 @@
 import asyncio
 from contextlib import contextmanager
 import ctypes
+import errno
 import stat
 import fcntl
 import hashlib
@@ -42,6 +43,68 @@ def check_file(info):
 def metadata(parent, name):
     info = os.stat(name, dir_fd=parent, follow_symlinks=False)
     return info if stat.S_ISDIR(info.st_mode) else check_file(info)
+
+
+METADATA_ERROR = "Métadonnées non conservées. Utilisez Enregistrer sous…"
+LIBC = ctypes.CDLL(None, use_errno=True)
+LIBC.acl_get_fd_np.restype = ctypes.c_void_p
+LIBC.flistxattr.restype = LIBC.fgetxattr.restype = ctypes.c_ssize_t
+
+
+def require_plain_permissions(fd):
+    # Replacing a file with an inherited ACL can silently change access.
+    acl = LIBC.acl_get_fd_np(fd, 0x100)  # ACL_TYPE_EXTENDED
+    if acl:
+        LIBC.acl_free(ctypes.c_void_p(acl))
+        raise asyncssh.SFTPFailure(METADATA_ERROR)
+    if ctypes.get_errno() != errno.ENOENT:
+        raise asyncssh.SFTPFailure(METADATA_ERROR)
+
+
+def preserve_attributes(original, stage):
+    require_plain_permissions(original)
+    require_plain_permissions(stage)
+    remaining = 2 * 1024 * 1024
+    length = LIBC.flistxattr(original, None, 0, 0)
+    if not 0 <= length <= remaining:
+        raise asyncssh.SFTPFailure(METADATA_ERROR)
+    names = ctypes.create_string_buffer(length)
+    if LIBC.flistxattr(original, names, length, 0) != length:
+        raise asyncssh.SFTPFailure(METADATA_ERROR)
+    for name in names.raw.split(b"\0")[:-1]:
+        size = LIBC.fgetxattr(original, name, None, 0, 0, 0)
+        if not 0 <= size <= remaining:
+            raise asyncssh.SFTPFailure(METADATA_ERROR)
+        remaining -= size
+        value = ctypes.create_string_buffer(size)
+        if LIBC.fgetxattr(original, name, value, size, 0, 0) != size:
+            raise asyncssh.SFTPFailure(METADATA_ERROR)
+        # macOS may already have assigned protected attributes to the stage.
+        if attribute_matches(stage, name, value):
+            continue
+        if (LIBC.fsetxattr(stage, name, value, size, 0, 0)
+                or not attribute_matches(stage, name, value)):
+            raise asyncssh.SFTPFailure(METADATA_ERROR)
+
+
+def attribute_matches(fd, name, value):
+    size = len(value)
+    copied = ctypes.create_string_buffer(size)
+    return (LIBC.fgetxattr(fd, name, None, 0, 0, 0) == size
+            and LIBC.fgetxattr(fd, name, copied, size, 0, 0) == size
+            and copied.raw == value.raw)
+
+
+@contextmanager
+def document(parent, name, expected):
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    try:
+        actual = check_file(os.fstat(fd))
+        if not os.path.samestat(actual, expected) or actual.st_ctime_ns != expected.st_ctime_ns:
+            raise asyncssh.SFTPFailure(METADATA_ERROR)
+        yield fd
+    finally:
+        os.close(fd)
 
 
 def check_capacity(parent):
@@ -176,21 +239,29 @@ class Files(asyncssh.SFTPServer):
 
     def move(self, oldpath, newpath, replace):
         with self.parent(oldpath) as (source, old), self.parent(newpath) as (target, new):
-            metadata(source, old)
+            staged = metadata(source, old)
             if replace:
-                try:
-                    original = metadata(target, new)
-                except FileNotFoundError:
-                    pass
-                else:
-                    if not original.st_mode & stat.S_IWUSR:
-                        raise asyncssh.SFTPPermissionDenied(
-                            "Fichier en lecture seule. Utilisez Enregistrer sous…")
-                os.replace(old, new, src_dir_fd=source, dst_dir_fd=target)
+                original = metadata(target, new)
+                if not original.st_mode & stat.S_IWUSR:
+                    raise asyncssh.SFTPPermissionDenied(
+                        "Fichier en lecture seule. Utilisez Enregistrer sous…")
+                if (original.st_mode & 0o7000 or original.st_flags
+                        or original.st_mode != staged.st_mode
+                        or original.st_uid != staged.st_uid or original.st_gid != staged.st_gid):
+                    raise asyncssh.SFTPFailure(METADATA_ERROR)
+                with document(target, new, original) as current, document(source, old, staged) as stage:
+                    preserve_attributes(current, stage)
+                    latest = metadata(target, new)
+                    published = metadata(source, old)
+                    if (not os.path.samestat(original, latest)
+                            or latest.st_ctime_ns != original.st_ctime_ns
+                            or not os.path.samestat(staged, published)
+                            or published.st_mode != staged.st_mode):
+                        raise asyncssh.SFTPFailure(METADATA_ERROR)
+                    os.replace(old, new, src_dir_fd=source, dst_dir_fd=target)
             else:
                 # macOS renameatx_np with RENAME_EXCL preserves SFTP v3 no-clobber semantics.
-                libc = ctypes.CDLL(None, use_errno=True)
-                if libc.renameatx_np(source, old, target, new, 0x00000004):
+                if LIBC.renameatx_np(source, old, target, new, 0x00000004):
                     error = ctypes.get_errno()
                     raise OSError(error, os.strerror(error))
 
@@ -287,7 +358,7 @@ async def serve(device, root):
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)
     identity = root.lstat()
     async with await start(root, allowed, host, identity) as server:
-        config = dict(project_id=project_id(identity),
+        config = dict(project_id=project_id(identity), preserves_metadata=True,
                       server=dict(host="127.0.0.1",port=server.get_port(),
                                   user="duo",label="Ce Mac",root="/"),
                       pin=host.get_fingerprint("sha256"), expires=int(time.time())+TTL)

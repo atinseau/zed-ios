@@ -1,6 +1,8 @@
+import ctypes
 import io
 import json
 import os
+import plistlib
 from contextlib import redirect_stderr
 import unittest
 from unittest.mock import patch
@@ -150,6 +152,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             temporary = ".zed-01234567-89ab-4cde-8123-456789abcdef"
             async with sftp.open(temporary, "x") as file:
                 await file.write("saved")
+                await file.chmod((self.root / "0").stat().st_mode & 0o777)
             await sftp.posix_rename(temporary, "0")
             async with sftp.open(temporary, "x") as file:
                 await file.write("draft")
@@ -159,6 +162,55 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.listdir(".")
             await sftp.remove("rescue")
             self.assertEqual(len(await sftp.listdir(".")), 511)
+
+    async def test_document_attributes(self):
+        target = self.root / "note"
+        target.write_text("original")
+        tag = b"com.apple.metadata:_kMDItemUserTags"
+        value = plistlib.dumps(["Work\n6"], fmt=plistlib.FMT_BINARY)
+        libc = ctypes.CDLL(None, use_errno=True)
+        with target.open("r+b") as file:
+            self.assertEqual(libc.fsetxattr(file.fileno(), tag, value, len(value), 0, 0), 0)
+        async with self.conn.start_sftp_client() as sftp:
+            path = await sftp.realpath("//current/note")
+            stage = await sftp.realpath("//current/.zed-01234567-89ab-4cde-8123-456789abcdef")
+            async with sftp.open(stage, "x") as file:
+                await file.write("unsafe")
+                await file.chmod(target.stat().st_mode & 0o777)
+            # A protected attribute can silently ignore writes on Darwin.
+            with patch("mac_login.LIBC.fsetxattr", return_value=0):
+                with self.assertRaisesRegex(asyncssh.SFTPFailure, "Enregistrer sous"):
+                    await sftp.posix_rename(stage, path)
+            self.assertEqual(target.read_text(), "original")
+            await sftp.remove(stage)
+            for text in ("original", "edited"):
+                async with sftp.open(stage, "x") as file:
+                    await file.write(text)
+                    await file.chmod(target.stat().st_mode & 0o777)
+                await sftp.posix_rename(stage, path)
+                self.assertEqual(target.read_text(), text)
+                with target.open("rb") as file:
+                    buf = ctypes.create_string_buffer(len(value))
+                    self.assertEqual(libc.fgetxattr(file.fileno(), tag, buf, len(buf), 0, 0), len(value))
+                    self.assertEqual(buf.raw, value)
+
+    async def test_large_resource_fork(self):
+        target = self.root / "note"
+        target.write_text("original")
+        stage = self.root / "stage"
+        stage.write_text("edited")
+        fork = b"x" * (2 * 1024 * 1024 + 1)
+        libc = ctypes.CDLL(None, use_errno=True)
+        with target.open("r+b") as file:
+            self.assertEqual(libc.fsetxattr(file.fileno(), b"com.apple.ResourceFork",
+                                            fork, len(fork), 0, 0), 0)
+        async with self.conn.start_sftp_client() as sftp:
+            with self.assertRaisesRegex(asyncssh.SFTPFailure, "Enregistrer sous"):
+                await sftp.posix_rename("stage", "note")
+            self.assertEqual(target.read_text(), "original")
+            self.assertEqual(stage.read_text(), "edited")
+            await sftp.rename("stage", "copy")
+            self.assertEqual((self.root / "copy").read_text(), "edited")
 
     async def test_read_only_document(self):
         target = self.root / "note"
@@ -188,6 +240,10 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncssh.SFTPError):
                 await sftp.rename("/src/new", "/src/file")
             self.assertEqual((self.root / "src/file").read_text(), "é")
+            (self.root / "src/new").chmod(0o644)
+            with self.assertRaisesRegex(asyncssh.SFTPFailure, "Enregistrer sous"):
+                await sftp.posix_rename("/src/new", "/src/file")
+            (self.root / "src/new").chmod(0o600)
             await sftp.posix_rename("/src/new", "/src/file")
             self.assertEqual(await sftp.listdir("src"), ["file"])
             async with sftp.open("src/file", "r") as file:

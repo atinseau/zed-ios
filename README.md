@@ -30,6 +30,8 @@ Les projets locaux et SFTP acceptent les fichiers texte UTF-8 de 2 Mio au maximu
 
 Les fichiers locaux et SFTP sans droit d’écriture pour leur propriétaire s’ouvrent en lecture seule. Utiliser **Enregistrer sous…** et choisir un nouveau nom pour modifier une copie. Si le droit d’écriture est retiré pendant l’édition, la même commande permet de conserver les modifications.
 
+Dans les projets locaux et sur **Ce Mac**, Zed conserve les attributs étendus, notamment les étiquettes du Finder. Si leur copie ne peut pas être vérifiée, si leur taille totale dépasse 2 Mio ou si des droits spéciaux empêchent un remplacement sûr, utiliser **Enregistrer sous…** pour créer une copie du texte. Les autres serveurs SFTP ne garantissent pas la conservation de ces attributs.
+
 Si un fichier local ou SFTP mélange plusieurs types de fins de ligne (LF, CRLF ou CR), Zed conserve les octets d’origine tant que le texte reste inchangé. Après modification, **Enregistrer** refuse de remplacer l’original. Utiliser **Enregistrer sous…** et choisir un nouveau nom pour créer une copie avec des fins de ligne LF.
 
 Chaque nom de fichier ou de dossier est limité à **200 octets en UTF-8**. Zed masque les entrées dont le nom dépasse cette limite ou contient `/`, `\` ou un caractère de contrôle. Il refuse aussi de les créer. Un nom de projet local ne peut pas commencer par un point.
@@ -76,7 +78,7 @@ Le client ouvre une connexion SSH par opération et utilise SFTP. Il relit le fi
 
 ### Essai avec ce Mac
 
-Si le serveur d’essai tournait déjà avant la mise à jour, l’arrêter avec Ctrl+C puis relancer `./mac-ssh.sh` depuis le dossier mis à jour. **Ce Mac** exige désormais que le serveur vérifie l’identité du dossier parent de chaque fichier. Cette exigence ne concerne pas les serveurs SFTP classiques.
+Si le serveur d’essai tournait déjà avant la mise à jour, l’arrêter avec Ctrl+C puis relancer `./mac-ssh.sh` depuis le dossier mis à jour. **Ce Mac** exige désormais que le serveur vérifie l’identité du dossier parent de chaque fichier et conserve les attributs étendus. Cette exigence ne concerne pas les serveurs SFTP classiques.
 
 Depuis ce dossier, exécuter `./mac-ssh.sh` après le premier lancement de Zed. Laisser le processus actif et ouvrir **SSH → Ce Mac**. Si le panneau SSH était déjà ouvert, le fermer puis le rouvrir pour afficher le nouveau profil. Le serveur ne donne accès qu’à `mac-project/`, initialisé avec une copie de la crate `clock`. Les fichiers restent disponibles après la fermeture. Le serveur écoute sur la boucle locale du Mac avec un port dynamique et une clé hôte éphémère. Le simulateur partage cette boucle locale. Il n’y a ni shell, ni modification du service SSH de macOS.
 
