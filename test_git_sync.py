@@ -42,18 +42,42 @@ def fixture():
         folder = Path(tmp)
         ctx, cert = tls(folder)
         env = dict(PATH="/usr/bin:/bin", HOME="/var/empty", GIT_CONFIG_NOSYSTEM="1")
-        for repo in ["local.git", "ssh.git", "ui.git"]:
+        repositories = ("local.git", "ssh.git", "ui.git", "mobile.git", "empty.git", "private.git")
+        for repo in repositories:
             subprocess.run(["git","init","-q","--bare","-b","main",repo], cwd=folder, env=env, check=True)
+        # A non-main default branch, tag, remote topic, executable and CRLF text.
+        seed = folder/"seed"
+        def seed_git(*args):
+            subprocess.run(["git", "-C", str(seed), *args], env=env, check=True)
+        seed.mkdir()
+        seed_git("init", "-q", "-b", "release/duo")
+        seed_git("config", "user.name", "Duo QA")
+        seed_git("config", "user.email", "test@localhost")
+        (seed/"src").mkdir()
+        (seed/"README.md").write_bytes("Éditeur 🦀\r\n".encode())
+        (seed/"src"/"demo.rs").write_text("fn main() {}\n")
+        (seed/"run").write_bytes(b"#!/bin/sh\n")
+        (seed/"run").chmod(0o755)
+        seed_git("add", ".")
+        seed_git("commit", "-qm", "Initial")
+        seed_git("tag","v1")
+        seed_git("branch","topic")
+        (seed/"src"/"demo.rs").write_text("fn main() { /* duo */ }\n")
+        seed_git("commit","-qam","Duo")
+        for dest in ("mobile.git","private.git"):
+            seed_git("push","-q",str(folder/dest),"--all")
+            seed_git("push","-q",str(folder/dest),"--tags")
+            seed_git("--git-dir="+str(folder/dest),"symbolic-ref","HEAD","refs/heads/release/duo")
         class Git(http.server.BaseHTTPRequestHandler):
             def log_message(self, *_):
                 pass
 
             def do_GET(self):
                 path, _, query = self.path.partition("?")
-                if path not in ["/"+r+"/"+s for r in ("local.git","ssh.git","ui.git")
+                if path not in ["/"+r+"/"+s for r in repositories
                                 for s in ("info/refs","git-upload-pack","git-receive-pack")]:
                     return self.send_error(404)
-                if self.headers.get("Authorization") != "Basic "+base64.b64encode(b"duo:fixture").decode():
+                if not path.startswith(("/mobile.git/","/empty.git/")) and self.headers.get("Authorization") != "Basic "+base64.b64encode(b"duo:fixture").decode():
                     return self.send_error(401)
                 size = int(self.headers.get("Content-Length",0))
                 if not 0 <= size <= 4*1024*1024:
@@ -199,4 +223,8 @@ if __name__=="__main__":
     with fixture() as (_, url, cert):
         env = dict(os.environ, ZED_DUO_TEST_CERT=cert, SIMCTL_CHILD_ZED_DUO_TEST_CERT=cert,
                    SIMCTL_CHILD_ZED_DUO_TEST_GIT=url)
+        if sys.argv[1:] == ["--clone"]:
+            env["ZED_DUO_TEST_GIT"]=url
+            sys.exit(subprocess.call(["cargo","test","--locked","-p","zed_ios","--bin","zed_ios",
+                                     "--","--include-ignored","--test-threads=1"],env=env,cwd="zed"))
         sys.exit(subprocess.call(["./qa.sh"],env=env))

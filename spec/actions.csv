@@ -547,7 +547,7 @@ git::Blame,GIT,1,1,1,,cmd-alt-g b,editor::ToggleGitBlame,git: blame,1
 git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch,1
 git::Cancel,GIT,1,1,1,,escape,,git: cancel,0
 git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch,1
-git::Clone,SYNC,1,1,1,,,,git: clone,0
+git::Clone,SYNC,1,1,1,,,,git: clone,1
 git::Commit,GIT,1,1,1,,cmd-enter,,git: commit,0
 git::CompareWithBranch,GIT,1,1,0,,,,git: compare with branch,0
 git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name,1

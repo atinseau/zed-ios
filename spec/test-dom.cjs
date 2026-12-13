@@ -6,7 +6,7 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,694,707,126,5,12,322].entries()){
+for(const [i,n] of [1411,1401,1399,694,707,126,5,12,323].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();
@@ -17,6 +17,7 @@ get('#group').value='GIT';get('#q').value='branch_picker';get('#q').oninput();co
 get('#mode').selectedIndex=3;get('#mode').onchange();count(4);
 get('#reset').click();
 get('#group').value='SYNC';get('#q').value='git::fetch';get('#mode').selectedIndex=8;get('#q').oninput();count(2);
+get('#q').value='git::clone';get('#q').oninput();count(1);
 get('#reset').click();get('#q').value='editor::selectnext';get('#q').oninput();assert.ok(get('details').textContent.includes('replace_newest'))
 get('#settings').click();count(348);get('#more').click();assert.equal(doc.querySelectorAll('article').length,100);
 get('#manual').click();count(190);get('#matrix').click();count(33);
