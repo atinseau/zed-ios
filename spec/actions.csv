@@ -356,7 +356,7 @@ editor::HalfPageUp,EDIT,1,1,1,Remonter d’une demi-page,,,editor: half page up,
 editor::HandleInput,EDIT,1,1,1,,,,editor: handle input,0
 editor::Hover,LSP,1,1,1,,cmd-k cmd-i · Vim · shift-k · Vim · g h · Vim · space k,,editor: hover,1
 editor::Indent,EDIT,1,1,1,Indenter,cmd-],,editor: indent,1
-editor::InsertSnippet,EDIT,1,1,1,,,,editor: insert snippet,1
+editor::InsertSnippet,SNIP,1,1,1,,,,editor: insert snippet,1
 editor::InsertUuidV4,EDIT,1,1,1,Insérer un UUID v4,,,editor: insert uuid v4,1
 editor::InsertUuidV7,EDIT,1,1,1,Insérer un UUID v7,,,editor: insert uuid v7,1
 editor::JoinLines,EDIT,1,1,1,Joindre les lignes,ctrl-j,,editor: join lines,1
@@ -398,7 +398,7 @@ editor::NewlineAbove,EDIT,1,1,1,Insérer une ligne au-dessus,cmd-shift-enter,,ed
 editor::NewlineBelow,EDIT,1,1,1,Insérer une ligne au-dessous,cmd-enter · ctrl-shift-enter,,editor: newline below,1
 editor::NextEditPrediction,PRED,1,1,1,,alt-tab,,editor: next edit prediction,0
 editor::NextScreen,EDIT,1,1,1,,,,editor: next screen,1
-editor::NextSnippetTabstop,EDIT,1,1,1,,tab,,editor: next snippet tabstop,1
+editor::NextSnippetTabstop,SNIP,1,1,1,,tab,,editor: next snippet tabstop,1
 editor::OpenContextMenu,EDIT,1,1,1,,,,editor: open context menu,1
 editor::OpenDocs,EDIT,1,1,1,,,,editor: open docs,0
 editor::OpenExcerpts,EDIT,1,1,1,,alt-enter · Vim · g space,,editor: open excerpts,1
@@ -414,7 +414,7 @@ editor::PageDown,EDIT,1,1,1,Descendre d’une page,cmd-pagedown,,editor: page do
 editor::PageUp,EDIT,1,1,1,Remonter d’une page,cmd-pageup,,editor: page up,1
 editor::Paste,EDIT,1,1,1,Coller,cmd-v · Vim · ctrl-shift-v · Vim · space p,,editor: paste,1
 editor::PreviousEditPrediction,PRED,1,1,1,,alt-shift-tab,,editor: previous edit prediction,0
-editor::PreviousSnippetTabstop,EDIT,1,1,1,,shift-tab,,editor: previous snippet tabstop,1
+editor::PreviousSnippetTabstop,SNIP,1,1,1,,shift-tab,,editor: previous snippet tabstop,1
 editor::Redo,EDIT,1,1,1,,cmd-shift-z · Vim · shift-u,,editor: redo,1
 editor::RedoSelection,EDIT,1,1,1,Rétablir la sélection,cmd-shift-u,,editor: redo selection,1
 editor::ReloadFile,EDIT,1,1,1,,,,editor: reload file,1
@@ -918,7 +918,7 @@ skill_creator::Cancel,AGENT,1,1,0,,,,skill creator: cancel,0
 skill_creator::FocusNextField,AGENT,1,1,0,,tab · Vim · tab,,skill creator: focus next field,0
 skill_creator::FocusPreviousField,AGENT,1,1,0,,shift-tab · Vim · shift-tab,,skill creator: focus previous field,0
 skill_creator::SaveSkill,AGENT,1,1,0,,cmd-enter,,skill creator: save skill,0
-snippets::ConfigureSnippets,SNIP,1,1,0,,,,snippets: configure snippets,0
+snippets::ConfigureSnippets,SNIP,1,1,1,,,,snippets: configure snippets,1
 snippets::OpenFolder,SNIP,1,1,0,,,,snippets: open folder,0
 stash_picker::DropStashItem,GIT,1,1,0,,ctrl-shift-backspace,,stash picker: drop stash item,0
 stash_picker::ShowStashItem,GIT,1,1,0,,ctrl-shift-v,,stash picker: show stash item,0

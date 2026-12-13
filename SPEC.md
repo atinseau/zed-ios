@@ -56,7 +56,7 @@ Les états décrivent le **point de départ**. « Partiel » indique un parcours
 | LANG | 2 | Grammaires et langages | Partiel | Tous les langages du catalogue de référence, détection par nom, suffixe, contenu et modeline, injections, sélecteur de langage et requêtes Tree-sitter. | Pour chaque fiche de langage ouvrir un exemple, comparer couleurs, commentaires, indentation, plis et plan. |
 | LSP | 2 | Intelligence du code | Partiel | Serveurs locaux compatibles ou sur hôte, complétion, documentation, signatures, survol, définitions, références, renommage, refactorisations, tokens sémantiques, indices, diagnostics, corrections, formatage et schémas JSON. | Comparer une opération de renommage multifichier et une erreur corrigée en Rust, TypeScript et Python, puis décliner par serveur pris en charge. |
 | EXT | 2 | Extensions | Partiel | Catalogue, installation, mise à jour, désactivation, désinstallation, restauration hors ligne, extensions de développement, thèmes, icônes, snippets, langages, débogueurs, MCP et serveurs d’agents. | Tester chaque type, versions incompatibles et mises à jour corrompues. Conserver la version fonctionnelle en cas d’échec. |
-| SNIP | 2 | Snippets | À porter | Bibliothèques intégrées, utilisateur et projet, variables, choix, tabulations liées et expansions multicurseurs. | Développer un snippet personnalisé et passer les champs au clavier logiciel puis physique. |
+| SNIP | 2 | Snippets | Partiel | Bibliothèques intégrées, utilisateur et projet, variables, choix, tabulations liées et expansions multicurseurs. | Développer un snippet personnalisé et passer les champs au clavier logiciel puis physique. |
 | GIT | 3 | Contrôle de source | Partiel | Plusieurs dépôts, état et diffs dans le code, index par bloc et fichier, historique, graphe, blame, tags, stash, commits signés, hooks, branches, worktrees, conflits et prise en charge des sous-modules selon le bureau. | Préserver un index partiel, changer de branche, résoudre un conflit, vérifier l’arbre et les références avec Git sur un dépôt de test. |
 | SYNC | 3 | Remotes Git et forges | À porter | Clone, fetch, pull, push, suivi des branches, remotes, authentification, liens de forge et fonctions de revue disponibles sur la version de référence. | Deux clones et un dépôt nu isolé. Vérifier divergence, refus, réseau coupé, reprise et absence de publication involontaire. |
 | MODEL | 3 | Modèles IA | Partiel | Fournisseurs, passerelles, comptes et abonnements autorisés, clés dans le trousseau, modèles locaux et hébergés, streaming, contexte, coûts et erreurs. | Changer de fournisseur et révoquer une clé. Aucun ancien contexte envoyé à un autre fournisseur sans choix explicite. |
@@ -127,7 +127,7 @@ Les états décrivent le **point de départ**. « Partiel » indique un parcours
 
 La matrice et l’inventaire servent de référence pour les développements suivants. Les tests ajoutés après le point de départ sont consignés séparément pour garder l’historique vérifiable.
 
-## 9. Mesure initiale et suivi
+## 9. Mesure actuelle et historique des essais
 
 L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
 
@@ -136,12 +136,15 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 690 | 685 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 716 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Menu des commandes d’édition | 19 | Correspondance directe dans le code, construction vérifiée. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
+| Simulateur iOS | 692 | 687 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 714 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 308 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
 **Fiche à renseigner par action.** L’identifiant stable du contrôle est le couple version et nom complet de commande. Pour chaque variante d’arguments et contexte applicable, consigner le projet, le fichier initial, la sélection, la posture, le mode de saisie, l’effet observé sur le bureau, l’effet observé sur iOS, les effets interdits, l’annulation et les pièces de preuve. Conserver séparément les résultats « nominal », « refus » et « interruption ». Les familles proposées automatiquement par espace de noms restent à réviser individuellement. Les actions créées à la volée par une extension ou dépendantes d’un service doivent être ajoutées lors du test du service.
+
+Les chiffres ci-dessus décrivent la dernière mesure. Les notes suivantes conservent les résultats obtenus au moment de chaque livraison.
 
 ### Première livraison locale du lot 0
 
@@ -337,3 +340,17 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 **Traitement.** Le fournisseur GPUI utilise le tampon et les ancres de Zed. Après un point ou un double deux-points, une demande automatique attend 240 ms avant de solliciter le Mac. Les requêtes d’un même éditeur sont sérialisées. Avant d’afficher les résultats, le port vérifie le document actif, la version du tampon, le curseur et les brouillons de la famille de langages. Le service SSH limite la réponse à 300 suggestions et environ 1,9 Mo. Il conserve un remplacement par proposition et filtre les commandes et modifications annexes. Une suggestion peut insérer un extrait à paramètres. Les essais du service couvrent aussi les limites de taille de liste, les positions UTF-16 invalides et le rejet d’opérations annexes.
 
 **Écarts à vérifier.** Les sessions de langage démarrent à chaque demande. Mesurer la latence sur un vrai réseau et dans un grand dépôt. Tester un changement de fichier ou de posture pendant une demande, la composition de texte, le défilement d’une longue liste, les touches physiques réservées par iOS, JSX et TSX, les quatre postures et VoiceOver. Imports automatiques, documentation détaillée à la demande et choix explicite entre insertion et remplacement restent ouverts. Le registre de commandes reste identique. Ce lot rend utilisables des actions déjà enregistrées.
+
+### Bibliothèque d’extraits · `ac1acd9`
+
+**Accès.** Depuis un fichier ouvert, choisir **Extraits de code…** dans le menu du langage ou dans la palette. La commande GPUI `snippets::ConfigureSnippets` rejoint le même écran. Les paramètres et la liste remplacent temporairement l’éditeur. Le filtre cherche les mots saisis dans les noms, préfixes et descriptions. Aucun bouton permanent supplémentaire dans l’en-tête. Le clavier propose ⇥ puis ⇤ pendant la saisie des champs. Les deux commandes UIKit Tab et ⇧Tab ne sont installées que dans un extrait actif. Le retour au document conserve ses sélections.
+
+**Bibliothèque personnelle.** La portée globale est `snippets.json`. Le langage utilise le nom de portée Zed, par exemple `typescript.json`. Un fichier sans langage utilise `plaintext.json`. Les fichiers sont stockés sous `Library/Application Support/Zed/snippets` dans le conteneur iOS. Ils ne font pas partie des onglets transmis aux serveurs de langage. Le texte effectivement inséré dans un document distant suit les règles de ce document. L’éditeur d’extraits accepte le JSON avec commentaires, les listes de préfixes et les corps sur plusieurs lignes. Avant une écriture atomique, vérifier le format avec le fournisseur d’extraits de Zed et comparer la version lue à l’ouverture. Une erreur laisse l’éditeur de configuration ouvert. Limites par fichier de 256 Kio et 512 extraits, par préfixe de 128 octets et par corps de 128 signes dollar.
+
+**Projet.** Une activation explicite lit le contenu courant d’un fichier `.zed/snippets/<portée>.json` ouvert dans le projet. Un nouveau projet démarre avec la bibliothèque personnelle. Une entrée personnelle garde la priorité sur un extrait de projet de même nom. Dans une même bibliothèque, la portée du langage prévaut sur la portée globale. La configuration du projet ne déclenche aucune exécution.
+
+**Insertion.** Le port utilise le moteur de correspondance des préfixes de Zed et l’action d’insertion native pour la liste. Une correspondance sur les deux premières lettres peut ouvrir automatiquement le menu. Le moteur gère les plages liées, les choix, plusieurs curseurs et la position finale. Correction partagée avec le bureau pour une position finale vide directement après un champ, comme `$1$0`. La saisie dans le champ déplace désormais le curseur final sans sélectionner le texte ajouté.
+
+**Vérifications.** Sur le simulateur, ouvrir par l’action GPUI, rejeter un JSON cassé et un extrait de 129 marqueurs, enregistrer deux portées puis les relire dans une nouvelle bibliothèque. Vérifier la séparation Rust et TypeScript. Taper `dec` après un commentaire avec emoji, valider la proposition, modifier un champ lié et parcourir les champs dans les deux sens via UIKit et les commandes tactiles. Contrôler le texte après le dernier point-virgule. Insérer une note sur deux occurrences et annuler. Filtrer avec `NIV`, toucher le résultat et choisir `warn`. Vérifier l’original sur disque. Activer et désactiver la portée projet. Sur Mac, les 30 tests ciblés de l’éditeur couvrent notamment les choix, l’indentation, le tri, la complétion mixte et la position finale adjacente.
+
+**Reste ouvert.** Bibliothèques intégrées et extensions de snippets, variables nommées, actualisation automatique des fichiers de projet, ouverture du dossier dans Fichiers et reprise d’un brouillon de configuration après arrêt brutal. Vérifier le parcours sur SSH, les quatre postures, le clavier physique et VoiceOver. Le compte des identifiants absents du registre mobile passe à 714. Chaque commande enregistrée conserve ses propres critères de validation.

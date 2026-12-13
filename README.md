@@ -73,6 +73,26 @@ La copie contient les sources admissibles du projet, indépendamment de `.gitign
 - **Mots du fichier** (⌃⇧Espace) utilise le texte du document sans requête réseau. Cette commande fonctionne aussi avec les projets locaux et les autres profils SSH. En HTML, ⌃Espace utilise l’extension lorsqu’elle est active.
 - Chaque demande au Mac démarre le serveur pour une analyse isolée. L’attente dépend du langage et de la taille du projet. Les imports automatiques et les modifications de plusieurs plages depuis une suggestion restent à intégrer. Le menu tactile reste accessible si iOS intercepte un raccourci.
 
+### Extraits de code
+
+Depuis un fichier, ouvrir **Extraits de code…** dans le menu du langage ou la palette. Choisir le fichier du langage actif ou **snippets.json** pour rendre les extraits disponibles dans tous les langages. La bibliothèque personnelle reste dans le conteneur de l’iPhone, y compris pendant une session SSH. Le bouton **Enregistrer** valide le JSON avec commentaires avant de remplacer la version précédente.
+
+Exemple à coller dans `typescript.json`
+
+```json
+{
+  "Niveau": {
+    "prefix": "niveau",
+    "body": "log.${1|info,warn,error|}($0)",
+    "description": "Choisir un niveau de journalisation"
+  }
+}
+```
+
+Taper `niv` dans le code et sélectionner la proposition. On peut aussi chercher un nom, un préfixe ou une description dans la bibliothèque, puis toucher la ligne pour remplacer les sélections courantes. Utiliser ⇥ ou Tab pour avancer, ⇤ ou ⇧Tab pour revenir. Un même numéro de champ lie plusieurs emplacements. `$0` indique la position finale.
+
+Pour les extraits partagés dans un dépôt, ouvrir `.zed/snippets/typescript.json` ou `.zed/snippets/snippets.json`, puis **Extraits de code… → Activer**. L’app utilise le texte ouvert, y compris un brouillon. Une modification ultérieure nécessite une désactivation suivie d’une réactivation. Changer de projet ou relancer l’app met fin à cette activation.
+
 ### Vérifier le fichier actif sur Ce Mac
 
 1. Dans le menu du langage ou dans la palette, choisir **Diagnostics du fichier**. Cette commande relance toujours le contrôle. F8 ouvre aussi la liste quand aucune annotation n’est disponible.

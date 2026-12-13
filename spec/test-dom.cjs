@@ -6,7 +6,7 @@ const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,686,715,126,5,12,307].entries()){
+for(const [i,n] of [1411,1401,1399,687,714,126,5,12,308].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 get('#reset').click();get('#q').value='editor::selectnext';get('#q').oninput();assert.ok(get('details').textContent.includes('replace_newest'))
