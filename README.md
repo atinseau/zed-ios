@@ -42,6 +42,13 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
 - La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON, CSS et Markdown. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
 
+### Lire un SVG ou un tableau
+
+Dans le menu du fichier, choisir **Aperçu SVG** ou **Aperçu du tableau** (⇧⌘V). Utiliser **Aperçu à côté** (⌘K puis V) pour garder le code visible. La séparation dépend de la place disponible. Sur les petites surfaces, l’œil et le bouton de code permettent de passer d’une vue à l’autre. ⇧⌘V depuis l’aperçu revient à la source.
+
+- **SVG** — Le rendu suit les modifications du brouillon. **Suivre les SVG** passe au prochain dessin ouvert. Utiliser des SVG autonomes sans script, image incorporée ni ressource externe.
+- **CSV, TSV, SSV, PSV, JSONL et NDJSON** — Toucher une cellule ou déplacer la sélection avec les flèches. Maintenir ⇧ avec les flèches pour étendre la sélection. Le bouton Copier ou ⌘C reprend les valeurs visibles dans l’ordre du tableau, séparées par des tabulations. Échap efface la sélection. Pour les fichiers séparés par des points-virgules, utiliser l’extension `.ssv`.
+
 ### Examiner une image
 
 Dans **Fichiers** ou l’ouverture rapide (⌘P), choisir une image du projet local, de **Ce Mac** ou d’un serveur SFTP. Le lecteur affiche le nom, le format détecté, les dimensions et la taille. Il s’ouvre en lecture seule et garde les brouillons de code en mémoire.
@@ -56,7 +63,7 @@ Dans **Fichiers** ou l’ouverture rapide (⌘P), choisir une image du projet lo
 
 Le Duo place les commandes dans la bande latérale ou supérieure disponible. En l’absence de bande, elles rejoignent le titre si la largeur suffit et passent sous l’image sur une petite surface. **Ajuster** conserve les proportions et la taille d’origine des petites images.
 
-Le lecteur reconnaît PNG, JPEG, GIF, WebP, BMP, TIFF, ICO et PNM. Il accepte au maximum 16 Mio par fichier, 4 096 pixels par côté, 48 Mio de pixels décodés et 240 trames. Les fichiers SVG restent accessibles sous forme de code. Pour relire une image modifiée ailleurs, fermer puis rouvrir le lecteur.
+Le lecteur reconnaît PNG, JPEG, GIF, WebP, BMP, TIFF, ICO et PNM. Il accepte au maximum 16 Mio par fichier, 4 096 pixels par côté, 48 Mio de pixels décodés et 240 trames. Pour relire une image modifiée ailleurs, fermer puis rouvrir le lecteur.
 
 ### Lire et modifier du Markdown
 
@@ -368,7 +375,7 @@ Pour recréer l’IPA sur le Mac autorisé, utiliser `uv run --managed-python si
 
 ## Vérification et limites
 
-Sur le Duo de test en portrait, lancer `./image-test.sh` pour contrôler l’ouverture locale et SSH, le zoom, les gestes et le retour à l’éditeur. Pour conserver les deux captures, passer deux chemins en arguments, par exemple `./image-test.sh ajustee.png taille-reelle.png`. Le contrôle compare les pixels visibles dans les deux vues. `./markdown-test.sh` vérifie séparément les aperçus du texte.
+Sur le Duo de test en portrait, `./data-preview-test.sh dessin.png tableau.png` teste les aperçus SVG et les données tabulaires en local et via SSH. Lancer `./image-test.sh` pour contrôler l’ouverture locale et SSH, le zoom, les gestes et le retour à l’éditeur. Pour conserver les deux captures, passer deux chemins en arguments, par exemple `./image-test.sh ajustee.png taille-reelle.png`. Le contrôle compare les pixels visibles dans les deux vues. `./markdown-test.sh` vérifie séparément les aperçus du texte.
 
 Sur le Duo de test configuré, lancer `./entry-rename-test.sh` pour contrôler les renommages, déplacements et copies de fichiers et dossiers sur le stockage local, via **Ce Mac** et via un profil SFTP manuel. Le test utilise des projets temporaires et le réseau local de la machine.
 

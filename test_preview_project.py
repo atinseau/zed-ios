@@ -138,5 +138,8 @@ def run(kind, names, fixture):
         raise RuntimeError("Duo QA distinct requis")
     with (mac.BASE / "logs/qa-sftp.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Reinstalling relocates the container, including other runs' test files.
+        # Hold the shared QA lock before touching the installed application.
+        sim("install", device, str(mac.BASE / "build/Zed.app"))
         for mode in ("local", "mac", "sftp"):
             asyncio.run(run_preview(device, mode, sys.argv[2:], kind, names, fixture))

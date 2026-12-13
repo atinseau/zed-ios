@@ -5,7 +5,6 @@ cd "$(dirname "$0")"
 source ./qa-device.sh
 device=$(qa_device)
 xcrun simctl bootstatus "$device" -b || xcrun simctl bootstatus "$device" -b
-xcrun simctl install "$device" build/Zed.app
 mkdir -p logs
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT

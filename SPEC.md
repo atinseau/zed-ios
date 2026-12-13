@@ -107,7 +107,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | DEBUG | À porter | — | Session DAP, points d’arrêt, variables et pile. |
 | TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
 | REPL | À porter | — | Exécuter des cellules et reprendre après interruption. |
-| VIEW | Partiel | Markdown en direct, tâches et liens internes. Lecteur d’images local et SSH avec zoom, déplacement et ajustement. | Aperçu SVG, données tabulaires, images intégrées au Markdown, onglets d’images persistants, synchronisation du défilement. |
+| VIEW | Partiel | Markdown en direct, tâches et liens internes. Lecteur d’images local et SSH avec zoom, déplacement et ajustement. SVG autonomes et tableaux locaux ou distants. | Images externes des SVG, grandes grilles et tri tactile, images intégrées au Markdown, onglets d’images persistants, synchronisation du défilement. |
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
 | PREF | Partiel | Thèmes, extraits et préférence d’ouverture après collage. | Réglages effectifs par projet, profil et langage. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -174,6 +174,14 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `image_viewer::ZoomOut` | Image · − ou ⌘− | Annule un incrément de zoom, dans les limites du lecteur. | ZED_IMAGE_OK |
 | `image_viewer::ResetZoom` | Image · pourcentage ou ⌘0 | Affiche 100 % et réinitialise le déplacement. | ZED_IMAGE_OK |
 | `image_viewer::ZoomToActualSize` | Image · ⌘1 | Revient à 100 % après un geste et interrompt l’inertie du défilement. | ZED_IMAGE_OK |
+| `svg::OpenPreview` | SVG · ⇧⌘V | Afficher le dessin, puis revenir au code avec le même raccourci. | ZED_DATA_PREVIEW_OK |
+| `svg::OpenPreviewToTheSide` | SVG · ⌘K puis V | Modifier la couleur de fond du brouillon et vérifier les pixels recalculés. | ZED_DATA_PREVIEW_OK |
+| `svg::OpenFollowingPreview` | Action GPUI · Suivre les SVG | Ouvrir un autre SVG puis un fichier contenant une image externe. Contrôler le nouveau rendu puis le refus. | ZED_DATA_PREVIEW_OK |
+| `tabular_data::OpenPreview` | Données · ⇧⌘V | Vérifier six formats et le retour au code après une erreur JSONL. | ZED_DATA_PREVIEW_OK |
+| `tabular_data::OpenPreviewToTheSide` | CSV · ⌘K puis V | Conserver les 30 lignes et 4 colonnes du tableau à côté du code. | ZED_DATA_PREVIEW_OK |
+| `tabular_data::MoveFocusedCell` | Tableau · → | Amorcer la sélection dans la première cellule de données. | ZED_DATA_PREVIEW_OK |
+| `tabular_data::ExtendSelection` | Tableau · ⇧→ puis ⇧↓ | Comparer le texte tabulé des quatre cellules à la sélection attendue. | ZED_DATA_PREVIEW_OK |
+| `tabular_data::ClearSelection` | Tableau · Échap | Vider la sélection en gardant la grille ouverte. | ZED_DATA_PREVIEW_OK |
 
 ## 5. Architecture et migration
 
@@ -293,6 +301,14 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
 | Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
 
+### Critères d’acceptation VIEW · SVG et tableaux
+
+Sur chacun des trois profils, ouvrir un fichier source avec des fins de ligne CRLF. Vérifier la commande d’aperçu en plein panneau, le retour au même onglet et la commande de partage de l’espace avec le code. En espace réduit, garder le basculement code / rendu accessible sans ajouter de barre au fichier fermé.
+
+- **SVG.** Comparer les pixels après modification du fond sans sauvegarde. Annuler, activer le suivi, ouvrir un autre SVG puis une référence externe interdite. Vérifier que le dessin précédent disparaît. Le rendu mobile utilise le composant de Zed avec un moteur local limité à 2 048 pixels par côté, 50 000 nœuds XML et les polices embarquées. Les DTD, scripts, éléments `image`, `feImage` et `foreignObject` sont exclus.
+- **Tableaux.** Vérifier les dimensions du CSV contenant une virgule entre guillemets. Sélectionner deux lignes et deux colonnes et contrôler la chaîne tabulée. Échap efface la sélection. Ajouter une ligne depuis le code, attendre 31 lignes puis annuler et en retrouver 30. Refaire le contrôle des dimensions en TSV, PSV, SSV, JSONL et NDJSON avec des champs manquants. Sortir d’une erreur de syntaxe JSONL avec le même raccourci. Contrôler les octets source à la fin.
+- **Limites.** La grille refuse au-delà de 256 colonnes ou 150 000 cellules, y compris les cellules vides. Les plafonds réduisent le risque de saturation. La fluidité des gros fichiers, les gestes sur les en-têtes et les quatre postures restent à mesurer.
+
 ### Critères d’acceptation VIEW · Lecteur d’images
 
 - Depuis Fichiers et l’ouverture rapide, ouvrir une image en local, via Ce Mac et via SFTP manuel. Vérifier le format détecté, les dimensions, le poids et le contenu du premier rendu, avant toute interaction.
@@ -351,9 +367,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 751 | 746 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 655 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 388 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 766 | 761 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 640 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 393 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -838,7 +854,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
 
-Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 102 × 102 pixels. La marge de 9 pixels sur chaque côté laisse les extrémités de la diagonale à l’intérieur du masque arrondi. Le contrôle vérifie aussi le centrage, le dégagement des coins et les bords sur les axes médians. Sur le même simulateur Duo plié, comparer [l’ancien symbole à 80 %](revue/icone/logo-before.png) et [le nouveau à 85 %](revue/icone/logo-after.png). Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+Le [contrôle des ressources](test-icon.sh) vérifie que le catalogue est présent dans les deux applications et référencé dans leur Info.plist. Dans les deux rendus de 120 × 120 pixels, la partie blanche du symbole mesure 102 × 102 pixels. La marge de 9 pixels sur chaque côté laisse les extrémités de la diagonale à l’intérieur du masque arrondi. Le contrôle vérifie aussi le centrage, le dégagement des coins et les bords sur les axes médians. Sur le même simulateur Duo plié, comparer [l’ancien symbole à 80 %](revue/icone/logo-before.png) et [le nouveau à 85 %](revue/icone/logo-after.png). Dans ces captures de l’écran d’accueil de 1 398 × 2 034 pixels, le rectangle du symbole blanc passe de 146 × 146 à 154 × 154 pixels et conserve le même centre. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
 
 ### Recherche et remplacement du fichier · `248d011`
 
@@ -867,3 +883,13 @@ Le fichier actif passe par [SearchQuery de Zed](zed/crates/project/src/search.rs
 **Preuves.** Le [scénario sur simulateur](zed/crates/zed_ios/src/picture_smoke.rs) ouvre la capture PNG de Zed sous le nom `Écran.PNG` depuis un brouillon modifié. Il vérifie la zone réellement dessinée, les cinq commandes au clavier, quatre boutons au toucher, le rappel UIKit avec une échelle de 1,5, le glissement, le recentrage, la fermeture, la réouverture par recherche de fichier et deux erreurs de lecture. Le [contrôle hôte](test_image_viewer.py) relit les originaux pour chaque profil, local, Ce Mac et SFTP manuel sur un serveur de test en boucle locale. Il émet `ZED_IMAGE_OK` par profil. Le [test visuel](image-test.sh) compare les captures locales avant interaction et à taille réelle. Il rejette une première vue vide ou deux rendus identiques avant d’émettre `ZED_IMAGE_PIXELS_OK`.
 
 **Portée.** Sur le simulateur Duo, la surface réelle testée est en portrait avec bande à droite. Cinq configurations calculées vérifient le placement en bas, dans le titre, à gauche, à droite ou en haut. Le pincement est testé par invocation du rappel UIKit. La détection physique à deux doigts, les transitions réelles de pliage et de rotation, WebP animé à l’écran, la restauration des onglets d’images, le rechargement automatique et le réglage de l’unité de taille restent à vérifier ou à porter.
+
+### SVG et données tabulaires · `f8589f2`
+
+**Intégration.** Les commandes de l’éditeur ouvrent les composants `SvgPreviewView` et `TabularDataPreviewPane` de Zed sur le tampon actif. Le choix du format vient du chemin local ou SSH, même quand l’éditeur du Duo n’a pas d’objet fichier du bureau. Les raccourcis d’aperçu sont limités au type de document. Quand le rendu a le focus, la fermeture rend le focus à la source et conserve l’onglet. La grille échantillonne au plus 64 lignes pour ajuster ses colonnes sur iOS.
+
+**Inventaire.** Le registre gagne 15 identifiants. Six concernent les aperçus et neuf viennent du sélecteur `picker` chargé avec leurs dépendances. Les neuf commandes du sélecteur n’ont pas été exercées. Deux commandes SVG déjà enregistrées sont maintenant reliées à l’éditeur. Les huit fiches de la section 4.2 distinguent les comportements testés des identifiants enregistrés.
+
+**Essai sur Duo plié en portrait.** Le [scénario GPUI](zed/crates/zed_ios/src/data_smoke.rs) contrôle les pixels du SVG avant et après édition, le suivi d’un autre fichier et le refus d’une image externe. Sur le CSV, il touche la première cellule, étend la sélection au clavier après réinitialisation et vérifie le texte destiné à la copie. Le test préserve le presse-papiers du Mac. L’ajout d’une ligne puis son annulation passent de 30 à 31 puis à 30 lignes. Les trois profils conservent les octets d’origine. La liaison Ce Mac et le serveur SFTP sont des sessions SSH temporaires en boucle locale. Ces essais ne mesurent ni la latence sur réseau mobile ni les changements de posture pendant l’édition.
+
+**Reproduction.** Exécuter [data-preview-test.sh](data-preview-test.sh) sur le Duo QA. Les lanceurs de prévisualisation prennent le verrou commun avant de réinstaller l’application, car une réinstallation peut déplacer le conteneur pendant un autre essai.
