@@ -181,6 +181,20 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | `test_auto_open_on_paste_when_enabled` et `test_auto_open_on_paste_when_disabled` | Respecter le réglage d’ouverture après collage. Sur collision, garder le focus dans la saisie du nom. |
 | Historique, panne et reprise | Annuler et rétablir les créations sans détruire une modification ultérieure. Simuler une coupure SSH au milieu d’une copie et contrôler les originaux, la destination et les éléments temporaires après reconnexion. |
 
+### Critères d’acceptation FILE · Corbeille et historique des créations
+
+**À porter.** L’[historique du panneau Projet](zed/crates/project_panel/src/undo.rs) traite une copie comme une création et un déplacement comme un renommage. L’inverse d’une création met l’élément à la corbeille. Le rétablissement restaure ce même élément. Les [tests du bureau](zed/crates/project_panel/src/tests/undo.rs) distinguent cette suite de la suppression définitive et de la restauration Git.
+
+| Situation à reproduire | Résultat requis |
+| --- | --- |
+| Créer, déplacer, copier, annuler deux fois puis rétablir deux fois | Retirer d’abord la copie, puis inverser le déplacement. Le rétablissement doit retrouver les octets mis à la corbeille, y compris si l’original a changé depuis. |
+| Annuler la création d’un fichier dont le texte a été modifié dans deux vues | Identifier le brouillon, permettre l’annulation de la demande et vérifier que le fichier, le texte non enregistré, la sélection et la position dans l’historique sont conservés. Une perte de texte exige un choix explicite. |
+| Demander `project_panel::Trash` sur un dossier contenant des fichiers ouverts | Identifier le dossier et les modifications non enregistrées avant confirmation. Restaurer l’arborescence et son contenu. Utiliser une identité de récupération liée au projet et indépendante du nom affiché. |
+| Un fichier homonyme apparaît pendant la restauration | Refuser le remplacement. Conserver l’élément récupérable et proposer de résoudre le conflit. Le résultat ne doit modifier aucun autre projet ou profil SSH. |
+| Sélectionner une racine, un parent et son enfant dans une opération multiple | Exclure les racines et ne traiter chaque sous-arbre qu’une fois. Pour un succès partiel, signaler les erreurs par entrée et limiter le retour arrière aux changements confirmés. |
+| Le stockage distant ne dispose pas d’une corbeille utilisable | Signaler la limite de restauration. Garder `project_panel::Delete` explicitement distinct. Une absence de réponse ne suffit pas pour conclure à une suppression ou à une restauration. |
+| Afficher un nom avec espaces, accents, crochets ou signes de mise en forme | Rendre le vrai nom en texte littéral dans le menu, la confirmation et les erreurs. Tester Annuler au toucher, Échap au clavier et un changement de posture pendant la confirmation. |
+
 ## 9. Mesure actuelle et historique des essais
 
 L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, version et présence dans le registre. Son [export CSV](spec/actions.csv) conserve les identifiants. Le [mode de génération](spec/README.md) précise les sources et les limites.
