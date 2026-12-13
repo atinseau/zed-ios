@@ -229,13 +229,25 @@ def project_root(base, name):
         yield root
 
 
+def device_id(path):
+    # Match qa-device.sh and reject simctl selectors such as "booted".
+    try:
+        value = path.read_bytes().rstrip(b"\n").upper()
+    except OSError as error:
+        raise SystemExit("Identifiant de simulateur indisponible.") from error
+    if not re.fullmatch(rb"[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}", value):
+        raise SystemExit("Identifiant de simulateur invalide.")
+    return value.decode("ascii")
+
+
 def selected_device(base, arguments):
     if arguments not in ([], ["duo"], ["qa"]):
         raise SystemExit("Usage: ./mac-ssh.sh [duo|qa]")
     name = arguments[0] if arguments else "duo"
-    device = (base / f"{name}.id").read_text().strip()
-    if not device or (name == "qa" and device == (base / "duo.id").read_text().strip()):
-        raise SystemExit("Identifiant de simulateur invalide.")
+    primary = device_id(base / "duo.id")
+    device = device_id(base / "qa.id") if name == "qa" else primary
+    if name == "qa" and device == primary:
+        raise SystemExit("Un Duo QA distinct du Duo principal est requis.")
     return name, device
 
 

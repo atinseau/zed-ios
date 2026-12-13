@@ -179,12 +179,25 @@ class ProjectTests(unittest.TestCase):
             for arguments in (["qa", "extra"], ["other"], [""], ["../other"]):
                 with self.assertRaises(SystemExit):
                     selected_device(base, arguments)
-            (base / "duo.id").write_text("primary")
-            (base / "qa.id").write_text("secondary")
-            self.assertEqual(selected_device(base, []), ("duo", "primary"))
-            self.assertEqual(selected_device(base, ["duo"]), ("duo", "primary"))
-            self.assertEqual(selected_device(base, ["qa"]), ("qa", "secondary"))
-            (base / "qa.id").write_text("primary")
+            primary = "AAAAAAAA-1111-2222-3333-444444444444"
+            secondary = "BBBBBBBB-1111-2222-3333-444444444444"
+            (base / "duo.id").write_text(primary + "\n")
+            self.assertEqual(selected_device(base, []), ("duo", primary))
+            self.assertEqual(selected_device(base, ["duo"]), ("duo", primary))
+            with self.assertRaises(SystemExit):
+                selected_device(base, ["qa"])
+            for invalid in ("", "booted", "qa", primary, primary.lower(),
+                            secondary.replace("-", ""), secondary + "\nbooted", " " + secondary):
+                (base / "qa.id").write_text(invalid)
+                with self.subTest(selector=invalid), self.assertRaises(SystemExit):
+                    selected_device(base, ["qa"])
+            (base / "qa.id").write_text(secondary.lower() + "\n")
+            self.assertEqual(selected_device(base, ["qa"]), ("qa", secondary))
+            for invalid in ("", "booted", secondary.lower()):
+                (base / "duo.id").write_text(invalid)
+                with self.assertRaises(SystemExit):
+                    selected_device(base, ["qa"])
+            (base / "duo.id").unlink()
             with self.assertRaises(SystemExit):
                 selected_device(base, ["qa"])
 
