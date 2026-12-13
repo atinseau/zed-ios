@@ -1,6 +1,6 @@
 """Loopback SFTP for one simulator and a disposable copy of a Zed crate."""
 import asyncio
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import ctypes
 import errno
 import stat
@@ -368,7 +368,112 @@ def navigation_sources(root, identity, server, buffers):
     return sources, manifests
 
 
-async def start(root, allowed, host, identity=None):
+def trash_request(root, identity, base, query):
+    """Move a single bound entry outside the worktree. No unlink fallback."""
+    scope = project_id(identity)
+    if base is None or base.resolve().is_relative_to(root.resolve()) or root.resolve().is_relative_to(base.resolve()):
+        raise ValueError("Emplacement de corbeille indisponible")
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with ExitStack() as stack:
+        def directory(name, parent=None):
+            fd = os.open(name, DIRECTORY, dir_fd=parent)
+            stack.callback(os.close, fd)
+            info = os.fstat(fd)
+            if info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise ValueError("Corbeille non privée")
+            return fd
+        def read_record(fd):
+            doc = os.open("record", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=fd)
+            with os.fdopen(doc, "rb") as stream:
+                check_file(os.fstat(doc))
+                return json.loads(stream.read(16385))
+        container = directory(base)
+        try:
+            os.mkdir(scope, mode=0o700, dir_fd=container)
+        except FileExistsError:
+            pass
+        vault = directory(scope, container)
+        files = Files(None, root, identity)
+        stack.callback(files.exit)
+        pattern = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
+        if query == "List":
+            records = []
+            for key in os.listdir(vault):
+                if re.fullmatch(pattern, key):
+                    slot = os.open(key, DIRECTORY, dir_fd=vault)
+                    try:
+                        info = metadata(slot, b"item")
+                        record = read_record(slot)
+                        if record["id"] == key and record["entry"] == project_id(info):
+                            records.append(record)
+                    except FileNotFoundError:
+                        pass  # interrupted before the move, or already restored
+                    finally:
+                        os.close(slot)
+            return records
+        if not isinstance(query, dict) or len(query) != 1:
+            raise ValueError()
+        op, item = next(iter(query.items()))
+        if op not in ("Put", "Restore") or not isinstance(item, dict):
+            raise ValueError()
+        key, path = item["id"], item["path"].encode()
+        if (not re.fullmatch(pattern, key) or b"/".join(components(path)) != path or not path
+                or type(item["folder"]) is not bool or type(item["timestamp"]) is not int
+                or any(STAGING.fullmatch(part) or part.lower() == b".ds_store" or len(part) > 200
+                       or b"\\" in part or any(byte < 32 for byte in part) for part in components(path))):
+            raise ValueError()
+        with files.parent(path) as (parent, name):
+            if item["parent"] != project_id(os.fstat(parent)):
+                raise ValueError()
+            if op == "Put":
+                os.mkdir(key, mode=0o700, dir_fd=vault)
+                slot = directory(key, vault)
+                record = os.open("record", os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600, dir_fd=slot)
+                with os.fdopen(record, "wb") as stream:
+                    stream.write(json.dumps(item, ensure_ascii=False).encode())
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                source, old, target, new = parent, name, slot, b"item"
+            else:
+                slot = directory(key, vault)
+                if read_record(slot) != item:
+                    raise ValueError()
+                check_capacity(parent)
+                source, old, target, new = slot, b"item", parent, name
+            info = metadata(source, old)
+            if item["entry"] != project_id(info) or stat.S_ISDIR(info.st_mode) != item["folder"]:
+                raise ValueError()
+            if LIBC.renameatx_np(source, old, target, new, 4):
+                if ctypes.get_errno() == errno.EEXIST:
+                    raise FileExistsError()
+                raise OSError()
+            if op == "Restore":
+                try:
+                    os.unlink("record", dir_fd=slot)
+                    os.rmdir(key, dir_fd=vault)
+                except OSError:
+                    pass  # the file itself has already been restored
+    return []
+
+
+async def serve_trash(process, root, identity, base, lock):
+    try:
+        async with asyncio.timeout(12), lock:
+            size = int.from_bytes(await process.stdin.readexactly(4), "big")
+            if not 0 < size <= 16384:
+                raise ValueError()
+            request = json.loads(await process.stdin.readexactly(size))
+            records = trash_request(root, identity, base, request)
+            output = json.dumps({"Ok": records}, ensure_ascii=False).encode()
+    except FileExistsError:
+        output = json.dumps({"Err": "Ce nom existe déjà. Déplacez le fichier homonyme avant de restaurer."}).encode()
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, asyncssh.Error, asyncio.IncompleteReadError):
+        output = json.dumps({"Err": "Corbeille indisponible ou entrée modifiée. Vérifiez le dossier sur le Mac."}).encode()
+    process.stdout.write(len(output).to_bytes(4, "big") + output)
+    process.exit(0)
+
+
+async def start(root, allowed, host, identity=None, trash_root=None):
     if identity is None:
         identity = root.lstat()
     if not stat.S_ISDIR(identity.st_mode):
@@ -382,7 +487,7 @@ async def start(root, allowed, host, identity=None):
             return False
 
         def subsystem_requested(self, subsystem):
-            return subsystem in ("sftp", "zed-git", "zed-navigation")
+            return subsystem in ("sftp", "zed-git", "zed-navigation", "zed-trash")
 
     class Login(asyncssh.SSHServer):
         def session_requested(self):
@@ -399,6 +504,8 @@ async def start(root, allowed, host, identity=None):
     navigation_lock = asyncio.Lock()
 
     async def paired_request(process):
+        if process.subsystem == "zed-trash":
+            return await serve_trash(process, root, identity, trash_root, git_lock)
         if process.subsystem == "zed-navigation":
             return await paired_lsp.serve(
                 process, navigation_lock,
@@ -501,7 +608,8 @@ async def serve(device, root):
     for sig in (signal.SIGTERM, signal.SIGINT):
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)
     identity = root.lstat()
-    async with await start(root, allowed, host, identity) as server:
+    trash = Path.home() / "Library/Application Support/Zed Duo/Trash"
+    async with await start(root, allowed, host, identity, trash) as server:
         config = dict(project_id=project_id(identity), preserves_metadata=True,
                       server=dict(host="127.0.0.1",port=server.get_port(),
                                   user="duo",label="Ce Mac",root="/"),

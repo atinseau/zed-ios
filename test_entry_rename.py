@@ -16,7 +16,23 @@ import mac_login as mac
 from test_remote_resume import sim, wait
 
 
-async def test(device, mode, screenshot, move_screen, copy_screen):
+async def conflict(data, run, sibling):
+    target = sibling / "archive/ok.txt"
+    original = sibling / "ok.txt"
+    for action in ("gone", "retry"):
+        await wait(data / f"qa-tree-{action}-{run}.ok")
+        if action == "gone":
+            assert not target.exists()
+            original.write_text("changed after copy")
+            target.write_text("homonym")
+        else:
+            assert target.read_text() == "homonym"
+            target.unlink()
+            assert original.read_text() == "changed after copy"
+        (data / f"qa-tree-{action}-ready-{run}.ok").write_text("ok")
+
+
+async def test(device, mode, screenshot, move_screen, copy_screen, trash_screen):
     app = "org.local.zed.ios"
     data = mac.app_data(device)
     pub = data / "id_ed25519.pub"
@@ -35,7 +51,7 @@ async def test(device, mode, screenshot, move_screen, copy_screen):
     try:
         (local / "duo.txt").write_text("local\n")
         initial = dict(recent=[local.name, "duo.txt"], open_tabs=["duo.txt"])
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as trash:
             root = local if mode == "local" else Path(folder)
             src = root / "src.v1"
             src.mkdir()
@@ -73,7 +89,7 @@ async def test(device, mode, screenshot, move_screen, copy_screen):
                 return write(files, obj, offset, data)
 
             with patch.object(mac.Files, "write", reject_chunk):
-                async with await mac.start(root, asyncssh.read_public_key(pub), host, root.lstat()) as server:
+                async with await mac.start(root, asyncssh.read_public_key(pub), host, root.lstat(), Path(trash) / "trash") as server:
                     port = server.get_port()
                     pin = host.get_fingerprint("sha256")
                     remote = dict(host="127.0.0.1", port=port, user="duo", label="Ce Mac", root="/")
@@ -87,11 +103,13 @@ async def test(device, mode, screenshot, move_screen, copy_screen):
                     env = dict(os.environ, SIMCTL_CHILD_ZED_IOS_RECOVERY_ID=run,
                                SIMCTL_CHILD_ZED_IOS_RECOVERY_STAGE="tree-" + mode)
                     sim("launch", "--terminate-running-process", device, app, env=env)
+                    checker = asyncio.create_task(conflict(data,run,sibling)) if mode != "sftp" else None
                     try:
                         if mode == "local":
                             for key, image, delay in (("screen", screenshot, .95),
                                                       ("paste", move_screen, .35),
-                                                      ("copy", copy_screen, .4)):
+                                                      ("copy", copy_screen, .4),
+                                                      ("trash", trash_screen, .4)):
                                 if not image:
                                     continue
                                 screen = data / f"qa-tree-{key}-{run}.ok"
@@ -105,7 +123,20 @@ async def test(device, mode, screenshot, move_screen, copy_screen):
                         result = await wait(marker)
                         if result != "ok":
                             raise RuntimeError(mode + " " + result)
+                        if checker:
+                            await checker
+                            # The workspace debounces writes. Wait for the close to reach disk.
+                            async with asyncio.timeout(5):
+                                while True:
+                                    record = json.loads(settings.read_text())
+                                    paths = record["open_tabs"] if mode == "local" else record["ssh_sessions"][0]["paths"]
+                                    if len(paths) == 5 and "src.v1-other/[été] test.md" not in paths:
+                                        break
+                                    await asyncio.sleep(.05)
                     finally:
+                        if checker:
+                            checker.cancel()
+                            await asyncio.gather(checker,return_exceptions=True)
                         sim("terminate", device, app)
             assert not (root / "src.next").exists()
             if mode != "local":
@@ -135,12 +166,19 @@ async def test(device, mode, screenshot, move_screen, copy_screen):
             assert (sibling / "archive/total.py").read_text() == "44\n"
             assert (new / "extras.txt").read_text() == "original\n"
             assert (new / "closed.py").read_text() == "x = 0\n"
-            assert (sibling / "ok.txt").read_text() == "unrelated\n"
+            assert (sibling / "ok.txt").read_text() == ("unrelated\n" if mode == "sftp" else "changed after copy")
             record = json.loads(settings.read_text())
             assert record["disable_open_on_paste"]
             paths = record["open_tabs"] if mode == "local" else record["ssh_sessions"][0]["paths"]
             assert set(paths) == {"src.v1-other/archive/total.py", "src.v1-other/src.next/extras.txt", "src.v1-other/src.next/closed.py",
                                   "src.v1-other/ok.txt", "src.v1-other/name copy 1.py"}, paths
+            if mode != "sftp":
+                assert (sibling / "[été] test.md").read_text() == "brouillon"
+                assert (sibling / "new-folder").is_dir()
+                assert not list(Path(trash).rglob("item"))
+                print("ZED_TREE_TRASH_OK",mode,"touch · cancel · dirty · undo copy · conflict · redo · restore folder · new file · new directory",flush=True)
+            else:
+                print("ZED_TREE_TRASH_OK",mode,"unsupported · original preserved",flush=True)
             print("ZED_TREE_COPY_OK", mode, "touch · Cmd-C · repeat · after cut · folder · executable · binary · empty · collision · unsupported · auto-open", flush=True)
             print("ZED_TREE_MOVE_OK", mode, "touch · cut · escape · arrows · parent · next/prev directory · paste · collision · cycle · undo/redo · reparent · save · nested path", flush=True)
             print("ZED_TREE_RENAME_OK", mode, "touch · cancel · create dialogs · ⇧F10 · Unicode · F2 · folder · undo/redo · draft · pin · split · save · reopen", flush=True)
@@ -164,4 +202,5 @@ if __name__ == "__main__":
         for mode in ("local", "mac", "sftp"):
             asyncio.run(test(device, mode, sys.argv[2] if len(sys.argv) > 2 else None,
                              sys.argv[3] if len(sys.argv) > 3 else None,
-                             sys.argv[4] if len(sys.argv) > 4 else None))
+                             sys.argv[4] if len(sys.argv) > 4 else None,
+                             sys.argv[5] if len(sys.argv) > 5 else None))

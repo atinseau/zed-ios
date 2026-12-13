@@ -181,9 +181,21 @@ Le [comportement de collage du panneau Projet](zed/crates/project_panel/src/proj
 | `test_auto_open_on_paste_when_enabled` et `test_auto_open_on_paste_when_disabled` | Respecter le réglage d’ouverture après collage. Sur collision, garder le focus dans la saisie du nom. |
 | Historique, panne et reprise | Annuler et rétablir les créations sans détruire une modification ultérieure. Simuler une coupure SSH au milieu d’une copie et contrôler les originaux, la destination et les éléments temporaires après reconnexion. |
 
+### Critères d’acceptation FILE · Dupliquer directement
+
+**À porter.** Dans le [clavier Mac](zed/assets/keymaps/default-macos.json), ⌘D déclenche `project_panel::Duplicate` dans Fichiers. Les [tests du panneau](zed/crates/project_panel/src/project_panel_tests.rs) distinguent cette commande d’une copie suivie d’un collage.
+
+| Scénario | Résultat requis |
+| --- | --- |
+| Couper un fichier, sélectionner un dossier voisin puis le dupliquer | Créer une copie récursive à côté du dossier. Pouvoir encore coller le fichier coupé vers une autre destination. Le presse-papiers du système reste intact. |
+| Dupliquer plusieurs fois une entrée sans changer de dossier | Numéroter les copies en préservant l’extension. Respecter les réglages d’ouverture, la sélection du nom et l’annulation de la création. |
+| Sélectionner la racine seule ou ne rien sélectionner | Ne rien créer et ne pas traiter le premier élément par défaut comme une sélection explicite. |
+| Saisir ⌘D dans l’éditeur, un filtre et le panneau Projet | Vérifier les contextes GPUI. Préserver la sélection de l’occurrence suivante dans l’éditeur. |
+| Simuler une erreur SSH après le début du transfert | Vérifier l’original, le nettoyage des fichiers temporaires, les deux presse-papiers et l’historique. |
+
 ### Critères d’acceptation FILE · Corbeille et historique des créations
 
-**À porter.** L’[historique du panneau Projet](zed/crates/project_panel/src/undo.rs) traite une copie comme une création et un déplacement comme un renommage. L’inverse d’une création met l’élément à la corbeille. Le rétablissement restaure ce même élément. Les [tests du bureau](zed/crates/project_panel/src/tests/undo.rs) distinguent cette suite de la suppression définitive et de la restauration Git.
+**Implémentation partielle.** L’[historique du panneau Projet](zed/crates/project_panel/src/undo.rs) traite une copie comme une création et un déplacement comme un renommage. L’inverse d’une création met l’élément à la corbeille. Le rétablissement restaure ce même élément. Les [tests du bureau](zed/crates/project_panel/src/tests/undo.rs) distinguent cette suite de la suppression définitive et de la restauration Git.
 
 | Situation à reproduire | Résultat requis |
 | --- | --- |
@@ -204,8 +216,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 724 | 719 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 682 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 725 | 720 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 681 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 380 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -666,3 +678,13 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 **Essais.** Sur le [Duo de test](test_entry_rename.py), vérifier un collage répété après déplacement, le nom de deux copies successives, la sélection de saisie, l’ouverture automatique activée puis désactivée, les chemins mémorisés et la copie dans un autre dossier. Comparer les 84 736 octets d’une ressource binaire, vérifier un dossier vide et le bit d’exécution d’un script, modifier la copie puis comparer l’original. Refaire en local, via Ce Mac et via une connexion SFTP manuelle. Sur les deux parcours SSH, rejeter le deuxième bloc d’écriture d’un fichier, puis vérifier les originaux, l’absence de destination et l’absence de résidu créé par l’essai. Les [tests du serveur](test_mac_login.py) couvrent aussi le remplacement d’un élément temporaire juste avant sa publication ou son retrait.
 
 **Limites.** La copie traite une sélection, au plus 512 éléments, 16 Mio au total et 48 niveaux sous la racine. Elle conserve le contenu et l’exécution par le propriétaire. Les ACL, attributs étendus et permissions de groupe ne sont pas reproduits. Les métadonnées Finder `.DS_Store` sont omises. Un serveur SFTP tiers ne révèle pas forcément toutes les entrées. La coupure complète du transport peut laisser une copie temporaire à examiner. La panne simulée porte sur une écriture explicitement refusée. L’historique de Fichiers porte encore sur les déplacements et les renommages. L’annulation d’une création, la copie interprojets, le presse-papiers de fichiers iOS et les opérations sur sélection multiple restent ouverts.
+
+### Corbeille et historique des créations · `3b23963`
+
+**Actions.** Le [panneau Fichiers](zed/crates/zed_ios/src/view.rs) propose **Mettre à la corbeille** dans le menu d’une ligne, ou ⌘⌫ avec le focus dans le panneau. Le dialogue affiche le chemin complet relatif au projet. Il garde l’entrée visible derrière lui. La confirmation reste obligatoire sur Duo. Un fichier modifié bloque la mise à la corbeille de ce fichier ou de son dossier. L’utilisateur peut annuler puis enregistrer. L’en-tête du panneau donne accès aux éléments récupérables par date et chemin.
+
+**Identité et reprise.** Chaque mise à la corbeille reçoit un identifiant unique. Le [stockage iOS](zed/crates/zed_ios/src/storage_local.rs) et le [service Mac](mac_login.py) conservent les éléments déplacés dans leur propre répertoire privé hors du projet. La liste est relue depuis ce stockage, indépendamment de la pile d’annulation. Le déplacement exige une entrée identifiée et la restauration exige le parent d’origine. Un renommage exclusif protège tout homonyme. La restauration ne reconstitue jamais une copie depuis sa source actuelle. Le [contrôleur](zed/crates/zed_ios/src/trash.rs) actualise l’historique à la confirmation du stockage. Une erreur de transport impose de vérifier le répertoire et la corbeille.
+
+**Vérifications.** Le [scénario Duo](test_entry_rename.py) exécute la séquence sur un projet local et sur une copie de travail temporaire du Mac. Il annule une copie, change l’original, place un homonyme au chemin de la copie, vérifie le refus de restauration puis le contenu restauré. Il restaure un dossier binaire après remise à zéro de l’historique en mémoire. Il teste la création d’un dossier et d’un fichier `[été] test.md`, le refus en présence d’un brouillon, l’annulation par Échap, l’enregistrement puis ⌘Z et ⇧⌘Z. Les [tests du service SSH](test_mac_login.py) couvrent aussi la substitution d’un parent, les liens, les chemins invalides et la falsification du chemin de restauration. Un test dédié interrompt la connexion après le déplacement mais avant l’accusé de réception. Il relance le service pour un autre projet, vérifie l’isolation puis restaure le fichier depuis le projet initial.
+
+**Limites.** La corbeille Zed exige le même volume que le projet. Un serveur SFTP simple ne fournit pas le service `zed-trash`. Les fichiers restent stockés jusqu’à leur restauration. Aucune purge automatique ni suppression définitive. Une entrée par opération. Restent à valider la réaction de l’interface Duo à une coupure SSH au moment de la réponse, une relance complète de l’app avec corbeille non vide, les changements de posture pendant le dialogue et les opérations sur sélection multiple. L’annulation d’un déplacement peut échouer après remplacement physique du fichier lors d’un enregistrement.

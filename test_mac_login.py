@@ -21,7 +21,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.root.mkdir()
         self.client=asyncssh.generate_private_key("ssh-ed25519")
         self.host=asyncssh.generate_private_key("ssh-ed25519")
-        self.server=await start(self.root,self.client.convert_to_public(),self.host)
+        self.server=await start(self.root,self.client.convert_to_public(),self.host, trash_root=self.root.parent / "trash")
         self.addAsyncCleanup(self.server.wait_closed)
         self.addCleanup(self.server.close)
         self.conn=await self.connect(self.client)
@@ -32,6 +32,113 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         return asyncssh.connect("127.0.0.1", self.server.get_port(), username=username,
             known_hosts=([self.host.convert_to_public()],[],[]), client_keys=[key],
             config=None,agent_path=None)
+
+    async def trash(self, request):
+        data = json.dumps(request).encode()
+        response = await self.conn.run(subsystem="zed-trash", encoding=None,
+            input=len(data).to_bytes(4, "big") + data, check=True)
+        if len(response.stdout) < 4:
+            raise EOFError("Missing trash reply")
+        self.assertEqual(len(response.stdout)-4, int.from_bytes(response.stdout[:4],"big"))
+        return json.loads(response.stdout[4:])
+
+    def receipt(self, path):
+        return dict(id="8052ae40-28d0-4632-9b47-259282a50338", path=str(path.relative_to(self.root)),
+                    folder=path.is_dir(), parent=project_id(path.parent.stat()),
+                    entry=project_id(path.lstat()), timestamp=1)
+
+    async def test_trash_restart_after_lost_reply(self):
+        import mac_login
+        target = self.root / "source.txt"
+        target.write_text("before disconnect")
+        item = self.receipt(target)
+        perform = mac_login.trash_request
+
+        def disconnect_before_reply(*args):
+            result = perform(*args)
+            self.conn.abort()
+            return result
+
+        with patch.object(mac_login, "trash_request", disconnect_before_reply):
+            with self.assertRaises((asyncssh.Error, ConnectionError, EOFError)):
+                await self.trash({"Put":item})
+        self.assertFalse(target.exists())
+        self.server.close()
+        await self.server.wait_closed()
+
+        async def restart(root):
+            self.server = await start(root, self.client.convert_to_public(), self.host,
+                                      trash_root=self.root.parent / "trash")
+            self.addAsyncCleanup(self.server.wait_closed)
+            self.addCleanup(self.server.close)
+            self.conn = await self.connect(self.client)
+            self.addAsyncCleanup(self.conn.wait_closed)
+            self.addCleanup(self.conn.close)
+
+        other = self.root.parent / "other"
+        other.mkdir()
+        await restart(other)
+        self.assertEqual(await self.trash("List"), {"Ok":[]})
+        self.assertIn("Err", await self.trash({"Restore":item}))
+        self.assertFalse((other / target.name).exists())
+        await restart(self.root)
+        self.assertEqual(await self.trash("List"), {"Ok":[item]})
+        self.assertEqual(await self.trash({"Restore":item}), {"Ok":[]})
+        self.assertEqual(target.read_text(), "before disconnect")
+
+    async def test_trash_collision(self):
+        path = self.root / "dossier [été]"
+        path.mkdir()
+        (path/"blob").write_bytes(bytes(range(256)))
+        item = self.receipt(path)
+        self.assertEqual(await self.trash({"Put": item}), {"Ok":[]})
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.assertEqual(await self.trash("List"), {"Ok":[item]})
+        self.assertIn("Err", await self.trash({"Restore":dict(item, path="ailleurs")}))
+        path.write_text("new")
+        self.assertIn("Err", await self.trash({"Restore":item}))
+        self.assertEqual(path.read_text(), "new")
+        path.unlink()
+        self.assertEqual(await self.trash({"Restore":item}), {"Ok":[]})
+        self.assertEqual((path/"blob").read_bytes(), bytes(range(256)))
+        self.assertEqual(await self.trash("List"), {"Ok":[]})
+
+    async def test_trash_rejects_replaced_entries_and_links(self):
+        f = self.root / "a"
+        f.write_text("old")
+        item = self.receipt(f)
+        f.rename(self.root / "b")
+        f.write_text("replacement")
+        self.assertIn("Err", await self.trash({"Put":item}))
+        self.assertEqual(f.read_text(), "replacement")
+        self.assertEqual(await self.trash("List"), {"Ok":[]})
+        link = self.root / "link"
+        link.symlink_to(f)
+        self.assertIn("Err", await self.trash({"Put":self.receipt(link)}))
+        self.assertTrue(link.is_symlink())
+
+    async def test_trash_requires_original_directory(self):
+        folder = self.root / "folder"
+        folder.mkdir()
+        f = folder / "a"
+        f.write_text("old")
+        item = self.receipt(f)
+        self.assertIn("Ok", await self.trash({"Put":item}))
+        folder.rename(self.root / "old")
+        folder.mkdir()
+        self.assertIn("Err", await self.trash({"Restore":item}))
+        self.assertFalse(f.exists())
+        self.assertEqual(await self.trash("List"), {"Ok":[item]})
+        folder.rmdir()
+        (self.root / "old").rename(folder)
+        self.assertIn("Ok", await self.trash({"Restore":item}))
+        self.assertEqual(f.read_text(), "old")
+
+    async def test_trash_rejects_invalid_paths(self):
+        item = self.receipt(self.root / ".")
+        for path in ["", ".", "..", ".Git", "/x", "../x", "a/../x"]:
+            self.assertIn("Err", await self.trash({"Put":dict(item, path=path)}))
+        self.assertIn("Err", await self.trash({"Put":dict(item, id="../../outside",path="ok")}))
 
     async def test_other_username(self):
         with self.assertRaises(asyncssh.PermissionDenied):

@@ -855,7 +855,7 @@ project_panel::Toggle,FILE,1,1,1,,,,project panel: toggle,0
 project_panel::ToggleFocus,FILE,1,1,1,,cmd-shift-e,,project panel: toggle focus,0
 project_panel::ToggleHideGitIgnore,FILE,1,1,0,,,,project panel: toggle hide git ignore,0
 project_panel::ToggleHideHidden,FILE,1,1,0,,,,project panel: toggle hide hidden,0
-project_panel::Trash,FILE,1,1,0,,backspace · delete · cmd-backspace,,project panel: trash,0
+project_panel::Trash,FILE,1,1,1,,backspace · delete · cmd-backspace,,project panel: trash,0
 project_panel::Undo,FILE,1,1,1,,cmd-z,,project panel: undo,0
 project_panel::UnfoldDirectory,FILE,1,1,0,,,,project panel: unfold directory,0
 project_search::OpenTextFinder,FIND,1,1,0,,alt-cmd-f,,project search: open text finder,0
