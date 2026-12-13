@@ -28,6 +28,8 @@ Ces commandes UIKit suivent les mêmes règles que les boutons. Après **⌘S**,
 
 Les projets locaux et SFTP acceptent les fichiers texte UTF-8 de 2 Mio au maximum, sans octet nul. Au-delà de **512 entrées** dans un dossier, Zed refuse d’en afficher le contenu. Les entrées masquées ou non prises en charge comptent dans cette limite.
 
+Si un fichier local ou SFTP mélange plusieurs types de fins de ligne (LF, CRLF ou CR), Zed conserve les octets d’origine tant que le texte reste inchangé. Après modification, **Enregistrer** refuse de remplacer l’original. Utiliser **Enregistrer sous…** et choisir un nouveau nom pour créer une copie avec des fins de ligne LF.
+
 Chaque nom de fichier ou de dossier est limité à **200 octets en UTF-8**. Zed masque les entrées dont le nom dépasse cette limite ou contient `/`, `\` ou un caractère de contrôle. Il refuse aussi de les créer. Un nom de projet local ne peut pas commencer par un point.
 
 Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de version 4, sans distinction de casse. Il masque ces entrées et refuse de les créer. Un nom comme `.zed-notes` reste utilisable.
