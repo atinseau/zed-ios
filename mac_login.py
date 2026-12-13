@@ -68,6 +68,9 @@ class Files(asyncssh.SFTPServer):
 
     @contextmanager
     def parent(self, path):
+        expected = None
+        if path.startswith(b"//"):
+            expected, _, path = path[2:].partition(b"/")
         parts = components(path)
         name = parts.pop() if parts else b"."
         directory = os.dup(self.root)
@@ -76,6 +79,8 @@ class Files(asyncssh.SFTPServer):
                 child = os.open(part, DIRECTORY, dir_fd=directory)
                 os.close(directory)
                 directory = child
+            if expected is not None and expected != project_id(os.fstat(directory)).encode("ascii"):
+                raise asyncssh.SFTPPermissionDenied("Le dossier du fichier a changé. Enregistrez une copie.")
             yield directory, name
         finally:
             os.close(directory)
@@ -127,8 +132,16 @@ class Files(asyncssh.SFTPServer):
     lstat = stat
 
     def realpath(self, path):
+        # A paired client resolves //current/path to //parent-id/path, even
+        # before creating the leaf. Recheck that ID on each open directory
+        # descriptor, including both sides of a rename after a renewal.
+        if path.startswith(b"//current/"):
+            relative = path.removeprefix(b"//current/")
+            with self.parent(relative) as (parent, _):
+                identity = project_id(os.fstat(parent)).encode("ascii")
+            return b"//" + identity + b"/" + b"/".join(components(relative))
         self.stat(path)
-        return b"/" + b"/".join(components(path))
+        return (b"//" if path.startswith(b"//") else b"/") + b"/".join(components(path))
 
     async def scandir(self, path):
         with self.parent(path) as (parent, name):

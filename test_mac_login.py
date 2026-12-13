@@ -89,6 +89,52 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 await sftp.open("folder/file", "w")
         self.assertEqual((outside / "file").read_text(), "protected")
 
+    async def test_document_parent_survives_renewal_but_not_replacement(self):
+        folder = self.root / "src"
+        folder.mkdir()
+        (folder / "config").write_text("template")
+        async with self.conn.start_sftp_client() as sftp:
+            config = await sftp.realpath("//current/src/config")
+            self.assertEqual(config, f"//{project_id(folder.stat())}/src/config")
+            async with sftp.open(config) as file:
+                self.assertEqual(await file.read(), "template")
+            new = await sftp.realpath("//current/src/new")
+            async with sftp.open(new, "x") as file:
+                await file.write("draft")
+            copy = await sftp.realpath("//current/src/copy")
+            await sftp.rename(new, copy)
+
+        host = asyncssh.generate_private_key("ssh-ed25519")
+        async with await start(self.root, self.client.convert_to_public(), host) as renewed:
+            async with asyncssh.connect(
+                    "127.0.0.1", renewed.get_port(), username="duo",
+                    known_hosts=([host.convert_to_public()], [], []),
+                    client_keys=[self.client], config=None, agent_path=None) as conn, \
+                    conn.start_sftp_client() as sftp:
+                self.assertEqual(await sftp.realpath("//current/src/config"), config)
+                async with sftp.open(new, "x"):
+                    pass
+                previous = self.root / "previous"
+                folder.rename(previous)
+                folder.mkdir()
+                for path in (config, new, copy):
+                    name = Path(path).name
+                    original = (previous / name).read_bytes()
+                    (folder / name).write_bytes(original)
+                    reopened = await sftp.realpath("//current/src/" + name)
+                    self.assertNotEqual(path, reopened)
+                    with self.assertRaises(asyncssh.SFTPError):
+                        await sftp.open(path, "w")
+                    (folder / "stage").write_text("edited")
+                    with self.assertRaises(asyncssh.SFTPError):
+                        await sftp.posix_rename("/src/stage", path)
+                    self.assertEqual((folder / name).read_bytes(), original)
+                    self.assertEqual((previous / name).read_bytes(), original)
+                    await sftp.posix_rename("/src/stage", reopened)
+                    self.assertEqual((folder / name).read_text(), "edited")
+                with self.assertRaises(asyncssh.SFTPError):
+                    await sftp.realpath("//current/../outside")
+
     async def test_full_directory_with_unsupported_entries(self):
         for index in range(510):
             (self.root / str(index)).touch()
