@@ -34,6 +34,8 @@ if(process.argv[2]){
   }
  }
  for(const scope of ['local','mac','sftp']){
+  const savedTools=['touch','one approved snapshot','two restarts','scope','search','cancel','remove','SQLite','JSON','no resend'];
+  assert(log.some(l=>l.startsWith('ZED_SAVED_TOOLS_OK '+scope+' ') && savedTools.every(tag=>l.includes(tag))),scope+' saved tools');
   const cards=['touch','keys','labels','expand','collapse','snapshot','grep','denial','stale','SQLite','no resend'];
   assert(log.some(l=>l.startsWith('ZED_TOOL_CARDS_OK '+scope+' ') && cards.every(tag=>l.includes(tag))),scope+' tool cards');
   const threadSearch=['touch','keys','12 turns','markdown','regex','palette','scroll'];

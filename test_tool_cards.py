@@ -41,7 +41,7 @@ class Model(BaseHTTPRequestHandler):
         pass
 
 
-def fixture(root):
+def fixture(root, model, *, report=True):
     model.root = root
     model.calls = []
     (root / "main.py").write_text("from config import service\n")
@@ -62,7 +62,8 @@ def fixture(root):
         assert not any(m["role"] == "tool" or "tool_calls" in m for m in following)
         assert not any(s in str(following) for s in ("nébuleuse", "solstice21", "local.py"))
         assert (root / "config.py").read_text() == "modifié = 2\n"
-        print("ZED_TOOL_CARDS_OK", mode, "touch · keys · labels · expand · collapse · snapshot · grep · denial · stale · SQLite · no resend", flush=True)
+        if report:
+            print("ZED_TOOL_CARDS_OK", mode, "touch · keys · labels · expand · collapse · snapshot · grep · denial · stale · SQLite · no resend", flush=True)
 
     verify.endpoint = f"http://127.0.0.1:{model.server_port}/v1/chat/completions"
     return verify
@@ -72,6 +73,6 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Model) as model:
         threading.Thread(target=model.serve_forever, daemon=True).start()
         try:
-            run("tc", ("closed", "open", "denied", "grep"), fixture, capture_mode="mac")
+            run("tc", ("closed", "open", "denied", "grep"), lambda root: fixture(root, model), capture_mode="mac")
         finally:
             model.shutdown()
