@@ -98,7 +98,16 @@ Les commandes de position sont également disponibles dans le menu du langage et
 
 ### Aller à un symbole
 
-Ouvrir le menu du langage ou rechercher la commande dans la palette.
+**Panneau du plan.** Ouvrir un fichier puis toucher l’icône d’arborescence à côté de **Chercher** dans **Fichiers**, ou utiliser ⇧⌘B. Le panneau affiche les déclarations, leurs niveaux d’imbrication et les numéros de ligne. ⇧⌘O conserve la recherche ponctuelle. Le panneau travaille sur le texte de l’onglet, y compris les changements non enregistrés des fichiers SSH.
+
+- Sur l’écran intérieur, la liste reste à côté du code. Un appui sur une déclaration la centre dans l’éditeur. Un double appui, Espace ou Entrée rend la main à l’éditeur. Sur l’écran extérieur, un appui revient directement au code.
+- Les chevrons replient les enfants sans déplacer le curseur. Le bouton à côté de l’épingle replie ou déplie l’ensemble. Le filtre recherche aussi dans le nom des parents et affiche les résultats même sous une déclaration repliée.
+- L’épingle garde le plan de ce fichier quand on change d’onglet. Détacher le fichier rétablit le suivi de l’onglet actif.
+- Les flèches parcourent le plan. Les touches de page déplacent la sélection d’une demi-page. En mode Vim, utiliser `j` et `k` pour parcourir, `h` et `l` pour replier et déplier, − pour remonter, ⌃D et ⌃U pour avancer et reculer. Les suites `zt`, `zz` et `zb` placent la ligne sélectionnée en haut, au centre et en bas.
+
+En mode Vim, Espace peut commencer une séquence de touches. Entrée permet de rejoindre la déclaration immédiatement.
+
+**Recherche ponctuelle.** Ouvrir le menu du langage ou rechercher la commande dans la palette.
 
 - **Plan du fichier** (⇧⌘O) liste les déclarations de l’onglet, y compris les modifications en cours. Les méthodes apparaissent sous leur type. Saisir `Cache chrg` pour retrouver `charger` dans `impl Cache`.
 - **Symboles du projet** (⌘T) parcourt les fichiers des langages pris en charge dans le projet local ou SSH. Le chemin distingue les déclarations de même nom. Sur SSH, l’iPhone lit par SFTP les fichiers concernés pour les analyser localement. Un grand dépôt peut donner des résultats partiels.

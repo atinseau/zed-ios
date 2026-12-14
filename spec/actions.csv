@@ -746,22 +746,22 @@ onboarding::OpenAccount,OPS,1,1,0,,alt-shift-a,,onboarding: open account,0,,,
 onboarding::ResetHints,OPS,1,1,0,,,,onboarding: reset hints,0,,,
 onboarding::SignIn,OPS,1,1,0,,alt-tab,,onboarding: sign in,0,,,
 outline::Toggle,NAV,1,1,1,,cmd-shift-o · Vim · g s · Vim · g shift-o · Helix · space s,,outline: toggle,1,,,
-outline_panel::CollapseAllEntries,NAV,1,1,0,,,,outline panel: collapse all entries,0,,,
-outline_panel::CollapseSelectedEntry,NAV,1,1,0,,left · Vim · h,,outline panel: collapse selected entry,0,,,
-outline_panel::ExpandAllEntries,NAV,1,1,0,,,,outline panel: expand all entries,0,,,
-outline_panel::ExpandSelectedEntry,NAV,1,1,0,,right · Vim · l,,outline panel: expand selected entry,0,,,
+outline_panel::CollapseAllEntries,NAV,1,1,1,,,,outline panel: collapse all entries,0,Plan · Tout replier,Masquer les méthodes de deux classes en conservant les déclarations de premier niveau.,ZED_OUTLINE_OK
+outline_panel::CollapseSelectedEntry,NAV,1,1,1,,left · Vim · h,,outline panel: collapse selected entry,0,Chevron de la classe ou ←,"Masquer les deux méthodes, sans déplacer le curseur. Conserver ce repli après une insertion.",ZED_OUTLINE_OK
+outline_panel::ExpandAllEntries,NAV,1,1,1,,,,outline panel: expand all entries,0,Plan · Tout déplier,Retrouver les 45 déclarations du fichier sans modifier le texte.,ZED_OUTLINE_OK
+outline_panel::ExpandSelectedEntry,NAV,1,1,1,,right · Vim · l,,outline panel: expand selected entry,0,→ ou Vim l,Rétablir les deux méthodes du brouillon.,ZED_OUTLINE_OK
 outline_panel::FoldDirectory,NAV,1,1,0,,,,outline panel: fold directory,0,,,
-outline_panel::OpenSelectedEntry,NAV,1,1,0,,space,,outline panel: open selected entry,0,,,
+outline_panel::OpenSelectedEntry,NAV,1,1,1,,space,,outline panel: open selected entry,0,Plan · Espace,Rejoindre une déclaration après insertion de caractères multioctets. Vérifier le focus.,ZED_OUTLINE_OK
 outline_panel::RevealInFileManager,NAV,1,1,0,,alt-cmd-r,,outline panel: reveal in file manager,0,,,
-outline_panel::ScrollCursorBottom,NAV,1,1,0,,Vim · z b,,outline panel: scroll cursor bottom,0,,,
-outline_panel::ScrollCursorCenter,NAV,1,1,0,,Vim · z z · Vim · z c,,outline panel: scroll cursor center,0,,,
-outline_panel::ScrollCursorTop,NAV,1,1,0,,Vim · z t,,outline panel: scroll cursor top,0,,,
-outline_panel::ScrollDown,NAV,1,1,0,,Vim · ctrl-d,,outline panel: scroll down,0,,,
-outline_panel::ScrollUp,NAV,1,1,0,,Vim · ctrl-u,,outline panel: scroll up,0,,,
-outline_panel::SelectParent,NAV,1,1,0,,Vim · -,,outline panel: select parent,0,,,
-outline_panel::Toggle,NAV,1,1,0,,,,outline panel: toggle,0,,,
-outline_panel::ToggleActiveEditorPin,NAV,1,1,0,,,,outline panel: toggle active editor pin,0,,,
-outline_panel::ToggleFocus,NAV,1,1,0,,cmd-shift-b,,outline panel: toggle focus,0,,,
+outline_panel::ScrollCursorBottom,NAV,1,1,1,,Vim · z b,,outline panel: scroll cursor bottom,0,Vim z b,Mesurer le décalage au bord inférieur.,ZED_OUTLINE_OK
+outline_panel::ScrollCursorCenter,NAV,1,1,1,,Vim · z z · Vim · z c,,outline panel: scroll cursor center,0,Vim z z,Vérifier le centrage de la sélection.,ZED_OUTLINE_OK
+outline_panel::ScrollCursorTop,NAV,1,1,1,,Vim · z t,,outline panel: scroll cursor top,0,Vim z t,Mesurer le décalage de la sélection au bord supérieur.,ZED_OUTLINE_OK
+outline_panel::ScrollDown,NAV,1,1,1,,Vim · ctrl-d,,outline panel: scroll down,0,Vim ⌃D,Avancer d’une demi-page dans la liste des symboles.,ZED_OUTLINE_OK
+outline_panel::ScrollUp,NAV,1,1,1,,Vim · ctrl-u,,outline panel: scroll up,0,Vim ⌃U,Revenir à la ligne initiale après ⌃D.,ZED_OUTLINE_OK
+outline_panel::SelectParent,NAV,1,1,1,,Vim · -,,outline panel: select parent,0,Plan · Symbole parent ou Vim −,Sélectionner la classe de la méthode.,ZED_OUTLINE_OK
+outline_panel::Toggle,NAV,1,1,1,,,,outline panel: toggle,1,Action GPUI du panneau du plan,Afficher le panneau ou libérer la surface de l’éditeur.,ZED_OUTLINE_OK
+outline_panel::ToggleActiveEditorPin,NAV,1,1,1,,,,outline panel: toggle active editor pin,0,Épingle du panneau,Conserver les symboles quand l’onglet change puis reprendre le suivi du fichier actif.,ZED_OUTLINE_OK
+outline_panel::ToggleFocus,NAV,1,1,1,,cmd-shift-b,,outline panel: toggle focus,1,⇧⌘B ou Fichiers · Plan,Afficher le plan du fichier et lui donner le focus.,ZED_OUTLINE_OK
 outline_panel::ToggleSymbols,NAV,1,1,0,,,,outline panel: toggle symbols,0,,,
 outline_panel::UnfoldDirectory,NAV,1,1,0,,,,outline panel: unfold directory,0,,,
 pane::ActivateItem,PANE,1,1,1,,ctrl-1 · ctrl-2 · ctrl-3 · ctrl-4 · ctrl-5 · ctrl-6 · ctrl-7 · ctrl-8 · ctrl-9 · Vim · [ shift-b · Helix · shift-b,,pane: activate item,0,,,

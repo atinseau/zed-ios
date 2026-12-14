@@ -89,7 +89,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. Aperçus, volets et défilement dans les trois types de projet. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
-| NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
+| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, navigation entre fichiers. | Plan multifichier, hiérarchie des appels et signets. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, sélecteur d’onglets récents avec recherche par chemin, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
@@ -262,6 +262,20 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `outline_panel::ToggleFocus` | ⇧⌘B ou Fichiers · Plan | Afficher le plan du fichier et lui donner le focus. | ZED_OUTLINE_OK |
+| `outline_panel::Toggle` | Action GPUI du panneau du plan | Afficher le panneau ou libérer la surface de l’éditeur. | ZED_OUTLINE_OK |
+| `outline_panel::ToggleActiveEditorPin` | Épingle du panneau | Conserver les symboles quand l’onglet change puis reprendre le suivi du fichier actif. | ZED_OUTLINE_OK |
+| `outline_panel::CollapseAllEntries` | Plan · Tout replier | Masquer les méthodes de deux classes en conservant les déclarations de premier niveau. | ZED_OUTLINE_OK |
+| `outline_panel::ExpandAllEntries` | Plan · Tout déplier | Retrouver les 45 déclarations du fichier sans modifier le texte. | ZED_OUTLINE_OK |
+| `outline_panel::SelectParent` | Plan · Symbole parent ou Vim − | Sélectionner la classe de la méthode. | ZED_OUTLINE_OK |
+| `outline_panel::CollapseSelectedEntry` | Chevron de la classe ou ← | Masquer les deux méthodes, sans déplacer le curseur. Conserver ce repli après une insertion. | ZED_OUTLINE_OK |
+| `outline_panel::ExpandSelectedEntry` | → ou Vim l | Rétablir les deux méthodes du brouillon. | ZED_OUTLINE_OK |
+| `outline_panel::OpenSelectedEntry` | Plan · Espace | Rejoindre une déclaration après insertion de caractères multioctets. Vérifier le focus. | ZED_OUTLINE_OK |
+| `outline_panel::ScrollDown` | Vim ⌃D | Avancer d’une demi-page dans la liste des symboles. | ZED_OUTLINE_OK |
+| `outline_panel::ScrollUp` | Vim ⌃U | Revenir à la ligne initiale après ⌃D. | ZED_OUTLINE_OK |
+| `outline_panel::ScrollCursorTop` | Vim z t | Mesurer le décalage de la sélection au bord supérieur. | ZED_OUTLINE_OK |
+| `outline_panel::ScrollCursorCenter` | Vim z z | Vérifier le centrage de la sélection. | ZED_OUTLINE_OK |
+| `outline_panel::ScrollCursorBottom` | Vim z b | Mesurer le décalage au bord inférieur. | ZED_OUTLINE_OK |
 | `agent::ToggleThinkingEffortMenu` | Agent · … · Raisonnement ou ⌥⌘' | Afficher les niveaux du modèle, le profil et les valeurs par défaut. Fermer par Échap. | ZED_THINKING_OK |
 | `agent::CycleThinkingEffort` | ⌃' dans le panneau Agent | Parcourir les six niveaux de Zed et revenir au premier après le maximum. Inspecter le JSON reçu. | ZED_THINKING_OK |
 | `agent::ToggleThinkingMode` | ⌥⌘K ou Désactivé | Désactiver puis réactiver le niveau précédent. Comparer les requêtes en mode automatique et désactivé. | ZED_THINKING_OK |
@@ -588,9 +602,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 166 | 1 161 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 240 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 464 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 180 | 1 175 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 226 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 466 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1915,3 +1929,26 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 **Limites.** Le serveur HTTP de test vérifie les paramètres transmis. Les niveaux acceptés, le temps de réponse et le coût dépendent du fournisseur. Le port ne détecte pas automatiquement ses capacités. Les résumés gardent le mode automatique. Les réglages par défaut ne changent ni le modèle ni la vitesse de réponse. Les essais utilisent deux simulateurs, des raccourcis GPUI et SSH en boucle locale. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. La cible iPhoneOS a été compilée sans signature ni installation sur appareil.
 
 [Comparer les icônes](revue/icone/index.html) · [ZIP simulateur](revue/raisonnement-agent/Zed-Duo-1ba0b62-sim.zip) · [Sources](revue/raisonnement-agent/Zed-Duo-sources.zip) · [Bilan](revue/raisonnement-agent/verification.txt)
+
+### Garder le plan du fichier ouvert · `d24e867`
+
+**Parcours.** Dans Fichiers, ouvrir un fichier source puis toucher l’icône d’arborescence à côté de Chercher. Le [panneau du plan](zed/crates/zed_ios/src/outline_panel.rs) suit le curseur. L’épingle maintient le plan du premier fichier pendant la lecture du second. Sur l’écran étroit, toucher une déclaration ramène à l’éditeur. Sur l’écran large, un appui permet de parcourir les déclarations en gardant la liste ouverte. Entrée rend le focus à l’éditeur. ⇧⌘B bascule le focus du panneau et ⇧⌘O garde son rôle de recherche ponctuelle.
+
+**Référence.** Les [commandes desktop](zed/crates/outline_panel/src/outline_panel.rs) et le [guide du plan](zed/docs/src/outline-panel.md) distinguent le fichier actif des vues regroupant plusieurs fichiers. Le port réutilise [l’index des symboles](zed/crates/zed_ios/src/symbols.rs) du tampon ouvert. Il vérifie la version du texte avant un saut et recalcule la position des replis après édition. Un filtre tient compte des noms des parents. Les réponses périmées sont écartées.
+
+**Critères vérifiés.** Le [scénario GPUI](zed/crates/zed_ios/src/outline_smoke.rs) recherche les 14 commandes dans la palette, parcourt 45 symboles et vérifie le suivi d’une sélection faite dans le code. Replier Cache masque deux méthodes et laisse le curseur en place. Insérer un commentaire avec un emoji décale les déclarations sans perdre le repli. La recherche `Cache chrg` affiche la classe et sa méthode. Le scénario vérifie aussi l’épingle, le retour au fichier actif et les alignements Vim. En mode Vim, Espace peut commencer un raccourci comme `Espace f`. Le test attend la résolution de la séquence par GPUI. Le [contrôle externe](test_outline_panel.py) relit les deux fichiers originaux après chaque parcours. Rejouer avec `./outline-panel-test.sh`.
+
+| Configuration | Plan | Repli | Recherche | Épingle | Navigation |
+|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Plan](revue/plan-fichier/ol-panel.png) | [Repli](revue/plan-fichier/ol-folded.png) | [Filtre](revue/plan-fichier/ol-filter.png) | [Épingle](revue/plan-fichier/ol-pin.png) | [Vim](revue/plan-fichier/ol-scroll.png) |
+| Plié en paysage · 678 × 466 pt | [Plan](revue/plan-fichier/ol-side-panel.png) | [Repli](revue/plan-fichier/ol-side-folded.png) | [Filtre](revue/plan-fichier/ol-side-filter.png) | [Épingle](revue/plan-fichier/ol-side-pin.png) | [Vim](revue/plan-fichier/ol-side-scroll.png) |
+| Déplié en portrait · 669 × 951 pt | [Plan](revue/plan-fichier/ol-portrait-panel.png) | [Repli](revue/plan-fichier/ol-portrait-folded.png) | [Filtre](revue/plan-fichier/ol-portrait-filter.png) | [Épingle](revue/plan-fichier/ol-portrait-pin.png) | [Vim](revue/plan-fichier/ol-portrait-scroll.png) |
+| Déplié en paysage · 951 × 669 pt | [Plan](revue/plan-fichier/ol-inner-panel.png) | [Repli](revue/plan-fichier/ol-inner-folded.png) | [Filtre](revue/plan-fichier/ol-inner-filter.png) | [Épingle](revue/plan-fichier/ol-inner-pin.png) | [Vim](revue/plan-fichier/ol-inner-scroll.png) |
+
+**Périmètre.** Les captures montrent la connexion au compagnon Mac. Les trois parcours par configuration utilisent le stockage local, SSH vers le compagnon Mac et SFTP en boucle locale. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. Les essais utilisent le toucher simulé et les touches GPUI. Le clavier physique, les transitions en cours de frappe, le réseau extérieur et l’iPhone physique restent à vérifier.
+
+**Écarts.** Le plan couvre un document texte à la fois. Les dossiers, les groupes de résultats de recherche et la commande `ToggleSymbols` des vues multifichiers restent à porter. L’index signale une liste partielle au-delà de 12 000 symboles, 512 Kio de libellés, 32 niveaux de profondeur ou 1 024 octets par libellé. Le filtre accepte 1 024 octets.
+
+**Icône.** Le [comparatif clair et sombre](revue/icone/index.html) montre les six captures d’accueil. Le fond va au bord de la tuile. Le Z de 174 × 174 pixels conserve 3 pixels sur chaque bord de la tuile de 180 × 180 pixels.
+
+[ZIP simulateur](revue/plan-fichier/Zed-Duo-d24e867-sim.zip) · [Sources](revue/plan-fichier/Zed-Duo-sources.zip) · [Bilan](revue/plan-fichier/verification.txt)
