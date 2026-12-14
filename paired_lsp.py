@@ -545,12 +545,18 @@ async def code_actions(rpc, root, sources, server, path, uri, offset):
 
 async def diagnostics(rpc, root, sources, server, path, uri):
     items = await document_diagnostics(rpc, root, server, path, uri)
+    return diagnostic_results(root, sources, server, uri, items)
+
+
+def diagnostic_results(root, sources, server, uri, items, *, project=False):
     locations = []
     for item in items:
         severity = item.get("severity", 1)
         message = item["message"]
         if not isinstance(message, str) or not message.strip() or severity not in (1, 2, 3, 4):
             raise NavigationError("Diagnostic invalide.")
+        if project and severity > 2:
+            continue
         locations.append({
             "uri": uri, "range": item["range"],
             "diagnostic": {"message": message[:2048], "severity": severity,
@@ -771,7 +777,7 @@ async def inlay_hints(rpc, source, uri, server):
 
 async def query(root, sources, path, offset, method, change=None, manifests=None, formatting=None, environment=None):
     server = family(path)
-    if method not in METHODS or not server or path not in sources:
+    if (method not in METHODS and method != "projectDiagnostics") or not server or path not in sources:
         raise NavigationError("Cette requête ne correspond pas au projet.")
     root = root.resolve()
     if method in ("formatting", "rangeFormatting"):
@@ -816,6 +822,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         params["context"] = {"triggerKind": 1}
     if method == "references":
         params["context"] = {"includeDeclaration": True}
+    if method == "projectDiagnostics" and server == "basedpyright":
+        return await python_report(root, sources)
     async with connect(root, server) as rpc:
         if server == "rust-analyzer":
             # Opening an overlay before loading the crate can suppress native diagnostics.
@@ -826,6 +834,8 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
         if method in ("formatting", "rangeFormatting"):
             result = await paired_format.lsp_format(rpc, uri, source, options, ranges)
             return paired_format.report(server, source, result)
+        if method == "projectDiagnostics":
+            return await check_sources(rpc, root, server, sources, path)
         if method == "inlayHint":
             return await inlay_hints(rpc, sources[path], uri, server)
         if method == "codeAction":
@@ -854,7 +864,134 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
 
 
 
+async def project_report(request, load_sources):
+    """Check all eligible sources, including unopened files, using one session per server."""
+    buffers = request["buffers"]
+    if not isinstance(buffers, dict) or any(
+        not family(name) or not isinstance(text, str) for name, text in buffers.items()
+    ):
+        raise NavigationError("Brouillons du projet invalides.")
+    import paired_toolchains
+    selection = request.get("toolchain")
+    results, failures, checked = [], [], {}
+    partial = False
+    # Keep one analyzer active at a time, as with ordinary navigation requests.
+    for server in ("basedpyright", "rust-analyzer", "vtsls"):
+        drafts = {name: text for name, text in buffers.items() if family(name) == server}
+        environment = None
+        try:
+            if server == "basedpyright" and selection is not None:
+                sources, manifests, environment = await asyncio.to_thread(
+                    load_sources, server, drafts, selection)
+            else:
+                sources, manifests = await asyncio.to_thread(load_sources, server, drafts)
+            if not sources:
+                continue
+            path = min(sources)
+            with TemporaryDirectory(prefix="zed-diagnostics-") as directory:
+                async with asyncio.timeout(4.5):
+                    report = await query(Path(directory), sources, path, 0, "projectDiagnostics",
+                                         manifests=manifests, environment=environment)
+            checked[server] = len(sources)
+            partial |= report["partial"]
+            results.extend(report["hits"])
+        except (NavigationError, paired_toolchains.Invalid) as error:
+            failures.append(f"{server} · {error}")
+        except TimeoutError:
+            failures.append(f"{server} · Délai dépassé")
+        except (OSError, ValueError, KeyError, TypeError, asyncio.IncompleteReadError,
+                asyncio.LimitOverrunError):
+            failures.append(f"{server} · Analyse impossible")
+    if not checked and failures:
+        raise NavigationError("\n".join(failures))
+    results.sort(key=lambda hit: (hit["diagnostic"]["severity"], hit["path"], hit["start"]))
+    hits, remaining = [], 1800 * 1024
+    for hit in results:
+        remaining -= len(json.dumps(hit, ensure_ascii=False).encode()) + 2
+        if remaining < 0 or len(hits) >= 300:
+            partial = True
+            break
+        hits.append(hit)
+    return dict(server="project", hits=hits, description="\n".join(failures),
+                checked=checked, partial=partial or bool(failures))
+
+
+async def python_report(root, sources):
+    # The language server can publish provisional empty results even at
+    # version 1. Use the same installed analyzer's completed workspace pass.
+    node = shutil.which("node")
+    script = SERVERS / "basedpyright/node_modules/basedpyright/index.js"
+    if not node or not script.is_file():
+        raise NavigationError("Installez Node et basedpyright dans Zed sur le Mac.")
+    process = await asyncio.create_subprocess_exec(
+        node, str(script), "--outputjson", cwd=root, start_new_session=True,
+        env={"HOME": str(root), "TMPDIR": str(root), "PATH": "/usr/bin:/bin",
+             "LANG": "en_US.UTF-8", "NO_COLOR": "1"},
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        data = bytearray()
+        while chunk := await process.stdout.read(65536):
+            data.extend(chunk)
+            if len(data) > MAX_FRAME:
+                raise NavigationError("Rapport Python trop long.")
+        if await process.wait() not in (0, 1):
+            raise NavigationError("Analyse Python interrompue.")
+    finally:
+        if process.returncode is None:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            await process.communicate()
+    output = json.loads(data)
+    if output["summary"]["filesAnalyzed"] != len(sources):
+        raise NavigationError("Analyse Python incomplète.")
+    items = {}
+    for d in output["generalDiagnostics"]:
+        if d["severity"] not in ("error", "warning"):
+            continue
+        path = Path(d["file"])
+        if not path.is_relative_to(root) or path.relative_to(root).as_posix() not in sources:
+            raise NavigationError("Diagnostic Python hors projet.")
+        items.setdefault(path.as_uri(), []).append({
+            "message": d["message"], "range": d["range"], "code": d.get("rule", ""),
+            "severity": 1 if d["severity"] == "error" else 2,
+        })
+    hits, partial = [], False
+    for uri, diagnostics in items.items():
+        report = diagnostic_results(root, sources, "basedpyright", uri, diagnostics, project=True)
+        hits.extend(report["hits"])
+        partial |= report["partial"]
+    return dict(hits=hits, partial=partial)
+
+
+async def check_sources(rpc, root, server, sources, active):
+    uris = {name: (root / name).as_uri() for name in sorted(sources)}
+    for name, uri in uris.items():
+        if name != active:
+            await rpc.send(method="textDocument/didOpen", params={"textDocument": {
+                "uri": uri, "languageId": LANGUAGES[Path(name).suffix],
+                "version": 1, "text": sources[name],
+            }})
+    hits = []
+    partial = False
+    for name, uri in uris.items():
+        items = await document_diagnostics(rpc, root, server, name, uri)
+        report = diagnostic_results(root, sources, server, uri, items, project=True)
+        hits.extend(report["hits"])
+        partial |= report["partial"]
+        if len(hits) > 300:
+            hits.sort(key=lambda hit: hit["diagnostic"]["severity"])
+            del hits[300:]
+            partial = True
+    return dict(hits=hits, partial=partial)
+
+
 async def navigate(request, load_sources):
+    if request["method"] == "projectDiagnostics":
+        return await project_report(request, load_sources)
     path = request["path"]
     method = request["method"]
     buffers = request["buffers"]

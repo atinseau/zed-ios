@@ -131,7 +131,7 @@ async def run_preview(
                             stdout=log,
                             stderr=asyncio.subprocess.STDOUT,
                         )
-                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gs") else 45):
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gs", "pd") else 45):
                             frames = (
                                 {n: path for n, path in zip(names, images) if n in shots}
                                 if mode == capture_mode else {}
@@ -157,7 +157,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

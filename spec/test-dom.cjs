@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1136,265,126,5,12,459,251].entries()){
+for(const [i,n] of [1411,1401,1399,1139,262,126,5,12,460,254].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,10 +25,10 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,251);
+ assert.equal(cards.length,254);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|GIT_STASH_UI|GIT_GRAPH_UI|GIT_REVIEW_UI|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|PROJECT_DIAGNOSTICS_UI|GIT_STASH_UI|GIT_GRAPH_UI|GIT_REVIEW_UI|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
   if(['ZED_EXCHANGE_UI_OK','ZED_EXCHANGE_OK','ZED_DESKTOP_IMPORT_OK'].includes(marker)){
    const evidence={
     ZED_EXCHANGE_UI_OK:' · cmd-alt-m · shift-tab · Write Ask Minimal Write · malformed · Return · cancel · scope · private · touch · JSON · restart',
@@ -41,6 +41,14 @@ if(process.argv[2]){
   if(marker==='ZED_SELECTORS_UI_OK' || marker==='ZED_ENDINGS_OK'){
    const checks=marker==='ZED_SELECTORS_UI_OK'?' · cmd-k m · touch · selection · auto · plain · cancel · draft · stale':' · mixed → CRLF · CRLF → LF · UTF-8 · concurrent edit · external preserved';
    for(const scope of ['local','mac','sftp'])assert(log.includes(marker+' '+scope+checks),marker+' '+scope);
+   continue;
+  }
+  if(marker==='ZED_PROJECT_DIAGNOSTICS_UI_OK'){
+   assert(log.includes(marker+' mac · cmd-shift-m · draft · closed · warnings · ctrl-r · cancel · touch · stale · refresh · filter · UTF-16 · annotated'),marker);
+   assert(log.includes('ZED_PROJECT_DIAGNOSTICS_OK mac basedpyright · rust-analyzer · vtsls · CRLF · disk unchanged'),'Project diagnostics disk mac');
+   for(const scope of ['local','sftp']){
+    assert(log.includes('ZED_PROJECT_DIAGNOSTICS_OK '+scope+' unpaired · no request · disk unchanged'),'Project diagnostics '+scope);
+   }
    continue;
   }
   if(marker==='ZED_GIT_STASH_UI_OK'){
@@ -186,10 +194,11 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 251 cards · local · mac · sftp · extensions');
+ console.log('ZED_SPEC_EVIDENCE_OK 254 cards · local · mac · sftp · extensions');
 }
 get('#q').value='ZED_EXCHANGE_UI_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_EXCHANGE_OK';get('#q').oninput();count(1);
+get('#q').value='ZED_PROJECT_DIAGNOSTICS_UI_OK';get('#q').oninput();count(3);
 get('#q').value='ZED_GIT_STASH_UI_OK';get('#q').oninput();count(13);
 get('#q').value='ZED_GIT_GRAPH_UI_OK';get('#q').oninput();count(8);
 get('#q').value='ZED_GIT_TABS_UI_OK';get('#q').oninput();count(9);

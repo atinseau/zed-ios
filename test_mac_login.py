@@ -440,6 +440,50 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             complete([{"label":"bad", "textEdit":{"newText":"bad", "range":{
                 "start":{"line":0,"character":1},"end":{"line":0,"character":5}}}}])
 
+    async def test_project_diagnostics_closed_and_drafts(self):
+        import hashlib
+        (self.root / "pkg").mkdir()
+        (self.root / "node_modules").mkdir()
+        (self.root / "node_modules/bad.ts").write_text("wrong")
+        (self.root / "other.py").symlink_to(self.root / "pkg/price.py")
+        files = {"app.py": "n: int = 1\n", "pkg/price.py": 'price: int = "🦀"\r\n',
+                 "regular.py": "ok = True\n", "api.ts": 'export const x: number = "broken";\n',
+                 "ok.ts": 'export const x: number = 1;\n', "lib.rs": "fn f(){ let = ; }\n"}
+        for path, data in files.items():
+            (self.root / path).write_bytes(data.encode())
+        draft = 'label = "🍎"; n: int = "prix"\n'
+        result = await self.navigation("app.py", draft, "projectDiagnostics")
+        report = result["Ok"]
+        self.assertFalse(report["partial"], report["description"])
+        self.assertEqual(report["checked"], {"basedpyright": 3, "vtsls": 2, "rust-analyzer": 1})
+        errors = {h["path"]: h for h in report["hits"] if h["diagnostic"]["severity"] == 1}
+        self.assertEqual(set(errors), {"pkg/price.py", "app.py", "api.ts", "lib.rs"}, report)
+        self.assertIn("🦀", errors["pkg/price.py"]["preview"])
+        self.assertEqual(errors["app.py"]["hash"], list(hashlib.sha256(draft.encode()).digest()))
+        for path, data in files.items():
+            self.assertEqual((self.root / path).read_bytes(), data.encode())
+
+    async def test_project_diagnostics_partial_and_filter(self):
+        (self.root / "a.py").write_text("x = 0\n")
+        (self.root / "broken.ts").write_bytes(b"\xff")
+        draft = "import os\nn: int = 'bad'\n"
+        report = (await self.navigation("a.py", draft, "projectDiagnostics"))["Ok"]
+        self.assertTrue(report["partial"])
+        self.assertIn("vtsls", report["description"])
+        self.assertEqual(report["checked"], {"basedpyright": 1})
+        self.assertEqual([h["diagnostic"]["severity"] for h in report["hits"]], [1, 2], report)
+        self.assertIn("Err", await self.navigation("../secret.py", draft, "projectDiagnostics"))
+
+    async def test_project_diagnostics_cap_and_priority(self):
+        (self.root / "app.py").write_text("n = 1\n")
+        draft = "".join(f"import os as unused_{n}\n" for n in range(305)) + 'n: int = "bad"\n'
+        report = (await self.navigation("app.py", draft, "projectDiagnostics"))["Ok"]
+        self.assertTrue(report["partial"])
+        self.assertEqual(len(report["hits"]), 300)
+        self.assertEqual(report["hits"][0]["diagnostic"]["code"], "reportAssignmentType")
+        self.assertEqual(report["hits"][0]["line"], 306)
+        self.assertEqual(report["hits"][-1]["diagnostic"]["severity"], 2)
+
     async def test_diagnostics_drafts(self):
         for path, broken, clean, code, target in [
             ("demo.py", 'label = "🍎"; n: int = "prix"\n', "n: int = 1\n", "reportAssignmentType", '"prix"'),

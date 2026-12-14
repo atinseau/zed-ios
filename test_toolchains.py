@@ -87,6 +87,20 @@ class ToolchainTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(marker.exists())
         self.assertEqual((self.root / "main.py").read_text(), SOURCE)
 
+    async def test_project_diagnostics_python_environment(self):
+        default, = (await self.query())["Ok"]
+        custom, = (await self.query(add=OTHER))["Ok"]
+        for selection, expected in [(default, False), (custom, True)]:
+            reply = await self.analysis(selection, method="projectDiagnostics")
+            report = reply["Ok"]
+            self.assertEqual(report["checked"], {"basedpyright": 1})
+            self.assertFalse(report["partial"], report)
+            codes = [h["diagnostic"]["code"] for h in report["hits"]]
+            self.assertNotIn("reportMissingImports", codes)
+            self.assertEqual("reportAssignmentType" in codes, expected, codes)
+        self.assertFalse(self.requested)
+        self.assertEqual((self.root / "main.py").read_text(), SOURCE)
+
     async def test_toolchain_rechecked_after_confirmation(self):
         env, = (await self.query(add=OTHER))["Ok"]
 

@@ -119,6 +119,7 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls ou rust-analyzer. |
 | Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
 | Renommer le symbole | F2 | Préparer le nouveau nom, examiner les changements puis les appliquer aux brouillons. |
+| Diagnostics du projet | ⌘⇧M puis Ctrl R | Lire les erreurs et avertissements de plusieurs fichiers, actualiser ou interrompre la mise à jour. |
 | Diagnostics du fichier | F8 puis F8 ou ⇧F8 | Demander une analyse du brouillon, puis naviguer entre les problèmes. |
 
 Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
@@ -242,6 +243,17 @@ Dans un projet **Ce Mac**, placer le curseur dans un appel, par exemple entre la
 **Activer les signatures auto.** applique le réglage à l’éditeur ouvert. L’analyse suit les changements d’argument. Pour l’arrêter, choisir **Masquer les signatures auto.**. Le service utilise les brouillons de la même famille de langage transmis au Mac jumelé. Les réponses périmées sont écartées. Les projets locaux et les serveurs SFTP simples n’utilisent pas ce service.
 
 Sur le Duo QA plié en portrait, `./signature-test.sh typescript.png python.png` vérifie les quatre langages, le clavier et le toucher, puis conserve les deux captures. Les tests emploient des projets temporaires.
+
+### Vérifier le projet sur Ce Mac
+
+Sur un Mac jumelé avec le compagnon à jour, choisir **Diagnostics du projet** dans la palette ou le menu du langage, ou appuyer sur **⌘⇧M** dans l’éditeur. Les fichiers fermés sont lus sur le Mac. Les onglets ouverts fournissent leur contenu actuel, y compris les changements non enregistrés. La liste montre les erreurs avant les avertissements.
+
+- Toucher **Avertissements** pour les masquer ou les réafficher. Le choix reste actif dans les listes de diagnostics de cet espace de travail.
+- Saisir un chemin, un code ou plusieurs mots dans le filtre, par exemple `price 2322`. Toucher le résultat ou appuyer sur Entrée pour ouvrir et sélectionner la plage concernée.
+- Toucher **Actualiser** ou utiliser **Ctrl R** dans la vue. Pendant l’analyse, la même commande arrête la mise à jour du panneau. Le Mac peut terminer le calcul en cours. Son résultat sera ignoré.
+- Si la liste indique des résultats partiels, vérifier le serveur signalé puis relancer le contrôle. Seuls les fichiers analysés comptent dans le bilan. Les résultats sont plafonnés à 300.
+
+L’analyse utilise les outils installés par Zed sur le Mac. Basedpyright examine Python avec l’environnement sélectionné. Vtsls traite TypeScript et JavaScript. Rust-analyzer examine les modules locaux sans lancer Cargo. Le panneau ne sauvegarde aucun fichier. Les projets locaux sur l’iPhone et les profils SFTP simples n’ont pas accès à cette commande.
 
 ### Vérifier le fichier actif sur Ce Mac
 

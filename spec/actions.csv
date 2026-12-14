@@ -215,10 +215,10 @@ dev::ShowThreadMetadata,OPS,1,1,0,,,,dev: show thread metadata,0,,,
 dev::ShowWorkspaceError,OPS,1,0,0,,,,dev: show workspace error,0,,,
 dev::ToggleFpsOverlay,OPS,1,1,1,,ctrl-alt-shift-p,,dev: toggle fps overlay,0,,,
 dev::ToggleInspector,OPS,1,1,1,,cmd-alt-i,,dev: toggle inspector,0,,,
-diagnostics::Deploy,LSP,1,1,0,,cmd-shift-m,,diagnostics: deploy,0,,,
+diagnostics::Deploy,LSP,1,1,1,,cmd-shift-m,,diagnostics: deploy,1,Ce Mac · ⌘⇧M,"Trouver deux erreurs et un avertissement dans quatre fichiers examinés. Ouvrir un fichier fermé, sélectionner et souligner price après un emoji.",ZED_PROJECT_DIAGNOSTICS_UI_OK
 diagnostics::DeployCurrentFile,LSP,1,1,1,,,,diagnostics: deploy current file,1,,,
-diagnostics::ToggleDiagnosticsRefresh,LSP,1,1,0,,ctrl-r,,diagnostics: toggle diagnostics refresh,0,,,
-diagnostics::ToggleWarnings,LSP,1,1,0,,,,diagnostics: toggle warnings,0,,,
+diagnostics::ToggleDiagnosticsRefresh,LSP,1,1,1,,ctrl-r,,diagnostics: toggle diagnostics refresh,0,Ctrl R et bouton Actualiser,"Lancer puis annuler une analyse. Ignorer le résultat si le brouillon a changé. Relancer, puis filtrer par chemin et code.",ZED_PROJECT_DIAGNOSTICS_UI_OK
+diagnostics::ToggleWarnings,LSP,1,1,1,,,,diagnostics: toggle warnings,0,Avertissements dans les diagnostics,Masquer puis réafficher un import inutilisé sans perdre les deux erreurs.,ZED_PROJECT_DIAGNOSTICS_UI_OK
 edit_prediction::ClearHistory,PRED,1,1,0,,,,edit prediction: clear history,0,,,
 edit_prediction::RatePredictions,PRED,1,1,0,,ctrl-cmd-z,,edit prediction: rate predictions,0,,,
 edit_prediction::ResetOnboarding,PRED,1,1,0,,,,edit prediction: reset onboarding,0,,,
