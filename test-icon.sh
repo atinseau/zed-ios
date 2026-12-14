@@ -4,7 +4,7 @@
 set -euo pipefail
 unset CDPATH
 cd "$(dirname "$0")"
-# Optional full-resolution screenshot of a clean folded Duo home screen.
+# Optional full-resolution screenshot of a clean Duo home screen.
 # Arguments 2 and 3 allow the icon to be located elsewhere on the grid.
 if [[ $# != 0 && $# != 1 && $# != 3 ]]; then
     echo "Usage: $0 [home.png [left top]]" >&2
@@ -64,16 +64,43 @@ if args.count > count {
     guard let data = try? Data(contentsOf: URL(fileURLWithPath: args[count])),
           let home = NSBitmapImageRep(data: data),
           let tile = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: args[0]))),
-          let x0 = Int(args.count == count + 3 ? args[count + 1] : "81"),
-          let y0 = Int(args.count == count + 3 ? args[count + 2] : "162"),
-          (home.pixelsWide, home.pixelsHigh) == (1398, 2034),
+          home.pixelsWide >= size, home.pixelsHigh >= size else {
+        print("Invalid Duo screenshot")
+        exit(1)
+    }
+    // A clean install places Zed on page two. The open landscape grid
+    // displays both pages side by side, with Zed next to the hinge.
+    let origin: (Int, Int)
+    switch (home.pixelsWide, home.pixelsHigh) {
+    case (1398, 2034): origin = (81, 162)
+    case (2007, 2853): origin = (437, 246)
+    case (2853, 2007): origin = (1410, 162)
+    default:
+        print("Expected a native Duo home screen in folded or open mode")
+        exit(1)
+    }
+    guard let x0 = Int(args.count == count + 3 ? args[count + 1] : String(origin.0)),
+          let y0 = Int(args.count == count + 3 ? args[count + 2] : String(origin.1)),
           (0...home.pixelsWide-size).contains(x0), (0...home.pixelsHigh-size).contains(y0) else {
-        print("Expected a 1398×2034 Duo screenshot and a valid tile origin")
+        print("Expected a valid tile origin")
         exit(1)
     }
     func white(_ image: NSBitmapImageRep, _ x: Int, _ y: Int) -> Bool {
         let c = image.colorAt(x: x, y: y)!.usingColorSpace(.sRGB)!
         return c.alphaComponent > 0.99 && min(c.redComponent, c.greenComponent, c.blueComponent) > 0.92
+    }
+    // At 3× the rounded system mask differs slightly from the bundled
+    // 2× mask. Exclude isolated wallpaper highlights from the bounds.
+    // Count every mismatch, including those highlights, in the shape test.
+    func hasStroke(_ x: Int, _ y: Int) -> Bool {
+        for dx in [-1, 1] where (0..<size).contains(x+dx) && white(home, x0+x+dx, y0+y) {
+            for dy in [-1, 1] where (0..<size).contains(y+dy) {
+                if white(home, x0+x, y0+y+dy) && white(home, x0+x+dx, y0+y+dy) {
+                    return true
+                }
+            }
+        }
+        return false
     }
     var left = size, right = 0, top = size, bottom = 0, mismatches = 0
     // A previous 158 px mark passed the box check but almost met the
@@ -82,15 +109,14 @@ if args.count > count {
     var cornerInset = size
     for y in 0..<size {
         for x in 0..<size {
-            let mark = white(home, x0+x, y0+y)
-            if mark {
-                cornerInset = min(cornerInset, min(x, size-1-x) + min(y, size-1-y))
-            }
-            // Compare pixel centres. Skip the wallpaper beyond the system mask.
+            // The light wallpaper crosses the top-right corner in landscape.
+            // Exclude pixels outside the mask before measuring any edge.
             let u = (2*x+1)/3, v = (2*y+1)/3
             if tile.colorAt(x: u, y: v)!.alphaComponent < 0.99 { continue }
+            let mark = white(home, x0+x, y0+y)
             if mark != white(tile, u, v) { mismatches += 1 }
-            if mark {
+            if mark && hasStroke(x,y) {
+                cornerInset = min(cornerInset, min(x, size-1-x) + min(y, size-1-y))
                 left = min(left,x)
                 right = max(right,x)
                 top = min(top,y)

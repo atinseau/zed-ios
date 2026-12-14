@@ -17,6 +17,8 @@ figure:last-child{border-color:#6fa6e3}
 h2{font-size:19px;margin:0 0 16px}
 .crop{width:218px;height:218px;position:relative;overflow:hidden;margin:auto;border-radius:6px}
 img{position:absolute;left:-62px;top:-143px;width:1398px;height:2034px;max-width:none}
+.portrait img{left:-418px;top:-227px;width:2007px;height:2853px}
+.landscape img{left:-1391px;top:-143px;width:2853px;height:2007px}
 #guides:checked~section .crop::before,#guides:checked~section .crop::after{content:"";position:absolute;inset:19px;outline:1px dashed #79e1d7;z-index:1;pointer-events:none}
 #guides:checked~section .crop::after{inset:calc(19px + var(--margin));outline:1px solid #ffbc65}
 a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
@@ -41,11 +43,21 @@ strong{font-size:19px;color:white}
 <figcaption><strong>158 × 158 px</strong><br>Marge de 11 px par côté<br><a class="light" href="../reprise-agent/cp-light.png">Voir la capture en clair</a><a class="dark" href="../reprise-agent/cp-dark.png">Voir la capture en sombre</a></figcaption>
 </figure>
 <figure style="--margin:9px">
-<h2>Après · 50e8467</h2>
-<div class="crop"><img class="light" src="mark-light.png" alt="Après · 50e8467 en mode clair"><img class="dark" src="mark-dark.png" alt="Après · 50e8467 en mode sombre"></div>
-<figcaption><strong>162 × 162 px</strong><br>Marge de 9 px par côté<br><a class="light" href="mark-light.png">Voir la capture en clair</a><a class="dark" href="mark-dark.png">Voir la capture en sombre</a></figcaption>
+<h2>Plié · 24b9b69</h2>
+<div class="crop"><img class="light" src="../outils-conserves/ph-light.png" alt="Plié · 24b9b69 en mode clair"><img class="dark" src="../outils-conserves/ph-dark.png" alt="Plié · 24b9b69 en mode sombre"></div>
+<figcaption><strong>162 × 162 px</strong><br>Marge de 9 px par côté<br><a class="light" href="../outils-conserves/ph-light.png">Voir la capture en clair</a><a class="dark" href="../outils-conserves/ph-dark.png">Voir la capture en sombre</a></figcaption>
+</figure>
+<figure style="--margin:9px">
+<h2>Déplié en portrait</h2>
+<div class="crop portrait"><img class="light" src="../outils-conserves/ph-portrait-light.png" alt="Déplié en portrait en mode clair"><img class="dark" src="../outils-conserves/ph-portrait-dark.png" alt="Déplié en portrait en mode sombre"></div>
+<figcaption><strong>162 × 162 px</strong><br>Marge de 9 px par côté<br><a class="light" href="../outils-conserves/ph-portrait-light.png">Voir la capture en clair</a><a class="dark" href="../outils-conserves/ph-portrait-dark.png">Voir la capture en sombre</a></figcaption>
+</figure>
+<figure style="--margin:9px">
+<h2>Déplié en paysage</h2>
+<div class="crop landscape"><img class="light" src="../outils-conserves/ph-open-light.png" alt="Déplié en paysage en mode clair"><img class="dark" src="../outils-conserves/ph-open-dark.png" alt="Déplié en paysage en mode sombre"></div>
+<figcaption><strong>162 × 162 px</strong><br>Marge de 9 px par côté<br><a class="light" href="../outils-conserves/ph-open-light.png">Voir la capture en clair</a><a class="dark" href="../outils-conserves/ph-open-dark.png">Voir la capture en sombre</a></figcaption>
 </figure>
 </section>
-<p>Captures du simulateur plié en portrait. Les deux vues utilisent la même échelle. Le tracé turquoise délimite la tuile de 180 × 180 pixels. Le tracé orange indique les extrémités du symbole blanc.</p>
-<p><a href="mark-launch.png">Voir le lancement</a> · <a href="mark.log">Mesures sur le ZIP</a> · <a href="Zed-Duo-50e8467-sim.zip">Télécharger le build simulateur</a></p>
+<p>Les quatre vues du simulateur utilisent la même échelle. Une fois plié, le Duo conserve la grille en portrait après rotation. Le tracé turquoise délimite la tuile de 180 × 180 pixels. Le tracé orange indique les extrémités du symbole blanc.</p>
+<p><a href="logo-before.png">Voir l’icône initiale de 146 px</a> · <a href="../outils-conserves/verification.txt">Mesures sur le ZIP</a> · <a href="../outils-conserves/Zed-Duo-24b9b69-sim.zip">Télécharger le build simulateur</a></p>
 </html>
