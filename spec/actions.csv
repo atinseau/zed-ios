@@ -17,7 +17,7 @@ agent::CycleNextInlineAssist,AGENT,0,1,0,,,,agent: cycle next inline assist,0,,,
 agent::CyclePreviousInlineAssist,AGENT,0,1,0,,,,agent: cycle previous inline assist,0,,,
 agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed,0,,,
 agent::CycleThinkingEffort,AGENT,1,1,0,,ctrl-',,agent: cycle thinking effort,0,,,
-agent::DismissThreadSearch,AGENT,1,1,0,,escape,,agent: dismiss thread search,0,,,
+agent::DismissThreadSearch,AGENT,1,1,1,,escape,,agent: dismiss thread search,0,Échap dans le champ,Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent.,ZED_THREAD_SEARCH_OK
 agent::EditFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-e,,agent: edit first queued message,0,,,
 agent::ExpandMessageEditor,AGENT,1,1,0,,shift-alt-escape,,agent: expand message editor,0,,,
 agent::FocusAgent,AGENT,1,1,1,,,,agent: focus agent,0,,,
@@ -60,18 +60,18 @@ agent::ResolveConflictedFilesWithAgent,AGENT,1,1,1,,,,agent: resolve conflicted 
 agent::ResolveConflictsWithAgent,AGENT,1,1,1,,,,agent: resolve conflicts with agent,0,,,
 agent::ReviewBranchDiff,AGENT,1,1,1,,,,agent: review branch diff,0,,,
 agent::SaveThreadAsDefaults,AGENT,1,1,0,,,,agent: save thread as defaults,0,,,
-agent::ScrollOutputLineDown,AGENT,1,1,0,,down · ctrl-alt-down,,agent: scroll output line down,0,,,
-agent::ScrollOutputLineUp,AGENT,1,1,0,,up · ctrl-alt-up,,agent: scroll output line up,0,,,
-agent::ScrollOutputPageDown,AGENT,1,1,0,,pagedown · ctrl-pagedown,,agent: scroll output page down,0,,,
-agent::ScrollOutputPageUp,AGENT,1,1,0,,pageup · ctrl-pageup,,agent: scroll output page up,0,,,
-agent::ScrollOutputToBottom,AGENT,1,1,0,,end · ctrl-end,,agent: scroll output to bottom,0,,,
-agent::ScrollOutputToNextMessage,AGENT,1,1,0,,shift-pagedown · ctrl-alt-pagedown,,agent: scroll output to next message,0,,,
-agent::ScrollOutputToPreviousMessage,AGENT,1,1,0,,shift-pageup · ctrl-alt-pageup,,agent: scroll output to previous message,0,,,
-agent::ScrollOutputToTop,AGENT,1,1,0,,home · ctrl-home,,agent: scroll output to top,0,,,
+agent::ScrollOutputLineDown,AGENT,1,1,1,,down · ctrl-alt-down,,agent: scroll output line down,0,↓,Avancer de trois lignes.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputLineUp,AGENT,1,1,1,,up · ctrl-alt-up,,agent: scroll output line up,0,↑,Revenir vers le haut après une descente.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputPageDown,AGENT,1,1,1,,pagedown · ctrl-pagedown,,agent: scroll output page down,0,Page suivante,Avancer dans plusieurs messages.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputPageUp,AGENT,1,1,1,,pageup · ctrl-pageup,,agent: scroll output page up,0,Page précédente,Revenir vers le début sans perdre le fil.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputToBottom,AGENT,1,1,1,,end · ctrl-end,,agent: scroll output to bottom,0,Fin,Atteindre la dernière réponse longue.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputToNextMessage,AGENT,1,1,1,,shift-pagedown · ctrl-alt-pagedown,,agent: scroll output to next message,0,⇧ Page suivante,Atteindre le début de la question suivante.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputToPreviousMessage,AGENT,1,1,1,,shift-pageup · ctrl-alt-pageup,,agent: scroll output to previous message,0,⇧ Page précédente,Revenir à la question précédente.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputToTop,AGENT,1,1,1,,home · ctrl-home,,agent: scroll output to top,0,Début,Retrouver la première question.,ZED_THREAD_SEARCH_OK
 agent::SelectAgent,AGENT,1,1,1,,,,agent: select agent,0,,,
-agent::SelectNextThreadMatch,AGENT,1,1,0,,cmd-g · enter,,agent: select next thread match,0,,,
+agent::SelectNextThreadMatch,AGENT,1,1,1,,cmd-g · enter,,agent: select next thread match,0,"Flèche tactile, Entrée puis ⌘G","Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière.",ZED_THREAD_SEARCH_OK
 agent::SelectPermissionGranularity,AGENT,1,1,0,,,,agent: select permission granularity,0,,,
-agent::SelectPreviousThreadMatch,AGENT,1,1,0,,cmd-shift-g · shift-enter,,agent: select previous thread match,0,,,
+agent::SelectPreviousThreadMatch,AGENT,1,1,1,,cmd-shift-g · shift-enter,,agent: select previous thread match,0,⇧⌘G et ⇧ Entrée,Boucler vers la fin de la réponse longue depuis le premier résultat.,ZED_THREAD_SEARCH_OK
 agent::SendImmediately,AGENT,1,1,0,,cmd-shift-enter,,agent: send immediately,0,,,
 agent::SendNextQueuedMessage,AGENT,1,1,0,,cmd-shift-alt-enter,,agent: send next queued message,0,,,
 agent::Toggle,AGENT,1,1,1,,,,agent: toggle,0,,,
@@ -82,7 +82,7 @@ agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelecto
 agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0,,,
 agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0,,,
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
-agent::ToggleSearch,AGENT,1,1,0,,cmd-f,,agent: toggle search,0,,,
+agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière.",ZED_THREAD_SEARCH_OK
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message,0,,,
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,
 agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0,,,

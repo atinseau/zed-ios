@@ -252,6 +252,18 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `debugger::Continue` | F5 pendant la pause | Lire Total = 42 et le code de sortie 0 sur Ce Mac. | ZED_DEBUG_OK |
 | `toolchain::Select` | ⌃⌥P, toucher .venv puis utiliser les flèches et Entrée | Sur Ce Mac, lire le type et le résultat 42. Après changement, vérifier le retour au bon interpréteur et l’effacement des diagnostics. Les profils non jumelés indiquent la limite. | ZED_TOOLCHAIN_OK |
 | `toolchain::AddToolchain` | ⇧⌘A depuis le panneau, saisir outils/texte/bin/python | Sur Ce Mac, retrouver une erreur str vers int à la ligne 2 et la sortie bleu. Relancer, retrouver le choix puis oublier le chemin. Les profils non jumelés n’exposent pas l’ajout. | ZED_TOOLCHAIN_OK |
+| `agent::ScrollOutputPageUp` | Page précédente | Revenir vers le début sans perdre le fil. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputPageDown` | Page suivante | Avancer dans plusieurs messages. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputLineUp` | ↑ | Revenir vers le haut après une descente. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputLineDown` | ↓ | Avancer de trois lignes. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputToTop` | Début | Retrouver la première question. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
+| `agent::ToggleSearch` | Loupe du fil, ⌘F et palette | Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. | ZED_THREAD_SEARCH_OK |
+| `agent::DismissThreadSearch` | Échap dans le champ | Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent. | ZED_THREAD_SEARCH_OK |
+| `agent::SelectNextThreadMatch` | Flèche tactile, Entrée puis ⌘G | Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière. | ZED_THREAD_SEARCH_OK |
+| `agent::SelectPreviousThreadMatch` | ⇧⌘G et ⇧ Entrée | Boucler vers la fin de la réponse longue depuis le premier résultat. | ZED_THREAD_SEARCH_OK |
 | `agent::OpenAgentDiff` | ⌃⇧R depuis le texte, puis recherche d’actions | Retrouver la proposition et sa sélection dans le panneau Agent. Reprendre aussi un lot mis de côté après une décision partielle. | ZED_DEFERRED_REVIEW_OK |
 | `agent::Keep` | ⌘Y dans la revue | Appliquer l’insertion Unicode retenue au brouillon seul. Rouvrir les blocs refusés et vérifier les nouveaux décalages. | ZED_AGENT_DIFF_OK |
 | `agent::Reject` | Décocher le premier bloc puis Revue → Refuser la sélection. Refaire avec ⌥⌘Z | Retirer deux blocs appartenant à deux fichiers. Un ancien appui ne peut pas valider le bloc restant. | ZED_AGENT_DIFF_OK |
@@ -469,8 +481,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 070 | 1 065 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 336 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 082 | 1 077 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 324 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 428 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1246,3 +1258,17 @@ Lors du premier essai SFTP sous charge, la suggestion Qwen était active mais le
 **Recette.** Exécuter [deferred-review-test.sh](deferred-review-test.sh) sur un Duo QA. Le [scénario](test_deferred_review.py) lance trois fois le processus dans chaque mode, local, jumelé et SFTP. Il utilise un serveur de test déterministe limité à la boucle locale. Exclure le premier bloc, mettre les trois de côté puis fermer. Changer le deuxième fichier depuis l’extérieur. Relancer, entrer par un autre onglet et vérifier le refus avant toute ouverture. Restaurer les octets d’origine, relancer et retrouver deux cases sur trois. Garder la sélection, mettre de côté le bloc restant, modifier le brouillon, constater le refus et annuler la saisie. Reprendre par ⌃⇧R. Vérifier le bilan 3/3 après validation, annuler les transactions, puis supprimer une seconde revue après annulation de la première tentative de suppression. Les trois requêtes attendues correspondent aux trois demandes explicites, dont une temporaire.
 
 **À couvrir.** La reprise nécessite une mise de côté avant la première interruption. Un changement de contenu ou un découpage différent du diff bloque le lot entier. Il reste à proposer une réconciliation interactive et à valider cette interface en paysage, dépliée et sur appareil physique.
+
+### Rechercher dans la conversation de l’Agent
+
+**Version `42da727` · couverture partielle.** [Simulateur](revue/recherche-fil/Zed-Duo-42da727-sim.zip) · [Champ et clavier](revue/recherche-fil/ts-query.png) · [Fin d’une réponse longue](revue/recherche-fil/ts-end.png) · [Expression régulière](revue/recherche-fil/ts-regex.png) · [Erreur de syntaxe](revue/recherche-fil/ts-invalid.png).
+
+**Parcours.** La loupe de l’en-tête du fil, ⌘F dans le panneau ou la palette ouvrent un lecteur chronologique. Les douze [actions partagées](zed/crates/zed_actions/src/lib.rs) servent à rechercher, à changer d’occurrence et à parcourir la sortie. Le champ conserve sa sélection au passage sur les commandes tactiles. La croix retire le surlignage en laissant le lecteur sur le passage consulté. Le chevron gauche revient au panneau de l’Agent.
+
+**Contenu.** Le [lecteur](zed/crates/zed_ios/src/thread_search.rs) parcourt les questions et réponses du fil en mémoire, au-delà des six échanges récents. Il utilise `SearchQuery` du projet et le rendu Markdown de Zed. La destination cachée d’un lien ne compte pas comme texte visible. Pour une réponse en cours, une mise à jour conserve si possible le résultat actif sans forcer le défilement. Une demande d’autorisation ou une proposition de modification prend la priorité. Les motifs sont limités à 1 024 octets et les résultats à 50 000 par recherche. Les mises à jour obsolètes sont annulées quand le champ change.
+
+**Recette.** Exécuter [thread-search-test.sh](thread-search-test.sh) sur un Duo QA. Le [scénario](zed/crates/zed_ios/src/thread_search_smoke.rs) ouvre le même fichier depuis un projet local, le serveur Mac de test et SFTP. Il injecte douze échanges dans un fil temporaire et exerce des appuis GPUI, le clavier, la palette et le défilement. Il contrôle la position réelle du onzième échange, y compris après un aller-retour à la fin de la liste. Une modification synthétique du dernier message vérifie le maintien du résultat actif. Aucune requête au modèle n’est nécessaire.
+
+**Reste à valider.** Le rendu a été observé sur deux simulateurs pliés en portrait, avec et sans clavier logiciel. La rotation et le dépliage pendant une recherche, la sélection sous flux réseau réel, les grands historiques sur appareil physique et les raccourcis en mode Vim restent à qualifier. Les cartes d’outils, le raisonnement et les sous-agents du bureau restent hors du contenu indexé.
+
+**Résultats.** Les trois parcours passent sur deux Duo iOS 27.1, dont un avec installation du ZIP. Le premier a signalé un échec de migration des données au démarrage puis un avertissement UIKit de transition d’apparence sur le parcours Mac. Le contrôle de position du résultat et les autres assertions passent sur ce simulateur. Le second fournit les captures avec le clavier affiché. Les 19 tests Desktop de recherche dans les fils, les 65 tests Rust du port et les 138 tests du compagnon Mac passent. [Détail des contrôles](revue/recherche-fil/verification.txt).
