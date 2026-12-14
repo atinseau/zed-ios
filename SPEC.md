@@ -93,9 +93,9 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
-| LANG | Partiel | Grammaires et plans de symboles sur les langages de test. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
+| LANG | Partiel | Grammaires et plans de symboles sur les langages de test, dont TOML avec Taplo local. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
-| EXT | Partiel | Catalogue par catégorie, thèmes, HTML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
+| EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
 | GIT | Partiel | Diff, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
@@ -123,7 +123,7 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
-| `zed::Extensions` | Thèmes, ⋯, Vérifier les mises à jour et Autre version… | Vérifier les mises à jour, filtrer les versions, installer une ancienne version puis relancer avec et sans exclusion. Contrôler le thème actif, les extraits désactivés et HTML. | ZED_MARKET_VERSIONS_OK |
+| `zed::Extensions` | Thèmes, ⋯, Vérifier les mises à jour et Autre version… | Vérifier les mises à jour, filtrer les versions, installer une ancienne version puis relancer avec et sans exclusion. Contrôler le thème actif, les extraits désactivés et HTML. Installer TOML sur un fichier ouvert, formater, vérifier puis désinstaller après relance. | ZED_MARKET_VERSIONS_OK |
 | `zed::CopyInstalledExtensionsIntoClipboard` | Copier les extensions installées depuis les actions | Relire le presse-papiers et comparer la liste triée, les identifiants et les versions au format du bureau. | ZED_EXTENSION_RESTART_OK |
 | `zed::ReloadExtensions` | Recharger les extensions après un changement du cache | Préserver le dernier paquet valide si l’archive est illisible. Retirer un paquet disparu, puis retrouver le paquet réparé. | ZED_EXTENSION_RESTART_OK |
 | `project_panel::OpenContextMenu` | Fichiers · ⇧F10 ou … | Le menu apparaît sur la ligne sélectionnée. | ZED_TREE_RENAME_OK |
@@ -598,7 +598,7 @@ Le filtre inclut aussi des raccourcis vers les panneaux et les opérations sur l
 
 **Parcours NAV et LANG.** Le menu du langage et la palette donnent accès aux deux commandes. ⇧⌘O reprend le raccourci de Zed pour `outline::Toggle`. La liste de projets reste accessible par Projets. ⌘T utilise `project_symbols::Toggle`. Le sélecteur remplace temporairement l’espace de travail en largeur compacte et s’ouvre dans le volet latéral en largeur suffisante. La ligne sélectionnée occupe la largeur du volet. Le clavier virtuel peut être masqué sans abandonner la liste.
 
-**Contenu attendu.** Le plan reprend les règles `outline.scm` du dépôt pour Rust, JavaScript, TypeScript, TSX, Python, Go, C, JSON, CSS et YAML. HTML dépend des règles de l’extension installée. Le moteur `language::Outline` de Zed filtre les noms et leur contexte. Chaque résultat affiche sa ligne et, dans le projet, son chemin. Une requête vide conserve la hiérarchie. Dans le plan, elle privilégie la déclaration qui contient le curseur. Une requête telle que `Cache chrg` peut faire apparaître le parent et sélectionner directement la méthode.
+**Contenu attendu.** Le plan reprend les règles `outline.scm` du dépôt pour Rust, JavaScript, TypeScript, TSX, Python, Go, C, JSON, CSS et YAML. HTML et TOML dépendent des règles des extensions installées. Le moteur `language::Outline` de Zed filtre les noms et leur contexte. Chaque résultat affiche sa ligne et, dans le projet, son chemin. Une requête vide conserve la hiérarchie. Dans le plan, elle privilégie la déclaration qui contient le curseur. Une requête telle que `Cache chrg` peut faire apparaître le parent et sélectionner directement la méthode.
 
 | Cas | Contrôle sur simulateur |
 | --- | --- |
@@ -702,7 +702,7 @@ Références dans la révision du port — [Fournisseur et validation des correc
 
 ### Critères d’acceptation LSP · formatage
 
-Le [gestionnaire de Zed](zed/crates/editor/src/editor.rs) demande un projet pour formater. Dans le port actuel, l’éditeur de texte s’ouvre sur un tampon autonome. L’enregistrement de `editor::Format` au focus texte ne prouve donc pas que le serveur a reçu une demande. Le [port Duo](zed/crates/zed_ios/src/formatting.rs) intercepte les commandes de formatage du tampon autonome et envoie le brouillon au [service du Mac jumelé](paired_format.py). Le [formateur HTML](zed/crates/zed_ios/src/html.rs) suit son propre parcours.
+Le [gestionnaire de Zed](zed/crates/editor/src/editor.rs) demande un projet pour formater. Dans le port actuel, l’éditeur de texte s’ouvre sur un tampon autonome. L’enregistrement de `editor::Format` au focus texte ne prouve donc pas que le serveur a reçu une demande. Le [port Duo](zed/crates/zed_ios/src/formatting.rs) intercepte les commandes de formatage du tampon autonome et envoie le brouillon au [service du Mac jumelé](paired_format.py). Les [outils HTML et TOML](zed/crates/zed_ios/src/language_tools.rs) traitent les brouillons localement.
 
 | Commande | Critères de parité avec le bureau |
 | --- | --- |
@@ -746,7 +746,7 @@ Le [gestionnaire de Zed](zed/crates/editor/src/editor.rs) demande un projet pour
 
 **Accès.** Dans Extensions, choisir Extraits puis Installer. Afficher la portée et le nombre d’extraits sous chaque extension dépliée. Dans un fichier modifiable, proposer Insérer… pour chaque portée. L’insertion explicite doit rester possible dans un texte brut et ne doit changer ni le langage du document ni les propositions automatiques des autres fichiers. Le filtre se trouve dans le panneau existant.
 
-**Cycle de vie.** Le catalogue initial fusionne thèmes, HTML et extraits compatibles par identifiant. En cas d’échec du service d’extraits, afficher une erreur sans perdre les thèmes déjà chargés. Reconstituer la bibliothèque depuis les archives au démarrage, sans téléchargement. Conserver localement l’état désactivé d’un paquet d’extraits seul. Retirer un paquet actif ou inactif sans toucher aux autres sources. Dans la bibliothèque filtrée par langage, les noms personnels ont priorité sur les noms du projet puis sur ceux des extensions. Deux extensions peuvent proposer un même titre avec des préfixes différents.
+**Cycle de vie.** Le catalogue initial fusionne thèmes, HTML, TOML et extraits compatibles par identifiant. En cas d’échec du service d’extraits, afficher une erreur sans perdre les thèmes déjà chargés. Reconstituer la bibliothèque depuis les archives au démarrage, sans téléchargement. Conserver localement l’état désactivé d’un paquet d’extraits seul. Retirer un paquet actif ou inactif sans toucher aux autres sources. Dans la bibliothèque filtrée par langage, les noms personnels ont priorité sur les noms du projet puis sur ceux des extensions. Deux extensions peuvent proposer un même titre avec des préfixes différents.
 
 **Critères vérifiés.** Installer depuis le catalogue Python Snippets 0.1.3 (44 extraits), Rust Snippets 0.1.0 (39) et TypeScript Snippets 0.1.0 (204). Utiliser le filtre et le bouton Installer au toucher pour Python. Insérer `ifm` par complétion, parcourir les champs et obtenir `from pathlib import Path`. Insérer puis annuler `let vec = vec![];` en Rust et `console.log()` dans TypeScript puis en texte brut. Désactiver Python, vérifier au lancement suivant que Rust reste disponible, réactiver Python, désinstaller les six extensions, dont Rust désactivé, puis réinstaller et relancer. Vérifier également Catppuccin, Tokyo Night et le module HTML.
 
@@ -1423,3 +1423,19 @@ Le [comparatif avant et après](revue/icone/index.html) présente les captures n
 **Critères de validation.** Installer le [ZIP du simulateur](revue/icone-174/Zed-Duo-480060a-sim.zip) sur un Duo vierge. Contrôler les deux apparences sur l’écran extérieur, puis en portrait et en paysage sur l’écran intérieur. Sur chaque capture, mesurer les quatre marges et, pour chaque coin, la plus petite somme des distances horizontale et verticale entre un pixel blanc du trait et les deux bords adjacents. La cible est de 34 pixels à un pixel près. Vérifier également l’ouverture de [l’espace de travail](revue/icone-174/rim-launch.png).
 
 **Résultat.** Les [six contrôles](revue/icone-174/verification.txt) donnent 3 pixels sur chaque bord et 34 dans chaque coin. Le test rejette l’ancienne version, une variante sans liseré et une autre dont deux courbes sont trop près du bord. Le paquet iPhoneOS a été contrôlé sans signature ni installation sur appareil physique.
+
+### Extensions · TOML et Taplo sur le Duo
+
+**Version `5171843`.** Un utilisateur ouvre un `Cargo.toml`, cherche TOML dans les langages du catalogue puis touche [Installer](revue/toml/tm-installed.png). La coloration, le menu et le plan s’activent sur le document ouvert sans recharger le brouillon. Le moteur reconnaît les fichiers `.toml`, `Cargo.lock`, `Pipfile` et `uv.lock`. Il conserve le texte brut de `other.lock`.
+
+**Traitement sur l’appareil.** Le [catalogue](zed/crates/zed_ios/src/market.rs) accepte pour TOML l’archive 1.1.0, dont il vérifie l’empreinte SHA-256 avant décompression. L’[interpréteur](zed/crates/zed_ios/src/extension_wasm.rs) vérifie séparément le composant, limite sa mémoire à 16 Mio et borne l’exécution à six millions d’unités de carburant wasmi. Il initialise l’extension et vérifie la commande Taplo ainsi que les arguments `lsp` et `stdio`. L’adaptateur fournit des réglages LSP vides et une route interne. Il n’exécute aucun programme téléchargé. L’éditeur utilise le parseur Tree-sitter lié au binaire avec la configuration et les requêtes de l’archive. Le [moteur Taplo](zed/crates/zed_ios/src/toml_tools.rs) analyse le texte en arrière-plan. Les [outils de langage](zed/crates/zed_ios/src/language_tools.rs) vérifient l’onglet et la révision avant d’appliquer une réponse.
+
+| Parcours sur le Duo plié | Critère contrôlé |
+| --- | --- |
+| [Formater](revue/toml/tm-formatted.png) depuis le menu TOML | Espacement et alignement du commentaire selon Taplo. Annuler puis rétablir restitue les deux textes exacts. L’enregistrement reste explicite. |
+| [Vérifier](revue/toml/tm-problem.png) puis toucher le doublon | La sélection couvre exactement la deuxième clé `name`, même après un emoji. Formater ce document conserve le brouillon et le diagnostic. |
+| Relancer avec le contrôle de mises à jour désactivé | Le cache rétablit le langage et le plan. Désinstaller retire l’archive et le langage du document ouvert sans changer son contenu. |
+
+**Recette.** Le [script](toml-test.sh) exerce le téléchargement officiel puis la reprise avec un cache de test distinct sur chacun des deux simulateurs. Le second utilise le [ZIP optimisé](revue/toml/Zed-Duo-5171843-sim.zip) extrait et comparé à l’application compilée. Le [journal](revue/toml/verification.txt) sépare les résultats de cette version des contrôles antérieurs.
+
+**Limites.** Les commandes locales traitent jusqu’à 512 Kio et affichent au plus 64 diagnostics. Le serveur Taplo complet, les schémas distants, la complétion sémantique et les réglages de projet restent à intégrer. La recette TOML porte sur des tampons en mémoire. La persistance des modifications TOML par SSH et la rotation pendant une requête restent à tester. Ce parcours ne valide pas les autres composants WebAssembly du catalogue.

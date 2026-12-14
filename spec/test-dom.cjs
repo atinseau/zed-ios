@@ -31,6 +31,10 @@ if(process.argv[2]){
   assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
   if(marker==='ZED_MARKET_VERSIONS_OK' || marker==='ZED_EXTENSION_RESTART_OK'){
    const checks={
+    'ZED_MARKET_TOML_OK':['official','install','reload','uninstall','SHA-256'],
+    'ZED_TOML_WASM_OK install':['1.1.0','Taplo','Cargo.lock','Pipfile','uv.lock','outline'],
+    'ZED_TOML_OK install':['live activation','touch format','undo','redo','diagnostic','UTF16','invalid unchanged'],
+    'ZED_TOML_OK restart':['cached','remove','open buffer preserved'],
     'ZED_MARKET_UPDATES_OK':['official','cache','single','batch','stale','retry','restart','version'],
     'ZED_EXTENSION_RESTART_OK':['cache','current','category','id','reactivate','clipboard','reload','corrupt','missing','repair'],
     'ZED_MARKET_VERSIONS_OK':['startup','pin','inactive','downgrade','resume','preferences','HTML'],

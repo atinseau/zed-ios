@@ -40,7 +40,7 @@ Dans Device Hub, sélectionner **Zed – iPhone Duo** puis **Zed**. L'ancienne a
 - **… → Remplacer** ou ⌥⌘F affiche le deuxième champ. **Remplacer** (Entrée dans ce champ) applique une modification. **Tout remplacer** (⌘Entrée) modifie l’ensemble des résultats en une seule opération annulable. Vérifier la portée et le compteur avant de valider. Un champ vide efface les correspondances. Par exemple, avec les expressions régulières, `id(\d+)` et `réf-$1` transforment `id20` en `réf-20`. Enregistrer ensuite pour écrire le fichier local ou distant.
 - Depuis le code, ⌘E mémorise la sélection ou le mot sous le curseur. ⌘G et ⇧⌘G parcourent les résultats sans ouvrir la barre.
 - **Projets, Fichiers, Git, Agent, Extensions, SSH et Actions** se partagent une seule barre. Elle suit la bande libre à droite, à gauche ou en haut. Quand la place manque, le menu ☰ ouvre la navigation. Avec au moins 650 points de largeur utile, toucher un bouton ouvre son panneau à côté du code. Toucher le bouton actif le referme. Sur un écran étroit, le panneau remplace le code et **Éditeur** y ramène. **Chercher** et **Enregistrer** restent dans l’en-tête du document. La hauteur du clavier suit le guide UIKit. Si le clavier laisse moins de 290 points de hauteur, le nom du fichier remplace temporairement les onglets.
-- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON, CSS et Markdown. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. Les autres fichiers s’ouvrent en texte.
+- La coloration comprend Rust, Python, C, Go, TypeScript, TSX, JavaScript, YAML, JSON, CSS et Markdown. L’extension HTML ajoute la coloration des fichiers .html, .htm et .shtml. L’extension TOML reconnaît aussi `Cargo.lock`, `Pipfile` et `uv.lock`. Les autres fichiers s’ouvrent en texte.
 
 ### Lire un SVG ou un tableau
 
@@ -531,7 +531,7 @@ Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de ver
 
 [Autocomplétion sur le Duo](captures/duo-auto.png) · [Résultats du test](logs/marketplace.txt)
 
-**Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes, les extraits de code et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
+**Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes, les extraits de code, HTML et TOML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
 
 ### Versions et mises à jour des extensions
 
@@ -553,6 +553,14 @@ Pour utiliser un extrait dans un autre langage ou un fichier texte, déplier l�
 
 Les extensions qui contiennent uniquement des extraits disposent de **Désactiver** et **Activer**. La désactivation conserve le téléchargement et persiste au redémarrage. La désinstallation retire uniquement la contribution de l’extension à la bibliothèque.
 
+### TOML 1.1.0
+
+Dans **Extensions**, rechercher **TOML** et toucher **Installer**. Un `Cargo.toml` déjà ouvert reçoit la coloration et le plan de symboles sans avoir à le fermer. Le même langage s’applique aux fichiers `.toml`, à `Cargo.lock`, à `Pipfile` et à `uv.lock`.
+
+Dans **TOML ⌄**, utiliser **Vérifier** pour détecter les erreurs de syntaxe et les clés en double. Toucher une erreur pour sélectionner sa plage dans le texte. **Formater** applique les règles de Taplo au brouillon entier. Si le document est invalide, les diagnostics apparaissent et le texte reste intact. Utiliser **Annuler** pour revenir au texte initial ou **Enregistrer** pour écrire les modifications.
+
+L’app vérifie l’archive et le composant WebAssembly de cette version. Le moteur Taplo embarqué travaille sur l’appareil, dans la limite de 512 Kio de texte et de 64 niveaux d’imbrication. Les schémas distants, la complétion pilotée par schéma et les configurations de projet Taplo restent à intégrer. Le script `./toml-test.sh` utilise le catalogue officiel et un cache temporaire sur le Duo QA.
+
 ### HTML 0.3.2
 
 Installer [HTML](https://zed.dev/extensions/html) et ouvrir un fichier .html, .htm ou .shtml. La coloration emploie la grammaire Tree-sitter fournie avec le port et les requêtes de l’extension. Ouvrir **HTML ⌄** en haut à droite. Les trois commandes analysent le document sur l’appareil.
@@ -567,7 +575,7 @@ Les trois commandes manuelles sont limitées à **512 Kio** de texte UTF-8. Mêm
 
 Le port vérifie les empreintes SHA-256 de l’archive et du composant. Il interprète le module de cette version avec wasmi pour initialiser l’extension et déterminer la commande et les options du serveur. Un adaptateur appelle localement vscode-html-languageservice et parse5 dans JavaScriptCore. Aucun processus Node n’est lancé sur iOS. L’adaptateur couvre cette version de HTML uniquement. Les autres modules WebAssembly et les versions futures requièrent un portage ou une validation.
 
-Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. Hors HTML, le port accepte les extensions compatibles composées de thèmes JSON ou d’extraits sans code exécutable. Les extraits doivent être déclarés dans le manifeste sous `snippets.json` ou `snippets/<portée>.json`. Leurs limites sont de 256 Kio et 512 extraits par fichier, 1 Mio et 1 024 extraits par extension et 4 096 extraits d’extensions au total. Chaque archive est limitée à 4 Mio compressés, 12 Mio décompressés et 64 fichiers ordinaires. Le manifeste `extension.toml` est limité à 64 Kio. Zed accepte jusqu’à 32 extensions installées et 512 variantes de thèmes au total, avec un maximum de 128 variantes par extension. Les mises à jour automatiques restent à intégrer.
+Les archives sont conservées dans le dossier privé de l’app pour les relances hors ligne. En dehors de HTML et TOML, le port accepte les extensions compatibles composées de thèmes JSON ou d’extraits sans code exécutable. Les extraits doivent être déclarés dans le manifeste sous `snippets.json` ou `snippets/<portée>.json`. Leurs limites sont de 256 Kio et 512 extraits par fichier, 1 Mio et 1 024 extraits par extension et 4 096 extraits d’extensions au total. Chaque archive est limitée à 4 Mio compressés, 12 Mio décompressés et 64 fichiers ordinaires. Le manifeste `extension.toml` est limité à 64 Kio. Zed accepte jusqu’à 32 extensions installées et 512 variantes de thèmes au total, avec un maximum de 128 variantes par extension. Les mises à jour automatiques restent à intégrer.
 
 Dans chaque variante de thème, un tableau ou un objet JSON peut contenir au maximum **1 024 entrées**. Toutes les variantes d’une même extension partagent un budget de 2 Mio pour les styles. Zed compte 64 octets par entrée, auxquels s’ajoute la taille en UTF-8 des clés et des chaînes de caractères. Une petite archive peut donc dépasser ce budget.
 
