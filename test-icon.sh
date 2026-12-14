@@ -41,7 +41,8 @@ for name in args.prefix(count) {
             }
             if color.alphaComponent > 0.99 && min(color.redComponent, color.greenComponent, color.blueComponent) > 0.92 {
                 // The diagonal tips must stay inside the rounded system mask.
-                for (dx, dy) in [(-3,-3),(-3,3),(3,-3),(3,3)] {
+                for (dx, dy) in [(-2,-2),(-2,2),(2,-2),(2,2)] {
+                    precondition((0..<size).contains(x+dx) && (0..<size).contains(y+dy), "Mark touches an edge")
                     precondition(icon.colorAt(x: x+dx, y: y+dy)!.alphaComponent > 0.99, "Mark meets the mask")
                 }
                 left = min(left,x)
@@ -52,10 +53,10 @@ for name in args.prefix(count) {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((109...111).contains(width) && (109...111).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((113...116).contains(width) && (113...116).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
-    precondition(margins.allSatisfy { (4...6).contains($0) }, "Logo too close to the mask or too small")
+    precondition(margins.allSatisfy { (2...3).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 
@@ -70,6 +71,12 @@ if args.count > count {
     }
     // A clean install places Zed on page two. The open landscape grid
     // displays both pages side by side, with Zed next to the hinge.
+    // Align centres of pixels in the independently rasterized marks
+    // (114 at 2× and 174 at 3×). Both are centred in their own tiles.
+    func tilePixel(_ point: Int) -> Int {
+        let doubledOffset = 2 * point + 1 - size
+        return (tile.pixelsWide * 174 + doubledOffset * 114) / (2 * 174)
+    }
     let origin: (Int, Int)
     switch (home.pixelsWide, home.pixelsHigh) {
     case (1398, 2034): origin = (81, 162)
@@ -81,7 +88,7 @@ if args.count > count {
             var total = 0
             for y in stride(from: 0, to: size, by: 4) {
                 for x in stride(from: 0, to: size, by: 4) {
-                    if white(home, left+x, 162+y) != white(tile, (2*x+1)/3, (2*y+1)/3) {
+                    if white(home, left+x, 162+y) != white(tile, tilePixel(x), tilePixel(y)) {
                         total += 1
                     }
                 }
@@ -117,20 +124,20 @@ if args.count > count {
         return false
     }
     var left = size, right = 0, top = size, bottom = 0, mismatches = 0
-    // A previous mark passed the box check but almost met the
-    // mask at its diagonal tips (sum of edge distances about 30 px).
-    // Check clearance in every corner as well as the four straight sides.
-    var cornerInset = size
+    // Measure the nearest stroke to each corner. A centred glyph can
+    // still graze the mask on the two bends or the two diagonal tips.
+    var cornerInsets = Array(repeating: size, count: 4)
     for y in 0..<size {
         for x in 0..<size {
             // The compiled tile may be opaque even outside the system mask.
             // Skip transparent samples when present.
-            let u = (2*x+1)/3, v = (2*y+1)/3
+            let u = tilePixel(x), v = tilePixel(y)
             if tile.colorAt(x: u, y: v)!.alphaComponent < 0.99 { continue }
             let mark = white(home, x0+x, y0+y)
             if mark != white(tile, u, v) { mismatches += 1 }
             if mark && hasStroke(x,y) {
-                cornerInset = min(cornerInset, min(x, size-1-x) + min(y, size-1-y))
+                let corner = (x < size/2 ? 0 : 1) + (y < size/2 ? 0 : 2)
+                cornerInsets[corner] = min(cornerInsets[corner], min(x, size-1-x) + min(y, size-1-y))
                 left = min(left,x)
                 right = max(right,x)
                 top = min(top,y)
@@ -139,9 +146,9 @@ if args.count > count {
         }
     }
     let margins = [left, top, size-1-right, size-1-bottom]
-    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner inset \(cornerInset) · \(mismatches) mask differences · origin \(x0),\(y0)"
-    guard cornerInset >= 37, (165...167).contains(right-left+1), (165...167).contains(bottom-top+1),
-          margins.allSatisfy({ (6...8).contains($0) }),
+    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner insets \(cornerInsets) · \(mismatches) mask differences · origin \(x0),\(y0)"
+    guard cornerInsets.allSatisfy({ (33...35).contains($0) }), (173...175).contains(right-left+1), (173...175).contains(bottom-top+1),
+          margins.allSatisfy({ (3...4).contains($0) }),
           abs(left+right-size+1) <= 2, abs(top+bottom-size+1) <= 2,
           mismatches < size*size/24 else {
         print("Unexpected installed icon · \(detail)")

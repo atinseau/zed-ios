@@ -1415,3 +1415,11 @@ Dans cette révision, la saisie était limitée à une ligne de 4 Kio. Les essai
 | 5 | Le fichier de préférences illisible reste intact. L’application recharge les archives locales sans lancer le contrôle automatique. |
 
 **Limites.** Le [journal de contrôle](revue/versions-extensions/verification.txt) distingue ces essais des preuves plus anciennes. Les extensions exécutables arbitraires et les extensions de développement restent à porter. Seul le composant HTML 0.3.2 vérifié est accepté pour WebAssembly. Le build optimisé pour appareil n’est pas signé. La nouvelle interface de versions reste à vérifier sur appareil, en paysage et sur l’écran intérieur.
+
+### Icône de l’écran d’accueil · `480060a`
+
+Le [comparatif avant et après](revue/icone/index.html) présente les captures natives avec des repères facultatifs. Le symbole blanc passe de 166 à 174 pixels de côté dans une tuile de 180 pixels. Le fond occupe toute la tuile. Le liseré de 3 pixels sépare le Z du masque iOS. Le rendu bord à bord testé rognait les extrémités.
+
+**Critères de validation.** Installer le [ZIP du simulateur](revue/icone-174/Zed-Duo-480060a-sim.zip) sur un Duo vierge. Contrôler les deux apparences sur l’écran extérieur, puis en portrait et en paysage sur l’écran intérieur. Sur chaque capture, mesurer les quatre marges et, pour chaque coin, la plus petite somme des distances horizontale et verticale entre un pixel blanc du trait et les deux bords adjacents. La cible est de 34 pixels à un pixel près. Vérifier également l’ouverture de [l’espace de travail](revue/icone-174/rim-launch.png).
+
+**Résultat.** Les [six contrôles](revue/icone-174/verification.txt) donnent 3 pixels sur chaque bord et 34 dans chaque coin. Le test rejette l’ancienne version, une variante sans liseré et une autre dont deux courbes sont trop près du bord. Le paquet iPhoneOS a été contrôlé sans signature ni installation sur appareil physique.

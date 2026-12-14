@@ -40,7 +40,7 @@ cat > "$catalog/icon.json" <<'JSON'
       "name": "Zed",
       "fill": {"solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"},
       "glass": false,
-      "position": {"scale": 9.87, "translation-in-points": [0, 0]}
+      "position": {"scale": 10.31, "translation-in-points": [0, 0]}
     }],
     "shadow": {"kind": "neutral", "opacity": 0.05},
     "translucency": {"enabled": false, "value": 0.5}
