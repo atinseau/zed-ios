@@ -89,7 +89,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. Aperçus, volets et défilement dans les trois types de projet. Téléchargement de fichiers et dossiers SSH vers les projets de l’iPhone. Navigation par modification Git en local et sur Ce Mac, par diagnostic sur Ce Mac. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
-| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, signets du projet et navigation entre fichiers. Hiérarchie des appels sur Ce Mac. | Plan multifichier, édition dans les extraits de signets et hiérarchie des appels sans compagnon. |
+| NAV | Partiel | Ouverture rapide avec sélection multiple, maintien de la liste et ouverture en volets, historique, symboles, plan du fichier avec filtre et épingle, signets du projet et navigation entre fichiers. Hiérarchie des appels sur Ce Mac. | Plan multifichier, édition dans les extraits de signets et hiérarchie des appels sans compagnon. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, sélecteur d’onglets récents avec recherche par chemin, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
@@ -262,6 +262,16 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `file_finder::Toggle` | ⌘P depuis l’éditeur puis de nouveau dans la recherche | Conserver la liste et avancer, y compris de la dernière à la première ligne. | ZED_FINDER_OK |
+| `file_finder::SelectPrevious` | ⇧⌘P dans l’ouverture rapide | Depuis la première ligne, sélectionner la dernière sans basculer dans la palette. Vérifier la validation au relâchement simulé de ⌘. | ZED_FINDER_OK |
+| `file_finder::OpenWithoutDismiss` | ⋯ · Ouvrir et continuer ou ⌘Entrée | Activer le fichier, conserver le champ, le focus et l’ordre des résultats. Vérifier le saut UTF-16 et signaler un fichier disparu. | ZED_FINDER_OK |
+| `picker::ToggleMultiSelect` | ⋯ · Sélection multiple ou ⇧⌘S | Cocher un brouillon au toucher et conserver la sélection pendant une autre recherche. Quitter ce mode efface les coches. | ZED_FINDER_OK |
+| `picker::MultiSelectNext` | Tab dans l’ouverture rapide | Ajouter le fichier courant à la sélection et passer à la ligne suivante. Ouvrir le lot sans dupliquer l’onglet du brouillon. | ZED_FINDER_OK |
+| `search::ToggleIncludeIgnored` | ⇧⌘I dans l’ouverture rapide | Inclure puis retirer le quatrième chemin exclu par .ignore dans les trois profils. | ZED_FINDER_OK |
+| `pane::SplitRight` | ⋯ · → ou ⌘L dans l’ouverture rapide | Ouvrir le lot dans un volet, conserver le document de départ et mesurer les deux surfaces après repli du clavier. | ZED_FINDER_OK |
+| `pane::SplitLeft` | ⌘H dans l’ouverture rapide | Demander le volet de gauche et vérifier le côté sélectionné. | ZED_FINDER_OK |
+| `pane::SplitUp` | ⌘K dans l’ouverture rapide | Demander le volet supérieur et vérifier le choix de l’axe et du côté. | ZED_FINDER_OK |
+| `pane::SplitDown` | ⌘J dans l’ouverture rapide | Demander le volet inférieur et vérifier le choix de l’axe et du côté. | ZED_FINDER_OK |
 | `project_panel::SelectNextGitEntry` | Fichiers · Modifiés ↓ ou Vim ] c | Atteindre un fichier indexé dans un sous-dossier puis un fichier modifié à la fois dans l’index et sur disque. Un seul arrêt par chemin. | ZED_TREE_NAV_OK |
 | `project_panel::SelectPrevGitEntry` | Fichiers · Modifiés ↑ ou Vim [ c | Revenir du fichier de travail à la modification indexée en conservant l’onglet et le brouillon. | ZED_TREE_NAV_OK |
 | `project_panel::SelectNextDiagnostic` | Fichiers · Diagnostics ↓ ou Vim ] d | Sur Ce Mac, sélectionner un fichier fermé avec avertissement depuis le brouillon en erreur sans ouvrir de nouvel onglet. | ZED_TREE_NAV_OK |
@@ -621,8 +631,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 186 | 1 181 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 220 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 188 | 1 183 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 218 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 471 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -2057,3 +2067,24 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 La vérification porte sur un projet à la fois et sur des connexions SSH en boucle locale. Le service Git limite le statut à 512 changements. Le compagnon de diagnostics renvoie au plus 300 résultats et traite les langages pris en charge par ses serveurs. Ce parcours teste Python. Les commandes de clavier passent par GPUI. La navigation entre plusieurs racines, un clavier physique, un serveur distant hors boucle locale et les gestes sur appareil restent à vérifier.
 
 [ZIP simulateur](revue/navigation-fichiers/Zed-Duo-3e79675-sim.zip) · [Sources](revue/navigation-fichiers/Zed-Duo-sources.zip) · [Bilan](revue/navigation-fichiers/verification.txt)
+
+### Ouverture rapide de plusieurs fichiers · `4490a5b`
+
+**Parcours.** Dans **Fichiers → Ouvrir**, le menu **…** regroupe les options. Sur le Duo plié, la recherche utilise la surface de l’éditeur. Déplié, le panneau reste à côté du document. La commande **Ouvrir et continuer** active le résultat sans perdre le filtre ni l’ordre de la liste. La sélection multiple reste visible quand la requête change. Le compteur et le bouton **Ouvrir** apparaissent pendant la sélection. Aucune nouvelle commande permanente n’est ajoutée à la barre du Duo.
+
+**Contrat.** Le [sélecteur iOS](zed/crates/zed_ios/src/finder.rs) reprend les commandes du [sélecteur Desktop](zed/crates/file_finder/src/file_finder.rs) et du [composant de sélection](zed/crates/picker/src/picker.rs). Une nouvelle recherche invalide la lecture en cours. Les documents déjà ouverts conservent leurs changements. Le [lecteur commun aux onglets et à Git](zed/crates/zed_ios/src/tab_session.rs) lit au plus douze chemins par lot. Les échecs restent cochés et les fichiers ouverts restent accessibles. Les images s’ouvrent individuellement. Les fichiers d’une sélection partagent un volet, avec un seul volet voisin. Le Duo empile les deux volets en portrait et les place côte à côte en paysage dans le scénario mesuré. En paysage plié, faire défiler le rail pour atteindre SSH et Actions.
+
+**Recette.** Le [scénario iOS](zed/crates/zed_ios/src/finder_smoke.rs) teste les actions GPUI, le toucher et les commandes UIKit dont les quatre directions, le menu et la validation au relâchement simulé de ⌘. Le [contrôle externe](test_finder.py) retire un fichier après son indexation et compare les octets de tous les autres fichiers. Il exige une mesure des deux éditeurs visibles sur chaque profil. Les captures montrent le profil Ce Mac.
+
+| Configuration | Options | Continuer | Sélection | Fichier supprimé | Volets |
+| --- | --- | --- | --- | --- | --- |
+| Plié en portrait · 466 × 678 | [Menu](revue/ouverture-rapide/ff-menu.png) | [Liste](revue/ouverture-rapide/ff-stay.png) | [Lot](revue/ouverture-rapide/ff-multi.png) | [Erreur](revue/ouverture-rapide/ff-missing.png) | [Éditeur](revue/ouverture-rapide/ff-split.png) |
+| Plié en paysage · 678 × 466 | [Menu](revue/ouverture-rapide/ff-side-menu.png) | [Liste](revue/ouverture-rapide/ff-side-stay.png) | [Lot](revue/ouverture-rapide/ff-side-multi.png) | [Erreur](revue/ouverture-rapide/ff-side-missing.png) | [Éditeur](revue/ouverture-rapide/ff-side-split.png) |
+| Déplié en portrait · 669 × 951 | [Menu](revue/ouverture-rapide/ff-portrait-menu.png) | [Liste](revue/ouverture-rapide/ff-portrait-stay.png) | [Lot](revue/ouverture-rapide/ff-portrait-multi.png) | [Erreur](revue/ouverture-rapide/ff-portrait-missing.png) | [Éditeur](revue/ouverture-rapide/ff-portrait-split.png) |
+| Déplié en paysage · 951 × 669 | [Menu](revue/ouverture-rapide/ff-inner-menu.png) | [Liste](revue/ouverture-rapide/ff-inner-stay.png) | [Lot](revue/ouverture-rapide/ff-inner-multi.png) | [Erreur](revue/ouverture-rapide/ff-inner-missing.png) | [Éditeur](revue/ouverture-rapide/ff-inner-split.png) |
+
+**Vérification.** Les douze parcours combinent quatre configurations avec un dossier local, Ce Mac et SFTP. SSH tourne en boucle locale. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests en portrait plié. Le second a démarré normalement et a utilisé la copie décompressée du ZIP. Le [comparatif de l’icône](revue/icone/index.html) montre les six captures d’accueil en clair et sombre. Le Z occupe 174 × 174 pixels sur 180 × 180, avec trois pixels de marge sur chaque bord.
+
+**Limites.** La réception de touches physiques, les raccourcis réservés par le système et le passage d’un écran à l’autre en pleine lecture restent à valider sur appareil. Le build appareil est compilé sans signature. Les 1 183 actions communes au registre du simulateur et à celui du bureau ne mesurent pas la couverture fonctionnelle. Les fiches du catalogue distinguent les scénarios vérifiés et les preuves conservées des livraisons précédentes.
+
+[ZIP simulateur](revue/ouverture-rapide/Zed-Duo-4490a5b-sim.zip) · [Sources](revue/ouverture-rapide/Zed-Duo-sources.zip) · [Bilan](revue/ouverture-rapide/verification.txt)

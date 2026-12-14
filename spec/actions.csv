@@ -535,9 +535,9 @@ encoding_selector::Toggle,DOC,1,1,0,,cmd-k n,,encoding selector: toggle,0,,,
 feedback::EmailZed,OPS,1,1,1,,,,feedback: email zed,0,,,
 feedback::FileBugReport,OPS,1,1,1,,,,feedback: file bug report,0,,,
 feedback::RequestFeature,OPS,1,1,1,,,,feedback: request feature,0,,,
-file_finder::OpenWithoutDismiss,NAV,1,1,0,,,,file finder: open without dismiss,0,,,
-file_finder::SelectPrevious,NAV,1,1,0,,cmd-shift-p,,file finder: select previous,0,,,
-file_finder::Toggle,NAV,1,1,1,,cmd-p · Helix · space f · Vim · space f,,file finder: toggle,1,,,
+file_finder::OpenWithoutDismiss,NAV,1,1,1,,,,file finder: open without dismiss,0,⋯ · Ouvrir et continuer ou ⌘Entrée,"Activer le fichier, conserver le champ, le focus et l’ordre des résultats. Vérifier le saut UTF-16 et signaler un fichier disparu.",ZED_FINDER_OK
+file_finder::SelectPrevious,NAV,1,1,1,,cmd-shift-p,,file finder: select previous,0,⇧⌘P dans l’ouverture rapide,"Depuis la première ligne, sélectionner la dernière sans basculer dans la palette. Vérifier la validation au relâchement simulé de ⌘.",ZED_FINDER_OK
+file_finder::Toggle,NAV,1,1,1,,cmd-p · Helix · space f · Vim · space f,,file finder: toggle,1,⌘P depuis l’éditeur puis de nouveau dans la recherche,"Conserver la liste et avancer, y compris de la dernière à la première ligne.",ZED_FINDER_OK
 git::Add,GIT,1,1,1,,,,git: add,1,Commande GPUI avec un fichier non suivi,Ouvrir la revue HEAD en laissant le fichier hors index.,ZED_GIT_COMPARE_OK
 git::AddToGitInfoExclude,GIT,1,1,1,,,,git: add to git info exclude,0,,,
 git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore,0,,,
@@ -789,11 +789,11 @@ pane::SplitAndMoveDown,PANE,1,1,1,,,,pane: split and move down,1,,,
 pane::SplitAndMoveLeft,PANE,1,1,1,,,,pane: split and move left,1,,,
 pane::SplitAndMoveRight,PANE,1,1,1,,,,pane: split and move right,1,,,
 pane::SplitAndMoveUp,PANE,1,1,1,,,,pane: split and move up,1,,,
-pane::SplitDown,PANE,1,1,1,,cmd-k down · ctrl-alt-down · cmd-j · Helix · space w s · Helix · space w d,,pane: split down,1,,,
+pane::SplitDown,PANE,1,1,1,,cmd-k down · ctrl-alt-down · cmd-j · Helix · space w s · Helix · space w d,,pane: split down,1,⌘J dans l’ouverture rapide,Demander le volet inférieur et vérifier le choix de l’axe et du côté.,ZED_FINDER_OK
 pane::SplitHorizontal,PANE,1,1,1,,Vim · ctrl-w shift-s · Vim · ctrl-w ctrl-s · Vim · ctrl-w s,,pane: split horizontal,1,,,
-pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split left,1,,,
-pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Helix · space w v · Helix · space w r,,pane: split right,1,,,
-pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up,1,,,
+pane::SplitLeft,PANE,1,1,1,,cmd-k left · ctrl-alt-left · cmd-h,,pane: split left,1,⌘H dans l’ouverture rapide,Demander le volet de gauche et vérifier le côté sélectionné.,ZED_FINDER_OK
+pane::SplitRight,PANE,1,1,1,,cmd-\ · cmd-k right · ctrl-alt-right · cmd-d · cmd-l · Helix · space w v · Helix · space w r,,pane: split right,1,⋯ · → ou ⌘L dans l’ouverture rapide,"Ouvrir le lot dans un volet, conserver le document de départ et mesurer les deux surfaces après repli du clavier.",ZED_FINDER_OK
+pane::SplitUp,PANE,1,1,1,,cmd-k up · ctrl-alt-up · cmd-k,,pane: split up,1,⌘K dans l’ouverture rapide,Demander le volet supérieur et vérifier le choix de l’axe et du côté.,ZED_FINDER_OK
 pane::SplitVertical,PANE,1,1,1,,Vim · ctrl-w ctrl-v · Vim · ctrl-w v,,pane: split vertical,1,,,
 pane::SwapItemLeft,PANE,1,1,1,,ctrl-shift-pageup,,pane: swap item left,1,,,
 pane::SwapItemRight,PANE,1,1,1,,ctrl-shift-pagedown,,pane: swap item right,1,,,
@@ -802,12 +802,12 @@ pane::TogglePreviewTab,PANE,1,1,1,,,,pane: toggle preview tab,0,,,
 pane::UnpinAllTabs,PANE,1,1,1,,,,pane: unpin all tabs,1,,,
 picker::ConfirmCompletion,CMD,1,1,1,,tab,,picker: confirm completion,0,,,
 picker::ConfirmInput,CMD,1,1,1,,alt-enter · cmd-alt-enter,,picker: confirm input,0,,,
-picker::MultiSelectNext,CMD,1,1,1,,tab,,picker: multi select next,0,,,
+picker::MultiSelectNext,CMD,1,1,1,,tab,,picker: multi select next,0,Tab dans l’ouverture rapide,Ajouter le fichier courant à la sélection et passer à la ligne suivante. Ouvrir le lot sans dupliquer l’onglet du brouillon.,ZED_FINDER_OK
 picker::SetPreviewBelow,CMD,1,1,1,,cmd-alt-down,,picker: set preview below,0,,,
 picker::SetPreviewHidden,CMD,1,1,1,,cmd-alt-up,,picker: set preview hidden,0,,,
 picker::SetPreviewRight,CMD,1,1,1,,cmd-alt-right,,picker: set preview right,0,,,
 picker::ToggleActionsMenu,CMD,1,1,1,,cmd-shift-a,,picker: toggle actions menu,0,,,
-picker::ToggleMultiSelect,CMD,1,1,1,,cmd-shift-s,,picker: toggle multi select,0,,,
+picker::ToggleMultiSelect,CMD,1,1,1,,cmd-shift-s,,picker: toggle multi select,0,⋯ · Sélection multiple ou ⇧⌘S,Cocher un brouillon au toucher et conserver la sélection pendant une autre recherche. Quitter ce mode efface les coches.,ZED_FINDER_OK
 picker::TogglePreview,CMD,1,1,1,,cmd-alt-p,,picker: toggle preview,0,,,
 project_bookmarks::Toggle,NAV,1,1,1,,,,project bookmarks: toggle,1,Signets · Signets du projet,Filtrer trois repères par « Réseau ». Rejoindre la ligne déplacée dans le brouillon après ajout d’un emoji.,ZED_BOOKMARKS_OK
 project_panel::CollapseAllEntries,FILE,1,1,0,,cmd-left,,project panel: collapse all entries,0,,,
@@ -894,7 +894,7 @@ search::SelectAllMatches,FIND,1,1,1,,alt-enter,,search: select all matches,0,Rec
 search::SelectNextMatch,FIND,1,1,1,,enter · cmd-g,,search: select next match,1,Recherche ou éditeur · ⌘G,Passe du dernier résultat au premier ou atteint la prochaine occurrence après ⌘E.,ZED_BUFFER_FIND_OK
 search::SelectPreviousMatch,FIND,1,1,1,,shift-enter · cmd-shift-g,,search: select previous match,1,Recherche ou éditeur · ⇧⌘G,"Revient à la précédente occurrence, y compris au-delà du début du document.",ZED_BUFFER_FIND_OK
 search::ToggleCaseSensitive,FIND,1,1,1,,alt-cmd-c,,search: toggle case sensitive,0,Recherche · ⌥⌘C,Distingue id de ID dans la sélection.,ZED_BUFFER_FIND_OK
-search::ToggleIncludeIgnored,FIND,1,1,1,,cmd-shift-i,,search: toggle include ignored,0,,,
+search::ToggleIncludeIgnored,FIND,1,1,1,,cmd-shift-i,,search: toggle include ignored,0,⇧⌘I dans l’ouverture rapide,Inclure puis retirer le quatrième chemin exclu par .ignore dans les trois profils.,ZED_FINDER_OK
 search::ToggleRegex,FIND,1,1,1,,alt-cmd-x · alt-cmd-g,,search: toggle regex,0,Recherche · ⌥⌘X,Interprète les groupes capturés et les assertions arrière. Une expression mal formée signale une erreur.,ZED_BUFFER_FIND_OK
 search::ToggleReplace,FIND,1,1,1,,cmd-shift-h,,search: toggle replace,0,Recherche · … puis Remplacer ou ⌥⌘F,Affiche ou replie le champ de remplacement.,ZED_BUFFER_FIND_OK
 search::ToggleSelection,FIND,1,1,1,,cmd-alt-l,,search: toggle selection,0,Recherche · ⌥⌘L,Alterne entre les deux résultats de la sélection initiale et les quatre du fichier.,ZED_BUFFER_FIND_OK

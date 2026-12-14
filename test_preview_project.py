@@ -135,7 +135,7 @@ async def run_preview(
                             stdout=log,
                             stderr=asyncio.subprocess.STDOUT,
                         )
-                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm", "dl", "tn") else 45):
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm", "dl", "tn", "ff") else 45):
                             frames = (
                                 {n: path for n, path in zip(names, images) if n in shots}
                                 if mode == capture_mode else {}
@@ -151,6 +151,11 @@ async def run_preview(
                                         if signal.exists():
                                             verify.change(event)
                                             signal.unlink()
+                                if kind == "ff":
+                                    removed = data / f"qa-ff-removed-{run}.ok"
+                                    if removed.exists():
+                                        verify.remove()
+                                        removed.unlink()
                                 if kind == "ds":
                                     external = data / f"qa-ds-external-{run}.ok"
                                     if external.exists():
@@ -167,7 +172,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm", "dl", "tn"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm", "dl", "tn", "ff"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

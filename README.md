@@ -86,6 +86,12 @@ Les ancres et les liens relatifs vers un autre document Markdown du projet sont 
 
 Dans **Fichiers**, toucher **Ouvrir** ou utiliser **⌘P** depuis l’éditeur. Saisir quelques lettres du nom et du dossier. Par exemple, `components/reqb` retrouve `app/components/RequestBuilder.ts`. Un appui sur le résultat ou Entrée ouvre le fichier. ↑ et ↓ déplacent la sélection. Échap ferme la liste. Une recherche vide donne la priorité aux derniers fichiers consultés du projet. Les options permettent aussi d’inclure les chemins ignorés.
 
+Dans **…** (⇧⌘A), choisir **Ouvrir et continuer** (⌘Entrée) pour consulter le résultat courant en gardant la recherche ouverte. ⌘P et ⇧⌘P parcourent les résultats dans les deux sens. Relâcher ⌘ après avoir parcouru la liste valide la ligne. ⇧⌘I inclut ou masque les chemins ignorés.
+
+Pour ouvrir plusieurs fichiers texte, activer **Sélection multiple** (⇧⌘S). Toucher les lignes ou utiliser Tab pour cocher et avancer. On peut changer de recherche entre deux choix. Vérifier le compteur en bas puis toucher **Ouvrir**. L’application lit les sélections par lots de 12 fichiers au maximum. Si un fichier disparaît pendant la sélection, les autres s’ouvrent et le chemin en erreur reste coché pour réessayer.
+
+Pour garder le fichier de départ à l’écran, choisir une direction dans **…**. Les raccourcis sont ⌘H à gauche, ⌘L à droite, ⌘K au-dessus et ⌘J en dessous. Les fichiers d’un lot partagent le même volet. Sur un écran étroit, les deux volets peuvent s’afficher l’un au-dessus de l’autre.
+
 | Action | Raccourci | Exemple |
 | --- | --- | --- |
 | Ouvrir à une position | ⌘P | `lib.rs:42:8` place le curseur à la ligne 42, colonne 8. |
