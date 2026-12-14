@@ -52,10 +52,10 @@ for name in args.prefix(count) {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((105...107).contains(width) && (105...107).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((109...111).contains(width) && (109...111).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
-    precondition(margins.allSatisfy { (6...8).contains($0) }, "Logo too close to the mask or too small")
+    precondition(margins.allSatisfy { (4...6).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 
@@ -74,7 +74,21 @@ if args.count > count {
     switch (home.pixelsWide, home.pixelsHigh) {
     case (1398, 2034): origin = (81, 162)
     case (2007, 2853): origin = (437, 246)
-    case (2853, 2007): origin = (1410, 162)
+    case (2853, 2007):
+        // SpringBoard has two observed landscape grids. Select the one
+        // matching the bundled glyph before checking the exact bounds.
+        func differences(at left: Int) -> Int {
+            var total = 0
+            for y in stride(from: 0, to: size, by: 4) {
+                for x in stride(from: 0, to: size, by: 4) {
+                    if white(home, left+x, 162+y) != white(tile, (2*x+1)/3, (2*y+1)/3) {
+                        total += 1
+                    }
+                }
+            }
+            return total
+        }
+        origin = (differences(at: 1378) < differences(at: 1410) ? 1378 : 1410, 162)
     default:
         print("Expected a native Duo home screen in folded or open mode")
         exit(1)
@@ -103,14 +117,14 @@ if args.count > count {
         return false
     }
     var left = size, right = 0, top = size, bottom = 0, mismatches = 0
-    // A previous 158 px mark passed the box check but almost met the
+    // A previous mark passed the box check but almost met the
     // mask at its diagonal tips (sum of edge distances about 30 px).
     // Check clearance in every corner as well as the four straight sides.
     var cornerInset = size
     for y in 0..<size {
         for x in 0..<size {
-            // The light wallpaper crosses the top-right corner in landscape.
-            // Exclude pixels outside the mask before measuring any edge.
+            // The compiled tile may be opaque even outside the system mask.
+            // Skip transparent samples when present.
             let u = (2*x+1)/3, v = (2*y+1)/3
             if tile.colorAt(x: u, y: v)!.alphaComponent < 0.99 { continue }
             let mark = white(home, x0+x, y0+y)
@@ -125,11 +139,11 @@ if args.count > count {
         }
     }
     let margins = [left, top, size-1-right, size-1-bottom]
-    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner inset \(cornerInset) · \(mismatches) mask differences"
-    guard cornerInset >= 37, (161...163).contains(right-left+1), (161...163).contains(bottom-top+1),
-          margins.allSatisfy({ (8...10).contains($0) }),
+    let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner inset \(cornerInset) · \(mismatches) mask differences · origin \(x0),\(y0)"
+    guard cornerInset >= 37, (165...167).contains(right-left+1), (165...167).contains(bottom-top+1),
+          margins.allSatisfy({ (6...8).contains($0) }),
           abs(left+right-size+1) <= 2, abs(top+bottom-size+1) <= 2,
-          mismatches < size*size/20 else {
+          mismatches < size*size/24 else {
         print("Unexpected installed icon · \(detail)")
         exit(1)
     }
