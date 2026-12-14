@@ -33,7 +33,7 @@ agent::NewExternalAgentThread,AGENT,1,1,0,,,,agent: new external agent thread,0,
 agent::NewNativeAgentThreadFromSummary,AGENT,1,1,0,,,,agent: new native agent thread from summary,0,,,
 agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread,0,,,
 agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1,,,
-agent::OpenActiveThreadAsMarkdown,AGENT,1,1,0,,,,agent: open active thread as markdown,0,,,
+agent::OpenActiveThreadAsMarkdown,AGENT,1,1,1,,,,agent: open active thread as markdown,1,"Agent → ⋯ → Ouvrir en Markdown, palette et action GPUI","Vérifier le texte et les résultats autorisés, modifier le brouillon, refuser une collision, enregistrer deux fois, afficher l’aperçu puis abandonner une autre copie.",ZED_THREAD_MARKDOWN_OK
 agent::OpenAddContextMenu,AGENT,1,1,0,,ctrl-;,,agent: open add context menu,0,,,
 agent::OpenAgentDiff,AGENT,1,1,1,,shift-ctrl-r,,agent: open agent diff,1,"⌃⇧R depuis le texte, puis recherche d’actions",Retrouver la proposition et sa sélection dans le panneau Agent. Reprendre aussi un lot mis de côté après une décision partielle.,ZED_DEFERRED_REVIEW_OK
 agent::OpenGlobalAGENTS.mdRules,AGENT,1,1,1,,,,agent: open global AGENTS.md rules,0,,,
