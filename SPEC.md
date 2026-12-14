@@ -258,9 +258,9 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `agent::ScrollOutputLineDown` | ↓ | Avancer de trois lignes. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToTop` | Début | Retrouver la première question. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
-| `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente. | ZED_THREAD_SEARCH_OK |
+| `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente en sautant les cartes d’outils. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
-| `agent::ToggleSearch` | Loupe du fil, ⌘F et palette | Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. | ZED_THREAD_SEARCH_OK |
+| `agent::ToggleSearch` | Loupe du fil, ⌘F et palette | Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. | ZED_THREAD_SEARCH_OK |
 | `agent::DismissThreadSearch` | Échap dans le champ | Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent. | ZED_THREAD_SEARCH_OK |
 | `agent::SelectNextThreadMatch` | Flèche tactile, Entrée puis ⌘G | Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière. | ZED_THREAD_SEARCH_OK |
 | `agent::SelectPreviousThreadMatch` | ⇧⌘G et ⇧ Entrée | Boucler vers la fin de la réponse longue depuis le premier résultat. | ZED_THREAD_SEARCH_OK |
@@ -1272,3 +1272,17 @@ Lors du premier essai SFTP sous charge, la suggestion Qwen était active mais le
 **Reste à valider.** Le rendu a été observé sur deux simulateurs pliés en portrait, avec et sans clavier logiciel. La rotation et le dépliage pendant une recherche, la sélection sous flux réseau réel, les grands historiques sur appareil physique et les raccourcis en mode Vim restent à qualifier. Les cartes d’outils, le raisonnement et les sous-agents du bureau restent hors du contenu indexé.
 
 **Résultats.** Les trois parcours passent sur deux Duo iOS 27.1, dont un avec installation du ZIP. Le premier a signalé un échec de migration des données au démarrage puis un avertissement UIKit de transition d’apparence sur le parcours Mac. Le contrôle de position du résultat et les autres assertions passent sur ce simulateur. Le second fournit les captures avec le clavier affiché. Les 19 tests Desktop de recherche dans les fils, les 65 tests Rust du port et les 138 tests du compagnon Mac passent. [Détail des contrôles](revue/recherche-fil/verification.txt).
+
+### Cartes d’outils dans le fil de l’Agent
+
+**Version `f8c6f53` · couverture partielle.** [Simulateur](revue/cartes-outils/Zed-Duo-f8c6f53-sim.zip) · [Titres repliés](revue/cartes-outils/tc-closed.png) · [Lecture dépliée](revue/cartes-outils/tc-open.png) · [Refus](revue/cartes-outils/tc-denied.png) · [Recherche de code](revue/cartes-outils/tc-grep.png).
+
+**Comportement attendu.** Dans le [lecteur](zed/crates/zed_ios/src/thread_search.rs), chaque appel se place entre la question qui l’a produit et la réponse. Le titre reste interrogeable en permanence. Comme dans [Zed Desktop](zed/crates/agent_ui/src/conversation_view/thread_search_bar.rs), seuls les résultats dépliés participent à la recherche. Ouvrir ou refermer une carte recalcule les occurrences et conserve la sélection si elle existe encore. Les commandes de passage entre questions sautent les appels et les réponses.
+
+**Données partagées.** L’[autorisation](zed/crates/zed_ios/src/agent_access.rs) conserve l’instantané transmis pour `list_directory`, `read_file`, `find_path` ou `grep`. Déplier la carte ne relit aucun fichier. Les numéros de ligne sont séparés du code et les [délimiteurs de recherche](zed/crates/zed_ios/src/agent_search.rs) sont retirés pour l’affichage. Le texte des fichiers reste littéral. Les liens contenus dans ces résultats ne déclenchent aucune ouverture. Un refus ne conserve que l’intitulé de l’appel et la décision. Les cartes ne sont ni enregistrées dans SQLite, ni exportées, ni ajoutées au contexte des envois ultérieurs. Les citations reprises dans une réponse du modèle restent dans cette réponse.
+
+**Vérification.** Lancer [tool-cards-test.sh](tool-cards-test.sh). Un [serveur de test sur la boucle locale](test_tool_cards.py) modifie un fichier après réception d’une lecture autorisée. Le [scénario sur Duo](zed/crates/zed_ios/src/tool_card_smoke.rs) recherche l’ancienne valeur, déplie et replie la carte, refuse une seconde lecture et valide une recherche de code. Il vérifie le changement du nombre de résultats, les identifiants périmés et les données de l’historique. Le serveur compare les six requêtes, dont la question suivante. Le [contrôle de la recherche générale](thread-search-test.sh) couvre les douze échanges sans cartes.
+
+**Limites.** La conservation s’arrête au prochain envoi ou au remplacement du fil dans l’onglet. La consultation des anciens outils après fermeture, les cartes de raisonnement et de sous-agents, les appels parallèles et les flux ACP complets restent à traiter. Les captures proviennent du Duo simulé plié en portrait. Le contrôle automatisé utilise un serveur déterministe.
+
+**Résultats.** Les trois parcours des cartes passent sur deux simulateurs iOS 27.1, dont un vierge installé depuis le ZIP. Le premier simulateur a signalé un échec de migration des données au démarrage avant de réussir les essais. Les 66 tests Rust du port incluent un cas avec des délimiteurs imbriqués dans `grep`. Les 19 tests de recherche du bureau et les 138 tests du compagnon Mac passent également. [Détail des vérifications](revue/cartes-outils/verification.txt).

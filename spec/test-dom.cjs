@@ -34,6 +34,8 @@ if(process.argv[2]){
   }
  }
  for(const scope of ['local','mac','sftp']){
+  const cards=['touch','keys','labels','expand','collapse','snapshot','grep','denial','stale','SQLite','no resend'];
+  assert(log.some(l=>l.startsWith('ZED_TOOL_CARDS_OK '+scope+' ') && cards.every(tag=>l.includes(tag))),scope+' tool cards');
   const threadSearch=['touch','keys','12 turns','markdown','regex','palette','scroll'];
   assert(log.some(l=>l.startsWith('ZED_THREAD_SEARCH_OK '+scope+' ') && threadSearch.every(tag=>l.includes(tag))),scope+' thread search');
   const deferred=['GPUI','touch','history','two restarts','stale','closed files','selection','partial','dirty draft','profile','model','no resend','private','cancel','forget','SQLite','CRLF'];

@@ -66,7 +66,7 @@ agent::ScrollOutputPageDown,AGENT,1,1,1,,pagedown · ctrl-pagedown,,agent: scrol
 agent::ScrollOutputPageUp,AGENT,1,1,1,,pageup · ctrl-pageup,,agent: scroll output page up,0,Page précédente,Revenir vers le début sans perdre le fil.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputToBottom,AGENT,1,1,1,,end · ctrl-end,,agent: scroll output to bottom,0,Fin,Atteindre la dernière réponse longue.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputToNextMessage,AGENT,1,1,1,,shift-pagedown · ctrl-alt-pagedown,,agent: scroll output to next message,0,⇧ Page suivante,Atteindre le début de la question suivante.,ZED_THREAD_SEARCH_OK
-agent::ScrollOutputToPreviousMessage,AGENT,1,1,1,,shift-pageup · ctrl-alt-pageup,,agent: scroll output to previous message,0,⇧ Page précédente,Revenir à la question précédente.,ZED_THREAD_SEARCH_OK
+agent::ScrollOutputToPreviousMessage,AGENT,1,1,1,,shift-pageup · ctrl-alt-pageup,,agent: scroll output to previous message,0,⇧ Page précédente,Revenir à la question précédente en sautant les cartes d’outils.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputToTop,AGENT,1,1,1,,home · ctrl-home,,agent: scroll output to top,0,Début,Retrouver la première question.,ZED_THREAD_SEARCH_OK
 agent::SelectAgent,AGENT,1,1,1,,,,agent: select agent,0,,,
 agent::SelectNextThreadMatch,AGENT,1,1,1,,cmd-g · enter,,agent: select next thread match,0,"Flèche tactile, Entrée puis ⌘G","Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière.",ZED_THREAD_SEARCH_OK
@@ -82,7 +82,7 @@ agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelecto
 agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0,,,
 agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0,,,
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
-agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière.",ZED_THREAD_SEARCH_OK
+agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture.",ZED_THREAD_SEARCH_OK
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message,0,,,
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,
 agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0,,,
