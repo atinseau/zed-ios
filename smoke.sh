@@ -75,10 +75,16 @@ grep -q "^ZED_IOS_BLAME_OK local" "$log"
 grep -q "^ZED_IOS_BLAME_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_GIT_LOG_TOUCH_OK" "$log"
 grep -q "^ZED_GIT_COMPARE_OK local" "$log"
+grep -q "^ZED_GIT_DOCUMENTS_OK local" "$log"
+grep -q "^ZED_GIT_MODIFIED_READ_OK local" "$log"
+for action in OpenFileAtHead ViewFile; do
+    grep -q "^ZED_GIT_FILE_OK local · $action · touch · same buffer" "$log"
+done
 grep -q "^ZED_IOS_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_LANGUAGES_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then
     grep -q "^ZED_IOS_GIT_MAC_OK" "$log"
+    grep -q "^ZED_GIT_MODIFIED_READ_OK SSH" "$log"
     grep -q "^ZED_IOS_GIT_BLOCKS_OK SSH" "$log"
     grep -q "^ZED_IOS_GIT_INDEX_OK SSH" "$log"
     grep -q "^ZED_IOS_GIT_HISTORY_OK SSH" "$log"

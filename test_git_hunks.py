@@ -46,6 +46,19 @@ class HunkTests(unittest.TestCase):
     def compare(self, base="Head", **fields):
         return self.call({"Compare": {"base":base, **fields}})["comparison"]
 
+    def test_modified_files_distinguish_type_change(self):
+        self.seed(b"base\n")
+        target = self.root / "other.txt"
+        target.write_text("unchanged")
+        self.file.unlink()
+        self.file.symlink_to(target.name)
+        for staged in [False, True]:
+            if staged:
+                self.git("add", "--", self.file.name)
+            changes = [c for c in self.call("Status")["files"] if c["path"] == self.file.name]
+            self.assertEqual([(c["staged"],c["kind"]) for c in changes], [(staged,"T")])
+        self.assertEqual(target.read_text(), "unchanged")
+
     def test_comparison_merge_base_vs_head(self):
         self.seed(b"base\n")
         self.git("branch", "-M", "main")

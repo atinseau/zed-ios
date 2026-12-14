@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1094,307,126,5,12,443,199].entries()){
+for(const [i,n] of [1411,1401,1399,1095,306,126,5,12,444,202].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,10 +25,23 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,199);
+ assert.equal(cards.length,202);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_FILE|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  if(marker==='ZED_GIT_DOCUMENTS_OK'){
+   const tags=['OpenModifiedFiles','cmd-alt-g m','14 tabs','draft','CRLF','binary skipped','index unchanged'];
+   assert(log.some(l=>l.startsWith(marker+' local ') && tags.every(t=>l.includes(t))),marker);
+   for(const scope of ['local','SSH']){
+    assert(log.includes('ZED_GIT_MODIFIED_READ_OK '+scope+' · UTF-8 · both sides · working copy · invalid path skipped'),scope);
+   }
+   continue;
+  }
+  if(marker==='ZED_GIT_FILE_OK'){
+   const action=card.querySelector('h2').textContent.split('::')[1];
+   assert(log.includes(marker+' local · '+action+' · touch · same buffer'),action);
+   continue;
+  }
   if(marker==='ZED_GIT_COMPARE_OK'){
    const tags=['ctrl-shift-d','Diff ·','DiffBranch','DiffHead','ToggleDiffBase','Add','staged · unstaged','CompareWithBranch','touch','index unchanged'];
    assert(log.some(l=>l.startsWith(marker+' local ') && tags.every(t=>l.includes(t))),marker);
@@ -107,7 +120,7 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 199 cards · local · mac · sftp · extensions');
+ console.log('ZED_SPEC_EVIDENCE_OK 202 cards · local · mac · sftp · extensions');
 }
 get('#q').value='ZED_PROFILES_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_NOTEBOOK_OK';get('#q').oninput();count(16);
@@ -115,6 +128,8 @@ get('#q').value='ZED_REPL_OK';get('#q').oninput();count(8);
 get('#q').value='ZED_TOOLCHAIN_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_DEBUG_OK';get('#q').oninput();count(12);
 get('#q').value='ZED_TASK_OK';get('#q').oninput();count(2);
+get('#q').value='ZED_GIT_DOCUMENTS_OK';get('#q').oninput();count(1);
+get('#q').value='ZED_GIT_FILE_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_GIT_COMPARE_OK';get('#q').oninput();count(9);
 get('#q').value='ZED_MERGE_OK';get('#q').oninput();count(4);
 get('#q').value='ZED_PRED_OK';get('#q').oninput();count(7);
@@ -159,7 +174,7 @@ for(const [term,n] of [['pane::alternatefile',1],['pane::revealinprojectpanel',1
 get('#reset').click();
 get('#group').value='GIT';get('#q').value='blame';get('#q').oninput();count(6);
 get('#mode').selectedIndex=8;get('#mode').onchange();count(4);
-for(const action of ['stageall','unstageall','stagefile','unstagefile','openfilediff','diffbranch','diffhead','comparewithbranch','togglediffbase','viewuncommittedchanges','viewstagedchanges','viewunstagedchanges']){
+for(const action of ['stageall','unstageall','stagefile','unstagefile','openmodifiedfiles','openfilediff','diffbranch','diffhead','comparewithbranch','togglediffbase','viewuncommittedchanges','viewstagedchanges','viewunstagedchanges']){
  get('#q').value='git::'+action;get('#q').oninput();count(1);
 }
 get('#reset').click();

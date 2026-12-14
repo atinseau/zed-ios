@@ -152,6 +152,9 @@ case "$2" in
         if [[ -z ${NO_BRANCH_TOUCH:-} ]]; then echo ZED_IOS_BRANCH_TOUCH_OK; fi
         echo ZED_IOS_BLAME_OK local
         if [[ -z ${NO_BLAME_TOUCH:-} ]]; then echo ZED_IOS_BLAME_TOUCH_OK; fi
+        echo ZED_GIT_MODIFIED_READ_OK local
+        if [[ -z ${NO_DOCUMENTS:-} ]]; then echo ZED_GIT_DOCUMENTS_OK local; fi
+        for action in OpenFileAtHead ViewFile; do echo "ZED_GIT_FILE_OK local · $action · touch · same buffer"; done
         if [[ -z ${NO_COMPARE_TOUCH:-} ]]; then echo ZED_GIT_COMPARE_OK local; fi
         if [[ -z ${NO_HISTORY_TOUCH:-} ]]; then echo ZED_IOS_GIT_LOG_TOUCH_OK; fi
         echo ZED_IOS_PROJECT_SEARCH_OK local
@@ -180,6 +183,7 @@ if scenario=invalid bash smoke.sh 2> warning; then exit 1; fi
 mv primary.id duo.id
 [[ ! -s calls ]] || exit 1
 if NO_PALETTE=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
+if NO_DOCUMENTS=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
 if NO_COMPARE_TOUCH=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
 if NO_HISTORY_TOUCH=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
 if NO_BRANCH_TOUCH=1 scenario=success bash smoke.sh >/dev/null 2> warning; then exit 1; fi
