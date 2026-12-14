@@ -725,22 +725,22 @@ new_process_modal::ActivateAttachTab,DEBUG,1,1,0,,cmd-3,,new process modal: acti
 new_process_modal::ActivateDebugTab,DEBUG,1,1,0,,cmd-2,,new process modal: activate debug tab,0,,,
 new_process_modal::ActivateLaunchTab,DEBUG,1,1,0,,cmd-4,,new process modal: activate launch tab,0,,,
 new_process_modal::ActivateTaskTab,DEBUG,1,1,0,,cmd-1,,new process modal: activate task tab,0,,,
-notebook::AddCodeBlock,REPL,1,1,1,,cmd-m,,notebook: add code block,0,,,
-notebook::AddMarkdownBlock,REPL,1,1,1,,cmd-shift-m,,notebook: add markdown block,0,,,
-notebook::ClearOutputs,REPL,1,1,1,,,,notebook: clear outputs,0,,,
-notebook::DeleteCell,REPL,1,1,1,,d d · backspace,,notebook: delete cell,0,,,
-notebook::EnterCommandMode,REPL,1,1,1,,escape · Vim · escape,,notebook: enter command mode,0,,,
-notebook::EnterEditMode,REPL,1,1,1,,enter · Vim · i · Vim · a · Vim · enter,,notebook: enter edit mode,0,,,
-notebook::InterruptKernel,REPL,1,1,1,,cmd-c,,notebook: interrupt kernel,0,,,
-notebook::MoveCellDown,REPL,1,1,1,,alt-down,,notebook: move cell down,0,,,
-notebook::MoveCellUp,REPL,1,1,1,,alt-up,,notebook: move cell up,0,,,
-notebook::NotebookMoveDown,REPL,1,1,1,,Vim · j,,notebook: notebook move down,0,,,
-notebook::NotebookMoveUp,REPL,1,1,1,,Vim · k,,notebook: notebook move up,0,,,
-notebook::OpenNotebook,REPL,1,1,1,,,,notebook: open notebook,0,,,
-notebook::RestartKernel,REPL,1,1,1,,cmd-shift-r,,notebook: restart kernel,0,,,
-notebook::Run,REPL,1,1,1,,cmd-enter · Vim · ctrl-enter,,notebook: run,0,,,
-notebook::RunAll,REPL,1,1,1,,cmd-shift-enter,,notebook: run all,0,,,
-notebook::RunAndAdvance,REPL,1,1,1,,shift-enter · Vim · shift-enter,,notebook: run and advance,0,,,
+notebook::AddCodeBlock,REPL,1,1,1,,cmd-m,,notebook: add code block,0,⌘M sur la première cellule,La nouvelle cellule de code est sélectionnée sous le titre.,ZED_NOTEBOOK_OK
+notebook::AddMarkdownBlock,REPL,1,1,1,,cmd-shift-m,,notebook: add markdown block,0,⇧⌘M en mode commande,Le nouveau bloc est de type Markdown.,ZED_NOTEBOOK_OK
+notebook::ClearOutputs,REPL,1,1,1,,,,notebook: clear outputs,0,Effacer les résultats après le calcul,La sortie disparaît et le noyau conserve la variable x.,ZED_NOTEBOOK_OK
+notebook::DeleteCell,REPL,1,1,1,,d d · backspace,,notebook: delete cell,0,Retour arrière puis ⌘Z et ⇧⌘Z,"Contrôler le nombre de cellules après suppression, annulation et rétablissement.",ZED_NOTEBOOK_OK
+notebook::EnterCommandMode,REPL,1,1,1,,escape · Vim · escape,,notebook: enter command mode,0,Échap depuis la cellule,La liste retrouve le focus et conserve le texte modifié.,ZED_NOTEBOOK_OK
+notebook::EnterEditMode,REPL,1,1,1,,enter · Vim · i · Vim · a · Vim · enter,,notebook: enter edit mode,0,Entrée sur la dernière cellule de code,L’éditeur Zed reçoit le focus. Modifier x + 1 en x + 2.,ZED_NOTEBOOK_OK
+notebook::InterruptKernel,REPL,1,1,1,,cmd-c,,notebook: interrupt kernel,0,⌃C pendant une attente Python,Contrôler l’interruption. Supprimer ensuite la cellule pendant un nouveau calcul et ignorer la réponse tardive.,ZED_NOTEBOOK_OK
+notebook::MoveCellDown,REPL,1,1,1,,alt-down,,notebook: move cell down,0,⌥↓ puis supprimer la cellule de code,Le titre retrouve sa position et ses métadonnées.,ZED_NOTEBOOK_OK
+notebook::MoveCellUp,REPL,1,1,1,,alt-up,,notebook: move cell up,0,⌥↑ sur le code ajouté,Le code précède le titre Markdown.,ZED_NOTEBOOK_OK
+notebook::NotebookMoveDown,REPL,1,1,1,,Vim · j,,notebook: notebook move down,0,↓ depuis la deuxième cellule,La sélection rejoint le dernier calcul.,ZED_NOTEBOOK_OK
+notebook::NotebookMoveUp,REPL,1,1,1,,Vim · k,,notebook: notebook move up,0,↑ puis ↓ depuis le calcul,La sélection retourne au calcul sans déplacer les cellules.,ZED_NOTEBOOK_OK
+notebook::OpenNotebook,REPL,1,1,1,,,,notebook: open notebook,1,Afficher le JSON puis invoquer la commande d’ouverture,Les trois cellules et le titre Markdown réapparaissent.,ZED_NOTEBOOK_OK
+notebook::RestartKernel,REPL,1,1,1,,cmd-shift-r,,notebook: restart kernel,0,⇧⌘R puis ⌘Entrée sur x + 2,"Obtenir NameError, relancer le notebook entier puis vérifier 42 après sauvegarde et réouverture.",ZED_NOTEBOOK_OK
+notebook::Run,REPL,1,1,1,,cmd-enter · Vim · ctrl-enter,,notebook: run,0,⌘Entrée dans l’éditeur de cellule,Vérifier la vignette PNG produite par Python et le maintien de la sélection.,ZED_NOTEBOOK_OK
+notebook::RunAll,REPL,1,1,1,,cmd-shift-enter,,notebook: run all,0,⇧⌘Entrée puis accepter le lot sur le Mac,Définir x à 40 puis obtenir 42. Aucun appel de noyau en local ou SFTP simple.,ZED_NOTEBOOK_OK
+notebook::RunAndAdvance,REPL,1,1,1,,shift-enter · Vim · shift-enter,,notebook: run and advance,0,⇧Entrée sur la dernière cellule,Obtenir 42 et sélectionner la nouvelle cellule vide.,ZED_NOTEBOOK_OK
 onboarding::Finish,OPS,1,1,0,,cmd-enter,,onboarding: finish,0,,,
 onboarding::OpenAccount,OPS,1,1,0,,alt-shift-a,,onboarding: open account,0,,,
 onboarding::ResetHints,OPS,1,1,0,,,,onboarding: reset hints,0,,,

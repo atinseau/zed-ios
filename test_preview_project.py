@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 
 import asyncssh
@@ -40,6 +40,20 @@ async def run_preview(
     local.mkdir()
     config = None
     proc = None
+    # Close the client before the SSH listener. Otherwise a failed assertion
+    # with a live kernel can leave the listener waiting for the client forever.
+    @asynccontextmanager
+    async def session():
+        try:
+            yield
+        finally:
+            if proc and proc.returncode is None:
+                stop = await asyncio.create_subprocess_exec(
+                    "xcrun", "simctl", "terminate", device, app
+                )
+                await asyncio.wait_for(stop.wait(), timeout=10)
+                await asyncio.wait_for(proc.wait(), timeout=10)
+
     try:
         (local / "duo.txt").write_text("local\n")
         initial = {"recent": [local.name, "duo.txt"], "open_tabs": ["duo.txt"]}
@@ -52,7 +66,7 @@ async def run_preview(
                 repl_approval=getattr(verify, "repl_approval", None) if mode == "mac" else None,
                 debug_approval=getattr(verify, "debug_approval", None) if mode == "mac" else None,
                 task_approval=getattr(verify, "task_approval", None) if mode == "mac" else None,
-            ) as server:
+            ) as server, session():
                 remote = {
                     "host": "127.0.0.1",
                     "port": server.get_port(),
@@ -100,7 +114,7 @@ async def run_preview(
                         stdout=log,
                         stderr=asyncio.subprocess.STDOUT,
                     )
-                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl") else 45):
+                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb") else 45):
                         frames = (
                             dict(zip(names, images)) if mode == capture_mode else {}
                         )
@@ -120,7 +134,7 @@ async def run_preview(
                                         "--display=1",
                                         path,
                                     )
-                                    if kind in ("task", "debug", "env", "repl"):
+                                    if kind in ("task", "debug", "env", "repl", "nb"):
                                         (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                     del frames[name]
                             await asyncio.sleep(0.05)
@@ -156,12 +170,6 @@ async def run_preview(
                             raise RuntimeError("Toolchain resume " + marker.read_text())
                     verify(mode)
     finally:
-        if proc and proc.returncode is None:
-            stop = await asyncio.create_subprocess_exec(
-                "xcrun", "simctl", "terminate", device, app
-            )
-            await asyncio.wait_for(stop.wait(), timeout=10)
-            await asyncio.wait_for(proc.wait(), timeout=10)
         if config and profile.exists() and json.loads(profile.read_text()) == config:
             profile.unlink()
         for path in data.glob(f"qa-{kind}-*-{run}.ok"):

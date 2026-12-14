@@ -17,16 +17,23 @@ figure:last-child{border-color:#6fa6e3}
 h2{font-size:19px;margin:0 0 16px}
 .crop{width:218px;height:218px;position:relative;overflow:hidden;margin:auto;border-radius:6px}
 img{position:absolute;left:-62px;top:-143px;width:1398px;height:2034px;max-width:none}
-:checked~section .crop::before,:checked~section .crop::after{content:"";position:absolute;inset:19px;outline:1px dashed #79e1d7;z-index:1;pointer-events:none}
-:checked~section .crop::after{inset:calc(19px + var(--margin));outline:1px solid #ffbc65}
+#guides:checked~section .crop::before,#guides:checked~section .crop::after{content:"";position:absolute;inset:19px;outline:1px dashed #79e1d7;z-index:1;pointer-events:none}
+#guides:checked~section .crop::after{inset:calc(19px + var(--margin));outline:1px solid #ffbc65}
+a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
+.dark{display:none}
+#night:checked~section .light{display:none}
+#night:checked~section img.dark{display:block}
+#night:checked~section a.dark{display:inline-block}
+#night{margin-left:12px}
+@media (max-width:560px){#night{margin-left:0}label{max-width:calc(100% - 34px);vertical-align:middle}}
 figcaption{margin-top:16px;color:#c5cbd6;font-variant-numeric:tabular-nums}
 strong{font-size:19px;color:white}
-a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
 </style>
 <header>iPhone Duo · Écran d’accueil</header>
 <h1>Le cadrage de Zed</h1>
 <p>Le symbole blanc gagne douze pixels en largeur et en hauteur. Il garde le même centre et ses deux pointes restent à l’intérieur des coins arrondis.</p>
-<input type="checkbox" id="guides"><label for="guides">Afficher les limites de la tuile et du symbole</label>
+<input type="checkbox" id="guides"><label for="guides">Afficher les repères</label>
+<input type="checkbox" id="night"><label for="night">Voir le résultat en mode sombre</label>
 <section>
 <figure style="--margin:17px">
 <h2>Avant</h2>
@@ -34,11 +41,11 @@ a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
 <figcaption><strong>146 × 146 px</strong><br>Marge de 17 px par côté<br><a href="logo-before.png">Voir la capture originale</a></figcaption>
 </figure>
 <figure style="--margin:11px">
-<h2>Actuel</h2>
-<div class="crop"><img src="logo-158.png" alt="Icône de Zed avec le symbole agrandi et centré"></div>
-<figcaption><strong>158 × 158 px</strong><br>Marge de 11 px par côté<br><a href="logo-158.png">Voir la capture originale</a></figcaption>
+<h2>Après · 7dfe39c</h2>
+<div class="crop"><img class="light" src="../notebooks/nb-home.png" alt="Zed installé depuis le ZIP sur le Duo, en mode clair"><img class="dark" src="../notebooks/nb-dark.png" alt="Même installation de Zed en mode sombre"></div>
+<figcaption><strong>158 × 158 px</strong><br>Marge de 11 px par côté<br><a class="light" href="../notebooks/nb-home.png">Ouvrir la capture en clair</a><a class="dark" href="../notebooks/nb-dark.png">Ouvrir la capture en sombre</a></figcaption>
 </figure>
 </section>
 <p>Captures du simulateur plié en portrait. Les deux vues utilisent la même échelle. Le tracé turquoise délimite la tuile de 180 × 180 pixels. Le tracé orange indique les extrémités du symbole blanc.</p>
-<p>Le cadrage précédent mesurait <a href="logo-after.png">154 × 154 px</a>. Le nouveau laisse 11 px de chaque côté en <a href="logo-158.png">mode clair</a> et en <a href="logo-sombre.png">mode sombre</a>.</p>
+<p>Après un <a href="logo-after.png">essai à 154 px</a>, le symbole a été porté à 158 px. À 160 px, les pointes touchaient déjà les coins arrondis. Le contrôle de la nouvelle archive retrouve exactement le tracé de référence en <a href="logo-158.png">clair</a> et le même cadrage en <a href="logo-sombre.png">sombre</a>.</p>
 </html>

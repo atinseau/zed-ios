@@ -294,6 +294,14 @@ valeur + 2
 
 Placer le curseur sur la première cellule, exécuter et avancer, puis exécuter la seconde pour obtenir `42`. Les sorties restent en mémoire pendant la session du projet. Une fermeture du canal SSH met fin au noyau. Les fichiers `.ipynb`, les autres noyaux, la saisie interactive, les widgets et le rendu HTML ne sont pas pris en charge dans ce panneau.
 
+### Notebooks Jupyter sur le Duo
+
+- Créer un fichier nommé `essai.ipynb` dans le projet ou ouvrir un notebook v4. Une cellule vide est prête à recevoir du code. Un toucher sélectionne une cellule. Le crayon ou Entrée ouvre son éditeur. OK ou Échap réaffiche le notebook.
+- Écrire `x = 40`, puis choisir **… → Ajouter du code** et saisir `x + 2`. Le même menu permet d’ajouter du Markdown, de déplacer les cellules, de rétablir une suppression et de consulter le JSON. Depuis le JSON, choisir **Ouvrir le notebook**.
+- Pour calculer, utiliser un dossier partagé par `./mac-ssh.sh --repl` sur **Ce Mac**. Choisir **Tout exécuter** et vérifier le code demandé sur le Mac avant d’accepter. La dernière cellule affiche `42`. Enregistrer pour conserver les sorties. En local et sur un serveur SFTP simple, la création et l’édition restent disponibles.
+- ⌘Entrée exécute la cellule, ⇧Entrée avance après l’envoi et ⇧⌘Entrée lance toutes les cellules de code. En mode commande, ⌃C interrompt le calcul et ⇧⌘R réinitialise le noyau. La fermeture de l’onglet termine sa session. Seuls les résultats enregistrés persistent.
+- La commande `./notebook-test.sh` rejoue le parcours sur le simulateur QA avec des projets temporaires. [Exemple de calcul](revue/notebooks/nb-result.png) et [limitations](SPEC.md#notebooks-jupyter-sur-le-duo).
+
 ### Choisir un environnement Python sur Ce Mac
 
 1. Ouvrir le dossier du projet avec **Ce Mac** puis un fichier Python. Dans le menu des actions de l’éditeur, toucher **Environnement Python…** ou utiliser ⌃⌥P.

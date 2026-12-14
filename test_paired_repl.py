@@ -61,6 +61,36 @@ class ReplTests(unittest.IsolatedAsyncioTestCase):
         await self.until("error")
         self.assertEqual(len(self.requested), 1)
 
+    async def test_notebook_batch_and_error(self):
+        self.accept = True
+        await self.begin()
+        self.send(path="exemple.ipynb", cells=[
+            "x=40", "print('été')\nx+2", "1/0", "open('unreached','w')"])
+        events = await self.until("idle")
+        results = [f for f in events if f["kind"] == "record"]
+        self.assertEqual([(r["index"], r["count"]) for r in results], [(0, 1), (1, 2), (2, 3)])
+        self.assertEqual(results[0]["outputs"], [])
+        stream, value = results[1]["outputs"]
+        self.assertEqual(stream, dict(output_type="stream", name="stdout", text="été\n"))
+        self.assertEqual(value["data"], {"text/plain": "42"})
+        self.assertEqual(value["execution_count"], 2)
+        self.assertEqual(results[2]["outputs"][0]["ename"], "ZeroDivisionError")
+        self.assertFalse((self.root / "unreached").exists())
+        self.send("shutdown")
+        await self.until("stopped")
+
+    async def test_notebook_mime_and_clear(self):
+        self.accept = True
+        await self.begin()
+        self.send(path="file.ipynb", cells=[
+            "from IPython.display import display, clear_output\nprint(0)\nclear_output(wait=True)\n"
+            "display({'text/plain':'texte','text/html':'<b>texte</b>'},raw=True)"])
+        results = [f for f in await self.until("idle") if f["kind"] == "record"]
+        self.assertEqual(results[0]["outputs"], [
+            dict(output_type="display_data", metadata={}, data={"text/plain":"texte"})])
+        self.send("shutdown")
+        await self.until("stopped")
+
     async def test_repl_state_clear_error_restart(self):
         self.accept = True
         await self.begin()

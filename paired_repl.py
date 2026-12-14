@@ -28,7 +28,7 @@ def validate(req):
     if (set(req) != {"op", "path", "cells"} or req["op"] != "run"
             or not isinstance(cells, list) or not 1 <= len(cells) <= 32
             or not all(isinstance(s, str) and s.strip() and "\0" not in s for s in cells)
-            or not isinstance(name, str) or not name.endswith(".py")
+            or not isinstance(name, str) or not name.lower().endswith((".py", ".ipynb"))
             or Path(name).is_absolute() or ".." in Path(name).parts or "\0" in name):
         raise Refused("Sélection Python invalide.")
     for cell in cells:
@@ -88,8 +88,9 @@ class Kernel:
         self.client.start_channels(stdin=False)
         await self.client.wait_for_ready(timeout=20)
 
-    async def execute(self, index, code):
+    async def execute(self, index, code, notebook=False):
         msg_id = self.client.execute(code, allow_stdin=False, stop_on_error=True)
+        records = []
         remaining = 128 * 1024
         failed = False
         pending_clear = False
@@ -107,7 +108,10 @@ class Kernel:
             if kind == "clear_output":
                 pending_clear = body.get("wait", False)
                 if not pending_clear:
-                    await self.send(kind="clear", index=index)
+                    if notebook:
+                        records.clear()
+                    else:
+                        await self.send(kind="clear", index=index)
                     sent_image = False
                 continue
             image = None
@@ -126,9 +130,37 @@ class Kernel:
             else:
                 continue
             if pending_clear:
-                await self.send(kind="clear", index=index)
+                if notebook:
+                    records.clear()
+                else:
+                    await self.send(kind="clear", index=index)
                 pending_clear = False
                 sent_image = False
+            if notebook:
+                def plain(s):
+                    return re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", s)
+                if kind == "stream":
+                    entry = dict(output_type="stream", name=body["name"], text=plain(text))
+                elif kind == "error":
+                    entry = dict(output_type="error", ename=body["ename"], evalue=body["evalue"],
+                                 traceback=[plain(s) for s in body["traceback"]])
+                else:
+                    # Only inert representations are written back to the notebook.
+                    entry = dict(output_type="display_data", metadata={}, data={})
+                    if "text/plain" in data:
+                        entry["data"]["text/plain"] = plain(data["text/plain"])
+                    if image:
+                        entry["data"]["image/png"] = image
+                        sent_image = True
+                    if not entry["data"]:
+                        entry["data"]["text/plain"] = "[Résultat riche non pris en charge]"
+                    if kind == "execute_result":
+                        entry.update(output_type=kind, execution_count=body["execution_count"])
+                remaining -= len(text.encode())
+                if remaining < 0 or len(records) >= 512:
+                    raise Refused("Trop de sorties dans la cellule.")
+                records.append(entry)
+                continue
             if image:
                 await self.send(kind="image", index=index, png=image)
                 sent_image = True
@@ -146,6 +178,11 @@ class Kernel:
             reply = await self.client.get_shell_msg()
             if reply["parent_header"].get("msg_id") == msg_id:
                 break
+        if notebook:
+            if len(json.dumps(records, ensure_ascii=False).encode()) > 800 * 1024:
+                raise Refused("Résultat de cellule trop volumineux.")
+            await self.send(kind="record", index=index,
+                            count=reply["content"]["execution_count"], outputs=records)
         return not failed and reply["content"]["status"] == "ok"
 
     async def run(self, req):
@@ -169,7 +206,7 @@ class Kernel:
             self.interrupted = False
             for index, code in enumerate(cells):
                 async with asyncio.timeout(120):
-                    success = await self.execute(index, code)
+                    success = await self.execute(index, code, req["path"].lower().endswith(".ipynb"))
                 if not success or self.interrupted:
                     break
             await self.send(kind="idle", interrupted=self.interrupted)
