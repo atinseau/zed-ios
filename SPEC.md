@@ -100,7 +100,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | GIT | Partiel | Initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
-| AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
+| AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
 | TOOL | Partiel | Outils de lecture par profil, projet et modèle avec aperçu, accord ou refus. | Serveurs MCP, règles par chemin et permissions des agents externes. |
 | PRED | Partiel | Suggestion dans le texte, alternatives du fichier, acceptation par mot, ligne ou bloc. Qwen sur demande dans le simulateur. | Éditions prédictives de texte existant, saut entre fichiers, autres fournisseurs et configuration des exclusions. |
 | TASK | Partiel | Catalogue JSONC, contexte du fichier, exécution approuvée sur Ce Mac, relance, arrêt, sortie et retour aux erreurs. | Tâches globales, de langage, tests au curseur, exécution locale et serveurs non jumelés. |
@@ -293,6 +293,10 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `agent::SendImmediately` | Maintenant ou ⇧⌘↵ dans la saisie | Interrompre la réponse en cours et ignorer son retour tardif. | ZED_AGENT_QUEUE_OK |
 | `agent::SendNextQueuedMessage` | Envoyer, palette ou ⌥⇧⌘↵ | Après une erreur 503, retrouver le message en pause et réessayer. | ZED_AGENT_QUEUE_OK |
 | `agent::ToggleSteerFirstQueuedMessage` | Éclair ou ⌃⌘S | Transmettre une précision après la décision sur un outil, y compris un refus. | ZED_AGENT_QUEUE_OK |
+| `agent::ToggleOptionsMenu` | ⌥⌘M depuis Agent | Ouvrir puis refermer les options du fil sans perdre son identité. | ZED_EXCHANGE_UI_OK |
+| `agent::CycleModeSelector` | ⇧Tab trois fois | Vérifier le cycle Write → Ask → Minimal → Write et le droit de proposer une modification à chaque étape. | ZED_EXCHANGE_UI_OK |
+| `agent::LoadThreadFromClipboard` | Ouvrir le fil du presse-papiers, annuler puis toucher Importer | Refuser un format invalide, un changement de destination et un fil privé. Conserver le fil original, relancer et envoyer un seul suivi explicite. | ZED_EXCHANGE_OK |
+| `agent::CopyThreadToClipboard` | Copier le fil pour Zed puis relire avec le code desktop | Retrouver les deux échanges Unicode dans SharedThread, DbThread et Markdown. Vérifier aussi l’export JSON distinct. | ZED_DESKTOP_IMPORT_OK |
 | `agent::OpenActiveThreadAsMarkdown` | Agent → ⋯ → Ouvrir en Markdown, palette et action GPUI | Vérifier le texte et les résultats autorisés, modifier le brouillon, refuser une collision, enregistrer deux fois, afficher l’aperçu puis abandonner une autre copie. | ZED_THREAD_MARKDOWN_OK |
 | `agent::ToggleSearch` | Loupe du fil, ⌘F et palette | Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée. | ZED_THREAD_SEARCH_OK |
 | `agent::DismissThreadSearch` | Échap dans le champ | Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent. | ZED_THREAD_SEARCH_OK |
@@ -515,9 +519,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 102 | 1 097 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 304 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 447 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 105 | 1 100 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 301 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 449 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -859,7 +863,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 **Sélection et reprise.** Toucher un résultat pour charger ses échanges dans l’onglet actif. Empêcher l’ouverture du même fil dans deux onglets à la fois. L’ouverture du fil ne restaure aucune sélection de pièces jointes ni requête en cours. Une proposition mise de côté nécessite une reprise explicite et une vérification des fichiers. Signaler un changement de fichier. Attendre une nouvelle demande explicite avant d’envoyer le fichier actif, les pièces jointes choisies et les quatre derniers échanges au serveur sélectionné. Conserver jusqu’à 100 échanges par fil, six visibles initialement.
 
-**Gestion.** Le menu ⋯ de la conversation ouverte regroupe `agent::RenameSelectedThread`, `agent::ArchiveSelectedThread`, `agent::RemoveSelectedThread` et `agent::CopyThreadToClipboard`. Une conversation archivée se consulte en lecture seule jusqu’à sa restauration. La suppression exige une confirmation distincte. La touche Retour ne confirme pas la suppression. La copie JSON contient le titre, le chemin initial et les échanges. Le format interne de débogage de Zed desktop et l’import de fils d’autres canaux restent à vérifier séparément.
+**Gestion.** Le menu ⋯ de la conversation ouverte regroupe `agent::RenameSelectedThread`, `agent::ArchiveSelectedThread`, `agent::RemoveSelectedThread` et `agent::CopyThreadToClipboard`. Une conversation archivée se consulte en lecture seule jusqu’à sa restauration. La suppression exige une confirmation distincte. La touche Retour ne confirme pas la suppression. La copie JSON contient le titre, le chemin initial et les échanges. Le transfert par presse-papiers utilise le format SharedThread de Zed Desktop. L’import de fils d’autres canaux reste à vérifier séparément.
 
 **Conservation et confidentialité.** Les fils sont enregistrés par défaut sur l’iPhone avec la bibliothèque SQLite `sqlez` de Zed. La base est extérieure aux projets, de mode 0600, sans chiffrement applicatif supplémentaire. Elle contient les questions, réponses et données de recherche. Une réponse peut reproduire des extraits de code. Une proposition conserve son bilan. Mettre de côté ajoute une sauvegarde locale des changements en attente, distincte du texte des échanges. Choisir **Nouveau fil temporaire** avant un échange pour éviter sa persistance locale. La politique de conservation du fournisseur est indépendante.
 
@@ -1517,3 +1521,21 @@ Le [comparatif avant et après](revue/icone/index.html) présente les captures n
 | Déplié en paysage | [Langage](revue/selecteurs/sel-inner-language.png) | [Rust](revue/selecteurs/sel-inner-rust.png) | [LF et CRLF](revue/selecteurs/sel-inner-ending.png) | [Conflit](revue/selecteurs/sel-inner-conflict.png) |
 
 **Portée.** Relance par disposition et par projet de test local, Ce Mac sur SSH en boucle locale et SFTP simple. Le test ne mesure ni les changements de posture pendant une conversion ni la persistance du choix de langage après fermeture. Les autres encodages et le catalogue complet de grammaires restent à couvrir. [Build simulateur](revue/selecteurs/Zed-Duo-aa94730-sim.zip) · [Sources du port et patch](revue/selecteurs/Zed-Duo-sources.zip) · [Résultats](revue/selecteurs/verification.txt)
+
+### Partager un fil Agent avec Zed Desktop · d71e7f7
+
+1. Dans Zed Desktop, copier une conversation avec `agent::CopyThreadToClipboard`. Sur le Duo, ouvrir le fichier auquel rattacher le nouveau fil, puis les options de l’Agent avec **…** ou **⌥⌘M** et choisir **Importer un fil Zed…**.
+2. Relire le titre, le nombre d’échanges et le début de la première demande. **Annuler** laisse le fil courant intact. Seul le bouton **Importer** enregistre une copie locale distincte dans l’historique du projet. Changer de modèle ou de destination invalide l’aperçu. Une conversation temporaire, une opération en cours ou un brouillon peuvent bloquer l’import.
+3. Reprendre le fil après relance. **⇧Tab** dans le panneau Agent au repos parcourt Write, Ask, Minimal puis les profils personnalisés disponibles. Vérifier le modèle et le texte importé avant d’envoyer la suite. Ce premier envoi peut partager le contenu de la conversation avec le fournisseur choisi.
+4. Utiliser **Copier le fil pour Zed** sur le Duo, puis `agent::LoadThreadFromClipboard` sur ordinateur. **Copier en JSON** reste un export lisible séparé.
+
+Le transfert conserve le texte du format `SharedThread` 1.0.0 (JSON compressé avec Zstd puis encodé en base64). Les images, mentions structurées, raisonnements internes, appels d’outils et autorisations ne sont pas repris. Les secrets écrits dans le texte restent visibles. Limites de 2 Mio compressés, 4 Mio décompressés, 100 échanges et 32 Kio par question ou réponse. Un message utilisateur sans texte est refusé.
+
+| Duo · projet Ce Mac | Menu | Avant confirmation | Copie locale | Après relance |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Options](revue/echange-agent/tx-options.png) | [Aperçu](revue/echange-agent/tx-preview.png) | [Fil importé](revue/echange-agent/tx-imported.png) | [Reprise](revue/echange-agent/tx-resume.png) |
+| Déplié en paysage · 951 × 669 pt | [Options](revue/echange-agent/tx-inner-options.png) | [Aperçu](revue/echange-agent/tx-inner-preview.png) | [Fil importé](revue/echange-agent/tx-inner-imported.png) | [Reprise](revue/echange-agent/tx-inner-resume.png) |
+
+Les six parcours couvrent un projet local, le compagnon Mac par SSH en boucle locale et SFTP. Pour chacun, le test vérifie la conservation du fil initial, le refus d’un contenu mal formé, l’absence d’envoi à l’import, puis une seule requête au modèle simulé après envoi explicite. Le lecteur Rust de Zed Desktop relit le fil exporté et le convertit en Markdown. Le Presse-papiers universel entre appareils physiques et le passage d’un écran à l’autre en cours d’import restent à essayer.
+
+[Comparer les icônes](revue/icone/index.html) · [ZIP simulateur](revue/echange-agent/Zed-Duo-d71e7f7-sim.zip) · [Sources](revue/echange-agent/Zed-Duo-sources.zip) · [Bilan](revue/echange-agent/verification.txt)

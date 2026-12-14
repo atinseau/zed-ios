@@ -9,10 +9,10 @@ agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call,0,,,
 agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0,Envoyer ou Entrée sur clavier physique,"Vérifier les retours à la ligne, le texte du message transmis puis l’historique, y compris au-delà de 4 Kio.",ZED_COMPOSER_OK
 agent::ChatWithFollow,AGENT,1,1,0,,cmd-enter,,agent: chat with follow,0,,,
 agent::ClearMessageQueue,AGENT,1,1,1,,cmd-alt-backspace,,agent: clear message queue,0,Vider la file ou ⌥⌘⌫,Retirer les questions en attente et laisser la réponse en cours se terminer.,ZED_AGENT_QUEUE_OK
-agent::CopyThreadToClipboard,AGENT,1,1,1,,,,agent: copy thread to clipboard,1,,,
+agent::CopyThreadToClipboard,AGENT,1,1,1,,,,agent: copy thread to clipboard,1,Copier le fil pour Zed puis relire avec le code desktop,"Retrouver les deux échanges Unicode dans SharedThread, DbThread et Markdown. Vérifier aussi l’export JSON distinct.",ZED_DESKTOP_IMPORT_OK
 agent::CreateSkillFromUrl,AGENT,1,1,1,,,,agent: create skill from url,0,,,
 agent::CycleFavoriteModels,AGENT,1,1,1,,alt-tab,,agent: cycle favorite models,0,,,
-agent::CycleModeSelector,AGENT,1,1,0,,shift-tab,,agent: cycle mode selector,0,,,
+agent::CycleModeSelector,AGENT,1,1,1,,shift-tab,,agent: cycle mode selector,0,⇧Tab trois fois,Vérifier le cycle Write → Ask → Minimal → Write et le droit de proposer une modification à chaque étape.,ZED_EXCHANGE_UI_OK
 agent::CycleNextInlineAssist,AGENT,0,1,0,,,,agent: cycle next inline assist,0,,,
 agent::CyclePreviousInlineAssist,AGENT,0,1,0,,,,agent: cycle previous inline assist,0,,,
 agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed,0,,,
@@ -25,7 +25,7 @@ agent::Follow,AGENT,1,1,0,,,,agent: follow,0,,,
 agent::ImportThreadsFromOtherChannels,AGENT,1,1,0,,,,agent: import threads from other channels,0,,,
 agent::Keep,AGENT,1,1,1,,cmd-y · cmd-alt-y,,agent: keep,0,⌘Y dans la revue,Appliquer l’insertion Unicode retenue au brouillon seul. Rouvrir les blocs refusés et vérifier les nouveaux décalages.,ZED_AGENT_DIFF_OK
 agent::KeepAll,AGENT,1,1,1,,shift-alt-y,,agent: keep all,0,⌥⇧Y sur deux documents après modification manuelle du second,"Vérifier le refus du lot entier. Annuler la saisie manuelle, réessayer puis annuler les trois transactions. Contrôler les originaux CRLF.",ZED_AGENT_DIFF_OK
-agent::LoadThreadFromClipboard,AGENT,1,1,0,,,,agent: load thread from clipboard,0,,,
+agent::LoadThreadFromClipboard,AGENT,1,1,1,,,,agent: load thread from clipboard,1,"Ouvrir le fil du presse-papiers, annuler puis toucher Importer","Refuser un format invalide, un changement de destination et un fil privé. Conserver le fil original, relancer et envoyer un seul suivi explicite.",ZED_EXCHANGE_OK
 agent::LogoutAgent,AGENT,1,1,1,,,,agent: logout agent,0,,,
 agent::ManageProfiles,AGENT,1,1,1,,cmd-alt-p,,agent: manage profiles,0,"Ouvrir la gestion via ⌥⌘P et depuis la palette, dupliquer Ask puis ne conserver que grep","Vérifier le blocage de read_file, le refus de partage et l’isolation du modèle. Sur Ce Mac, relancer, renommer et supprimer le profil.",ZED_PROFILES_OK
 agent::ManageSkills,AGENT,1,1,1,,cmd-alt-l,"agent::OpenRulesLibrary, assistant::OpenRulesLibrary, assistant::DeployPromptLibrary",agent: manage skills,0,,,
@@ -80,7 +80,7 @@ agent::ToggleFastMode,AGENT,1,1,0,,cmd-alt-.,,agent: toggle fast mode,0,,,
 agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus,1,,,
 agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelector, assistant2::ToggleModelSelector",agent: toggle model selector,0,,,
 agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0,,,
-agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0,,,
+agent::ToggleOptionsMenu,AGENT,1,1,1,,cmd-alt-m,,agent: toggle options menu,1,⌥⌘M depuis Agent,Ouvrir puis refermer les options du fil sans perdre son identité.,ZED_EXCHANGE_UI_OK
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
 agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée.",ZED_THREAD_SEARCH_OK
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-s,,agent: toggle steer first queued message,0,Éclair ou ⌃⌘S,"Transmettre une précision après la décision sur un outil, y compris un refus.",ZED_AGENT_QUEUE_OK
