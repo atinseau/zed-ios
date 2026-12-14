@@ -52,10 +52,10 @@ for name in args.prefix(count) {
         }
     }
     let width = right - left + 1, height = bottom - top + 1
-    precondition((103...105).contains(width) && (103...105).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
+    precondition((105...107).contains(width) && (105...107).contains(height) && abs(width-height) <= 2, "Unexpected mark bounds")
     precondition(abs(left+right-size+1) <= 2 && abs(top+bottom-size+1) <= 2, "Off-centre logo")
     let margins = [left, top, size - 1 - right, size - 1 - bottom]
-    precondition(margins.allSatisfy { (7...9).contains($0) }, "Logo too close to the mask or too small")
+    precondition(margins.allSatisfy { (6...8).contains($0) }, "Logo too close to the mask or too small")
     print("ZED_ICON_OK \(name) · \(width)×\(height) on \(size)×\(size) · margins \(margins) · solid edges")
 }
 
@@ -76,9 +76,9 @@ if args.count > count {
         return c.alphaComponent > 0.99 && min(c.redComponent, c.greenComponent, c.blueComponent) > 0.92
     }
     var left = size, right = 0, top = size, bottom = 0, mismatches = 0
-    // On the installed Duo tile the system curve meets the mark when
-    // the sum of its distances to two adjacent edges drops to 28 px.
-    // Test the diagonal too, including pixels outside the compiled mask.
+    // A previous 158 px mark passed the box check but almost met the
+    // mask at its diagonal tips (sum of edge distances about 30 px).
+    // Check clearance in every corner as well as the four straight sides.
     var cornerInset = size
     for y in 0..<size {
         for x in 0..<size {
@@ -100,8 +100,8 @@ if args.count > count {
     }
     let margins = [left, top, size-1-right, size-1-bottom]
     let detail = "\(right-left+1)×\(bottom-top+1) on 180×180 · margins \(margins) · corner inset \(cornerInset) · \(mismatches) mask differences"
-    guard cornerInset >= 30, (157...159).contains(right-left+1), (157...159).contains(bottom-top+1),
-          margins.allSatisfy({ (10...12).contains($0) }),
+    guard cornerInset >= 37, (161...163).contains(right-left+1), (161...163).contains(bottom-top+1),
+          margins.allSatisfy({ (8...10).contains($0) }),
           abs(left+right-size+1) <= 2, abs(top+bottom-size+1) <= 2,
           mismatches < size*size/20 else {
         print("Unexpected installed icon · \(detail)")

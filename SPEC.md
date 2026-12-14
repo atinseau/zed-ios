@@ -979,11 +979,13 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 ### Icône de l’app sur le Duo
 
-Le [processus de compilation](package.sh) utilise le fichier SVG officiel du dépôt Zed comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
+Le [processus de compilation](package.sh) utilise [le tracé adapté à iOS](zed/crates/zed_ios/AppIcon.svg) comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
 
-Le [contrôle des ressources](test-icon.sh) vérifie le catalogue, sa déclaration dans Info.plist et les rendus compilés pour le simulateur et pour iPhoneOS. Le symbole blanc mesure 104 × 104 pixels sur 120 × 120, avec 8 pixels de marge de chaque côté.
+Le [contrôle des ressources](test-icon.sh) vérifie le catalogue, sa déclaration dans Info.plist et les rendus compilés pour le simulateur et pour iPhoneOS. Le symbole blanc mesure 106 × 106 pixels sur 120 × 120, avec 7 pixels de marge de chaque côté.
 
-Sur le Duo plié en portrait, le [comparatif avec repères](revue/icone/index.html) montre le passage de 146 à 158 pixels sur 180, après un [cadrage intermédiaire à 154](revue/icone/logo-after.png). Les captures en [mode clair](revue/icone/logo-158.png) et [mode sombre](revue/icone/logo-sombre.png) donnent quatre marges de 11 pixels. Une variante à 160 pixels touchait les coins arrondis. Pour détecter ce défaut, `./test-icon.sh accueil.png` mesure aussi la somme minimale des distances d’un pixel blanc aux deux bords adjacents. Sur cette grille, la limite admise est de 30 pixels, contre 28 pour la variante rejetée. Le contrôle compare le dessin installé à la ressource compilée avec une tolérance de 5 % pour le changement de résolution. Le [contrôle de l’archive](test-archive-icon.sh) installe le ZIP sur un Duo neuf et vérifie les deux apparences en utilisant sa ressource compilée. Le ZIP `83f5791` conserve ce cadrage sur une installation neuve en [clair](revue/environnements/env-home.png) et en [sombre](revue/environnements/env-dark.png). Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+Sur le Duo plié en portrait, le [comparatif avec repères](revue/icone/index.html) montre le passage de 158 à 162 pixels sur 180. La variante agrandie du SVG de bureau touchait le masque dès 160 pixels. La version `50e8467` conserve les traits de six unités, le centre et la diagonale du Z. Ses angles extérieurs épousent la courbe de la tuile. En [clair](revue/icone/mark-light.png) et en [sombre](revue/icone/mark-dark.png), les quatre marges mesurent 9 pixels.
+
+Le [test du ZIP](test-archive-icon.sh) installe le paquet extrait sur un Duo vierge. Pour surveiller les pointes, il exige au moins 37 pixels pour la somme des distances de chaque pixel blanc aux deux bords adjacents. La [mesure](revue/icone/mark.log) donne 38 pixels. La comparaison du dessin affiché avec la ressource compilée tolère moins de 5 % de différences sur la tuile après changement de résolution. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
 
 ### Recherche et remplacement du fichier · `248d011`
 

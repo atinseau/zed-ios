@@ -30,7 +30,7 @@ app="$stage/Zed.app"
 # rounded corners, a shadow and transparent padding, which creates a second tile.
 catalog="$stage/AppIcon.icon"
 mkdir -p "$app" "$catalog/Assets"
-cp zed/assets/images/zed_logo.svg "$catalog/Assets/Zed.svg"
+cp zed/crates/zed_ios/AppIcon.svg "$catalog/Assets/Zed.svg"
 cat > "$catalog/icon.json" <<'JSON'
 {
   "fill": {"automatic-gradient": "extended-srgb:0.06500,0.07100,0.08500,1.00000"},
@@ -40,7 +40,7 @@ cat > "$catalog/icon.json" <<'JSON'
       "name": "Zed",
       "fill": {"solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"},
       "glass": false,
-      "position": {"scale": 9.35, "translation-in-points": [0, 0]}
+      "position": {"scale": 9.6, "translation-in-points": [0, 0]}
     }],
     "shadow": {"kind": "neutral", "opacity": 0.05},
     "translucency": {"enabled": false, "value": 0.5}
