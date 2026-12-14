@@ -22,7 +22,7 @@ Charger l’environnement avant toute commande Cargo.
 source outillage/env.sh
 ```
 
-Ce fichier définit `ROOT`, `ZED`, `ARTEFACTS` et les dossiers de Rust. Cargo compile dans `artefacts/target`. La première installation se fait avec `outillage/setup.sh`. Ce script installe Rust et les cibles iOS, vérifie `cmake` et crée le simulateur Duo principal.
+Ce fichier définit `ROOT`, `ZED`, `ARTEFACTS` et les dossiers de Rust. Cargo compile dans `zed/target`, le dossier habituel de Zed, car Zed cherche ses ressources dans la racine Git au-dessus de ses exécutables. La première installation se fait avec `outillage/setup.sh`. Ce script installe Rust et les cibles iOS, vérifie `cmake` et crée le simulateur Duo principal.
 
 ## Scripts
 
