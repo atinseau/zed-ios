@@ -159,3 +159,16 @@ Manques de GPUI constatés, à traiter dans le dépôt `zed-industries/gpui` et 
 
 Prochaine étape. L’étape 3 (transport `russh` et `remote_server`) demande un hôte SSH de test et la publication des binaires `remote_server` de la branche.
 
+
+### Étapes 3 et 6, 14 décembre 2026, nuit
+
+La branche `ios/target` compte 50 commits.
+
+| Étape | État |
+| --- | --- |
+| 3 · Distant | Transport `remote::transport::russh` dans le processus de l’app, utilisé sur iOS. Le bureau garde le binaire `ssh`, et les deux transports partagent la préparation de l’hôte. Le `remote_server` de la branche est compilé en local et embarqué dans la build dev par `script/bundle-ios`. Recette faite sur ce Mac via `outillage/hote-ssh.sh` (empreinte, diagnostics, définition, renommage, recherche, enregistrement, commit Git, reconnexion). |
+| 6 · Extensions | wasmtime cible Pulley sur iOS pour les extensions et les grammaires, sans mémoire exécutable. Recette faite avec la boutique réelle (thème, thème d’icônes, grammaire, retour à une version antérieure puis mise à jour, désinstallation, serveur de langage d’une extension lancé sur l’hôte). |
+
+Corrections apportées pendant ces étapes. L’éditeur fournit la longueur de son texte à GPUI, sans quoi aucune frappe n’arrivait sur iOS. Un appui long ouvre le menu contextuel de l’éditeur. Les modales rétrécissent à la largeur de la fenêtre. La barre d’état d’iOS suit le thème. Un projet local ne lance plus Prettier.
+
+Restent à faire. Les terminaux, tâches, débogueurs et agents ACP d’un projet distant attendent l’étape 4. GPUI n’envoie aucun événement de touche sur iOS, donc ni raccourci, ni flèche, ni Échap. Les binaires `remote_server` pour Linux et la publication pour les canaux publiés ne sont pas faits. Le message de la boîte « Failed to connect over SSH » est coupé au lieu de revenir à la ligne.

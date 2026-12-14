@@ -11,4 +11,4 @@ fi
 crate=$1
 shift
 cd "$ZED"
-cargo test --locked -j 8 -p "$crate" --lib -- "$@"
+cargo test --locked -j 7 -p "$crate" --lib -- "$@"
