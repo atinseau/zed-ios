@@ -471,6 +471,12 @@ Ouvrir un fichier puis **Agent → Question** ou **Agent → Modifier**. L’adr
 
 Par défaut, le fichier actif entier est joint. Pour poser une question sur quelques lignes, sélectionner le code puis utiliser **Actions → Agent · Ajouter la sélection au fil** (⌘>). À défaut de sélection, la ligne non vide du curseur est reprise. Vérifier l’extrait et toucher **Terminé** pour écrire la question. Une modification du texte invalide l’extrait. Le bouton **Actualiser** reprend la sélection courante.
 
+**Joindre un autre fil.** Depuis **Contexte → @Fil**, cherchez un titre, un fichier ou un passage de la conversation. **Archives** affiche les anciens fils. Ouvrir un résultat montre les questions et réponses enregistrées dans le même projet avec le même serveur et le même modèle. Vous pouvez aussi terminer votre saisie par `@thread` pour faire apparaître le raccourci **@Fil**.
+
+1. Relisez le fil et vérifiez le modèle et son adresse. **Résumer** envoie ces échanges au fournisseur pour une première requête, qui peut être facturée. Les fichiers joints et les résultats d’outils enregistrés restent exclus, sauf si les messages les citent.
+2. Relisez le résumé. **Joindre** l’ajoute au brouillon. Vous pouvez joindre plusieurs fils. **Retirer** supprime le résumé du brouillon.
+3. Vérifiez les autres pièces jointes et l’historique avant de toucher **Envoyer**. Ce deuxième envoi inclut les résumés sélectionnés. Un résumé ne donne aucun droit de modification sur les fichiers cités.
+
 **Joindre un diagnostic à l’Agent.** Dans **Contexte → @Diagnostics**, choisir **Erreurs**, **Avertissements** ou **Les deux**. Vérifier les extraits et la destination, puis toucher **Joindre**. Pour exclure les autres pièces jointes, utiliser **Tout retirer** avant de choisir les diagnostics. Désactiver **Historique inclus** pour exclure les échanges précédents. En mode modification, le fichier actif reste requis. Après un changement des onglets analysés, relancer l’analyse et joindre la nouvelle sélection.
 
 Le profil **Ce Mac** nécessite le compagnon à jour pour inclure les fichiers fermés. Les extensions HTML et TOML activées peuvent aussi analyser les onglets ouverts. En fin de message, taper `@diagnostics` propose ce menu au même emplacement que **Contexte**. Seul un appui demande l’analyse. Le texte saisi reste dans le message.

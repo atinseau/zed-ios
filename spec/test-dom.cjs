@@ -199,6 +199,10 @@ if(process.argv[2]){
  for(const scope of ['local','sftp']){
   assert(log.includes('ZED_AGENT_DIAGNOSTICS_OK '+scope+' Taplo · HTML · UTF-16 · no provider request'),'Agent diagnostics '+scope);
  }
+ for(const scope of ['local','mac','sftp']){
+  assert(log.includes('ZED_THREAD_MENTION_UI_OK '+scope+' · touch · search · archives · preview · draft · detach · edit guard'),'Thread UI '+scope);
+  assert(log.includes('ZED_THREAD_MENTION_OK '+scope+' desktop prompt · full history · no tools · two summaries · SQLite · wire'),'Thread mention '+scope);
+ }
  console.log('ZED_SPEC_EVIDENCE_OK 254 cards · local · mac · sftp · extensions');
 }
 get('#q').value='ZED_EXCHANGE_UI_OK';get('#q').oninput();count(2);

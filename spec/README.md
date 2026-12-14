@@ -4,6 +4,8 @@ Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, 
 
 Le contrôle de `agent::OpenAddContextMenu` comprend aussi les extraits de diagnostics. Relancer `./agent-diagnostics-test.sh` sur un Duo QA après compilation et inclure les lignes `ZED_AGENT_DIAGNOSTICS_` du résultat dans le journal de validation. Ce scénario enrichit une action existante sans augmenter le nombre d’actions enregistrées.
 
+Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécuter `./thread-mention-test.sh` sur le Duo QA. Le test utilise un modèle HTTP de boucle locale. Il lit la consigne officielle dans le dépôt Zed et compare chaque échange aux données envoyées par le simulateur. Inclure les marqueurs `ZED_THREAD_MENTION_` des trois modes dans le journal.
+
 ## Lire les parcours
 
 Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
