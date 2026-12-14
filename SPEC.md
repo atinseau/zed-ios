@@ -100,7 +100,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | GIT | Partiel | Stashs avec consultation des diffs, application et restauration de l’index partiel, onglets Modifs et Historique, graphe centré sur un commit, copie de tags simples ou annotés, arbre des fichiers modifiés, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
-| AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code et de diagnostics, résumés de fils, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers, agents externes ACP et réglages par fournisseur. |
+| AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code et de diagnostics, résumés de fils, poursuite dans un nouveau fil, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers, agents externes ACP et réglages par fournisseur. |
 | TOOL | Partiel | Outils de lecture par profil, projet et modèle avec aperçu, accord ou refus. | Serveurs MCP, règles par chemin et permissions des agents externes. |
 | PRED | Partiel | Suggestion dans le texte, alternatives du fichier, acceptation par mot, ligne ou bloc. Qwen sur demande dans le simulateur. | Éditions prédictives de texte existant, saut entre fichiers, autres fournisseurs et configuration des exclusions. |
 | TASK | Partiel | Catalogue JSONC, contexte du fichier, exécution approuvée sur Ce Mac, relance, arrêt, sortie et retour aux erreurs. | Tâches globales, de langage, tests au curseur, exécution locale et serveurs non jumelés. |
@@ -327,6 +327,9 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente en sautant les cartes d’outils. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
+| `agent::NewThread` | ⌘N dans Agent | Revenir à un fil vide dans le même onglet après avoir rouvert une conversation de 100 échanges. | ZED_NEW_THREAD_UI_OK |
+| `agent::ToggleNewThreadMenu` | + ou ⌥⇧⌘N | Ouvrir le menu au clavier, le fermer avec Échap et le rouvrir au toucher. | ZED_NEW_THREAD_UI_OK |
+| `agent::NewNativeAgentThreadFromSummary` | + → Continuer avec un résumé, limite du fil, Actions et action GPUI avec identifiant | Annuler puis reprendre le fil complet. Valider le résumé et vérifier les deux conversations après un envoi explicite. | ZED_NEW_THREAD_UI_OK |
 | `agent::AddSelectionToThread` | Sélectionner du code puis ⌘> ou passer par Actions | Comparer les octets reçus au texte sélectionné, puis à la ligne du curseur. Vérifier le refus après modification du fichier. | ZED_AGENT_CONTEXT_OK |
 | `agent::OpenAddContextMenu` | Contexte, ⌃; ou Actions | Retirer les pièces jointes et couper l’historique. Vérifier la question seule, les diagnostics après validation des extraits et les résumés des fils sélectionnés. | ZED_AGENT_CONTEXT_OK |
 | `agent::Chat` | Envoyer ou Entrée sur clavier physique | Vérifier les retours à la ligne, le texte du message transmis puis l’historique, y compris au-delà de 4 Kio. | ZED_COMPOSER_OK |
@@ -564,9 +567,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 144 | 1 139 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 262 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 460 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 146 | 1 141 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 260 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 461 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -904,13 +907,13 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 ### Conversations de l’agent · `1641caa`
 
-**Accès.** `agent::ToggleFocus` ouvre ou ferme le panneau. Le bouton + démarre un nouveau fil avec `agent::NewThread`. L’horloge bascule entre le fil et son historique, via `agents_sidebar::ToggleThreadHistory`. La loupe ouvre le filtre `agents_sidebar::FocusSidebarFilter`. Retrouver ces commandes dans la palette. Le panneau propose les fils récents et archivés, avec le titre, le nombre d’échanges, la date et le fichier d’origine. La recherche porte sur une sous-chaîne du titre, du chemin ou des échanges, sans distinction de casse. Les résultats sont triés du plus récent au plus ancien et paginés par 20.
+**Accès.** `agent::ToggleFocus` ouvre ou ferme le panneau. Le bouton + ouvre `agent::ToggleNewThreadMenu`. Choisir **Nouveau fil** pour lancer `agent::NewThread`. L’horloge bascule entre le fil et son historique, via `agents_sidebar::ToggleThreadHistory`. La loupe ouvre le filtre `agents_sidebar::FocusSidebarFilter`. Retrouver ces commandes dans la palette. Le panneau propose les fils récents et archivés, avec le titre, le nombre d’échanges, la date et le fichier d’origine. La recherche porte sur une sous-chaîne du titre, du chemin ou des échanges, sans distinction de casse. Les résultats sont triés du plus récent au plus ancien et paginés par 20.
 
 **Sélection et reprise.** Toucher un résultat pour charger ses échanges dans l’onglet actif. Empêcher l’ouverture du même fil dans deux onglets à la fois. L’ouverture du fil ne restaure aucune sélection de pièces jointes ni requête en cours. Une proposition mise de côté nécessite une reprise explicite et une vérification des fichiers. Signaler un changement de fichier. Attendre une nouvelle demande explicite avant d’envoyer le fichier actif, les pièces jointes choisies et les quatre derniers échanges au serveur sélectionné. Conserver jusqu’à 100 échanges par fil, six visibles initialement.
 
 **Gestion.** Le menu ⋯ de la conversation ouverte regroupe `agent::RenameSelectedThread`, `agent::ArchiveSelectedThread`, `agent::RemoveSelectedThread` et `agent::CopyThreadToClipboard`. Une conversation archivée se consulte en lecture seule jusqu’à sa restauration. La suppression exige une confirmation distincte. La touche Retour ne confirme pas la suppression. La copie JSON contient le titre, le chemin initial et les échanges. Le transfert par presse-papiers utilise le format SharedThread de Zed Desktop. L’import de fils d’autres canaux reste à vérifier séparément.
 
-**Conservation et confidentialité.** Les fils sont enregistrés par défaut sur l’iPhone avec la bibliothèque SQLite `sqlez` de Zed. La base est extérieure aux projets, de mode 0600, sans chiffrement applicatif supplémentaire. Elle contient les questions, réponses et données de recherche. Une réponse peut reproduire des extraits de code. Une proposition conserve son bilan. Mettre de côté ajoute une sauvegarde locale des changements en attente, distincte du texte des échanges. Choisir **Nouveau fil temporaire** avant un échange pour éviter sa persistance locale. La politique de conservation du fournisseur est indépendante.
+**Conservation et confidentialité.** Les fils sont enregistrés par défaut sur l’iPhone avec la bibliothèque SQLite `sqlez` de Zed. La base est extérieure aux projets, de mode 0600, sans chiffrement applicatif supplémentaire. Elle contient les questions, réponses et données de recherche. Une réponse peut reproduire des extraits de code. Une proposition conserve son bilan. Mettre de côté ajoute une sauvegarde locale des changements en attente, distincte du texte des échanges. Choisir **+ → Fil temporaire** avant un échange pour éviter sa persistance locale. La politique de conservation du fournisseur est indépendante.
 
 **Isolation.** La clé de recherche combine l’identité du projet, l’URL complète du fournisseur et le modèle. Pour les fichiers locaux, utiliser le nom et l’identité du dossier. Pour **Ce Mac**, conserver l’identité du jumelage à travers les renouvellements du port. Pour un profil SSH manuel, utiliser l’hôte, le port, l’utilisateur, le chemin canonique et l’empreinte approuvée. Un changement de contexte fait apparaître un historique distinct. Les écritures sont ordonnées en arrière-plan et vérifient le numéro de révision afin qu’une écriture périmée ne ressuscite pas une conversation supprimée.
 
@@ -1649,7 +1652,7 @@ Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut
 
 **Périmètre vérifié.** Chaque position a été testée séparément en local, via SSH en boucle locale sur le Mac et sur le profil SFTP seul. Le passage d’une posture à l’autre pendant une lecture et les gestes de défilement sur appareil physique restent à vérifier. Les quatre commandes existaient déjà et conservent leurs contrôles de navigation dans l’arbre. Cette évolution ne change pas le nombre de commandes enregistrées.
 
-**Icône.** Le [comparatif clair et sombre](revue/icone/index.html) utilise six captures du ZIP de cette version. Le dessin occupe 174 × 174 pixels sur les tuiles de 180 × 180 pixels dans les trois grilles d’accueil observées. Les quatre marges mesurent 3 pixels.
+**Icône.** Le [comparatif clair et sombre](revue/icone/index.html) affiche les six captures du dernier build vérifié. Le dessin occupe 174 × 174 pixels sur les tuiles de 180 × 180 pixels dans les trois grilles d’accueil observées. Les quatre marges mesurent 3 pixels.
 
 [ZIP simulateur](revue/diff-multiple/Zed-Duo-2b9c414-sim.zip) · [Sources](revue/diff-multiple/Zed-Duo-sources.zip) · [Bilan](revue/diff-multiple/verification.txt)
 
@@ -1764,3 +1767,29 @@ Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut
 **Limites.** La demande de résumé doit tenir dans les 256 Kio de la requête JSON, consignes comprises. Les pièces jointes au nouveau message se partagent 32 Kio. Les fils privés non enregistrés, les fils d’une autre identité de projet et les sessions ACP externes ne figurent pas dans la liste. La génération utilise le modèle actif. Une nouvelle demande de résumé déclenche un nouvel appel. Le scénario valide les données échangées en boucle locale. Il reste à évaluer la qualité d’un modèle réel, l’annulation sur réseau lent, une rotation pendant la génération et le fonctionnement sur appareil physique.
 
 [ZIP simulateur](revue/mention-fil/Zed-Duo-0226d70-sim.zip) · [Sources](revue/mention-fil/Zed-Duo-sources.zip) · [Bilan](revue/mention-fil/verification.txt)
+
+### Continuer dans un nouveau fil à partir d’un résumé
+
+Dans l’Agent, toucher **+** ou appuyer sur **⌥⇧⌘N** pour choisir entre un nouveau fil, la reprise avec un résumé et un fil temporaire. **Échap** ferme le menu. **⌘N** ouvre directement un fil vide dans l’Agent et reste disponible pour la création de fichier dans l’éditeur. Au centième échange, la reprise apparaît directement dans le panneau si le fil est enregistré et disponible.
+
+1. Choisir **Continuer avec un résumé**. Vérifier les échanges qui seront transmis. Annuler à ce stade conserve le fil ouvert sans contacter le modèle.
+2. Appuyer sur **Résumer** pour envoyer les questions et réponses au modèle actif avec la [consigne de Zed](zed/crates/agent_settings/src/prompts/summarize_thread_detailed_prompt.txt). Les pièces jointes et les résultats des outils sont exclus. Un extrait déjà cité dans le texte reste visible.
+3. Relire le résumé. **Créer le fil** prépare un brouillon avec le même profil et le résumé comme seul contexte joint. Le fichier actif reste décoché. Il faut encore saisir et envoyer la question pour lancer le nouvel échange.
+4. Retrouver les deux discussions dans l’historique. La première conserve ses 100 échanges et la seconde commence à un. Le résumé généré ne devient pas un message de l’ancien fil.
+
+**Contrat.** Les commandes `agent::ToggleNewThreadMenu`, `agent::NewThread` et `agent::NewNativeAgentThreadFromSummary` reprennent le [panneau de bureau](zed/crates/agent_ui/src/agent_panel.rs#L3550). La dernière exige un identifiant `from_session_id`. La [reprise](zed/crates/zed_ios/src/thread_mention.rs) vérifie le projet, le fournisseur, le modèle, l’onglet et les révisions. Un brouillon en attente, une écriture en erreur, une revue ou une demande en cours empêchent de remplacer le fil. Les fils temporaires ne servent pas de source.
+
+**Recette.** [new-thread-test.sh](new-thread-test.sh) pilote le [scénario GPUI](zed/crates/zed_ios/src/new_thread_smoke.rs) en local, avec « Ce Mac » et en SFTP. Vérifier le tactile, les raccourcis, la palette, l’action avec son identifiant, l’annulation, la protection du brouillon et le retour au fil d’origine. Le [serveur de test](test_new_thread.py) attend exactement deux requêtes par parcours, le résumé puis la question, et contrôle les deux enregistrements SQLite.
+
+| Configuration | Création | Avant envoi | Résumé | Question | Deux fils |
+|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Menu](revue/nouveau-fil/nt-menu.png) | [Échanges](revue/nouveau-fil/nt-source.png) | [Aperçu](revue/nouveau-fil/nt-summary.png) | [Brouillon](revue/nouveau-fil/nt-draft.png) | [Historique](revue/nouveau-fil/nt-history.png) |
+| Plié en paysage · 678 × 466 pt | [Menu](revue/nouveau-fil/nt-side-menu.png) | [Échanges](revue/nouveau-fil/nt-side-source.png) | [Aperçu](revue/nouveau-fil/nt-side-summary.png) | [Brouillon](revue/nouveau-fil/nt-side-draft.png) | [Historique](revue/nouveau-fil/nt-side-history.png) |
+| Déplié en portrait · 669 × 951 pt | [Menu](revue/nouveau-fil/nt-portrait-menu.png) | [Échanges](revue/nouveau-fil/nt-portrait-source.png) | [Aperçu](revue/nouveau-fil/nt-portrait-summary.png) | [Brouillon](revue/nouveau-fil/nt-portrait-draft.png) | [Historique](revue/nouveau-fil/nt-portrait-history.png) |
+| Déplié en paysage · 951 × 669 pt | [Menu](revue/nouveau-fil/nt-inner-menu.png) | [Échanges](revue/nouveau-fil/nt-inner-source.png) | [Aperçu](revue/nouveau-fil/nt-inner-summary.png) | [Brouillon](revue/nouveau-fil/nt-inner-draft.png) | [Historique](revue/nouveau-fil/nt-inner-history.png) |
+
+**Limites.** La demande de résumé complète doit tenir dans 256 Kio de JSON. Les pièces jointes au nouveau message se partagent 32 Kio. Les agents externes ACP restent à intégrer. Les essais utilisent un modèle simulé et des connexions SSH en boucle locale. Il reste à tester la qualité du résumé avec un modèle réel, une rotation pendant la génération, les coupures réseau et un appareil physique.
+
+**Icône du build `ac72269`.** Le [comparatif avec repères](revue/icone/index.html) montre le fond jusqu’au bord de la tuile. En clair et en sombre, sur l’écran extérieur puis sur l’écran intérieur en portrait et en paysage, le Z mesure 174 × 174 pixels sur 180 × 180. Les 3 pixels de marge protègent ses extrémités sous le masque arrondi d’iOS.
+
+[ZIP simulateur](revue/nouveau-fil/Zed-Duo-ac72269-sim.zip) · [Sources](revue/nouveau-fil/Zed-Duo-sources.zip) · [Bilan](revue/nouveau-fil/verification.txt)

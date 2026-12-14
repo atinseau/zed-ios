@@ -30,9 +30,9 @@ agent::LogoutAgent,AGENT,1,1,1,,,,agent: logout agent,0,,,
 agent::ManageProfiles,AGENT,1,1,1,,cmd-alt-p,,agent: manage profiles,0,"Ouvrir la gestion via ⌥⌘P et depuis la palette, dupliquer Ask puis ne conserver que grep","Vérifier le blocage de read_file, le refus de partage et l’isolation du modèle. Sur Ce Mac, relancer, renommer et supprimer le profil.",ZED_PROFILES_OK
 agent::ManageSkills,AGENT,1,1,1,,cmd-alt-l,"agent::OpenRulesLibrary, assistant::OpenRulesLibrary, assistant::DeployPromptLibrary",agent: manage skills,0,,,
 agent::NewExternalAgentThread,AGENT,1,1,0,,,,agent: new external agent thread,0,,,
-agent::NewNativeAgentThreadFromSummary,AGENT,1,1,0,,,,agent: new native agent thread from summary,0,,,
+agent::NewNativeAgentThreadFromSummary,AGENT,1,1,1,,,,agent: new native agent thread from summary,0,"'+ → Continuer avec un résumé, limite du fil, Actions et action GPUI avec identifiant",Annuler puis reprendre le fil complet. Valider le résumé et vérifier les deux conversations après un envoi explicite.,ZED_NEW_THREAD_UI_OK
 agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread,0,,,
-agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1,,,
+agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1,⌘N dans Agent,Revenir à un fil vide dans le même onglet après avoir rouvert une conversation de 100 échanges.,ZED_NEW_THREAD_UI_OK
 agent::OpenActiveThreadAsMarkdown,AGENT,1,1,1,,,,agent: open active thread as markdown,1,"Agent → ⋯ → Ouvrir en Markdown, palette et action GPUI","Vérifier le texte et les résultats autorisés, modifier le brouillon, refuser une collision, enregistrer deux fois, afficher l’aperçu puis abandonner une autre copie.",ZED_THREAD_MARKDOWN_OK
 agent::OpenAddContextMenu,AGENT,1,1,1,,ctrl-;,,agent: open add context menu,1,"Contexte, ⌃; ou Actions","Retirer les pièces jointes et couper l’historique. Vérifier la question seule, les diagnostics après validation des extraits et les résumés des fils sélectionnés.",ZED_AGENT_CONTEXT_OK
 agent::OpenAgentDiff,AGENT,1,1,1,,shift-ctrl-r,,agent: open agent diff,1,"⌃⇧R depuis le texte, puis recherche d’actions",Retrouver la proposition et sa sélection dans le panneau Agent. Reprendre aussi un lot mis de côté après une décision partielle.,ZED_DEFERRED_REVIEW_OK
@@ -79,7 +79,7 @@ agent::ToggleCommandPattern,AGENT,1,1,0,,,,agent: toggle command pattern,0,,,
 agent::ToggleFastMode,AGENT,1,1,0,,cmd-alt-.,,agent: toggle fast mode,0,,,
 agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus,1,,,
 agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelector, assistant2::ToggleModelSelector",agent: toggle model selector,0,,,
-agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0,,,
+agent::ToggleNewThreadMenu,AGENT,1,1,1,,cmd-alt-shift-n,,agent: toggle new thread menu,1,'+ ou ⌥⇧⌘N,"Ouvrir le menu au clavier, le fermer avec Échap et le rouvrir au toucher.",ZED_NEW_THREAD_UI_OK
 agent::ToggleOptionsMenu,AGENT,1,1,1,,cmd-alt-m,,agent: toggle options menu,1,⌥⌘M depuis Agent,Ouvrir puis refermer les options du fil sans perdre son identité.,ZED_EXCHANGE_UI_OK
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
 agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée.",ZED_THREAD_SEARCH_OK

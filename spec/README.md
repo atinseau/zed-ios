@@ -6,6 +6,8 @@ Le contrôle de `agent::OpenAddContextMenu` comprend aussi les extraits de diagn
 
 Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécuter `./thread-mention-test.sh` sur le Duo QA. Le test utilise un modèle HTTP de boucle locale. Il lit la consigne officielle dans le dépôt Zed et compare chaque échange aux données envoyées par le simulateur. Inclure les marqueurs `ZED_THREAD_MENTION_` des trois modes dans le journal.
 
+Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
+
 ## Lire les parcours
 
 Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
