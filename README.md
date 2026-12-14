@@ -515,6 +515,13 @@ Le nouveau brouillon reprend le profil et le résumé. Il démarre sans fichier 
 - **Voir le contenu** prépare les textes du dossier et de ses sous-dossiers en incluant les changements des onglets ouverts. Vérifier la liste et le contenu avant de toucher **Joindre la copie**. La copie reste identique jusqu’à son retrait ou son remplacement. Refaire la sélection pour actualiser les textes. Les chemins et textes comptent dans le budget de 32 Kio de contexte.
 - Pour envoyer uniquement le dossier, retirer les pièces déjà jointes et désactiver l’historique avant de le choisir. Vérifier aussi les noms et textes visibles, qui peuvent contenir des informations privées. **Terminé** revient à la question. Seul **Envoyer** lance la demande.
 
+**Mentionner un symbole.** Dans l’Agent, ouvrir **Contexte → @Symbole**. On peut aussi terminer la saisie par `@symbole` ou `@symbol`, puis toucher le trombone. La liste présente les fonctions, classes et méthodes du projet local ou SSH, six par page. Saisir une partie du nom pour filtrer. Le chemin et la ligne sous chaque nom distinguent deux symboles homonymes. Les flèches, Page précédente, Page suivante et Entrée fonctionnent avec un clavier physique.
+
+- Toucher une ligne affiche les lignes exactes du symbole, avec le texte de l’onglet s’il est modifié et non enregistré. Un fichier fermé est lu sur le disque ou par SFTP.
+- **Ajouter au contexte** conserve les autres pièces et l’historique. **Extrait seul** retire les autres pièces et désactive l’historique pour ce message. Joindre à nouveau le même symbole remplace la copie précédente. La croix retire le symbole.
+- En mode édition, le fichier actif reste joint et **Extrait seul** est masqué. L’extrait reste en lecture seule et ne change pas les fichiers que l’Agent peut modifier.
+- **Retour** revient à la liste puis ferme le sélecteur. **Actualiser** relit le projet. Les fichiers cachés et ceux exclus par `.gitignore` ou `.ignore` n’apparaissent pas. Un symbole de plus de 32 Kio est refusé.
+
 **Joindre un autre fil.** Depuis **Contexte → @Fil**, cherchez un titre, un fichier ou un passage de la conversation. **Archives** affiche les anciens fils. Ouvrir un résultat montre les questions et réponses enregistrées dans le même projet avec le même serveur et le même modèle. Vous pouvez aussi terminer votre saisie par `@thread` pour faire apparaître le raccourci **@Fil**.
 
 1. Relisez le fil et vérifiez le modèle et son adresse. **Résumer** envoie ces échanges au fournisseur pour une première requête, qui peut être facturée. Les fichiers joints et les résultats d’outils enregistrés restent exclus, sauf si les messages les citent.

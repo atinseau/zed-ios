@@ -96,7 +96,7 @@ async def run_preview(
                     )
                 if kind in ("rv", "cp"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-review-test")
-                if kind in ("tc", "ph", "om", "mq", "dc", "ct", "ad", "mt", "nt", "tx", "br", "th"):
+                if kind in ("tc", "ph", "om", "mq", "smx", "dc", "ct", "ad", "mt", "nt", "tx", "br", "th"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-card-test")
                 if kind == "ap":
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
@@ -135,7 +135,7 @@ async def run_preview(
                             stdout=log,
                             stderr=asyncio.subprocess.STDOUT,
                         )
-                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "dc", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm", "dl", "tn", "ff") else 45):
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "smx", "dc", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm", "dl", "tn", "ff") else 45):
                             frames = (
                                 {n: path for n, path in zip(names, images) if n in shots}
                                 if mode == capture_mode else {}
@@ -172,7 +172,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "dc", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm", "dl", "tn", "ff"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "smx", "dc", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm", "dl", "tn", "ff"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)
@@ -208,6 +208,10 @@ async def run_preview(
                                 await asyncio.sleep(.1)
                         if marker.read_text() != "ok":
                             raise RuntimeError(kind + " resume " + marker.read_text())
+                    if proc.returncode is None:
+                        # The console pipe can lag behind the marker file, so stop the app before reading its log.
+                        await asyncio.to_thread(sim, "terminate", device, app)
+                        await asyncio.wait_for(proc.wait(), 10)
                     verify(mode)
     finally:
         if config and profile.exists() and json.loads(profile.read_text()) == config:
