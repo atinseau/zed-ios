@@ -137,3 +137,25 @@ Chaque étape se termine par un build simulateur, un build appareil et une recet
 - Publication des binaires `remote_server` de la branche, et vérification de la version côté client.
 - LiveKit et WebRTC sur iOS pour les appels.
 - Règles de l’App Store sur le téléchargement de `remote_server` vers un hôte. Le binaire n’est jamais exécuté sur l’iPhone.
+
+## 8. Avancement au 14 décembre 2026, soir
+
+Les étapes 0, 1 et 2 sont faites sur la branche `ios/target` du fork, créée depuis l’upstream `75db219`. Elle compte 35 commits locaux, sans push. L’ancienne branche `ios/duo` et l’outillage de `crates/zed_ios` restent disponibles par le tag `archive/zed_ios` dans les deux dépôts.
+
+| Étape | État |
+| --- | --- |
+| 0 · Organisation | Dossier de travail rangé selon 4.2. Les 49 fichiers partagés de l’ancienne branche sont triés dans [tri-ios-duo.md](tri-ios-duo.md). Trois corrections générales sont reprises avec leurs tests. `script/check-ios` existe. |
+| 1 · Compilation | `script/check-ios` réussit pour les deux cibles sans avertissement. Le blocage `screen-capture` a disparu avec l’upstream. Les exclusions et leurs contraintes sont listées dans `docs/src/development/ios.md`. |
+| 2 · Lancement | `script/bundle-ios` produit `Zed.app` pour le simulateur et l’appareil. L’app ouvre le dossier `Documents` comme projet, avec le keymap macOS, les marges de sécurité et la restauration de session après réinstallation. Les docks se ferment quand l’éditeur aurait moins de 60 colonnes, puis reviennent quand la place le permet. Les sélecteurs et les modales tiennent dans l’écran plié. |
+
+Vérifications sur le Mac après l’étape 2. `cargo check -p zed` et clippy passent sans avertissement sur l’hôte et sur `aarch64-apple-ios-sim`. Les tests des crates touchées passent. Linux et Windows ne peuvent pas être compilés depuis ce Mac faute de compilateur C croisé, avec les mêmes erreurs que l’upstream d’origine. Les changements de code pour ces plateformes sont additifs ou passent par du code commun testé sur le Mac.
+
+Manques de GPUI constatés, à traiter dans le dépôt `zed-industries/gpui` et non dans Zed.
+
+- `prompt_for_paths` et `prompt_for_new_path` renvoient une erreur. Il n’y a donc ni sélecteur de dossier ni boîte d’enregistrement.
+- `Modifiers::secondary` vaut Ctrl sur iOS. Il faudrait ⌘ comme sur macOS.
+- Une seule scène et une seule fenêtre.
+- `reveal_path` et `open_with_system` ne font rien. Les actions correspondantes sont retirées sur iOS.
+
+Prochaine étape. L’étape 3 (transport `russh` et `remote_server`) demande un hôte SSH de test et la publication des binaires `remote_server` de la branche.
+
