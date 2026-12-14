@@ -527,7 +527,9 @@ Les fichiers locaux et SFTP sans droit d’écriture pour leur propriétaire s�
 
 Dans les projets locaux et sur **Ce Mac**, Zed conserve les attributs étendus, notamment les étiquettes du Finder. Si leur copie ne peut pas être vérifiée, si leur taille totale dépasse 2 Mio ou si des droits spéciaux empêchent un remplacement sûr, utiliser **Enregistrer sous…** pour créer une copie du texte. Les autres serveurs SFTP ne garantissent pas la conservation de ces attributs.
 
-Si un fichier local ou SFTP mélange plusieurs types de fins de ligne (LF, CRLF ou CR), Zed conserve les octets d’origine tant que le texte reste inchangé. Après modification, **Enregistrer** refuse de remplacer l’original. Utiliser **Enregistrer sous…** et choisir un nouveau nom pour créer une copie avec des fins de ligne LF.
+Si un fichier local ou SFTP mélange plusieurs types de fins de ligne (LF, CRLF ou CR), Zed conserve les octets d’origine tant que le texte reste inchangé. Après modification, **Enregistrer** refuse de remplacer l’original. Utiliser **Enregistrer sous…** et choisir un nouveau nom pour créer une copie avec des fins de ligne LF. Pour convertir le fichier sur place, ouvrir le menu du langage puis **Fins de ligne…**. Le bouton **Enregistrer en LF** ou **Enregistrer en CRLF** écrit aussi le brouillon en cours, sans formatage supplémentaire. Le contrôle des modifications externes reste actif.
+
+Dans le même menu, **Choisir un langage…** (⌘K puis M) applique une grammaire à l’onglet sans changer le nom du fichier. Filtrer par nom ou extension, puis toucher le résultat. **Texte brut** désactive la coloration et **Détection automatique** rétablit le choix par chemin. HTML et TOML dépendent des extensions actives. Une grammaire différente de celle du chemin ne lance pas un autre serveur de langage sur le Mac. Les deux commandes sont disponibles dans la palette.
 
 Chaque nom de fichier ou de dossier est limité à **200 octets en UTF-8**. Zed masque les entrées dont le nom dépasse cette limite ou contient `/`, `\` ou un caractère de contrôle. Il refuse aussi de les créer. Un nom de projet local ne peut pas commencer par un point.
 

@@ -82,7 +82,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | Famille | État actuel | Parcours observé | Prochain écart à traiter |
 | --- | --- | --- | --- |
 | REC | Partiel | Brouillons, reprise des onglets locaux et SSH, épingles, vues et projets récents. | Reprise après interruption au milieu d’une sauvegarde distante. |
-| DOC | Partiel | Écriture avec contrôle du parent et du contenu, conflits et copies de secours. | Fichiers au-delà de 2 Mio et encodages autres que UTF-8. |
+| DOC | Partiel | Écriture avec contrôle du parent et du contenu, conversion explicite LF et CRLF, conflits et copies de secours. | Fichiers au-delà de 2 Mio et encodages autres que UTF-8. |
 | TRUST | Partiel | Vérification de l’empreinte SSH et approbation ponctuelle des outils. | Confiance configurable par dépôt et révocation en cours de session. |
 | DUO | Partiel | Répartition des vues testée sur quatre tailles et commandes tactiles. | Rotation pendant un dialogue, VoiceOver et composition multilingue. |
 | CMD | Partiel | Palette avec recherche et 126 commandes d’édition, clavier et toucher. | Vérifier les arguments et conditions de chaque commande restante. |
@@ -93,7 +93,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
-| LANG | Partiel | Grammaires et plans de symboles sur les langages de test, dont TOML avec Taplo local. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
+| LANG | Partiel | Sélecteur de langage par onglet, grammaires et plans de symboles sur les langages de test, dont TOML avec Taplo local. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
@@ -231,6 +231,8 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `pane::ActivatePreviousItem` | Vim · :bp | Revenir au document enregistré depuis le deuxième onglet. | ZED_EX_OK |
 | `pane::ActivateNextItem` | Vim · :bn | Reprendre la saisie dans l’onglet suivant. | ZED_EX_OK |
 | `pane::CloseActiveItem` | Vim · :q | Vérifier que le brouillon exige une décision, annuler puis utiliser :wq et vérifier le fichier après fermeture. | ZED_EX_OK |
+| `language_selector::Toggle` | ⌘K puis M, filtrer Rust et toucher le résultat | Garder le nom, le tampon et la sélection du .txt. Revenir à la détection automatique en conservant le brouillon. Passer un .rs en texte brut. | ZED_SELECTORS_UI_OK |
+| `line_ending_selector::Toggle` | Fins de ligne, Échap, palette puis Enregistrer en CRLF | Vérifier les octets UTF-8 en local, avec Ce Mac et en SFTP. Convertir un autre fichier en LF, préserver la saisie concurrente et refuser un conflit externe. | ZED_ENDINGS_OK |
 | `workspace::Save` | Vim · :w | Enregistrer le résultat de la substitution globale. Comparer les octets du fichier, accents, emoji et fins de ligne CRLF compris. | ZED_EX_OK |
 | `editor::ShowEditPrediction` | ⌥Tab dans un fichier texte | Deux fins de bloc sont proposées. Le texte et le fichier sur disque restent intacts avant acceptation. | ZED_PRED_OK |
 | `editor::NextEditPrediction` | Chevron droit ou ⌥Tab | Afficher la deuxième proposition et contrôler sa valeur complète après Tab. | ZED_PRED_OK |
@@ -513,9 +515,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 100 | 1 095 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 306 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 445 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 102 | 1 097 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 304 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 447 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1498,3 +1500,20 @@ Le [comparatif avant et après](revue/icone/index.html) présente les captures n
 **Recette.** [Le test](test_git_panel.py) lance six scénarios par disposition. En local et avec le compagnon Mac par SSH de test, vérifier l’initialisation, puis ouvrir deux fichiers suivis depuis un projet sans onglet. Contrôler les fins de ligne CRLF, revenir à la copie de travail depuis la comparaison, saisir un brouillon et le retrouver dans le même éditeur après consultation de l’historique. Vérifier séparément le contenu du commit (20), de l’index (30) et du disque (42). En SFTP simple, vérifier le refus de Git et la lecture du fichier. Ces essais utilisent des interactions GPUI simulées. Zed redémarre dans chaque position. Le pliage pendant la saisie et le geste de défilement dans la bande latérale restent à tester.
 
 **Livraison locale.** [Icône en clair et sombre](revue/icone/index.html) · [Build simulateur](revue/navigation-git/Zed-Duo-c3076b2-sim.zip) · [Sources du port et patch](revue/navigation-git/Zed-Duo-sources.zip) · [Résultats](revue/navigation-git/verification.txt)
+
+### Choisir le langage et les fins de ligne · `aa94730`
+
+**Langage.** Ouvrir le menu du fichier ou taper ⌘K puis M. Rechercher par nom ou extension dans les grammaires embarquées et dans les extensions HTML et TOML actives. Appliquer le langage au tampon existant. Conserver le chemin, la sélection, l’historique d’édition et les modifications. Actualiser les extraits et invalider les suggestions précédentes. **Texte brut** désactive la grammaire. **Détection automatique** rétablit le choix par chemin. La préférence est propre à l’onglet ouvert et ne change aucune association globale. Les requêtes au serveur de langage du Mac dépendent encore du chemin, elles sont suspendues pour l’onglet si le langage ne correspond plus.
+
+**Fins de ligne.** Afficher le nom du fichier, le format actuel (LF, CRLF, CR ou mixte) et, en présence d’un brouillon, un avertissement. Laisser le clavier logiciel fermé. **Échap** annule et **Enregistrer en LF** ou **Enregistrer en CRLF** convertit les séparateurs et écrit aussi les modifications présentes à cet instant. Ne pas ajouter de ligne finale, ne pas lancer de formateur. Vérifier la limite de 2 Mio après conversion et refuser l’écriture en lecture seule. Les conversations sans chemin exigent un premier enregistrement. L’enregistrement ordinaire d’un texte modifié avec fins mixtes reste bloqué. La conversion explicite accepte cette normalisation. Le tampon adopte le format demandé après le succès de l’écriture. Une saisie plus récente reste en attente.
+
+**Recette.** Les [essais GPUI](zed/crates/zed_ios/src/selector_smoke.rs) utilisent les deux actions de Zed, le raccourci de langage, la palette, le toucher et les touches Échap et ↓. Le [contrôle externe](test_document_selectors.py) lit les octets après conversion d’un fichier mixte avec accents et emoji, puis d’un fichier CRLF modifié pendant la sauvegarde. Un troisième fichier est modifié par le test pendant que le sélecteur est ouvert. L’écriture est refusée et la version externe et le brouillon sont conservés. Les contrôles unitaires du simulateur couvrent aussi le BOM UTF-8, le CR isolé, le fichier vide, la ligne sans séparateur et la lecture seule.
+
+| Duo · captures de Ce Mac | Sélecteur | Coloration du .txt | Conversion | Refus d’écraser |
+|---|---|---|---|---|
+| Plié en portrait | [Langage](revue/selecteurs/sel-language.png) | [Rust](revue/selecteurs/sel-rust.png) | [LF et CRLF](revue/selecteurs/sel-ending.png) | [Conflit](revue/selecteurs/sel-conflict.png) |
+| Plié en paysage | [Langage](revue/selecteurs/sel-side-language.png) | [Rust](revue/selecteurs/sel-side-rust.png) | [LF et CRLF](revue/selecteurs/sel-side-ending.png) | [Conflit](revue/selecteurs/sel-side-conflict.png) |
+| Déplié en portrait | [Langage](revue/selecteurs/sel-portrait-language.png) | [Rust](revue/selecteurs/sel-portrait-rust.png) | [LF et CRLF](revue/selecteurs/sel-portrait-ending.png) | [Conflit](revue/selecteurs/sel-portrait-conflict.png) |
+| Déplié en paysage | [Langage](revue/selecteurs/sel-inner-language.png) | [Rust](revue/selecteurs/sel-inner-rust.png) | [LF et CRLF](revue/selecteurs/sel-inner-ending.png) | [Conflit](revue/selecteurs/sel-inner-conflict.png) |
+
+**Portée.** Relance par disposition et par projet de test local, Ce Mac sur SSH en boucle locale et SFTP simple. Le test ne mesure ni les changements de posture pendant une conversion ni la persistance du choix de langage après fermeture. Les autres encodages et le catalogue complet de grammaires restent à couvrir. [Build simulateur](revue/selecteurs/Zed-Duo-aa94730-sim.zip) · [Sources du port et patch](revue/selecteurs/Zed-Duo-sources.zip) · [Résultats](revue/selecteurs/verification.txt)

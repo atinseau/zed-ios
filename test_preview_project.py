@@ -141,6 +141,11 @@ async def run_preview(
                                     raise RuntimeError(
                                         f"Voir logs/preview-{kind}-{mode}.log"
                                     )
+                                if kind == "ds":
+                                    external = data / f"qa-ds-external-{run}.ok"
+                                    if external.exists():
+                                        verify.external()
+                                        external.unlink()
                                 for name, path in list(frames.items()):
                                     if (data / f"qa-{kind}-{name}-{run}.ok").exists():
                                         await asyncio.sleep(0.35)
@@ -152,7 +157,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gp"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "gp", "ds"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

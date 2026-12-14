@@ -680,8 +680,8 @@ keymap_editor::ToggleNoActionBindings,KEYS,1,1,0,,,,keymap editor: toggle no act
 keystroke_input::ClearKeystrokes,KEYS,1,1,0,,delete,,keystroke input: clear keystrokes,0,,,
 keystroke_input::StartRecording,KEYS,1,1,0,,enter,,keystroke input: start recording,0,,,
 keystroke_input::StopRecording,KEYS,1,1,0,,escape escape escape,,keystroke input: stop recording,0,,,
-language_selector::Toggle,LANG,1,1,0,,cmd-k m,,language selector: toggle,0,,,
-line_ending_selector::Toggle,DOC,1,1,0,,,,line ending selector: toggle,0,,,
+language_selector::Toggle,LANG,1,1,1,,cmd-k m,,language selector: toggle,1,"⌘K puis M, filtrer Rust et toucher le résultat","Garder le nom, le tampon et la sélection du .txt. Revenir à la détection automatique en conservant le brouillon. Passer un .rs en texte brut.",ZED_SELECTORS_UI_OK
+line_ending_selector::Toggle,DOC,1,1,1,,,,line ending selector: toggle,1,"Fins de ligne, Échap, palette puis Enregistrer en CRLF","Vérifier les octets UTF-8 en local, avec Ce Mac et en SFTP. Convertir un autre fichier en LF, préserver la saisie concurrente et refuser un conflit externe.",ZED_ENDINGS_OK
 lsp_command_selector::Toggle,LSP,1,1,0,,,,lsp command selector: toggle,0,,,
 lsp_command_selector::ToggleArgumentsFocus,LSP,1,1,0,,tab,,lsp command selector: toggle arguments focus,0,,,
 lsp_tool::ToggleMenu,LSP,1,1,0,,ctrl-cmd-l,,lsp tool: toggle menu,0,,,
