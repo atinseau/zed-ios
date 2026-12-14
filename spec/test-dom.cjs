@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1155,246,126,5,12,464,271].entries()){
+for(const [i,n] of [1411,1401,1399,1156,245,126,5,12,464,273].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,10 +25,10 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,271);
+ assert.equal(cards.length,273);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|PROJECT_DIAGNOSTICS_UI|GIT_STASH_UI|GIT_GRAPH_UI|GIT_REVIEW_UI|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|NEW_THREAD_UI|SWITCH|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|PROJECT_DIAGNOSTICS_UI|GIT_STASH_UI|GIT_GRAPH_UI|GIT_REVIEW_UI|BRANCH_REVIEW|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|NEW_THREAD_UI|SWITCH|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
   if(marker==='ZED_SWITCH_OK'){
    for(const scope of ['local','mac','sftp']){
     assert(log.includes('ZED_SWITCH_OK '+scope+' · MRU · reverse · UIKit · release · fuzzy · touch · pane · all · here · clone · pin · dirty'),'Tab switcher '+scope);
@@ -81,6 +81,14 @@ if(process.argv[2]){
     assert(log.includes('ZED_GIT_TABS_OK '+scope+' feature · refs · index · disk · unchanged'),'Git refs '+scope);
    }
    assert(log.includes('ZED_GIT_TABS_OK sftp unsupported · files only · unchanged'),'SFTP Git tabs');
+   continue;
+  }
+  if(marker==='ZED_BRANCH_REVIEW_OK'){
+   for(const scope of ['local','mac']){
+    assert(log.includes('ZED_BRANCH_REVIEW_OK '+scope+' · touch · chord · action · stale · draft · scope · fold · detach · @Diff · history · preserved'),'Branch review '+scope);
+    assert(log.includes('ZED_BRANCH_WIRE_OK '+scope+' · git diff --merge-base · 35 files · SQLite · no tools · one request'),'Branch wire '+scope);
+   }
+   assert(log.includes('ZED_BRANCH_REVIEW_BLOCKED sftp · no Git · no request'),'SFTP review');
    continue;
   }
   if(marker==='ZED_GIT_REVIEW_UI_OK'){
@@ -219,7 +227,7 @@ if(process.argv[2]){
   assert(log.includes('ZED_NEW_THREAD_UI_OK '+scope+' · plus · cmd-alt-shift-n · escape · palette · GPUI · 100 turns · draft · history · cmd-n · private'),'New thread UI '+scope);
   assert(log.includes('ZED_NEW_THREAD_OK '+scope+' 100 + 1 · original unchanged · minimal · no tools · two requests · SQLite'),'New thread storage '+scope);
  }
- console.log('ZED_SPEC_EVIDENCE_OK 271 cards · local · mac · sftp · extensions');
+ console.log('ZED_SPEC_EVIDENCE_OK 273 cards · local · mac · sftp · extensions');
 }
 get('#q').value='ZED_SWITCH_OK';get('#q').oninput();count(4);
 get('#q').value='ZED_NEW_THREAD_UI_OK';get('#q').oninput();count(3);
@@ -230,6 +238,7 @@ get('#q').value='ZED_GIT_STASH_UI_OK';get('#q').oninput();count(13);
 get('#q').value='ZED_GIT_GRAPH_UI_OK';get('#q').oninput();count(8);
 get('#q').value='ZED_GIT_TABS_UI_OK';get('#q').oninput();count(9);
 get('#q').value='ZED_GIT_LIST_UI_OK';get('#q').oninput();count(8);
+get('#q').value='ZED_BRANCH_REVIEW_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_GIT_REVIEW_UI_OK';get('#q').oninput();count(4);
 get('#q').value='ZED_DESKTOP_IMPORT_OK';get('#q').oninput();count(1);
 get('#q').value='ZED_PROFILES_OK';get('#q').oninput();count(2);

@@ -46,6 +46,53 @@ class HunkTests(unittest.TestCase):
     def compare(self, base="Head", **fields):
         return self.call({"Compare": {"base":base, **fields}})["comparison"]
 
+    def test_agent_branch_diff_matches_git_merge_base_across_pages(self):
+        self.seed(b"base\n")
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-qb", "duo")
+        for i in range(35):
+            (self.root / f"{i:02}.py").write_text(f"value = {i}\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "duo")
+        self.git("branch", "main-tip", "main")
+        self.git("checkout", "-q", "main")
+        (self.root / "upstream").write_text("absent de la revue")
+        self.git("add", ".")
+        self.git("commit", "-qm", "upstream")
+        self.git("checkout", "-q", "duo")
+        (self.root / "34.py").write_text("index = 1\n")
+        self.git("add", "34.py")
+        (self.root / "00.py").write_text("x" * 812 + "🦀\n")
+        (self.root / "agent.key").write_text("UNTRACKED_PRIVATE")
+        expected = self.git("diff", "--merge-base", "main", "--").decode()
+        status = self.call("Status")
+        scope = self.compare("DefaultBranch")["query"]
+        result = self.call({"ReviewBranch": dict(scope, page=1)}, status["revision"])
+        self.assertEqual(result["branch_patch"], dict(base="main", text=expected))
+        self.assertEqual(self.call("Status")["revision"], status["revision"])
+        self.git("branch", "-f", "main", "main-tip")
+        self.assertIn("périmée", self.call({"ReviewBranch": scope}, status["revision"], fail=True))
+
+    def test_agent_branch_diff_rejects_stale_untracked_only_invalid_and_oversize(self):
+        self.seed(b"base\n")
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-qb", "duo")
+        (self.root / "local.env").write_text("SECRET")
+        def review_error(base="DefaultBranch"):
+            query = self.compare(base)["query"]
+            revision = self.call("Status")["revision"]
+            return self.call({"ReviewBranch": query}, revision, fail=True)
+        self.assertIn("Aucune modification suivie", review_error())
+        self.assertIn("branche", review_error("Head"))
+        query = self.compare("DefaultBranch")["query"]
+        revision = self.call("Status")["revision"]
+        self.file.write_bytes(b"edited\n")
+        self.assertIn("changé", self.call({"ReviewBranch": query}, revision, fail=True))
+        self.file.write_bytes(b"abc\xff\n")
+        self.assertIn("UTF-8", review_error())
+        self.file.write_bytes(b"x" * 33000)
+        self.assertIn("32 Kio", review_error())
+
     def stash(self, operation, *, dirty=(), fail=False, revision=None):
         if revision is None:
             revision = self.call("Status")["revision"]

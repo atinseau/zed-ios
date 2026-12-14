@@ -58,7 +58,7 @@ agent::ResetTrialEndUpsell,AGENT,1,1,0,,,,agent: reset trial end upsell,0,,,
 agent::ResetTrialUpsell,AGENT,1,1,0,,,,agent: reset trial upsell,0,,,
 agent::ResolveConflictedFilesWithAgent,AGENT,1,1,1,,,,agent: resolve conflicted files with agent,0,,,
 agent::ResolveConflictsWithAgent,AGENT,1,1,1,,,,agent: resolve conflicts with agent,0,,,
-agent::ReviewBranchDiff,AGENT,1,1,1,,,,agent: review branch diff,0,,,
+agent::ReviewBranchDiff,AGENT,1,1,1,,,,agent: review branch diff,0,"Action GPUI avec base et diff, puis Contexte → @Diff","Créer un fil indépendant, vérifier l’URI, déplier et retirer la pièce, conserver le brouillon et vérifier la requête au modèle.",ZED_BRANCH_REVIEW_OK
 agent::SaveThreadAsDefaults,AGENT,1,1,0,,,,agent: save thread as defaults,0,,,
 agent::ScrollOutputLineDown,AGENT,1,1,1,,down · ctrl-alt-down,,agent: scroll output line down,0,↓,Avancer de trois lignes.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputLineUp,AGENT,1,1,1,,up · ctrl-alt-up,,agent: scroll output line up,0,↑,Revenir vers le haut après une descente.,ZED_THREAD_SEARCH_OK
@@ -582,7 +582,7 @@ git::Restore,GIT,1,1,1,,cmd-alt-z · Helix · g shift-r · Vim · p,editor::Reve
 git::RestoreAndNext,GIT,1,1,1,,cmd-alt-z,,git: restore and next,1,,,
 git::RestoreFile,GIT,1,1,1,,backspace · delete · cmd-backspace · cmd-delete,editor::RevertFile,git: restore file,1,,,
 git::RestoreTrackedFiles,GIT,1,1,1,,ctrl-g backspace,,git: restore tracked files,0,,,
-git::ReviewDiff,GIT,1,1,0,,cmd-alt-g r,,git: review diff,0,,,
+git::ReviewDiff,GIT,1,1,1,,cmd-alt-g r,,git: review diff,0,Git · comparaison de branches · Revoir avec l’Agent ou ⌥⌘G puis R,Vérifier les 35 fichiers suivis et l’index contre Git. Garder hors du diff le fichier non suivi et les brouillons.,ZED_BRANCH_REVIEW_OK
 git::SelectRepo,GIT,1,1,1,,,,git: select repo,0,,,
 git::Signoff,GIT,1,1,1,,,,git: signoff,0,,,
 git::SkipHooks,GIT,1,1,1,,,,git: skip hooks,0,,,

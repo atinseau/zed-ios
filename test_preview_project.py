@@ -96,7 +96,7 @@ async def run_preview(
                     )
                 if kind in ("rv", "cp"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-review-test")
-                if kind in ("tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "tx"):
+                if kind in ("tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "tx", "br"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-card-test")
                 if kind == "ap":
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
@@ -159,7 +159,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "br", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

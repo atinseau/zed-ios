@@ -262,6 +262,8 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `git::ReviewDiff` | Git · comparaison de branches · Revoir avec l’Agent ou ⌥⌘G puis R | Vérifier les 35 fichiers suivis et l’index contre Git. Garder hors du diff le fichier non suivi et les brouillons. | ZED_BRANCH_REVIEW_OK |
+| `agent::ReviewBranchDiff` | Action GPUI avec base et diff, puis Contexte → @Diff | Créer un fil indépendant, vérifier l’URI, déplier et retirer la pièce, conserver le brouillon et vérifier la requête au modèle. | ZED_BRANCH_REVIEW_OK |
 | `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
 | `git_panel::Toggle` | Action GPUI depuis le fichier ouvert | Ouvrir Git et lui donner le focus sans remplacer le brouillon de l’éditeur. | ZED_GIT_TABS_UI_OK |
 | `git_panel::Close` | Action GPUI dans la comparaison | Fermer le panneau et retrouver le même éditeur, son texte non enregistré et le focus. | ZED_GIT_TABS_UI_OK |
@@ -581,8 +583,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 160 | 1 155 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 246 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 161 | 1 156 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 245 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 464 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1858,3 +1860,26 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 **Limites.** Deux volets de texte au maximum. Le test utilise des projets isolés en local et des serveurs SSH sur le Mac en boucle locale. Il ne couvre ni les aléas d’un réseau mobile ni un clavier physique. Le build iPhoneOS est compilé sans signature pour cette révision. Aucun essai sur appareil physique.
 
 [ZIP simulateur](revue/ouverture-fichiers/Zed-Duo-5bbf13e-sim.zip) · [Sources](revue/ouverture-fichiers/Zed-Duo-sources.zip) · [Bilan](revue/ouverture-fichiers/verification.txt)
+
+### Faire relire une branche par l’Agent
+
+**Depuis Git.** Ouvrir un fichier du dépôt, puis **Git → … → Changements de la branche**. Choisir la branche de référence et toucher **Revoir avec l’Agent** ou utiliser ⌥⌘G puis R. Comme sur le bureau, `git::ReviewDiff` prépare pour `agent::ReviewBranchDiff` une question de revue et le diff depuis l’ancêtre commun. Le Duo affiche d’abord la pièce jointe dans un nouveau fil. La question reste modifiable après **Terminé**. Seul **Envoyer** lance la requête. Le fil enregistré reste accessible dans l’historique. Une saisie ou une reprise en attente empêche de remplacer le fil en cours.
+
+**Ce que reçoit le modèle.** Le nouveau fil contient uniquement les changements suivis sur disque, y compris les commits de la branche, les changements indexés et ceux hors index. L’Agent ne joint ni l’onglet actif, ni les brouillons non enregistrés, ni le fil précédent. Par exemple, la liste Git montre 36 fichiers et l’aperçu en compte 35, car `local.env` n’est pas suivi. Un fichier sensible déjà suivi peut donc figurer dans le diff. Vérifier l’aperçu avant l’envoi. **Replier le diff** garde la pièce jointe. **Retirer le diff** l’exclut.
+
+**Dans une question existante.** **Contexte → @Diff** compare avec la branche par défaut et conserve les fichiers, les autres pièces et l’historique sélectionnés. Le suffixe `@diff` propose ce choix. Le mode de modification ne le propose pas. Une question gardée en brouillon conserve le diff tel qu’il était à l’ouverture. Pour tenir compte de changements ultérieurs, retirer la pièce et la joindre à nouveau.
+
+**Critères vérifiés.** Sur un dépôt local et sur le Mac avec le compagnon Git mis à jour, les tests comparent le texte reçu sur HTTP à `git diff --merge-base main --` au-delà de la première page et vérifient la ressource `zed:///agent/git-diff?base=main`. Ils contrôlent aussi les noms de référence encodés, l’absence d’appel avant validation, l’unique requête sans outils dans le profil testé et l’absence du diff dans les échanges enregistrés en SQLite. Un changement de comparaison pendant la lecture invalide le résultat. Le compagnon refuse les conflits, les diffs vides, les données non UTF-8 et les diffs de plus de 32 Kio. Les pièces jointes partagent cette limite. Une connexion SFTP seule ne permet pas la revue.
+
+| Configuration | Git | Contexte | Question | Agent |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Comparaison](revue/revue-branche/br-git.png) | [Diff suivi](revue/revue-branche/br-patch.png) | [Brouillon](revue/revue-branche/br-draft.png) | [Réponse](revue/revue-branche/br-answer.png) |
+| Plié en paysage · 678 × 466 pt | [Comparaison](revue/revue-branche/br-side-git.png) | [Diff suivi](revue/revue-branche/br-side-patch.png) | [Brouillon](revue/revue-branche/br-side-draft.png) | [Réponse](revue/revue-branche/br-side-answer.png) |
+| Déplié en portrait · 669 × 951 pt | [Comparaison](revue/revue-branche/br-portrait-git.png) | [Diff suivi](revue/revue-branche/br-portrait-patch.png) | [Brouillon](revue/revue-branche/br-portrait-draft.png) | [Réponse](revue/revue-branche/br-portrait-answer.png) |
+| Déplié en paysage · 951 × 669 pt | [Comparaison](revue/revue-branche/br-inner-git.png) | [Diff suivi](revue/revue-branche/br-inner-patch.png) | [Brouillon](revue/revue-branche/br-inner-draft.png) | [Réponse](revue/revue-branche/br-inner-answer.png) |
+
+**Icône.** Le [comparatif clair et sombre](revue/icone/index.html) montre le Z de 174 × 174 pixels sur la tuile de 180 × 180, avec 3 pixels de marge sur chaque bord. Six captures couvrent l’écran extérieur puis l’écran intérieur dans ses deux orientations.
+
+**Limites.** Tests sur simulateurs avec des projets éphémères, un serveur SSH en boucle locale et un modèle HTTP de test. Les actions clavier sont déclenchées dans GPUI. Il reste à évaluer la qualité d’une revue avec un vrai modèle, le réseau mobile et le clavier physique. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. Le build iPhoneOS est compilé sans signature pour cette révision. Aucun essai sur appareil physique.
+
+[ZIP simulateur](revue/revue-branche/Zed-Duo-2a651a4-sim.zip) · [Sources](revue/revue-branche/Zed-Duo-sources.zip) · [Bilan](revue/revue-branche/verification.txt)
