@@ -35,7 +35,7 @@ agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread,0,,,
 agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1,,,
 agent::OpenActiveThreadAsMarkdown,AGENT,1,1,0,,,,agent: open active thread as markdown,0,,,
 agent::OpenAddContextMenu,AGENT,1,1,0,,ctrl-;,,agent: open add context menu,0,,,
-agent::OpenAgentDiff,AGENT,1,1,1,,shift-ctrl-r,,agent: open agent diff,1,"⌃⇧R depuis le texte, puis recherche d’actions",Retrouver la proposition et sa sélection dans le panneau Agent.,ZED_AGENT_DIFF_OK
+agent::OpenAgentDiff,AGENT,1,1,1,,shift-ctrl-r,,agent: open agent diff,1,"⌃⇧R depuis le texte, puis recherche d’actions",Retrouver la proposition et sa sélection dans le panneau Agent. Reprendre aussi un lot mis de côté après une décision partielle.,ZED_DEFERRED_REVIEW_OK
 agent::OpenGlobalAGENTS.mdRules,AGENT,1,1,1,,,,agent: open global AGENTS.md rules,0,,,
 agent::OpenPermissionDropdown,AGENT,1,1,0,,cmd-alt-a,,agent: open permission dropdown,0,,,
 agent::OpenProjectAGENTS.mdRules,AGENT,1,1,1,,,,agent: open project AGENTS.md rules,0,,,

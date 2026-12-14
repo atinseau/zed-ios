@@ -92,7 +92,7 @@ async def run_preview(
                         servers=[dict(remote, label="Preview")],
                         pins={f"[127.0.0.1]:{server.get_port()}": pin},
                     )
-                if kind == "rv":
+                if kind in ("rv", "cp"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-review-test")
                 if kind == "ap":
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
@@ -106,45 +106,57 @@ async def run_preview(
                 )
                 log_path = Path(f"logs/preview-{kind}-{mode}.log")
                 with closing(await asyncio.to_thread(log_path.open, "w")) as log:
-                    proc = await asyncio.create_subprocess_exec(
-                        "xcrun",
-                        "simctl",
-                        "launch",
-                        "--console",
-                        "--terminate-running-process",
-                        device,
-                        app,
-                        env=env,
-                        stdout=log,
-                        stderr=asyncio.subprocess.STDOUT,
-                    )
-                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv") else 45):
-                        frames = (
-                            dict(zip(names, images)) if mode == capture_mode else {}
+                    for phase, shots in getattr(verify, "phases", [(None, names)]):
+                        if phase:
+                            if proc:
+                                await asyncio.to_thread(sim, "terminate", device, app)
+                                await asyncio.wait_for(proc.wait(), 10)
+                                marker.unlink()
+                            verify.prepare(phase, data / f"qa-threads-{run}.sqlite")
+                            mac.save(settings, initial)
+                            stage = f"tree-{kind}-{mode}-{phase}"
+                            marker = data / f"qa-{stage}-{run}.ok"
+                            env["SIMCTL_CHILD_ZED_IOS_RECOVERY_STAGE"] = stage
+                        proc = await asyncio.create_subprocess_exec(
+                            "xcrun",
+                            "simctl",
+                            "launch",
+                            "--console",
+                            "--terminate-running-process",
+                            device,
+                            app,
+                            env=env,
+                            stdout=log,
+                            stderr=asyncio.subprocess.STDOUT,
                         )
-                        while not marker.exists():
-                            if proc.returncode is not None:
-                                raise RuntimeError(
-                                    f"Voir logs/preview-{kind}-{mode}.log"
-                                )
-                            for name, path in list(frames.items()):
-                                if (data / f"qa-{kind}-{name}-{run}.ok").exists():
-                                    await asyncio.sleep(0.35)
-                                    await asyncio.to_thread(
-                                        sim,
-                                        "io",
-                                        device,
-                                        "screenshot",
-                                        "--display=1",
-                                        path,
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp") else 45):
+                            frames = (
+                                {n: path for n, path in zip(names, images) if n in shots}
+                                if mode == capture_mode else {}
+                            )
+                            while not marker.exists():
+                                if proc.returncode is not None:
+                                    raise RuntimeError(
+                                        f"Voir logs/preview-{kind}-{mode}.log"
                                     )
-                                    if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv"):
-                                        (data / f"qa-{kind}-{name}-{run}.ok").unlink()
-                                    del frames[name]
-                            await asyncio.sleep(0.05)
-                    if marker.read_text() != "ok":
-                        raise RuntimeError(mode + " " + marker.read_text())
-                    assert not frames
+                                for name, path in list(frames.items()):
+                                    if (data / f"qa-{kind}-{name}-{run}.ok").exists():
+                                        await asyncio.sleep(0.35)
+                                        await asyncio.to_thread(
+                                            sim,
+                                            "io",
+                                            device,
+                                            "screenshot",
+                                            "--display=1",
+                                            path,
+                                        )
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp"):
+                                            (data / f"qa-{kind}-{name}-{run}.ok").unlink()
+                                        del frames[name]
+                                await asyncio.sleep(0.05)
+                        if marker.read_text() != "ok":
+                            raise RuntimeError(mode + " " + marker.read_text())
+                        assert not frames
                     if carry is not None:
                         saved = json.loads(settings.read_text())
                         for key in carry:

@@ -28,12 +28,14 @@ if(process.argv[2]){
  assert.equal(cards.length,163);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
  for(const scope of ['local','mac','sftp']){
+  const deferred=['GPUI','touch','history','two restarts','stale','closed files','selection','partial','dirty draft','profile','model','no resend','private','cancel','forget','SQLite','CRLF'];
+  assert(log.some(l=>l.startsWith('ZED_DEFERRED_REVIEW_OK '+scope+' ') && deferred.every(tag=>l.includes(tag))),scope+' deferred review');
   const diff=['GPUI','touch','keys','palette','keep','reject','undo','stale','batch','Unicode','CRLF','disk unchanged'];
   assert(log.some(l=>l.startsWith('ZED_AGENT_DIFF_OK '+scope+' ') && diff.every(tag=>l.includes(tag))),scope+' agent diff');
   const profiles=['GPUI','touch','keys','palette','Write','Ask','Minimal','duplicate','grep','blocked read_file','refusal','SQLite','scope',...(scope==='mac'?['restart','rename','delete']:[])];
