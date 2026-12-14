@@ -826,24 +826,24 @@ project_panel::FoldDirectory,FILE,1,1,0,,,,project panel: fold directory,0,,,
 project_panel::NewDirectory,FILE,1,1,1,,alt-cmd-n · Vim · d,,project panel: new directory,0,Fichiers · ⌥⌘N,Le champ de nom de dossier s’ouvre.,ZED_TREE_RENAME_OK
 project_panel::NewFile,FILE,1,1,1,,cmd-n · Vim · %,,project panel: new file,0,Fichiers · ⌘N,Le champ de création apparaît et Échap annule.,ZED_TREE_RENAME_OK
 project_panel::NewSearchInDirectory,FILE,1,1,1,,cmd-alt-shift-f · Vim · /,,project panel: new search in directory,0,Fichiers · ⌥⇧⌘F ou Chercher ici,La recherche cible le dossier ou le parent du fichier. Retirer le périmètre annule l’aperçu de remplacement.,ZED_TREE_SEARCH_OK
-project_panel::Open,FILE,1,1,1,,space · Vim · p,,project panel: open,0,Fichiers · Espace,L’entrée sélectionnée s’ouvre.,ZED_TREE_RENAME_OK
+project_panel::Open,FILE,1,1,1,,space · Vim · p,,project panel: open,0,Fichiers · Espace,Une lecture réussie remplace un onglet temporaire intact. Un échec ou une modification le préserve.,ZED_TREE_OPEN_OK
 project_panel::OpenContextMenu,FILE,1,1,1,,shift-f10,,project panel: open context menu,0,Fichiers · ⇧F10 ou …,Le menu apparaît sur la ligne sélectionnée.,ZED_TREE_RENAME_OK
-project_panel::OpenMarkdownPreview,FILE,1,1,0,,,,project panel: open markdown preview,0,,,
-project_panel::OpenPermanent,FILE,1,1,0,,Vim · enter · Vim · t,,project panel: open permanent,0,,,
-project_panel::OpenSplitHorizontal,FILE,1,1,0,,Vim · o,,project panel: open split horizontal,0,,,
-project_panel::OpenSplitVertical,FILE,1,1,0,,Vim · v,,project panel: open split vertical,0,,,
-project_panel::OpenSvgPreview,FILE,1,1,0,,,,project panel: open svg preview,0,,,
+project_panel::OpenMarkdownPreview,FILE,1,1,1,,,,project panel: open markdown preview,0,Ouvrir… → Aperçu Markdown,Afficher le rendu du fichier par le menu tactile puis du brouillon par la commande GPUI.,ZED_TREE_OPEN_OK
+project_panel::OpenPermanent,FILE,1,1,1,,Vim · enter · Vim · t,,project panel: open permanent,0,"Ouvrir… → Onglet permanent, t ou Entrée en Vim",Garder le tampon de l’onglet temporaire et retrouver le fichier après ouverture du suivant.,ZED_TREE_OPEN_OK
+project_panel::OpenSplitHorizontal,FILE,1,1,1,,Vim · o,,project panel: open split horizontal,0,Ouvrir en bas ou o en Vim,Comparer un fichier distant et un brouillon non enregistré sans changer son contenu.,ZED_TREE_OPEN_OK
+project_panel::OpenSplitVertical,FILE,1,1,1,,Vim · v,,project panel: open split vertical,0,Ouvrir à droite ou v en Vim,Le fichier choisi rejoint le document actif dans un second volet. Choisir le même fichier pour partager son tampon.,ZED_TREE_OPEN_OK
+project_panel::OpenSvgPreview,FILE,1,1,1,,,,project panel: open svg preview,0,Ouvrir… → Aperçu SVG,Produire les pixels du SVG sélectionné et ignorer la commande sur un fichier Python.,ZED_TREE_OPEN_OK
 project_panel::Paste,FILE,1,1,1,,cmd-v,,project panel: paste,0,Fichiers · ⌘V ou Coller,Le nom est dédoublé et les sous-dossiers sont reproduits. Une erreur de transfert interrompt la copie.,ZED_TREE_COPY_OK
 project_panel::QuickLook,FILE,1,0,0,,cmd-y,,project panel: quick look,0,,,
 project_panel::Redo,FILE,1,1,1,,cmd-shift-z,,project panel: redo,0,Fichiers · ⇧⌘Z,Un déplacement annulé peut être rejoué sans perdre l’onglet ni son épingle.,ZED_TREE_MOVE_OK
 project_panel::RemoveFromProject,FILE,1,1,0,,,,project panel: remove from project,0,,,
 project_panel::Rename,FILE,1,1,1,,enter · f2 · Vim · shift-r,,project panel: rename,0,"Fichiers · Entrée, F2 ou Renommer",Le nom est sélectionné sans l’extension d’un fichier. Les brouillons et les vues suivent le déplacement.,ZED_TREE_RENAME_OK
 project_panel::RevealInFileManager,FILE,1,1,0,,alt-cmd-r · Vim · x,,project panel: reveal in file manager,0,,,
-project_panel::ScrollCursorBottom,FILE,1,1,0,,Vim · z b,,project panel: scroll cursor bottom,0,,,
-project_panel::ScrollCursorCenter,FILE,1,1,0,,Vim · z z · Vim · z c,,project panel: scroll cursor center,0,,,
-project_panel::ScrollCursorTop,FILE,1,1,0,,Vim · z t,,project panel: scroll cursor top,0,,,
-project_panel::ScrollDown,FILE,1,1,0,,Vim · ctrl-d,,project panel: scroll down,0,,,
-project_panel::ScrollUp,FILE,1,1,0,,Vim · ctrl-u,,project panel: scroll up,0,,,
+project_panel::ScrollCursorBottom,FILE,1,1,1,,Vim · z b,,project panel: scroll cursor bottom,0,Vim · z b,Aligner la sélection avec le bas de la liste.,ZED_TREE_OPEN_OK
+project_panel::ScrollCursorCenter,FILE,1,1,1,,Vim · z z · Vim · z c,,project panel: scroll cursor center,0,Vim · z z,Centrer la ligne sélectionnée dans la liste.,ZED_TREE_OPEN_OK
+project_panel::ScrollCursorTop,FILE,1,1,1,,Vim · z t,,project panel: scroll cursor top,0,Vim · z t,Aligner le bord supérieur de la sélection avec le haut de la liste.,ZED_TREE_OPEN_OK
+project_panel::ScrollDown,FILE,1,1,1,,Vim · ctrl-d,,project panel: scroll down,0,Page suivante ou ⌃D en Vim,Descendre d’une demi-page sans ouvrir le fichier.,ZED_TREE_OPEN_OK
+project_panel::ScrollUp,FILE,1,1,1,,Vim · ctrl-u,,project panel: scroll up,0,Page précédente ou ⌃U en Vim,Remonter d’une demi-page selon les lignes visibles.,ZED_TREE_OPEN_OK
 project_panel::SelectNextDiagnostic,FILE,1,1,0,,Vim · ] d,,project panel: select next diagnostic,0,,,
 project_panel::SelectNextDirectory,FILE,1,1,1,,Vim · },,project panel: select next directory,0,Fichiers · ⌥↓,La sélection avance vers le dossier suivant.,ZED_TREE_MOVE_OK
 project_panel::SelectNextGitEntry,FILE,1,1,0,,Vim · ] c,,project panel: select next git entry,0,,,

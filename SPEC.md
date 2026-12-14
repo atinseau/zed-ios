@@ -86,7 +86,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | TRUST | Partiel | Vérification de l’empreinte SSH et approbation ponctuelle des outils. | Confiance configurable par dépôt et révocation en cours de session. |
 | DUO | Partiel | Répartition des vues testée sur quatre tailles et commandes tactiles. | Rotation pendant un dialogue, VoiceOver et composition multilingue. |
 | CMD | Partiel | Palette avec recherche et 126 commandes d’édition, clavier et toucher. | Vérifier les arguments et conditions de chaque commande restante. |
-| FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
+| FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. Aperçus, volets et défilement dans les trois types de projet. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
 | NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
@@ -131,7 +131,17 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `project_panel::OpenContextMenu` | Fichiers · ⇧F10 ou … | Le menu apparaît sur la ligne sélectionnée. | ZED_TREE_RENAME_OK |
 | `project_panel::NewFile` | Fichiers · ⌘N | Le champ de création apparaît et Échap annule. | ZED_TREE_RENAME_OK |
 | `project_panel::NewDirectory` | Fichiers · ⌥⌘N | Le champ de nom de dossier s’ouvre. | ZED_TREE_RENAME_OK |
-| `project_panel::Open` | Fichiers · Espace | L’entrée sélectionnée s’ouvre. | ZED_TREE_RENAME_OK |
+| `project_panel::Open` | Fichiers · Espace | Une lecture réussie remplace un onglet temporaire intact. Un échec ou une modification le préserve. | ZED_TREE_OPEN_OK |
+| `project_panel::OpenPermanent` | Ouvrir… → Onglet permanent, t ou Entrée en Vim | Garder le tampon de l’onglet temporaire et retrouver le fichier après ouverture du suivant. | ZED_TREE_OPEN_OK |
+| `project_panel::OpenSplitVertical` | Ouvrir à droite ou v en Vim | Le fichier choisi rejoint le document actif dans un second volet. Choisir le même fichier pour partager son tampon. | ZED_TREE_OPEN_OK |
+| `project_panel::OpenSplitHorizontal` | Ouvrir en bas ou o en Vim | Comparer un fichier distant et un brouillon non enregistré sans changer son contenu. | ZED_TREE_OPEN_OK |
+| `project_panel::OpenMarkdownPreview` | Ouvrir… → Aperçu Markdown | Afficher le rendu du fichier par le menu tactile puis du brouillon par la commande GPUI. | ZED_TREE_OPEN_OK |
+| `project_panel::OpenSvgPreview` | Ouvrir… → Aperçu SVG | Produire les pixels du SVG sélectionné et ignorer la commande sur un fichier Python. | ZED_TREE_OPEN_OK |
+| `project_panel::ScrollUp` | Page précédente ou ⌃U en Vim | Remonter d’une demi-page selon les lignes visibles. | ZED_TREE_OPEN_OK |
+| `project_panel::ScrollDown` | Page suivante ou ⌃D en Vim | Descendre d’une demi-page sans ouvrir le fichier. | ZED_TREE_OPEN_OK |
+| `project_panel::ScrollCursorTop` | Vim · z t | Aligner le bord supérieur de la sélection avec le haut de la liste. | ZED_TREE_OPEN_OK |
+| `project_panel::ScrollCursorCenter` | Vim · z z | Centrer la ligne sélectionnée dans la liste. | ZED_TREE_OPEN_OK |
+| `project_panel::ScrollCursorBottom` | Vim · z b | Aligner la sélection avec le bas de la liste. | ZED_TREE_OPEN_OK |
 | `project_panel::Rename` | Fichiers · Entrée, F2 ou Renommer | Le nom est sélectionné sans l’extension d’un fichier. Les brouillons et les vues suivent le déplacement. | ZED_TREE_RENAME_OK |
 | `project_panel::Cut` | Fichiers · ⌘X ou Couper | La source reste à sa place jusqu’au collage. Échap annule la coupe. | ZED_TREE_MOVE_OK |
 | `project_panel::Copy` | Fichiers · ⌘C ou Copier | Le presse-papiers interne retient la source pour des collages répétés dans le projet. | ZED_TREE_COPY_OK |
@@ -571,8 +581,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 150 | 1 145 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 256 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 160 | 1 155 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 246 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 464 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -977,7 +987,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 **Comparaison.** Ouvrir un autre fichier remplace le volet actif. Déplacer un onglet vers un nouveau volet place l’onglet précédent dans l’autre vue, ou le suivant pour le premier onglet. Permuter inverse les positions. Réunir garde les onglets, y compris les brouillons. Fermer un fichier modifié garde la confirmation existante. Lors du remplacement des éditeurs après un changement de branche, retrouver la seconde vue par son chemin dans le même projet ou réunir les vues si le chemin disparaît.
 
-**Espace utile.** Mesurer le rectangle de l’éditeur après déduction des panneaux, de la zone sûre, des barres et du clavier. Autoriser les colonnes dès 548 × 150 points, les rangées dès 480 × 396 points, ou 320 × 396 sur demande explicite de superposition. Revenir au seul volet actif si le rectangle devient insuffisant. La poignée centrale accepte le glissement avec une cible tactile de 44 points au centre. Conserver le rapport choisi et le borner à la place disponible. Le zoom masque la seconde vue. Le changement de vue reste possible en mode agrandi.
+**Espace utile.** Mesurer le rectangle de l’éditeur après déduction des panneaux, de la zone sûre, des barres et du clavier. Autoriser les colonnes dès 548 × 150 points, les rangées dès 480 × 396 points, ou 320 × 396 pour deux fichiers distincts ou une demande explicite de superposition. Revenir au seul volet actif si le rectangle devient insuffisant. La poignée centrale accepte le glissement avec une cible tactile de 44 points au centre. Conserver le rapport choisi et le borner à la place disponible. Le zoom masque la seconde vue. Le changement de vue reste possible en mode agrandi.
 
 **Vérification.** Mesurer sur le simulateur les rectangles produits par GPUI pour cinq étapes successives. Passer de 828 × 504 en colonnes à 624 × 802 en rangées, 376 × 526 en vue unique, 638 × 294 puis 828 × 504 en colonnes. Contrôler ensuite les deux sélections et l’enregistrement du texte modifié sur disque. Sur le Duo simulé de 466 × 678 points, masquer le clavier, afficher deux fichiers Rust superposés, déplacer la poignée au toucher, rééquilibrer, activer le fichier voisin, agrandir, permuter, réunir, déplacer puis fermer. Les sept tests de référence du bureau couvrent navigation, dernière vue, tailles, zoom et réunion.
 
@@ -1823,3 +1833,28 @@ Le [sélecteur de Zed](zed/crates/tab_switcher/src/tab_switcher.rs) ordonne les 
 **Limites.** La liste couvre les documents de l’éditeur dans les deux volets du Duo. L’ordre récent est propre à la session. Le réglage de bureau `tab_switcher.show_file_preview` n’est pas encore configurable. Les essais SSH utilisent la boucle locale. Le simulateur passe par les commandes UIKit et déclenche la méthode de validation du relâchement. Il reste à vérifier la livraison de l’événement avec un clavier physique, le pliage pendant la sélection et les très longues listes.
 
 [ZIP simulateur](revue/selecteur-onglets/Zed-Duo-6955f2d-sim.zip) · [Sources](revue/selecteur-onglets/Zed-Duo-sources.zip) · [Bilan](revue/selecteur-onglets/verification.txt)
+
+### Ouvrir les fichiers depuis le panneau du projet
+
+Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l’onglet provisoire de l’ouverture permanente. Sur [le Duo](zed/crates/zed_ios/src/entry_open.rs), toucher un nom ouvre durablement le fichier. **Fichiers → … → Ouvrir…** regroupe les autres choix. Le rendu Markdown ou SVG apparaît uniquement sur les fichiers compatibles. Échap revient aux actions du fichier.
+
+**Barre latérale.** Avec la navigation latérale ou supérieure, afficher une seule fois « Fichiers ». Réserver les 214 points de la barre latérale aux commandes et placer le nom du sous-dossier sur la ligne suivante. La liste défile indépendamment de l’éditeur. Son bord inférieur doit rester dans la zone sûre, même avec 60 entrées. Après une demi-page vers le bas puis vers le haut, retrouver exactement la ligne de départ hors des extrémités de la liste.
+
+**Aperçu temporaire.** Sélectionner un fichier puis appuyer sur Espace. Le titre en italique indique l’onglet réutilisable. Une modification, un épinglage ou une ouverture permanente protège son contenu. Un autre aperçu peut remplacer cet onglet seulement après une lecture réussie. En revenant d’une lecture asynchrone, vérifier le projet, le panneau, l’éditeur d’origine et la sélection. Préserver aussi les onglets utilisés par un autre volet ou par l’Agent. Pour un fichier déjà ouvert, afficher les modifications en mémoire.
+
+**Deux volets.** Depuis un document texte, ouvrir le fichier choisi à droite ou en bas. Le même fichier partage son contenu entre deux vues. Le clavier tactile se ferme pendant l’ouverture pour laisser les deux volets visibles. Toucher le code pour le rappeler. La direction demandée est une préférence. En portrait plié, deux fichiers s’empilent. En paysage plié, ils s’affichent côte à côte pour garder assez de hauteur. Quand la place manque, seul le volet actif reste visible jusqu’au prochain agrandissement.
+
+**Clavier dans Fichiers.** Page précédente et Page suivante parcourent une demi-page. En mode Vim, utiliser ⌃U et ⌃D, puis `zt`, `zz` ou `zb` pour aligner la ligne en haut, au centre ou en bas. Les touches `v` et `o` ouvrent les volets. La touche `t` et Entrée gardent le fichier. En mode standard, Entrée reste associée au renommage.
+
+**Recette.** [Le test](test_entry_open.py) utilise un dossier de 60 fichiers. [Le scénario dans Zed](zed/crates/zed_ios/src/entry_open_smoke.rs) contrôle les positions de défilement, les dimensions peintes pour chaque volet, une lecture invalide, une réponse tardive, le rendu des deux aperçus et la préservation des brouillons. Le test compare ensuite chaque original octet par octet. Les captures montrent le projet du compagnon Mac.
+
+| Configuration | Ouvrir | Markdown | SVG | À droite | En bas | Vim |
+|---|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Menu](revue/ouverture-fichiers/eo-options.png) | [Markdown](revue/ouverture-fichiers/eo-markdown.png) | [SVG](revue/ouverture-fichiers/eo-svg.png) | [Droite](revue/ouverture-fichiers/eo-right.png) | [Bas](revue/ouverture-fichiers/eo-down.png) | [Défilement](revue/ouverture-fichiers/eo-scroll.png) |
+| Plié en paysage · 678 × 466 pt | [Menu](revue/ouverture-fichiers/eo-side-options.png) | [Markdown](revue/ouverture-fichiers/eo-side-markdown.png) | [SVG](revue/ouverture-fichiers/eo-side-svg.png) | [Droite](revue/ouverture-fichiers/eo-side-right.png) | [Bas](revue/ouverture-fichiers/eo-side-down.png) | [Défilement](revue/ouverture-fichiers/eo-side-scroll.png) |
+| Déplié en portrait · 669 × 951 pt | [Menu](revue/ouverture-fichiers/eo-portrait-options.png) | [Markdown](revue/ouverture-fichiers/eo-portrait-markdown.png) | [SVG](revue/ouverture-fichiers/eo-portrait-svg.png) | [Droite](revue/ouverture-fichiers/eo-portrait-right.png) | [Bas](revue/ouverture-fichiers/eo-portrait-down.png) | [Défilement](revue/ouverture-fichiers/eo-portrait-scroll.png) |
+| Déplié en paysage · 951 × 669 pt | [Menu](revue/ouverture-fichiers/eo-inner-options.png) | [Markdown](revue/ouverture-fichiers/eo-inner-markdown.png) | [SVG](revue/ouverture-fichiers/eo-inner-svg.png) | [Droite](revue/ouverture-fichiers/eo-inner-right.png) | [Bas](revue/ouverture-fichiers/eo-inner-down.png) | [Défilement](revue/ouverture-fichiers/eo-inner-scroll.png) |
+
+**Limites.** Deux volets de texte au maximum. Le test utilise des projets isolés en local et des serveurs SSH sur le Mac en boucle locale. Il ne couvre ni les aléas d’un réseau mobile ni un clavier physique. Le build iPhoneOS est compilé sans signature pour cette révision. Aucun essai sur appareil physique.
+
+[ZIP simulateur](revue/ouverture-fichiers/Zed-Duo-5bbf13e-sim.zip) · [Sources](revue/ouverture-fichiers/Zed-Duo-sources.zip) · [Bilan](revue/ouverture-fichiers/verification.txt)
