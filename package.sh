@@ -26,26 +26,48 @@ cleanup() {
 }
 trap cleanup EXIT
 app="$stage/Zed.app"
-# Let iOS provide the mask and material. The desktop PNG already contains
-# rounded corners, a shadow and transparent padding, which creates a second tile.
-catalog="$stage/AppIcon.icon"
-mkdir -p "$app" "$catalog/Assets"
-cp zed/crates/zed_ios/AppIcon.svg "$catalog/Assets/Zed.svg"
-cat > "$catalog/icon.json" <<'JSON'
+# Use the desktop artwork so the iPhone icon matches Zed on macOS. The desktop
+# PNG places its opaque tile inside transparent padding and a shadow. Keep only
+# that tile and let iOS apply its own rounded mask.
+catalog="$stage/Assets.xcassets"
+mkdir -p "$app" "$catalog/AppIcon.appiconset"
+xcrun swift - zed/crates/zed/resources/app-icon@2x.png "$catalog/AppIcon.appiconset/AppIcon.png" <<'SWIFT'
+import AppKit
+
+let source = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))!
+// Work in pixels even when the PNG declares a 144 dpi resolution.
+source.size = NSSize(width: source.pixelsWide, height: source.pixelsHigh)
+var left = source.pixelsWide, top = source.pixelsHigh, right = -1, bottom = -1
+for y in 0..<source.pixelsHigh {
+    for x in 0..<source.pixelsWide where source.colorAt(x: x, y: y)!.alphaComponent > 0.99 {
+        left = min(left, x)
+        top = min(top, y)
+        right = max(right, x)
+        bottom = max(bottom, y)
+    }
+}
+let side = right - left + 1
+precondition(side > 0 && side == bottom - top + 1, "The desktop icon tile must be square")
+// The rounded corners of the desktop tile are transparent. Fill them with the
+// colour of the tile edge because App Store icons cannot contain transparency.
+let edge = source.colorAt(x: left, y: (top + bottom) / 2)!.cgColor
+let tile = source.cgImage!.cropping(to: CGRect(x: left, y: top, width: side, height: side))!
+// An RGB context without alpha yields the opaque PNG required for app icons.
+let context = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0,
+    space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+context.interpolationQuality = .high
+context.setFillColor(edge)
+context.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+context.draw(tile, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+let destination = CGImageDestinationCreateWithURL(URL(fileURLWithPath: CommandLine.arguments[2]) as CFURL,
+    "public.png" as CFString, 1, nil)!
+CGImageDestinationAddImage(destination, context.makeImage()!, nil)
+precondition(CGImageDestinationFinalize(destination), "Could not write the app icon")
+SWIFT
+cat > "$catalog/AppIcon.appiconset/Contents.json" <<'JSON'
 {
-  "fill": {"automatic-gradient": "extended-srgb:0.06500,0.07100,0.08500,1.00000"},
-  "groups": [{
-    "layers": [{
-      "image-name": "Zed.svg",
-      "name": "Zed",
-      "fill": {"solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"},
-      "glass": false,
-      "position": {"scale": 10.31, "translation-in-points": [0, 0]}
-    }],
-    "shadow": {"kind": "neutral", "opacity": 0.05},
-    "translucency": {"enabled": false, "value": 0.5}
-  }],
-  "supported-platforms": {"squares": ["iOS"]}
+  "images": [{"filename": "AppIcon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
+  "info": {"author": "xcode", "version": 1}
 }
 JSON
 partial="$stage/icon.plist"

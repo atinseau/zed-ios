@@ -1141,19 +1141,11 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 ### Icône de l’app sur le Duo
 
-**Version `3f5ba03`.** Le [comparatif interactif](revue/icone/index.html) permet de basculer entre le mode clair et le mode sombre et d’afficher les contours de la tuile et du Z. Le symbole occupe **166 × 166 pixels sur 180**, avec **7 pixels de chaque côté**. La nouvelle courbure du [dessin iOS](zed/crates/zed_ios/AppIcon.svg) permet de monter l’échelle de 9,6 à 9,87 sans rogner les extrémités. Le dégagement minimal mesuré dans les coins reste de 38 pixels en additionnant les distances aux deux côtés adjacents. La première variante agrandie descendait à 34 et échoue au contrôle. Les deux ressources compilées à 120 pixels montrent un Z de 110 pixels avec 5 pixels par bord.
+**Version actuelle · `8d7a627`.** L’icône du Duo reprend [l’icône de Zed sur macOS](zed/crates/zed/resources/app-icon@2x.png). Le [processus de compilation](package.sh) repère la tuile opaque de 824 pixels dans l’image de 1 024 pixels, retire la marge transparente et l’ombre propres à macOS, puis compile cette tuile dans un catalogue d’icônes iOS. iOS applique son propre arrondi. Le Z conserve ses proportions et son dégradé. Il occupe 94 × 96 pixels sur la tuile de 180, comme sur le Mac. Le [comparatif](revue/icone/index.html) place la tuile macOS à côté des captures du Duo.
 
-Les [douze mesures](revue/icone-duo/verification.txt) du [ZIP simulateur](revue/icone-duo/Zed-Duo-3f5ba03-sim.zip) couvrent le Duo plié, plié après rotation, déplié en portrait et dans les deux sens du paysage, puis de nouveau en paysage après [le lancement](revue/icone-duo/lancement.png), chaque fois en clair et en sombre. La grille du Duo plié reste en portrait. À orientation paysage inchangée, le coin supérieur gauche de l’icône passe de (1378, 162) à (1410, 162) après le premier lancement. Le [test](test-icon.sh) choisit la position qui correspond au dessin compilé et vérifie ensuite toute la tuile. Les couleurs personnalisées et le matériel physique restent à contrôler.
+**Contrôle.** Le [test](test-icon.sh) redimensionne la tuile macOS et la compare aux rendus compilés de 120 pixels pour le simulateur et pour iPhoneOS, puis à l’icône affichée sur l’écran d’accueil. Il ignore les coins, où le masque iOS laisse voir le fond d’écran. Le contour du Z doit coïncider à un pixel près pour les rendus et à deux pixels près sur la capture. L’écart moyen des couleurs doit rester sous 3 % pour les rendus et 5 % sur la capture. Les mesures donnent 0,11 % pour les rendus et 0,84 % sur les captures du Duo plié en portrait, déplié en portrait et déplié en paysage, en clair et en sombre. Le test rejette l’icône redessinée des versions précédentes, dont l’écart atteint 40 %.
 
-**Mesures antérieures.** Le ZIP `24b9b69` montre le Z de 162 × 162 pixels avec 9 pixels de marge sur chaque bord de la tuile. Huit contrôles ont réussi en clair et en sombre, sur le Duo [plié](revue/outils-conserves/ph-light.png), [plié après rotation](revue/outils-conserves/ph-side-light.png), déplié en [portrait](revue/outils-conserves/ph-portrait-light.png) et en [paysage](revue/outils-conserves/ph-open-light.png). Sur le simulateur plié, la grille d’accueil reste en portrait après rotation. Le contrôle exclut les reflets isolés du papier peint pour mesurer les marges, tout en les comptant dans les différences de forme. Les anciens rendus de 146 et 158 pixels échouent comme prévu.
-
-Le [processus de compilation](package.sh) utilise [le tracé adapté à iOS](zed/crates/zed_ios/AppIcon.svg) comme calque sur un fond opaque. Le système gère la forme de l’icône. La ressource macOS contenait une seconde tuile, des marges et une ombre, visibles sous forme d’un contour blanc sur le Duo.
-
-Sur cette ancienne version, le [contrôle des ressources](test-icon.sh) vérifiait le catalogue, sa déclaration dans Info.plist et les rendus compilés pour le simulateur et pour iPhoneOS. Le symbole blanc mesure 106 × 106 pixels sur 120 × 120, avec 7 pixels de marge de chaque côté.
-
-Sur le Duo plié en portrait, les captures montrent le passage de 158 à 162 pixels sur 180. La variante agrandie du SVG de bureau touchait le masque dès 160 pixels. La version `50e8467` conserve les traits de six unités, le centre et la diagonale du Z. Ses angles extérieurs épousent la courbe de la tuile. En [clair](revue/icone/mark-light.png) et en [sombre](revue/icone/mark-dark.png), les quatre marges mesurent 9 pixels.
-
-Le [test du ZIP](test-archive-icon.sh) installe le paquet extrait sur un Duo vierge. Pour surveiller les pointes, il exige au moins 37 pixels pour la somme des distances de chaque pixel blanc aux deux bords adjacents. La [mesure](revue/icone/mark.log) donne 38 pixels. La comparaison du dessin affiché avec la ressource compilée tolère moins de 5 % de différences sur la tuile après changement de résolution. Les apparences teintées et l’affichage sur appareil physique restent à contrôler.
+**Versions précédentes.** Jusqu’à `050838b`, l’app utilisait un Z redessiné dont les angles suivaient l’arrondi d’iOS, agrandi jusqu’à 174 pixels sur 180. Ce dessin s’écartait de l’icône macOS et a été retiré. Les sections suivantes qui mesurent un Z de 158 à 174 pixels décrivent ces versions.
 
 ### Recherche et remplacement du fichier · `248d011`
 
@@ -1551,11 +1543,7 @@ Dans cette révision, la saisie était limitée à une ligne de 4 Kio. Les essai
 
 ### Icône de l’écran d’accueil · `480060a`
 
-Le [comparatif avant et après](revue/icone/index.html) présente les captures natives avec des repères facultatifs. Le symbole blanc passe de 166 à 174 pixels de côté dans une tuile de 180 pixels. Le fond occupe toute la tuile. Le liseré de 3 pixels sépare le Z du masque iOS. Le rendu bord à bord testé rognait les extrémités.
-
-**Critères de validation.** Installer le [ZIP du simulateur](revue/icone-174/Zed-Duo-480060a-sim.zip) sur un Duo vierge. Contrôler les deux apparences sur l’écran extérieur, puis en portrait et en paysage sur l’écran intérieur. Sur chaque capture, mesurer les quatre marges et, pour chaque coin, la plus petite somme des distances horizontale et verticale entre un pixel blanc du trait et les deux bords adjacents. La cible est de 34 pixels à un pixel près. Vérifier également l’ouverture de [l’espace de travail](revue/icone-174/rim-launch.png).
-
-**Résultat.** Les [six contrôles](revue/icone-174/verification.txt) donnent 3 pixels sur chaque bord et 34 dans chaque coin. Le test rejette l’ancienne version, une variante sans liseré et une autre dont deux courbes sont trop près du bord. Le paquet iPhoneOS a été contrôlé sans signature ni installation sur appareil physique.
+Cette version agrandissait le Z redessiné à 174 pixels sur 180. Elle est remplacée par l’icône macOS décrite dans la section [Icône de l’app sur le Duo](#icône-de-lapp-sur-le-duo). Les [six contrôles](revue/icone-174/verification.txt) et le [ZIP du simulateur](revue/icone-174/Zed-Duo-480060a-sim.zip) restent disponibles pour comparaison.
 
 ### Extensions · TOML et Taplo sur le Duo
 

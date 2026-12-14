@@ -2,62 +2,34 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cadrage de Zed sur le Duo</title>
+<title>Icône Zed · Mac et Duo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0 auto;padding:clamp(20px,5vw,58px) 20px;max-width:760px;background:#191c22;color:#eef1f6;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
-h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;margin:8px 0}
+body{margin:0 auto;padding:clamp(20px,5vw,56px) 20px;max-width:880px;background:#191c22;color:#eef1f6;font:16px/1.5 Inter,system-ui,sans-serif;color-scheme:dark}
+h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.03em;margin:0 0 8px}
 p{margin:6px 0 20px;color:#c5cbd6}
-header{color:#8ac2ff;font-weight:600}
-input{accent-color:#80bfff;inline-size:1.15rem;block-size:1.15rem;vertical-align:-3px;margin:0 6px 0 0}
 label{cursor:pointer;display:inline-block;padding:10px 0}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:14px 0 24px}
-figure{margin:0;text-align:center;background:#242831;border:1px solid #383e4a;border-radius:14px;padding:20px 10px 24px}
-figure:nth-child(2){border-color:#6fa6e3}
-h2{font-size:19px;margin:0 0 16px}
-.crop{width:218px;height:218px;position:relative;overflow:hidden;margin:auto;border-radius:6px}
-img{position:absolute;left:-62px;top:-143px;width:1398px;height:2034px;max-width:none}
-.portrait img{left:-418px;top:-227px;width:2007px;height:2853px}
-.landscape img{left:-1359px;top:-143px;width:2853px;height:2007px}
-#guides:checked~section .crop::before,#guides:checked~section .crop::after{content:"";position:absolute;inset:19px;outline:1px dashed #79e1d7;z-index:1;pointer-events:none}
-#guides:checked~section .crop::after{inset:calc(19px + var(--margin));outline:1px solid #ffbc65}
-a{display:inline-block;padding:10px 0 0;color:#90c7ff;text-underline-offset:4px}
+input{accent-color:#80bfff;inline-size:1.1rem;block-size:1.1rem;vertical-align:-3px;margin:0 6px 0 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:16px;margin:16px 0 24px}
+figure{margin:0;text-align:center;background:#242831;border:1px solid #383e4a;border-radius:14px;padding:18px 10px 20px}
+figure:first-child{border-color:#6fa6e3}
+figure div{width:220px;height:220px;margin:auto;display:grid;place-items:center}
+img{display:block;width:180px;height:180px}
+figure div img[src^="duo"]{width:220px;height:220px}
+figcaption{margin-top:12px;color:#c5cbd6;font-size:15px}
 .dark{display:none}
 #night:checked~section .light{display:none}
-#night:checked~section img.dark{display:block}
-#night:checked~section a.dark{display:inline-block}
-#night{margin-left:12px}
-@media (max-width:560px){#night{margin-left:0}label{max-width:calc(100% - 34px);vertical-align:middle}}
-figcaption{margin-top:16px;color:#c5cbd6;font-variant-numeric:tabular-nums}
-strong{font-size:19px;color:white}
+#night:checked~section .dark{display:block}
+a{color:#90c7ff;text-underline-offset:4px}
 </style>
-<header>iPhone Duo · Écran d’accueil</header>
-<h1>Le cadrage de Zed</h1>
-<p>Le Z passe de 92,2 % à 96,7 % de la largeur de l’icône. Il reste 3 pixels de chaque côté pour que le tracé blanc suive les arrondis sans toucher le bord.</p>
-<input type="checkbox" id="guides"><label for="guides">Afficher les repères</label>
-<input type="checkbox" id="night"><label for="night">Voir le résultat en mode sombre</label>
+<h1>Icône Zed sur le Mac et sur le Duo</h1>
+<p>Toutes les images sont affichées à la taille réelle de l’écran, 180 pixels pour la tuile. L’icône du Duo est la tuile de l’app macOS, arrondie par iOS.</p>
+<input type="checkbox" id="night"><label for="night">Mode sombre sur le Duo</label>
 <section>
-<figure style="--margin:7px">
-<h2>Avant · 92a7c39</h2>
-<div class="crop"><img class="light" src="../versions-extensions/au-light.png" alt="Avant · 92a7c39 en mode clair"><img class="dark" src="../versions-extensions/au-dark.png" alt="Avant · 92a7c39 en mode sombre"></div>
-<figcaption><strong>166 × 166 px</strong><br>Marge de 7 px par côté<br><a class="light" href="../versions-extensions/au-light.png">Voir la capture en clair</a><a class="dark" href="../versions-extensions/au-dark.png">Voir la capture en sombre</a></figcaption>
-</figure>
-<figure style="--margin:3px">
-<h2>Plié · e32e025</h2>
-<div class="crop"><img class="light" src="../dossier-agent/dc-light.png" alt="Plié · e32e025 en mode clair"><img class="dark" src="../dossier-agent/dc-dark.png" alt="Plié · e32e025 en mode sombre"></div>
-<figcaption><strong>174 × 174 px</strong><br>Marge de 3 px par côté<br><a class="light" href="../dossier-agent/dc-light.png">Voir la capture en clair</a><a class="dark" href="../dossier-agent/dc-dark.png">Voir la capture en sombre</a></figcaption>
-</figure>
-<figure style="--margin:3px">
-<h2>Déplié en portrait</h2>
-<div class="crop portrait"><img class="light" src="../dossier-agent/dc-portrait-light.png" alt="Déplié en portrait en mode clair"><img class="dark" src="../dossier-agent/dc-portrait-dark.png" alt="Déplié en portrait en mode sombre"></div>
-<figcaption><strong>174 × 174 px</strong><br>Marge de 3 px par côté<br><a class="light" href="../dossier-agent/dc-portrait-light.png">Voir la capture en clair</a><a class="dark" href="../dossier-agent/dc-portrait-dark.png">Voir la capture en sombre</a></figcaption>
-</figure>
-<figure style="--margin:3px">
-<h2>Déplié en paysage</h2>
-<div class="crop landscape"><img class="light" src="../dossier-agent/dc-inner-light.png" alt="Déplié en paysage en mode clair"><img class="dark" src="../dossier-agent/dc-inner-dark.png" alt="Déplié en paysage en mode sombre"></div>
-<figcaption><strong>174 × 174 px</strong><br>Marge de 3 px par côté<br><a class="light" href="../dossier-agent/dc-inner-light.png">Voir la capture en clair</a><a class="dark" href="../dossier-agent/dc-inner-dark.png">Voir la capture en sombre</a></figcaption>
-</figure>
+<figure><div><img src="mac.png" alt="Icône de Zed sur macOS"></div><figcaption>Zed sur macOS</figcaption></figure>
+<figure><div><img class="light" src="duo-plie-light.png" alt="Duo plié, mode clair"><img class="dark" src="duo-plie-dark.png" alt="Duo plié, mode sombre"></div><figcaption>Duo plié</figcaption></figure>
+<figure><div><img class="light" src="duo-portrait-light.png" alt="Duo déplié en portrait, mode clair"><img class="dark" src="duo-portrait-dark.png" alt="Duo déplié en portrait, mode sombre"></div><figcaption>Duo déplié en portrait</figcaption></figure>
+<figure><div><img class="light" src="duo-paysage-light.png" alt="Duo déplié en paysage, mode clair"><img class="dark" src="duo-paysage-dark.png" alt="Duo déplié en paysage, mode sombre"></div><figcaption>Duo déplié en paysage</figcaption></figure>
 </section>
-<p>Les quatre vues sont à la même échelle. Les six captures du résultat proviennent de l’archive simulateur e32e025. Le repère turquoise délimite la tuile de 180 × 180 pixels. Le repère orange indique les extrémités du Z.</p>
-<p><a href="../dossier-agent/verification.txt">Mesures des six captures du build e32e025</a> · <a href="../dossier-agent/dc-inner-preview.png">Zed ouvert en paysage</a> · <a href="../dossier-agent/Zed-Duo-e32e025-sim.zip">Télécharger le build simulateur</a></p>
+<p><a href="mesures.txt">Mesures des six captures</a></p>
 </html>
