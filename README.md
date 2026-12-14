@@ -509,6 +509,12 @@ Par défaut, le fichier actif entier est joint. Pour poser une question sur quel
 
 Le nouveau brouillon reprend le profil et le résumé. Il démarre sans fichier joint. Ajouter une question puis toucher **Envoyer** pour lancer la nouvelle discussion. L’historique permet de rouvrir le fil d’origine. Un brouillon conservé, une demande en attente ou une revue ouverte doit être traité avant de continuer.
 
+**Mentionner un dossier.** Dans l’Agent, ouvrir **Contexte → @Dossier**. On peut aussi terminer la saisie par `@dossier` ou `@directory`, puis toucher le trombone. Parcourir les dossiers ou saisir un nom ou un chemin et toucher **Chercher**. La recherche porte sur tout le projet. Un appui sur une ligne sélectionne le dossier. La flèche remonte d’un niveau.
+
+- **Chemin seul** indique au modèle un dossier relatif au projet, par exemple `src/équipe/`. Les autorisations des outils restent inchangées.
+- **Voir le contenu** prépare les textes du dossier et de ses sous-dossiers en incluant les changements des onglets ouverts. Vérifier la liste et le contenu avant de toucher **Joindre la copie**. La copie reste identique jusqu’à son retrait ou son remplacement. Refaire la sélection pour actualiser les textes. Les chemins et textes comptent dans le budget de 32 Kio de contexte.
+- Pour envoyer uniquement le dossier, retirer les pièces déjà jointes et désactiver l’historique avant de le choisir. Vérifier aussi les noms et textes visibles, qui peuvent contenir des informations privées. **Terminé** revient à la question. Seul **Envoyer** lance la demande.
+
 **Joindre un autre fil.** Depuis **Contexte → @Fil**, cherchez un titre, un fichier ou un passage de la conversation. **Archives** affiche les anciens fils. Ouvrir un résultat montre les questions et réponses enregistrées dans le même projet avec le même serveur et le même modèle. Vous pouvez aussi terminer votre saisie par `@thread` pour faire apparaître le raccourci **@Fil**.
 
 1. Relisez le fil et vérifiez le modèle et son adresse. **Résumer** envoie ces échanges au fournisseur pour une première requête, qui peut être facturée. Les fichiers joints et les résultats d’outils enregistrés restent exclus, sauf si les messages les citent.

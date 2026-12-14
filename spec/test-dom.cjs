@@ -218,6 +218,8 @@ if(process.argv[2]){
   }
  }
  for(const scope of ['local','mac','sftp']){
+  assert(log.includes('ZED_DIRECTORY_OK '+scope+' · touch · draft · nested · snapshot · limit · scope · cancel · remove · search · link · edit guard'),'Directory '+scope);
+  assert(log.includes('ZED_DIRECTORY_WIRE_OK '+scope+' · exact JSON · ignore · hidden · key · SQLite · disk'),'Directory wire '+scope);
   const contextTags=['selection','UTF-16','cursor line','keys','palette','touch','draft','history','empty','stale','edit guard','SQLite','wire'];
   assert(log.some(l=>l.startsWith('ZED_AGENT_CONTEXT_OK '+scope+' ') && contextTags.every(tag=>l.includes(tag))),scope+' context');
   const composer=['UIKit','Return','GPUI','touch','keys','expand','collapse','paste','indent','draft','private','queue','interrupt','32 KiB guard','SQLite','wire'];

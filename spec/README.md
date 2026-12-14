@@ -8,6 +8,8 @@ Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécut
 
 Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
 
+Tester les dossiers de l’Agent avec `./directory-context-test.sh >> duo.log`. Les marqueurs `ZED_DIRECTORY_OK` et `ZED_DIRECTORY_WIRE_OK` exigent la navigation tactile, la recherche, la limite de taille, les deux requêtes exactes, la lecture de l’historique SQLite et la comparaison sur disque dans les trois modes de projet.
+
 Tester l’ouverture rapide avec `./finder-test.sh >> duo.log`. Sur chacun des trois profils, le test ouvre des fichiers au toucher et par raccourcis, change la recherche pendant une lecture, supprime un résultat après indexation dans un projet temporaire puis contrôle les octets sur disque et la visibilité des deux volets. Le catalogue vérifie `ZED_FINDER_OK`, `ZED_FINDER_DISK_OK` et `ZED_ENTRY_PAIR_OK` pour chaque profil.
 
 Tester la navigation avec `./tree-navigation-test.sh >> duo.log`. Le simulateur vérifie les quatre commandes de sélection dans Fichiers, au toucher et par les raccourcis Vim. Le test exige Git dans les projets locaux et sur Ce Mac, les diagnostics sur Ce Mac, et vérifie que le SFTP simple ne propose aucune de ces actions. Il compare le commit, l’index et le contenu du projet avant et après le parcours. Le catalogue demande les marqueurs `ZED_TREE_NAV_OK` et `ZED_TREE_NAV_DISK_OK` pour les trois profils.
