@@ -194,6 +194,11 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
+ assert(log.includes('ZED_AGENT_DIAGNOSTICS_UI_OK mac · levels · touch · draft · edit guard · stale · detach'),'Agent diagnostics touch');
+ assert(log.includes('ZED_AGENT_DIAGNOSTICS_OK mac · draft + closed · ±2 lines · provider · history · SQLite · disk unchanged'),'Agent diagnostics mac');
+ for(const scope of ['local','sftp']){
+  assert(log.includes('ZED_AGENT_DIAGNOSTICS_OK '+scope+' Taplo · HTML · UTF-16 · no provider request'),'Agent diagnostics '+scope);
+ }
  console.log('ZED_SPEC_EVIDENCE_OK 254 cards · local · mac · sftp · extensions');
 }
 get('#q').value='ZED_EXCHANGE_UI_OK';get('#q').oninput();count(2);

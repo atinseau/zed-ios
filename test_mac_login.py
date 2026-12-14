@@ -459,9 +459,28 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         errors = {h["path"]: h for h in report["hits"] if h["diagnostic"]["severity"] == 1}
         self.assertEqual(set(errors), {"pkg/price.py", "app.py", "api.ts", "lib.rs"}, report)
         self.assertIn("🦀", errors["pkg/price.py"]["preview"])
+        self.assertTrue(all("excerpt" not in hit for hit in report["hits"]))
         self.assertEqual(errors["app.py"]["hash"], list(hashlib.sha256(draft.encode()).digest()))
         for path, data in files.items():
             self.assertEqual((self.root / path).read_bytes(), data.encode())
+
+    async def test_project_diagnostics_agent_excerpts(self):
+        import paired_lsp
+        text = "private\n🦀\nline\nfirst\nsecond\nthree\nfour\nsecret\n"
+        start = text.encode().index(b"first")
+        hit = dict(path="file.py", line=4, start=start, end=start+8)
+        paired_lsp.agent_excerpts({"file.py": text}, [hit])
+        self.assertEqual(hit["excerpt"], dict(first=2, text="🦀\nline\nfirst\nsecond\nthree\nfour"))
+        huge = dict(path="file.py", line=1, start=0, end=0)
+        paired_lsp.agent_excerpts({"file.py": "x"*32769}, [huge])
+        self.assertNotIn("excerpt", huge)
+        (self.root / "file.py").write_text("n: int = 0\n")
+        draft = '# private\n# 🦀\n# costs\nn: int = "bad"\n# test\n# end\n# secret\n'
+        result = await paired_lsp.navigate(
+            dict(buffers={"file.py": draft}, method="projectDiagnostics", agent_excerpts=True),
+            lambda server, buffers: (buffers, {}))
+        self.assertEqual(result["hits"][0]["excerpt"], dict(first=2,
+                         text='# 🦀\n# costs\nn: int = "bad"\n# test\n# end'))
 
     async def test_project_diagnostics_partial_and_filter(self):
         (self.root / "a.py").write_text("x = 0\n")

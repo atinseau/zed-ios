@@ -864,6 +864,37 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
 
 
 
+def agent_excerpts(sources, hits):
+    """Attach the span and up to two adjacent lines on either side, on request only."""
+    by_path = {}
+    for hit in hits:
+        by_path.setdefault(hit["path"], []).append(hit)
+    remaining = 512 * 1024
+    for name, group in by_path.items():
+        raw = sources[name].encode()
+        for hit in group:
+            # Offsets were already validated as UTF-8 by navigation_results.
+            start, end = hit["start"], hit["end"]
+            for _ in range(3):
+                start = raw.rfind(b"\n", 0, start)
+                if start < 0:
+                    break
+            start += 1
+            for _ in range(3):
+                end = raw.find(b"\n", end)
+                if end < 0:
+                    end = len(raw)
+                    break
+                end += 1
+            else:
+                end -= 1
+            size = end - start
+            if size > 32768 or size > remaining:
+                continue
+            remaining -= size
+            hit["excerpt"] = {"first": max(1, hit["line"] - 2), "text": raw[start:end].decode()}
+
+
 async def project_report(request, load_sources):
     """Check all eligible sources, including unopened files, using one session per server."""
     buffers = request["buffers"]
@@ -894,6 +925,8 @@ async def project_report(request, load_sources):
                                          manifests=manifests, environment=environment)
             checked[server] = len(sources)
             partial |= report["partial"]
+            if request.get("agent_excerpts") is True:
+                agent_excerpts(sources, report["hits"])
             results.extend(report["hits"])
         except (NavigationError, paired_toolchains.Invalid) as error:
             failures.append(f"{server} · {error}")

@@ -2,6 +2,8 @@
 
 Ouvrir [Parite.html](Parite.html) directement dans un navigateur. Les tableaux, la recherche et les filtres fonctionnent hors ligne. Les liens du manuel supposent la présence du dépôt Zed voisin. Le [contrat produit](../SPEC.md) définit les exigences et le niveau de preuve. [actions.csv](actions.csv) contient une ligne par identifiant de l’union des trois registres. Le champ `focus_texte` signale un gestionnaire annoncé par GPUI sur un onglet texte de test.
 
+Le contrôle de `agent::OpenAddContextMenu` comprend aussi les extraits de diagnostics. Relancer `./agent-diagnostics-test.sh` sur un Duo QA après compilation et inclure les lignes `ZED_AGENT_DIAGNOSTICS_` du résultat dans le journal de validation. Ce scénario enrichit une action existante sans augmenter le nombre d’actions enregistrées.
+
 ## Lire les parcours
 
 Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
