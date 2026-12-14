@@ -817,7 +817,7 @@ project_panel::CompareMarkedFiles,FILE,1,1,0,,alt-d · Vim · z d,,project panel
 project_panel::Copy,FILE,1,1,1,,cmd-c,,project panel: copy,0,Fichiers · ⌘C ou Copier,Le presse-papiers interne retient la source pour des collages répétés dans le projet.,ZED_TREE_COPY_OK
 project_panel::Cut,FILE,1,1,1,,cmd-x,,project panel: cut,0,Fichiers · ⌘X ou Couper,La source reste à sa place jusqu’au collage. Échap annule la coupe.,ZED_TREE_MOVE_OK
 project_panel::Delete,FILE,1,1,0,,cmd-delete · cmd-alt-backspace · Vim · shift-d,,project panel: delete,0,,,
-project_panel::DownloadFromRemote,FILE,1,1,0,,,,project panel: download from remote,0,,,
+project_panel::DownloadFromRemote,FILE,1,1,1,,,,project panel: download from remote,0,Fichiers · ⋯ · Télécharger sur l’iPhone,"En SSH, copier Assets dans un sous-dossier et guide.md dans un nouveau projet. Refuser les conflits et les changements de source ou de destination. Commande masquée en local.",ZED_DOWNLOAD_OK
 project_panel::Duplicate,FILE,1,1,1,,cmd-d,,project panel: duplicate,0,Fichiers · ⌘D ou Dupliquer,Une copie apparaît à côté de la source. La coupe précédente et le texte du presse-papiers système restent disponibles.,ZED_TREE_DUPLICATE_OK
 project_panel::ExpandAllEntries,FILE,1,1,0,,cmd-right,,project panel: expand all entries,0,,,
 project_panel::ExpandSelectedEntry,FILE,1,1,1,,right · Vim · l,,project panel: expand selected entry,0,Fichiers · →,Le dossier sélectionné devient le dossier courant. Une seule branche est affichée.,ZED_TREE_MOVE_OK

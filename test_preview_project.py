@@ -61,7 +61,7 @@ async def run_preview(
             initial = {"recent": [local.name, "main.py"], "open_tabs": ["main.py"]}
         with tempfile.TemporaryDirectory() as folder:
             root = local if mode == "local" else Path(folder)
-            verify = fixture(root)
+            verify = fixture(root, local) if kind == "dl" else fixture(root)
             host = asyncssh.generate_private_key("ssh-ed25519")
             async with await mac.start(
                 root, asyncssh.read_public_key(pub), host, root.lstat(),
@@ -135,7 +135,7 @@ async def run_preview(
                             stdout=log,
                             stderr=asyncio.subprocess.STDOUT,
                         )
-                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm") else 45):
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "gs", "pd", "ch", "bm", "dl") else 45):
                             frames = (
                                 {n: path for n, path in zip(names, images) if n in shots}
                                 if mode == capture_mode else {}
@@ -145,6 +145,12 @@ async def run_preview(
                                     raise RuntimeError(
                                         f"Voir logs/preview-{kind}-{mode}.log"
                                     )
+                                if kind == "dl":
+                                    for event in ("external", "replace"):
+                                        signal = data / f"qa-dl-{event}-{run}.ok"
+                                        if signal.exists():
+                                            verify.change(event)
+                                            signal.unlink()
                                 if kind == "ds":
                                     external = data / f"qa-ds-external-{run}.ok"
                                     if external.exists():
@@ -161,7 +167,7 @@ async def run_preview(
                                             "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq", "ct", "ad", "mt", "nt", "sw", "eo", "ol", "br", "th", "gp", "ds", "tx", "gl", "gt", "gr", "gh", "gs", "pd", "ch", "bm", "dl"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

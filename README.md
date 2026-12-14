@@ -98,6 +98,8 @@ Les commandes de position sont également disponibles dans le menu du langage et
 
 ### Aller à un symbole
 
+**Télécharger depuis SSH.** Dans **Fichiers**, ouvrir le menu ⋯ d’un fichier ou dossier distant puis **Télécharger sur l’iPhone…**. Choisir un projet local et éventuellement un sous-dossier, puis **Télécharger ici**. Pour créer un projet, saisir son nom au premier écran et choisir **Créer et télécharger**. La copie utilise la version enregistrée sur le serveur et conserve le nom de l’élément. Elle est accessible dans **Projets** et dans **Fichiers** d’iOS, sous **Sur mon iPhone → Zed**. Le projet SSH reste ouvert. Une collision de nom interrompt le transfert. Limites de 16 Mio et 512 éléments par copie.
+
 **Signets.** Dans un fichier enregistré, ouvrir le menu du langage puis **Signets…**. Marquer une ou plusieurs lignes, ajouter un nom ou passer au repère suivant. **Signets du projet** retrouve aussi les fichiers fermés par nom, chemin ou texte d’une ligne sans nom. Toucher **Aperçu** pour vérifier le contexte puis une ligne du résultat pour modifier le fichier. Les repères et leurs noms restent dans les réglages de cet iPhone, séparés par projet local, jumelage ou racine SSH. **Effacer les signets du projet** demande confirmation.
 
 **Panneau du plan.** Ouvrir un fichier puis toucher l’icône d’arborescence à côté de **Chercher** dans **Fichiers**, ou utiliser ⇧⌘B. Le panneau affiche les déclarations, leurs niveaux d’imbrication et les numéros de ligne. ⇧⌘O conserve la recherche ponctuelle. Le panneau travaille sur le texte de l’onglet, y compris les changements non enregistrés des fichiers SSH.
