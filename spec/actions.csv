@@ -114,9 +114,9 @@ buffer_search::DeployReplace,FIND,1,1,1,,,,buffer search: deploy replace,1,Édit
 buffer_search::Dismiss,FIND,1,1,1,,escape · Vim · escape,,buffer search: dismiss,0,,,
 buffer_search::FocusEditor,FIND,1,1,1,,tab,,buffer search: focus editor,0,,,
 buffer_search::UseSelectionForFind,FIND,1,1,1,,cmd-e · Helix · *,,buffer search: use selection for find,1,Éditeur · ⌘E,Mémorise le mot sous le curseur pour cet onglet. La barre reste fermée.,ZED_BUFFER_FIND_OK
-call_hierarchy::ShowIncomingCalls,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: show incoming calls,0,,,
-call_hierarchy::ShowOutgoingCalls,LSP,1,1,1,,,,call hierarchy: show outgoing calls,0,,,
-call_hierarchy::ToggleDirection,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: toggle direction,0,,,
+call_hierarchy::ShowIncomingCalls,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: show incoming calls,1,Ce Mac · Appels entrants ou ⌘K ⌘H,Deux fonctions appellent total. La première regroupe deux sites. La palette masque la commande en local et sur SFTP.,ZED_CALLS_OK
+call_hierarchy::ShowOutgoingCalls,LSP,1,1,1,,,,call hierarchy: show outgoing calls,1,Ce Mac · Appels sortants,Refaire l’analyse de facture après suppression d’un des deux appels dans le brouillon. Rejoindre le premier site après un emoji.,ZED_CALLS_OK
+call_hierarchy::ToggleDirection,LSP,1,1,1,,cmd-k cmd-h,,call hierarchy: toggle direction,0,Hiérarchie · ⇄ ou ⌘K ⌘H,Passer des appelants de facture aux fonctions appelées puis inverser à nouveau le sens.,ZED_CALLS_OK
 channel_modal::ToggleMode,COLLAB,1,1,0,,tab,,channel modal: toggle mode,0,,,
 cli::InstallCliBinary,OS,1,1,0,,,,cli: install cli binary,0,,,
 cli::RegisterZedScheme,OS,1,1,0,,,,cli: register zed scheme,0,,,
@@ -703,12 +703,12 @@ markdown::ToggleBlockQuote,VIEW,1,1,1,,,,markdown: toggle block quote,1,,,
 menu::Cancel,CMD,1,1,1,,cmd-escape · ctrl-escape · ctrl-c · escape · Vim · escape · Helix · escape · Vim · / · Vim · enter · Vim · ctrl-c,,menu: cancel,0,,,
 menu::Confirm,CMD,1,1,1,,enter · cmd-enter · space · Vim · g f,,menu: confirm,0,,,
 menu::Restart,CMD,1,1,1,,alt-shift-enter,,menu: restart,0,,,
-menu::SecondaryConfirm,CMD,1,1,1,,ctrl-enter · cmd-enter,,menu: secondary confirm,0,,,
-menu::SelectChild,CMD,1,1,1,,right · cmd-k right · Vim · l · Vim · z o,,menu: select child,0,,,
+menu::SecondaryConfirm,CMD,1,1,1,,ctrl-enter · cmd-enter,,menu: secondary confirm,0,Hiérarchie · ⌘Entrée,Garder le fichier du départ dans un volet et ouvrir le premier appel dans le fichier distant fermé.,ZED_CALLS_OK
+menu::SelectChild,CMD,1,1,1,,right · cmd-k right · Vim · l · Vim · z o,,menu: select child,0,Hiérarchie · Chevron droit ou ⌘K →,Explorer la déclaration de facture puis celle de total dans un autre fichier.,ZED_CALLS_OK
 menu::SelectFirst,CMD,1,1,1,,home · shift-pageup · pageup · cmd-up · Vim · g g,,menu: select first,0,,,
 menu::SelectLast,CMD,1,1,1,,end · shift-pagedown · pagedown · cmd-down · Vim · shift-g,,menu: select last,0,,,
 menu::SelectNext,CMD,1,1,1,,tab · ctrl-n · down · ctrl-down · right · l · shift-down · Vim · j · Vim · ctrl-n,,menu: select next,0,,,
-menu::SelectParent,CMD,1,1,1,,left · cmd-k left · Vim · h · Vim · z c,,menu: select parent,0,,,
+menu::SelectParent,CMD,1,1,1,,left · cmd-k left · Vim · h · Vim · z c,,menu: select parent,0,Hiérarchie · Retour ou ⌘K ←,Revenir d’une feuille sans appel et restaurer le filtre du niveau précédent.,ZED_CALLS_OK
 menu::SelectPrevious,CMD,1,1,1,,shift-tab · ctrl-p · up · ctrl-up · left · h · shift-up · ctrl-shift-tab · Vim · k · Vim · ctrl-p,,menu: select previous,0,,,
 multi_workspace::CloseWorkspaceSidebar,PANE,1,1,1,,,,multi workspace: close workspace sidebar,0,,,
 multi_workspace::FocusWorkspaceSidebar,PANE,1,1,1,,cmd-alt-;,,multi workspace: focus workspace sidebar,0,,,

@@ -19,7 +19,8 @@ LANGUAGES = {
     ".ts": "typescript", ".tsx": "typescriptreact", ".mts": "typescript", ".cts": "typescript",
     ".js": "javascript", ".jsx": "javascriptreact", ".mjs": "javascript", ".cjs": "javascript",
 }
-METHODS = {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction", "inlayHint", "formatting", "rangeFormatting"}
+CALL_METHODS = {"incomingCalls", "outgoingCalls"}
+METHODS = CALL_METHODS | {"definition", "references", "typeDefinition", "implementation", "hover", "rename", "diagnostics", "completion", "signatureHelp", "codeAction", "inlayHint", "formatting", "rangeFormatting"}
 MAX_FRAME = 4 * 1024 * 1024
 
 
@@ -219,6 +220,7 @@ async def connect(root, server):
                     "completion": {"completionItem": {"snippetSupport": True,
                         "insertReplaceSupport": True, "documentationFormat": ["plaintext"]}},
                     "rename": {"prepareSupport": True},
+                    "callHierarchy": {"dynamicRegistration": False},
                     "definition": {"linkSupport": True},
                     "typeDefinition": {"linkSupport": True},
                     "implementation": {"linkSupport": True},
@@ -271,14 +273,14 @@ def byte_index(line, character):
     return len(encoded[:character * 2].decode("utf-16-le").encode())
 
 
-def navigation_results(root, sources, locations, server):
+def navigation_results(root, sources, locations, server, *, indexed=False):
     if not isinstance(locations, list):
         locations = [locations] if locations else []
     hits = []
     cached = {}
     seen = set()
     partial = False
-    for target in locations:
+    for source_index, target in enumerate(locations):
         uri = urlsplit(target.get("uri") or target["targetUri"])
         path = Path(unquote(uri.path))
         if uri.scheme != "file" or uri.netloc or not path.is_relative_to(root):
@@ -309,15 +311,17 @@ def navigation_results(root, sources, locations, server):
         # Distinct diagnostic codes can apply to the exact same span.
         diagnostic = target.get("diagnostic")
         key = (name, start, end, diagnostic and (diagnostic["code"], diagnostic["message"], diagnostic["severity"]))
-        if key in seen:
+        if key in seen and not indexed:
             continue
-        if len(hits) >= 300:
+        if len(hits) >= (301 if indexed else 300):
             partial = True
             break
         seen.add(key)
         row = span["start"]["line"]
         hit = dict(path=name, start=start, end=end, line=row + 1,
                    preview=lines[row].strip()[:240], hash=digest)
+        if indexed:
+            hit["source_index"] = source_index
         if diagnostic:
             hit["diagnostic"] = diagnostic
         if "replacement" in target:
@@ -775,6 +779,70 @@ async def inlay_hints(rpc, source, uri, server):
     return dict(server=server, hints=hints, hits=[], description="", partial=partial)
 
 
+def call_results(root, sources, server, origin, calls, incoming):
+    # fromRanges refer to the caller, even for an outgoing edge. The next
+    # level needs the callee's declaration, which can be in a different file.
+    def declaration(item):
+        span = item.get("selectionRange") or item["range"]
+        return {"uri": item["uri"], "range": span}
+
+    def label(item):
+        return " ".join(item["name"].split())[:240]
+
+    nodes = [declaration(origin)]
+    sites = []
+    edges = []
+    for edge in calls[:300]:
+        item = edge["from" if incoming else "to"]
+        ranges = edge.get("fromRanges") or []
+        if ranges:
+            first = min(ranges, key=lambda span: (span["start"]["line"], span["start"]["character"]))
+            site = {"uri": (item if incoming else origin)["uri"], "range": first}
+        else:
+            site = declaration(item)
+        nodes.append(declaration(item))
+        sites.append(site)
+        edges.append((label(item), max(1, len(ranges))))
+
+    def locations(items):
+        # Keep server order indices through project filtering and sorting.
+        return navigation_results(root, sources, items, server, indexed=True)
+
+    positions = locations(nodes)
+    by_id = {hit.pop("source_index"): hit for hit in positions["hits"]}
+    if 0 not in by_id:
+        raise NavigationError("Déclaration hors du projet.")
+    report = locations(sites)
+    report["partial"] |= positions["partial"] or len(calls) > 300
+    report["description"] = label(origin)
+    report["root"] = by_id[0]
+    valid = []
+    for hit in report["hits"]:
+        index = hit.pop("source_index")
+        node = by_id.get(index + 1)
+        if node is None:
+            report["partial"] = True
+            continue
+        name, count = edges[index]
+        hit["call"] = dict(name=name, count=count, node=node)
+        valid.append(hit)
+    valid.sort(key=lambda hit: (hit["call"]["node"]["path"], hit["start"]))
+    report["hits"] = valid
+    return report
+
+
+async def call_hierarchy(rpc, params, root, sources, server, method):
+    if rpc.capabilities.get("callHierarchyProvider") in (None, False):
+        raise NavigationError("Ce serveur ne propose pas la hiérarchie des appels.")
+    roots = await rpc.request("textDocument/prepareCallHierarchy", params)
+    if not roots:
+        raise NavigationError("Placez le curseur sur une fonction ou une méthode.")
+    item = roots[0]
+    # The opaque data supplied by the language server stays in this session.
+    calls = await rpc.request("callHierarchy/" + method, {"item": item})
+    return call_results(root, sources, server, item, calls or [], method == "incomingCalls")
+
+
 async def query(root, sources, path, offset, method, change=None, manifests=None, formatting=None, environment=None):
     server = family(path)
     if (method not in METHODS and method != "projectDiagnostics") or not server or path not in sources:
@@ -842,12 +910,14 @@ async def query(root, sources, path, offset, method, change=None, manifests=None
             return await code_actions(rpc, root, sources, server, path, uri, offset)
         if method == "diagnostics":
             return await diagnostics(rpc, root, sources, server, path, uri)
-        if server == "basedpyright" and method in ("references", "rename"):
+        if server == "basedpyright" and (method in ("references", "rename") or method in CALL_METHODS):
             for name, text in sources.items():
                 if name != path:
                     await rpc.send(method="textDocument/didOpen", params={"textDocument": {
                         "uri": (root / name).as_uri(), "languageId": "python", "version": 1, "text": text,
                     }})
+        if method in CALL_METHODS:
+            return await call_hierarchy(rpc, params, root, sources, server, method)
         if method == "rename":
             return await rename(rpc, params, root, sources, server, path, offset, change)
         response = await rpc.request("textDocument/" + method, params)
@@ -1044,8 +1114,16 @@ async def navigate(request, load_sources):
             sources, manifests, environment = await asyncio.to_thread(load_sources, family(path), buffers, selection)
         except paired_toolchains.Invalid as error:
             raise NavigationError(str(error)) from error
+    offset = request["offset"]
+    if method in CALL_METHODS and (node := request.get("call_root")) is not None:
+        if not isinstance(node, dict) or not isinstance(node.get("path"), str):
+            raise NavigationError("Déclaration invalide.")
+        path = node["path"]
+        if path not in sources or list(hashlib.sha256(sources[path].encode()).digest()) != node["hash"]:
+            raise NavigationError("Déclaration périmée · Relancez la hiérarchie")
+        offset = node["start"]
     with TemporaryDirectory(prefix="zed-lsp-") as directory:
-        return await query(Path(directory), sources, path, request["offset"], method,
+        return await query(Path(directory), sources, path, offset, method,
                            request.get("change"), manifests, request.get("formatting"), environment)
 
 

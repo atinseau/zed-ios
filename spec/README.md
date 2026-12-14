@@ -8,6 +8,8 @@ Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécut
 
 Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
 
+Tester la hiérarchie avec `./call-hierarchy-test.sh`. Les marqueurs `ZED_CALLS_OK` et `ZED_CALLS_DISK_OK` vérifient neuf requêtes du Mac, aucune en local et sur SFTP, et les originaux dans chacun des trois projets.
+
 Tester le plan du fichier avec `./outline-panel-test.sh`. Vérifier `ZED_OUTLINE_OK` et `ZED_OUTLINE_DISK_OK` en local, via le compagnon Mac et sur SFTP. Le scénario vérifie le suivi du curseur, les replis, le filtre et l’épingle dans deux onglets puis relit les deux originaux.
 
 Tester les réglages de raisonnement avec `./agent-thinking-test.sh`. Le serveur local enregistre les requêtes avant et après redémarrage. Vérifier `ZED_THINKING_OK`, `ZED_THINKING_RESUME_OK` et `ZED_THINKING_WIRE_OK` en local, via le compagnon Mac et sur SFTP.

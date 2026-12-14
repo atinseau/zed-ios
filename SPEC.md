@@ -89,7 +89,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. Aperçus, volets et défilement dans les trois types de projet. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
-| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, navigation entre fichiers. | Plan multifichier, hiérarchie des appels et signets. |
+| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, navigation entre fichiers et hiérarchie des appels sur Ce Mac. | Plan multifichier, signets et hiérarchie des appels sans compagnon. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, sélecteur d’onglets récents avec recherche par chemin, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
@@ -262,6 +262,12 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `call_hierarchy::ShowIncomingCalls` | Ce Mac · Appels entrants ou ⌘K ⌘H | Deux fonctions appellent total. La première regroupe deux sites. La palette masque la commande en local et sur SFTP. | ZED_CALLS_OK |
+| `call_hierarchy::ShowOutgoingCalls` | Ce Mac · Appels sortants | Refaire l’analyse de facture après suppression d’un des deux appels dans le brouillon. Rejoindre le premier site après un emoji. | ZED_CALLS_OK |
+| `call_hierarchy::ToggleDirection` | Hiérarchie · ⇄ ou ⌘K ⌘H | Passer des appelants de facture aux fonctions appelées puis inverser à nouveau le sens. | ZED_CALLS_OK |
+| `menu::SelectChild` | Hiérarchie · Chevron droit ou ⌘K → | Explorer la déclaration de facture puis celle de total dans un autre fichier. | ZED_CALLS_OK |
+| `menu::SelectParent` | Hiérarchie · Retour ou ⌘K ← | Revenir d’une feuille sans appel et restaurer le filtre du niveau précédent. | ZED_CALLS_OK |
+| `menu::SecondaryConfirm` | Hiérarchie · ⌘Entrée | Garder le fichier du départ dans un volet et ouvrir le premier appel dans le fichier distant fermé. | ZED_CALLS_OK |
 | `outline_panel::ToggleFocus` | ⇧⌘B ou Fichiers · Plan | Afficher le plan du fichier et lui donner le focus. | ZED_OUTLINE_OK |
 | `outline_panel::Toggle` | Action GPUI du panneau du plan | Afficher le panneau ou libérer la surface de l’éditeur. | ZED_OUTLINE_OK |
 | `outline_panel::ToggleActiveEditorPin` | Épingle du panneau | Conserver les symboles quand l’onglet change puis reprendre le suivi du fichier actif. | ZED_OUTLINE_OK |
@@ -604,7 +610,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 1 180 | 1 175 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 226 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 466 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 468 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1952,3 +1958,24 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 **Icône.** Le [comparatif clair et sombre](revue/icone/index.html) montre les six captures d’accueil. Le fond va au bord de la tuile. Le Z de 174 × 174 pixels conserve 3 pixels sur chaque bord de la tuile de 180 × 180 pixels.
 
 [ZIP simulateur](revue/plan-fichier/Zed-Duo-d24e867-sim.zip) · [Sources](revue/plan-fichier/Zed-Duo-sources.zip) · [Bilan](revue/plan-fichier/verification.txt)
+
+### Explorer les appelants et les fonctions appelées sur Ce Mac · `953ae38`
+
+**Parcours.** Dans un projet Ce Mac, ouvrir une source et placer le curseur sur une fonction. Le menu du langage et la palette proposent les appels entrants et sortants. ⌘K puis ⌘H ouvre les appelants ou inverse le sens de recherche dans le panneau. Le chevron d’une ligne ouvre un niveau et celui de l’en-tête remonte. ⌘K puis → et ⌘K puis ← font le même parcours. Le filtre précédent revient quand on remonte. Toucher le nom ou appuyer sur Entrée rejoint le premier appel. Le bouton des deux volets ou ⌘Entrée conserve le fichier de départ à côté du site.
+
+**Référence.** Le [guide de navigation](zed/docs/src/finding-navigating.md#call-hierarchy) et la [sélection du site dans Zed Desktop](zed/crates/call_hierarchy/src/call_hierarchy.rs) distinguent la déclaration à explorer de la position à ouvrir. Le [compagnon Mac](paired_lsp.py) interroge le serveur avec `prepareCallHierarchy`, puis `incomingCalls` ou `outgoingCalls`. Le serveur conserve ses données opaques dans la session. Le [contrôleur iOS](zed/crates/zed_ios/src/call_hierarchy.rs) ne demande qu’un niveau à la fois. Il vérifie l’onglet, le curseur et le contenu des brouillons avant d’accepter la réponse. Le saut contrôle séparément le texte du fichier à ouvrir.
+
+**Critères vérifiés.** Dans le [projet de test](test_call_hierarchy.py), `facture` appelle deux fois `total` et `solde` une fois. Le [scénario du Duo](zed/crates/zed_ios/src/calls_smoke.rs) filtre la liste, explore `facture`, retrouve `panier`, inverse le sens puis explore `total` dans un autre fichier. Il remonte, vérifie le filtre et ouvre le premier appel dans le fichier fermé. Les deux volets doivent être visibles et mesurables après la fermeture du clavier. Dans le brouillon, retirer le second appel puis modifier le texte pendant l’analyse vérifie le décompte et le rejet d’une réponse périmée. Les originaux CRLF restent identiques. Les [tests du compagnon](test_mac_login.py) vérifient les deux sens en TypeScript, JavaScript, Python et Rust, les sites désordonnés, les cibles externes, les positions invalides et le cas sans plage d’appel.
+
+| Configuration | Appelants | Explorer | Inverser | Ouverture | Modification |
+|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Entrants](revue/hierarchie-appels/ch-incoming.png) | [Niveau](revue/hierarchie-appels/ch-child.png) | [Sortants](revue/hierarchie-appels/ch-outgoing.png) | [Volets](revue/hierarchie-appels/ch-split.png) | [Brouillon](revue/hierarchie-appels/ch-draft.png) |
+| Plié en paysage · 678 × 466 pt | [Entrants](revue/hierarchie-appels/ch-side-incoming.png) | [Niveau](revue/hierarchie-appels/ch-side-child.png) | [Sortants](revue/hierarchie-appels/ch-side-outgoing.png) | [Volets](revue/hierarchie-appels/ch-side-split.png) | [Brouillon](revue/hierarchie-appels/ch-side-draft.png) |
+| Déplié en portrait · 669 × 951 pt | [Entrants](revue/hierarchie-appels/ch-portrait-incoming.png) | [Niveau](revue/hierarchie-appels/ch-portrait-child.png) | [Sortants](revue/hierarchie-appels/ch-portrait-outgoing.png) | [Volets](revue/hierarchie-appels/ch-portrait-split.png) | [Brouillon](revue/hierarchie-appels/ch-portrait-draft.png) |
+| Déplié en paysage · 951 × 669 pt | [Entrants](revue/hierarchie-appels/ch-inner-incoming.png) | [Niveau](revue/hierarchie-appels/ch-inner-child.png) | [Sortants](revue/hierarchie-appels/ch-inner-outgoing.png) | [Volets](revue/hierarchie-appels/ch-inner-split.png) | [Brouillon](revue/hierarchie-appels/ch-inner-draft.png) |
+
+**Couverture.** Rejouer avec `./call-hierarchy-test.sh`. Chaque configuration comporte neuf requêtes réelles du compagnon sur une connexion SSH de test en boucle locale. Le local et le SFTP simple vérifient l’absence des commandes dans la palette et l’absence de requête. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. Le registre du Duo comptait déjà les trois commandes de hiérarchie. Les six fiches ajoutées documentent leur fonctionnement et celui des trois commandes de menu dans ce contexte.
+
+**Limites.** La hiérarchie exige le compagnon mis à jour et un serveur compatible. Le projet analysé est la copie temporaire de Ce Mac avec ses exclusions. Le port utilise la première déclaration préparée et limite chaque niveau à 300 entrées. Les cibles hors projet sont exclues et rendent la liste partielle. L’aperçu au survol du bureau, la largeur paramétrable, le réseau extérieur, le clavier physique et les changements de posture pendant une requête restent à vérifier ou adapter. Les captures des parcours utilisent TypeScript. Les autres langages ont été testés côté Mac.
+
+[Comparatif de l’icône](revue/icone/index.html) · [ZIP simulateur](revue/hierarchie-appels/Zed-Duo-953ae38-sim.zip) · [Sources](revue/hierarchie-appels/Zed-Duo-sources.zip) · [Bilan](revue/hierarchie-appels/verification.txt)

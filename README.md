@@ -129,6 +129,8 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Signature de la fonction | ⌘I | Afficher la liste des paramètres, la documentation disponible et les surcharges. |
 | Aller à la définition | F12 | Ouvrir la cible unique ou proposer les résultats. |
 | Trouver les références | ⌥⇧F12 | Filtrer les chemins et les lignes, puis sélectionner l’occurrence. La liste inclut la déclaration. |
+| Appels entrants | ⌘K puis ⌘H | Afficher les fonctions qui appellent la fonction au curseur. |
+| Appels sortants | Menu du langage ou palette | Afficher les fonctions que celle-ci appelle. |
 | Définition du type | ⌘F12 | Rejoindre le type de la valeur. |
 | Implémentations | ⇧F12 | Rechercher une implémentation avec vtsls ou rust-analyzer. |
 | Documentation | ⌘K puis ⌘I dans GPUI | Lire le type et les informations que renvoie le serveur. |
@@ -136,11 +138,17 @@ Placer le curseur sur un nom puis ouvrir le menu du langage ou la palette.
 | Diagnostics du projet | ⌘⇧M puis Ctrl R | Lire les erreurs et avertissements de plusieurs fichiers, actualiser ou interrompre la mise à jour. |
 | Diagnostics du fichier | F8 puis F8 ou ⇧F8 | Demander une analyse du brouillon, puis naviguer entre les problèmes. |
 
+**Hiérarchie des appels.** Dans la liste, filtrer par fonction ou chemin. Chaque ligne regroupe les appels d’une même fonction. Un appui sur la ligne ou Entrée rejoint le premier site. L’icône des deux volets ou ⌘Entrée ouvre le site à côté du fichier de départ. Pour un appel sortant, la ligne indique le site dans le fichier appelant et la flèche pointe vers le fichier de déclaration.
+
+- Utiliser ⇄ ou ⌘K puis ⌘H pour inverser le sens au niveau courant.
+- Le chevron droit de la ligne ou ⌘K puis → explore la fonction sélectionnée. Le chevron de retour ou ⌘K puis ← retrouve la liste précédente et son filtre.
+- Après une mise à jour du compagnon, redémarrer le service Ce Mac. Les projets locaux et les profils SFTP simples n’ont pas accès à ces commandes.
+
 Le Duo transmet par SSH le texte des onglets ouverts du même langage ou groupe de langages. Le Mac superpose ces brouillons aux sources d’une copie temporaire. Il ne modifie aucun fichier du projet. Les résultats situés hors du projet sont écartés. La liste indique alors que la réponse est partielle et demande de choisir une ligne. Pour revenir au point de départ, utiliser ⌃−.
 
 La copie contient les sources admissibles du projet, indépendamment de `.gitignore`. Elle exclut les liens, fichiers et dossiers cachés, environnements `venv`, `node_modules`, `target`, `__pycache__`, réglages et plugins du projet. L’analyse peut différer du bureau pour les imports externes, les alias ou les projets configurés. La session démarre à la demande et s’arrête après la réponse. Les projets locaux sur l’iPhone et les serveurs SFTP ordinaires conservent le plan syntaxique et la recherche de symboles.
 
-**Rust.** Ouvrir un fichier `.rs` du projet jumelé. Les huit actions ci-dessus utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
+**Rust.** Ouvrir un fichier `.rs` du projet jumelé. La navigation et la hiérarchie des appels utilisent rust-analyzer. L’aperçu indique que l’analyse couvre les modules locaux. Avant d’enregistrer un renommage public, vérifier aussi les autres crates. Le Mac lit les champs de base des petits manifestes `Cargo.toml` pour retrouver les bibliothèques et les exécutables. Il génère son propre graphe de modules sans exécuter Cargo. Les dépendances externes, la bibliothèque standard, les scripts de compilation, les macros procédurales et les options de compilation ne sont pas chargés.
 
 ### Prédictions dans l’éditeur
 

@@ -14,6 +14,66 @@ from mac_login import project_id, project_root, selected_device, start
 from import_hosts import profiles, refresh
 
 class Tests(unittest.IsolatedAsyncioTestCase):
+    async def test_call_servers(self):
+        import paired_lsp as lsp
+        from test_call_hierarchy import FILES
+        for path, target in [("test.py", "double"), ("lib.rs", "double"),
+                             ("service.ts", "total"), ("service.js", "total")]:
+            with self.subTest(path=path):
+                text = FILES.get(path, "function total(n){return n;}\nfunction calcul(){return total(2);}\n")
+                sources = {key: value for key, value in FILES.items() if lsp.family(key) == lsp.family(path)}
+                sources[path] = text
+                async def fetch(method, offset, node=None):
+                    request = dict(path=path, buffers={path: text}, offset=offset,
+                                   method=method, call_root=node)
+                    return await lsp.navigate(request, lambda server, buffers: (sources, {}))
+                offset = text.index(target) + 1
+                result = await fetch("incomingCalls", offset)
+                self.assertEqual(result["description"], target)
+                first = result["hits"][0]
+                caller = "facture" if path.endswith(".ts") else "calcul"
+                self.assertEqual(first["call"]["name"], caller)
+                node = first["call"]["node"]
+                outgoing = await fetch("outgoingCalls", offset, node)
+                self.assertEqual(outgoing["description"], caller)
+                hit = outgoing["hits"][0]
+                self.assertEqual(hit["call"]["node"]["path"], path)
+                self.assertEqual(hit["path"], first["path"])
+                self.assertEqual(hit["start"], first["start"])
+                self.assertTrue(sources[hit["path"]].encode()[hit["start"]:].startswith(target.encode()))
+                sources[node["path"]] += "\n"
+                with self.assertRaisesRegex(lsp.NavigationError, "périmée"):
+                    await fetch("incomingCalls", offset, node)
+
+    def test_call_ranges_and_scope(self):
+        import paired_lsp as lsp
+        source = "a() 🧭 b() b()"
+        def span(character):
+            return dict(start=dict(line=0, character=character), end=dict(line=0, character=character+1))
+        def node(name, uri, col):
+            return dict(name=name, uri=uri, selectionRange=span(col))
+        origin = node("a", (self.root / "a.ts").as_uri(), 0)
+        child = node("b", (self.root / "b.ts").as_uri(), 0)
+        outside = node("c", (self.root.parent / "other.ts").as_uri(), 0)
+        def resolve(calls):
+            return lsp.call_results(self.root, {"a.ts": source, "b.ts": "b()"}, "vtsls", origin, calls, False)
+        result = resolve([{"to": outside, "fromRanges": [span(7)]},
+                          {"to": child, "fromRanges": [span(11), span(7)]}])
+        self.assertTrue(result["partial"])
+        self.assertEqual(len(result["hits"]), 1)
+        hit = result["hits"][0]
+        self.assertEqual(hit["start"], source.encode().index(b"b()"))
+        self.assertEqual(hit["call"]["count"], 2)
+        self.assertEqual(hit["call"]["node"]["path"], "b.ts")
+        fallback = resolve([{"to": child, "fromRanges": []}])
+        self.assertEqual(fallback["hits"][0]["path"], "b.ts")
+        self.assertEqual(fallback["hits"][0]["start"], 0)
+        with self.assertRaises(lsp.NavigationError):
+            resolve([{"to": child, "fromRanges": [span(80)]}])
+        clipped = resolve([{"to": child}] * 301)
+        self.assertTrue(clipped["partial"])
+        self.assertEqual(len(clipped["hits"]), 300)
+
     async def asyncSetUp(self):
         folder=TemporaryDirectory()
         self.addCleanup(folder.cleanup)
