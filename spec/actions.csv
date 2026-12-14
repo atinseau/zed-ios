@@ -844,13 +844,13 @@ project_panel::ScrollCursorCenter,FILE,1,1,1,,Vim · z z · Vim · z c,,project 
 project_panel::ScrollCursorTop,FILE,1,1,1,,Vim · z t,,project panel: scroll cursor top,0,Vim · z t,Aligner le bord supérieur de la sélection avec le haut de la liste.,ZED_TREE_OPEN_OK
 project_panel::ScrollDown,FILE,1,1,1,,Vim · ctrl-d,,project panel: scroll down,0,Page suivante ou ⌃D en Vim,Descendre d’une demi-page sans ouvrir le fichier.,ZED_TREE_OPEN_OK
 project_panel::ScrollUp,FILE,1,1,1,,Vim · ctrl-u,,project panel: scroll up,0,Page précédente ou ⌃U en Vim,Remonter d’une demi-page selon les lignes visibles.,ZED_TREE_OPEN_OK
-project_panel::SelectNextDiagnostic,FILE,1,1,0,,Vim · ] d,,project panel: select next diagnostic,0,,,
+project_panel::SelectNextDiagnostic,FILE,1,1,1,,Vim · ] d,,project panel: select next diagnostic,0,Fichiers · Diagnostics ↓ ou Vim ] d,"Sur Ce Mac, sélectionner un fichier fermé avec avertissement depuis le brouillon en erreur sans ouvrir de nouvel onglet.",ZED_TREE_NAV_OK
 project_panel::SelectNextDirectory,FILE,1,1,1,,Vim · },,project panel: select next directory,0,Fichiers · ⌥↓,La sélection avance vers le dossier suivant.,ZED_TREE_MOVE_OK
-project_panel::SelectNextGitEntry,FILE,1,1,0,,Vim · ] c,,project panel: select next git entry,0,,,
+project_panel::SelectNextGitEntry,FILE,1,1,1,,Vim · ] c,,project panel: select next git entry,0,Fichiers · Modifiés ↓ ou Vim ] c,Atteindre un fichier indexé dans un sous-dossier puis un fichier modifié à la fois dans l’index et sur disque. Un seul arrêt par chemin.,ZED_TREE_NAV_OK
 project_panel::SelectParent,FILE,1,1,1,,Vim · -,,project panel: select parent,0,Fichiers · ⌘↑,Le dossier d’origine est sélectionné dans la liste du parent.,ZED_TREE_MOVE_OK
-project_panel::SelectPrevDiagnostic,FILE,1,1,0,,Vim · [ d,,project panel: select prev diagnostic,0,,,
+project_panel::SelectPrevDiagnostic,FILE,1,1,1,,Vim · [ d,,project panel: select prev diagnostic,0,Fichiers · Diagnostics ↑ ou Vim [ d,Revenir au brouillon. Le filtre avertissements seuls exclut ce fichier qui contient aussi une erreur.,ZED_TREE_NAV_OK
 project_panel::SelectPrevDirectory,FILE,1,1,1,,Vim · {,,project panel: select prev directory,0,Fichiers · ⌥↑,La sélection revient au dossier précédent.,ZED_TREE_MOVE_OK
-project_panel::SelectPrevGitEntry,FILE,1,1,0,,Vim · [ c,,project panel: select prev git entry,0,,,
+project_panel::SelectPrevGitEntry,FILE,1,1,1,,Vim · [ c,,project panel: select prev git entry,0,Fichiers · Modifiés ↑ ou Vim [ c,Revenir du fichier de travail à la modification indexée en conservant l’onglet et le brouillon.,ZED_TREE_NAV_OK
 project_panel::Toggle,FILE,1,1,1,,,,project panel: toggle,0,,,
 project_panel::ToggleFocus,FILE,1,1,1,,cmd-shift-e,,project panel: toggle focus,0,,,
 project_panel::ToggleHideGitIgnore,FILE,1,1,0,,,,project panel: toggle hide git ignore,0,,,
