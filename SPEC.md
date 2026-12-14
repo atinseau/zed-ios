@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Onglets Modifs et Historique, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Onglets Modifs et Historique, graphe centré sur un commit, copie de tags simples ou annotés, arbre des fichiers modifiés, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -259,6 +259,14 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git_panel::ShowBranchChanges` | Action GPUI depuis l’historique puis depuis les modifications | Comparer feature à main, puis retrouver la base choisie. Ne changer ni branche ni référence. | ZED_GIT_TABS_UI_OK |
 | `git_panel::CompareAgainstBase` | Ouvrir le sélecteur GPUI puis toucher base | Inclure baseline.txt depuis l’ancêtre commun de base et feature, absent de la comparaison avec main. | ZED_GIT_TABS_UI_OK |
 | `git_panel::ShowUncommittedChanges` | Action GPUI après comparaison | Retrouver les modifications locales et conserver la base de comparaison en mémoire. | ZED_GIT_TABS_UI_OK |
+| `git_graph::ScrollDown` | Ctrl D dans le graphe | Descendre d’une demi-page, passer à la seconde page et s’arrêter au dernier commit. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::ScrollUp` | Ctrl U dans le graphe | Remonter d’une demi-page selon la hauteur affichée et revenir à la première page. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::FocusNextTabStop` | Tab dans l’historique | Donner le focus au champ de recherche sans modifier le brouillon de code. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::FocusPreviousTabStop` | Maj Tab dans le champ puis dans le graphe | Retrouver la ligne sélectionnée, puis le texte de la recherche en cours. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::OpenCommitView` | Retour sur le résultat de recherche | Ouvrir les fichiers du commit Fondations. Échap revient à la sélection dans le graphe. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::ToggleChangedFilesView` | Arbre puis Liste dans le commit | Replier et déplier app, distinguer les deux clock.rs, revenir en haut de la liste à plat. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::CopyCommitTag` | Copier le tag unique puis choisir parmi deux tags | Vérifier v2.0 dans le presse-papiers, puis sélectionner release/1.0 sans copier alpha. | ZED_GIT_GRAPH_UI_OK |
+| `git_graph::OpenAtCommit` | Graphe depuis le détail filtré | Retrouver la même empreinte sur la seconde page sans filtre. Comparer avec HEAD~29 et le tag annoté résolu. | ZED_GIT_GRAPH_UI_OK |
 | `git_panel::SetGroupByStaging` | Action GPUI dans Git | Séparer index et répertoire de travail. Un chemin partiellement indexé apparaît dans chaque section avec son propre diff. | ZED_GIT_LIST_UI_OK |
 | `git_panel::SetGroupByStatus` | Git → … → Statut | Obtenir trois suivis et un nouveau. Le fichier partiellement indexé n’apparaît qu’une fois et porte le signe ±. | ZED_GIT_LIST_UI_OK |
 | `git_panel::SetGroupByNone` | Action GPUI dans Git | Réunir les quatre chemins sans titres ni doublons. Relire le réglage enregistré. | ZED_GIT_LIST_UI_OK |
@@ -540,8 +548,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 126 | 1 121 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 280 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 134 | 1 129 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 272 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 453 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1628,3 +1636,24 @@ Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut
 **Icône.** Le [comparatif clair et sombre](revue/icone/index.html) utilise six captures du ZIP de cette version. Le dessin occupe 174 × 174 pixels sur les tuiles de 180 × 180 pixels dans les trois grilles d’accueil observées. Les quatre marges mesurent 3 pixels.
 
 [ZIP simulateur](revue/diff-multiple/Zed-Duo-2b9c414-sim.zip) · [Sources](revue/diff-multiple/Zed-Duo-sources.zip) · [Bilan](revue/diff-multiple/verification.txt)
+
+### Graphe Git, tags et arborescence d’un commit · f012514
+
+**Parcours.** Dans l’onglet Historique, déplacer la sélection d’une ligne avec les flèches ou d’une demi-page avec Ctrl D et Ctrl U. La hauteur du panneau détermine le pas. Tab et Maj Tab alternent entre le champ de recherche et les commits. Le texte en cours de recherche est conservé pendant ce déplacement. Retour lance la recherche dans le champ et ouvre le commit dans la liste. Échap revient au graphe depuis le détail.
+
+**Fichiers et tags.** Dans le détail, toucher **Arbre** pour regrouper les fichiers de la page par dossier et déplier ou replier chaque dossier. Le bouton **Liste** rétablit les chemins complets. Un tag unique se copie directement. Avec plusieurs tags, choisir le nom au toucher ou avec les flèches et Retour. Le nom complet du tag est copié, y compris les barres obliques. La commande **SHA** conserve sa fonction de copie de l’identifiant du commit.
+
+**Retrouver un commit.** Depuis un détail de commit, **Graphe** lève les filtres de chemin et de texte et centre la recherche sur l’identifiant complet du commit. Le moteur parcourt HEAD, les branches locales, les références distantes disponibles et les tags pointant sur des commits dans ce dépôt. Il récupère la page correspondante et rend la sélection visible. Aucun téléchargement, changement de branche ou déplacement de HEAD. La cible doit apparaître dans le parcours du dépôt. Un identifiant isolé, un objet arbre ou une expression de révision sont refusés.
+
+**Validation.** Le [test du simulateur](git-graph-test.sh) part d’un dépôt de 30 commits avec un fichier partiellement indexé et un brouillon supplémentaire. Il vérifie le passage entre les deux pages, le changement de focus, la recherche de « Fondations », la consultation des fichiers et la copie des tags. Pour chaque projet, Git vérifie que le commit retrouvé est à la fois `HEAD~29` et la cible du tag annoté `release/1.0`. La branche, les références, les octets de l’index et le contenu du projet doivent rester identiques.
+
+| Duo | Historique | Commit | Dossiers | Choix du tag | Retour au graphe |
+|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Demi-page](revue/graphe-commits/gh-history.png) | [Liste](revue/graphe-commits/gh-flat.png) | [Arbre](revue/graphe-commits/gh-tree.png) | [Tags](revue/graphe-commits/gh-tags.png) | [Fondations](revue/graphe-commits/gh-anchor.png) |
+| Plié en paysage · 678 × 466 pt | [Demi-page](revue/graphe-commits/gh-side-history.png) | [Liste](revue/graphe-commits/gh-side-flat.png) | [Arbre](revue/graphe-commits/gh-side-tree.png) | [Tags](revue/graphe-commits/gh-side-tags.png) | [Fondations](revue/graphe-commits/gh-side-anchor.png) |
+| Déplié en portrait · 669 × 951 pt | [Demi-page](revue/graphe-commits/gh-portrait-history.png) | [Liste](revue/graphe-commits/gh-portrait-flat.png) | [Arbre](revue/graphe-commits/gh-portrait-tree.png) | [Tags](revue/graphe-commits/gh-portrait-tags.png) | [Fondations](revue/graphe-commits/gh-portrait-anchor.png) |
+| Déplié en paysage · 951 × 669 pt | [Demi-page](revue/graphe-commits/gh-inner-history.png) | [Liste](revue/graphe-commits/gh-inner-flat.png) | [Arbre](revue/graphe-commits/gh-inner-tree.png) | [Tags](revue/graphe-commits/gh-inner-tags.png) | [Fondations](revue/graphe-commits/gh-inner-anchor.png) |
+
+**Limites.** La lecture conserve les plafonds de 4 096 commits parcourus, 24 commits et 48 fichiers par page. L’arbre regroupe uniquement les fichiers de la page affichée. Les tags sont consultables et copiables. La création, la suppression et la publication de tags restent à porter. Les essais utilisent deux simulateurs, des projets locaux et le compagnon Mac recompilé en boucle locale SSH. Le témoin SFTP simple conserve l’accès aux fichiers sans commandes Git. Les quatre dispositions sont testées séparément. La rotation en cours de chargement et l’appareil physique restent à vérifier.
+
+[ZIP simulateur](revue/graphe-commits/Zed-Duo-f012514-sim.zip) · [Sources](revue/graphe-commits/Zed-Duo-sources.zip) · [Bilan](revue/graphe-commits/verification.txt)

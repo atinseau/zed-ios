@@ -616,16 +616,16 @@ git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,1,Command
 git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes,1,Commande GPUI avec index vide,Lister le fichier non suivi dans le diff hors index.,ZED_GIT_COMPARE_OK
 git::Worktree,GIT,1,1,1,,cmd-ctrl-w,,git: worktree,0,,,
 git_graph::CopyCommitSha,GIT,1,1,1,,,,git graph: copy commit sha,0,,,
-git_graph::CopyCommitTag,GIT,1,1,0,,,,git graph: copy commit tag,0,,,
-git_graph::FocusNextTabStop,GIT,1,1,0,,tab · Vim · tab,,git graph: focus next tab stop,0,,,
-git_graph::FocusPreviousTabStop,GIT,1,1,0,,shift-tab · Vim · shift-tab,,git graph: focus previous tab stop,0,,,
+git_graph::CopyCommitTag,GIT,1,1,1,,,,git graph: copy commit tag,0,Copier le tag unique puis choisir parmi deux tags,"Vérifier v2.0 dans le presse-papiers, puis sélectionner release/1.0 sans copier alpha.",ZED_GIT_GRAPH_UI_OK
+git_graph::FocusNextTabStop,GIT,1,1,1,,tab · Vim · tab,,git graph: focus next tab stop,0,Tab dans l’historique,Donner le focus au champ de recherche sans modifier le brouillon de code.,ZED_GIT_GRAPH_UI_OK
+git_graph::FocusPreviousTabStop,GIT,1,1,1,,shift-tab · Vim · shift-tab,,git graph: focus previous tab stop,0,Maj Tab dans le champ puis dans le graphe,"Retrouver la ligne sélectionnée, puis le texte de la recherche en cours.",ZED_GIT_GRAPH_UI_OK
 git_graph::FocusSearch,GIT,1,1,1,,,,git graph: focus search,0,,,
 git_graph::Open,GIT,1,1,1,,,,git graph: open,1,,,
-git_graph::OpenAtCommit,GIT,1,1,0,,,,git graph: open at commit,0,,,
-git_graph::OpenCommitView,GIT,1,1,0,,,,git graph: open commit view,0,,,
-git_graph::ScrollDown,GIT,1,1,0,,Vim · ctrl-d,,git graph: scroll down,0,,,
-git_graph::ScrollUp,GIT,1,1,0,,Vim · ctrl-u,,git graph: scroll up,0,,,
-git_graph::ToggleChangedFilesView,GIT,1,1,0,,,,git graph: toggle changed files view,0,,,
+git_graph::OpenAtCommit,GIT,1,1,1,,,,git graph: open at commit,0,Graphe depuis le détail filtré,Retrouver la même empreinte sur la seconde page sans filtre. Comparer avec HEAD~29 et le tag annoté résolu.,ZED_GIT_GRAPH_UI_OK
+git_graph::OpenCommitView,GIT,1,1,1,,,,git graph: open commit view,0,Retour sur le résultat de recherche,Ouvrir les fichiers du commit Fondations. Échap revient à la sélection dans le graphe.,ZED_GIT_GRAPH_UI_OK
+git_graph::ScrollDown,GIT,1,1,1,,Vim · ctrl-d,,git graph: scroll down,0,Ctrl D dans le graphe,"Descendre d’une demi-page, passer à la seconde page et s’arrêter au dernier commit.",ZED_GIT_GRAPH_UI_OK
+git_graph::ScrollUp,GIT,1,1,1,,Vim · ctrl-u,,git graph: scroll up,0,Ctrl U dans le graphe,Remonter d’une demi-page selon la hauteur affichée et revenir à la première page.,ZED_GIT_GRAPH_UI_OK
+git_graph::ToggleChangedFilesView,GIT,1,1,1,,,,git graph: toggle changed files view,0,Arbre puis Liste dans le commit,"Replier et déplier app, distinguer les deux clock.rs, revenir en haut de la liste à plat.",ZED_GIT_GRAPH_UI_OK
 git_panel::ActivateChangesTab,GIT,1,1,1,,cmd-1,,git panel: activate changes tab,0,Toucher Modifs puis ⌘1 dans Git,"Revenir aux fichiers, puis au diff de la deuxième page après consultation d’un commit. Les deux cibles tactiles restent fixes.",ZED_GIT_TABS_UI_OK
 git_panel::ActivateHistoryTab,GIT,1,1,1,,cmd-2,,git panel: activate history tab,0,Toucher Historique puis ⌘2 dans Git,"Trouver les trois commits, filtrer sur le fichier puis retrouver le commit sélectionné après un aller-retour.",ZED_GIT_TABS_UI_OK
 git_panel::Close,GIT,1,1,1,,,,git panel: close,0,Action GPUI dans la comparaison,"Fermer le panneau et retrouver le même éditeur, son texte non enregistré et le focus.",ZED_GIT_TABS_UI_OK
