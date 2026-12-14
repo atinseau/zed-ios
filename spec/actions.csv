@@ -6,7 +6,7 @@ agent::AllowAlways,AGENT,1,1,0,,cmd-alt-y,,agent: allow always,0,,,
 agent::AllowOnce,AGENT,1,1,1,,cmd-y,,agent: allow once,0,,,
 agent::ArchiveSelectedThread,AGENT,1,1,1,,backspace · shift-backspace,,agent: archive selected thread,1,,,
 agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call,0,,,
-agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0,,,
+agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0,Envoyer ou Entrée sur clavier physique,"Vérifier les retours à la ligne, le texte du message transmis puis l’historique, y compris au-delà de 4 Kio.",ZED_COMPOSER_OK
 agent::ChatWithFollow,AGENT,1,1,0,,cmd-enter,,agent: chat with follow,0,,,
 agent::ClearMessageQueue,AGENT,1,1,1,,cmd-alt-backspace,,agent: clear message queue,0,Vider la file ou ⌥⌘⌫,Retirer les questions en attente et laisser la réponse en cours se terminer.,ZED_AGENT_QUEUE_OK
 agent::CopyThreadToClipboard,AGENT,1,1,1,,,,agent: copy thread to clipboard,1,,,
@@ -19,7 +19,7 @@ agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed,0
 agent::CycleThinkingEffort,AGENT,1,1,0,,ctrl-',,agent: cycle thinking effort,0,,,
 agent::DismissThreadSearch,AGENT,1,1,1,,escape,,agent: dismiss thread search,0,Échap dans le champ,Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent.,ZED_THREAD_SEARCH_OK
 agent::EditFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-e,,agent: edit first queued message,0,Premier crayon ou ⌃⌘E,Corriger une question sans changer son rang.,ZED_AGENT_QUEUE_OK
-agent::ExpandMessageEditor,AGENT,1,1,0,,shift-alt-escape,,agent: expand message editor,0,,,
+agent::ExpandMessageEditor,AGENT,1,1,1,,shift-alt-escape,,agent: expand message editor,0,Flèches ou ⇧⌥Échap,Agrandir puis réduire le champ sans recréer l’éditeur ni envoyer le message.,ZED_COMPOSER_OK
 agent::FocusAgent,AGENT,1,1,1,,,,agent: focus agent,0,,,
 agent::Follow,AGENT,1,1,0,,,,agent: follow,0,,,
 agent::ImportThreadsFromOtherChannels,AGENT,1,1,0,,,,agent: import threads from other channels,0,,,
@@ -41,7 +41,7 @@ agent::OpenPermissionDropdown,AGENT,1,1,0,,cmd-alt-a,,agent: open permission dro
 agent::OpenProjectAGENTS.mdRules,AGENT,1,1,1,,,,agent: open project AGENTS.md rules,0,,,
 agent::OpenSettings,AGENT,1,1,1,,cmd-alt-c,agent::OpenConfiguration,agent: open settings,0,,,
 agent::OpenSkillCreator,AGENT,1,1,1,,,,agent: open skill creator,0,,,
-agent::PasteRaw,AGENT,1,1,1,,cmd-shift-v,,agent: paste raw,0,,,
+agent::PasteRaw,AGENT,1,1,1,,cmd-shift-v,,agent: paste raw,0,⇧⌘V,"Coller un extrait indenté après une ligne saisie dans UIKit, puis poursuivre en texte libre.",ZED_COMPOSER_OK
 agent::ReauthenticateAgent,AGENT,1,1,1,,,,agent: reauthenticate agent,0,,,
 agent::Reject,AGENT,1,1,1,,cmd-alt-z,,agent: reject,0,Décocher le premier bloc puis Revue → Refuser la sélection. Refaire avec ⌥⌘Z,Retirer deux blocs appartenant à deux fichiers. Un ancien appui ne peut pas valider le bloc restant.,ZED_AGENT_DIFF_OK
 agent::RejectAll,AGENT,1,1,1,,shift-alt-z,,agent: reject all,0,⌥⇧Z puis commande depuis la palette,Refuser les trois blocs en une fois. Les deux originaux restent inchangés.,ZED_AGENT_DIFF_OK
@@ -72,7 +72,7 @@ agent::SelectAgent,AGENT,1,1,1,,,,agent: select agent,0,,,
 agent::SelectNextThreadMatch,AGENT,1,1,1,,cmd-g · enter,,agent: select next thread match,0,"Flèche tactile, Entrée puis ⌘G","Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière.",ZED_THREAD_SEARCH_OK
 agent::SelectPermissionGranularity,AGENT,1,1,0,,,,agent: select permission granularity,0,,,
 agent::SelectPreviousThreadMatch,AGENT,1,1,1,,cmd-shift-g · shift-enter,,agent: select previous thread match,0,⇧⌘G et ⇧ Entrée,Boucler vers la fin de la réponse longue depuis le premier résultat.,ZED_THREAD_SEARCH_OK
-agent::SendImmediately,AGENT,1,1,1,,cmd-shift-enter,,agent: send immediately,0,Envoyer maintenant ou ⇧⌘↵ dans la saisie,Interrompre la réponse en cours et ignorer son retour tardif.,ZED_AGENT_QUEUE_OK
+agent::SendImmediately,AGENT,1,1,1,,cmd-shift-enter,,agent: send immediately,0,Maintenant ou ⇧⌘↵ dans la saisie,Interrompre la réponse en cours et ignorer son retour tardif.,ZED_AGENT_QUEUE_OK
 agent::SendNextQueuedMessage,AGENT,1,1,1,,cmd-shift-alt-enter,,agent: send next queued message,0,"Envoyer, palette ou ⌥⇧⌘↵","Après une erreur 503, retrouver le message en pause et réessayer.",ZED_AGENT_QUEUE_OK
 agent::Toggle,AGENT,1,1,1,,,,agent: toggle,0,,,
 agent::ToggleCommandPattern,AGENT,1,1,0,,,,agent: toggle command pattern,0,,,

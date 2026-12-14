@@ -149,7 +149,7 @@ async def run_preview(
                                             "io",
                                             device,
                                             "screenshot",
-                                            "--display=1",
+                                            "--display=" + os.environ.get("ZED_DUO_DISPLAY", "1"),
                                             path,
                                         )
                                         if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq"):

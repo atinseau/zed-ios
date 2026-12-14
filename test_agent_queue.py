@@ -8,7 +8,7 @@ import time
 from test_preview_project import run
 
 
-SHOTS = ("compose", "queue", "delivered", "paused")
+SHOTS = ("compose", "queue", "delivered", "paused", "expanded", "draft")
 SECOND = "Comment vérifier la correction ?"
 FIRST = "Quels fichiers faut-il corriger ?"
 GATES = {"Plan", "Stop", "Lent", "Interruption", "Contexte", "Panne", "Inspection", "Revue", "Privé"}
@@ -80,10 +80,16 @@ def fixture(root):
             "Plan", FIRST, SECOND, "Stop", "Lent", "Priorité", "Dernière",
             "Interruption", "Immédiat", "Contexte", "Relis le fichier.", "Panne",
             "Réessai", "Réessai", "Inspection", "Sans ce fichier", "Revue", "Corrige",
-            "Après revue", "Privé", "En mémoire"
+            "Après revue", "Propose un test.", "Fin du bloc", "Privé", "En mémoire"
         ], tags
         assert all(s not in str(calls) for s in (
             "ne_pas_envoyer", "Retirer", "Vider", "Première question", "confidentiel"))
+        prompt = "Explique ce code 🦀\n    def état():\n        return 42\nPropose un test."
+        long = "    valeur = 'é'\n" * 300 + "\nFin du bloc"
+        for index, text in [(8, "Priorité\nImmédiat"), (19, prompt), (20, long),
+                            (22, "Suite privée\nEn mémoire")]:
+            assert calls[index][1][-1]["content"].endswith("\n\n" + text)
+        assert calls[20][1][-3] == {"role": "user", "content": prompt}
         assert calls[1][1][-2]["content"].startswith("Il faut")
         assert calls[2][1][-2]["content"].startswith("Le changement")
         assert calls[2][1][-1]["content"].startswith("File main.py:\nservice = 1")
@@ -97,10 +103,12 @@ def fixture(root):
             [(payload,)] = db.execute("SELECT turns FROM threads").fetchall()
         assert "Privé" not in payload and "En mémoire" not in payload
         saved = [q for q, _ in json.loads(payload)]
-        assert saved == ["Plan", FIRST, SECOND, "Priorité", "Dernière", "Immédiat", "Contexte",
+        assert saved == ["Plan", FIRST, SECOND, "Priorité", "Dernière", "Priorité\nImmédiat", "Contexte",
                          "Relis le fichier.", "Panne", "Réessai", "Inspection\n\nSans ce fichier",
-                         "Revue", "Corrige", "Après revue"], saved
-        print("ZED_AGENT_QUEUE_OK", mode, "touch · keys · palette · FIFO · edit · clear · remove · stop · priority · interrupt · steer · refusal · stale · retry · review · other tab · SQLite · guard close · private · 21 requests · 14 saved turns", flush=True)
+                         "Revue", "Corrige", "Après revue", prompt, long], saved
+        assert "ne_pas_envoyer" not in payload
+        print("ZED_COMPOSER_OK", mode, "UIKit · Return · GPUI · touch · keys · expand · collapse · paste · indent · draft · private · queue · interrupt · 32 KiB guard · SQLite · wire", flush=True)
+        print("ZED_AGENT_QUEUE_OK", mode, "touch · keys · palette · FIFO · edit · clear · remove · stop · priority · interrupt · steer · refusal · stale · retry · review · other tab · SQLite · guard close · private · 23 requests · 16 saved turns", flush=True)
 
     verify.endpoint = f"http://127.0.0.1:{model.server_port}/v1/chat/completions"
     verify.phases = [("queue", SHOTS)]

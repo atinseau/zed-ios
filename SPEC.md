@@ -260,10 +260,13 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente en sautant les cartes d’outils. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
+| `agent::Chat` | Envoyer ou Entrée sur clavier physique | Vérifier les retours à la ligne, le texte du message transmis puis l’historique, y compris au-delà de 4 Kio. | ZED_COMPOSER_OK |
+| `agent::ExpandMessageEditor` | Flèches ou ⇧⌥Échap | Agrandir puis réduire le champ sans recréer l’éditeur ni envoyer le message. | ZED_COMPOSER_OK |
+| `agent::PasteRaw` | ⇧⌘V | Coller un extrait indenté après une ligne saisie dans UIKit, puis poursuivre en texte libre. | ZED_COMPOSER_OK |
 | `agent::ClearMessageQueue` | Vider la file ou ⌥⌘⌫ | Retirer les questions en attente et laisser la réponse en cours se terminer. | ZED_AGENT_QUEUE_OK |
 | `agent::EditFirstQueuedMessage` | Premier crayon ou ⌃⌘E | Corriger une question sans changer son rang. | ZED_AGENT_QUEUE_OK |
 | `agent::RemoveFirstQueuedMessage` | Première corbeille ou ⇧⌘⌫ | Supprimer la première entrée seule. | ZED_AGENT_QUEUE_OK |
-| `agent::SendImmediately` | Envoyer maintenant ou ⇧⌘↵ dans la saisie | Interrompre la réponse en cours et ignorer son retour tardif. | ZED_AGENT_QUEUE_OK |
+| `agent::SendImmediately` | Maintenant ou ⇧⌘↵ dans la saisie | Interrompre la réponse en cours et ignorer son retour tardif. | ZED_AGENT_QUEUE_OK |
 | `agent::SendNextQueuedMessage` | Envoyer, palette ou ⌥⇧⌘↵ | Après une erreur 503, retrouver le message en pause et réessayer. | ZED_AGENT_QUEUE_OK |
 | `agent::ToggleSteerFirstQueuedMessage` | Éclair ou ⌃⌘S | Transmettre une précision après la décision sur un outil, y compris un refus. | ZED_AGENT_QUEUE_OK |
 | `agent::OpenActiveThreadAsMarkdown` | Agent → ⋯ → Ouvrir en Markdown, palette et action GPUI | Vérifier le texte et les résultats autorisés, modifier le brouillon, refuser une collision, enregistrer deux fois, afficher l’aperçu puis abandonner une autre copie. | ZED_THREAD_MARKDOWN_OK |
@@ -488,8 +491,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 089 | 1 084 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 317 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 090 | 1 085 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 316 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 429 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1340,4 +1343,20 @@ Chaque fil conserve sa [file en mémoire](zed/crates/zed_ios/src/message_queue.r
 
 Le [scénario GPUI](zed/crates/zed_ios/src/queue_smoke.rs) et le [serveur de test](test_agent_queue.py) contrôlent les gestes, les raccourcis, la palette, l’ordre des requêtes, les refus, le changement d’onglet et [l’historique](revue/file-agent/mq-delivered.png). Les deux Duo pliés en portrait ont reçu chacun les trois parcours du [script](agent-queue-test.sh) en local, avec le compagnon Mac et en SFTP de test. Chaque parcours compte 21 requêtes, 14 échanges enregistrés et deux échanges privés absents du stockage. Le second Duo a utilisé le [ZIP du simulateur](revue/file-agent/Zed-Duo-42f3506-sim.zip). Voir les [résultats](revue/file-agent/verification.txt).
 
-La saisie reste limitée à une ligne de 4 Kio. Les essais utilisent un modèle déterministe en boucle locale. Il reste à vérifier les fournisseurs réels, la compatibilité ACP, les pièces jointes multimédias, les autres postures et le matériel physique.
+Dans cette révision, la saisie était limitée à une ligne de 4 Kio. Les essais utilisent un modèle déterministe en boucle locale. Il reste à vérifier les fournisseurs réels, la compatibilité ACP, les pièces jointes multimédias, les autres postures et le matériel physique.
+
+### Éditeur de messages de l’Agent · `71e55a4` et `cb28755`
+
+**Comportement attendu.** Le [champ de Zed Desktop](zed/crates/agent_ui/src/message_editor.rs) délègue le texte à l’éditeur GPUI. La [vue du fil](zed/crates/agent_ui/src/conversation_view/thread_view.rs) change son mode de rendu. Le [Duo](zed/crates/zed_ios/src/composer.rs) conserve lui aussi la même instance de l’éditeur entre le [champ compact](revue/saisie-agent/mw-draft.png) de deux à quatre lignes et la [vue agrandie](revue/saisie-agent/mw-expanded.png). Le [panneau](zed/crates/zed_ios/src/composer_view.rs) affiche le fichier, le nombre de pièces jointes supplémentaires, le modèle et la destination. Faire défiler cette ligne horizontalement si nécessaire. Sous le champ compact, un aperçu du dernier échange remplace les commandes inactives.
+
+**Saisie.** Retour sur le clavier iOS ou ⇧Entrée sur clavier physique ajoute une ligne. ⇧⌘V colle le texte brut. L’indentation du code collé est préservée et la ligne suivante peut recommencer en première colonne. Entrée sur clavier physique soumet le champ courant. Une [question à suivre](revue/saisie-agent/mw-compose.png) rejoint la file, sauf envoi immédiat explicite. L’agrandissement et la réduction fonctionnent au toucher ou avec ⇧⌥Échap. Les autres formulaires conservent leurs contrôles de saisie sur une ligne.
+
+**État et limites.** Le bouton **Brouillon** garde l’éditeur en mémoire dans le fil, séparément pour les questions et les modifications. Reprendre une demande en échec ou corriger un message déjà en file utilise un champ distinct. **Annuler** abandonne le texte ouvert. Un nouveau fil privé démarre sans les brouillons précédents. Le changement de fil, la fermeture d’onglet et la fin du processus ne garantissent pas leur conservation. Les demandes vides ou dépassant 32 Kio en UTF-8 restent dans le champ sans partir. La validation est commune à la [file](zed/crates/zed_ios/src/message_queue.rs) et aux envois directs. La [base locale](zed/crates/zed_ios/src/thread_store.rs) accepte les messages à la limite exacte.
+
+**Recette.** [agent-queue-test.sh](agent-queue-test.sh) pilote le [scénario de saisie](zed/crates/zed_ios/src/queue_smoke.rs). Le [serveur de test](test_agent_queue.py) vérifie le corps JSON des demandes, l’ordre des échanges et le texte conservé en SQLite. Le test utilise un retour UIKit, un extrait Python indenté, des caractères accentués, un emoji et un bloc de 300 lignes. Il vérifie que le brouillon non soumis est absent des requêtes et des échanges enregistrés.
+
+**Postures du Duo.** Dans la [barre latérale en paysage](revue/saisie-agent/mw-wide-draft.png), Échap arrête la génération uniquement quand le panneau Agent a le focus. Le même geste dans le fichier laisse la réponse en cours. Les contrôles de focus sont exécutés avec les deux panneaux visibles. Le [champ agrandi en portrait déplié](revue/saisie-agent/mw-portrait-expanded.png) conserve les commandes du Duo en haut. Sur l’[écran extérieur en paysage](revue/saisie-agent/mw-side-expanded.png), l’aperçu inférieur s’efface quand la hauteur disponible est faible. Pour reproduire les captures, régler la posture dans Device Hub et choisir l’écran actif avec `ZED_DUO_DISPLAY` selon le [guide](spec/README.md).
+
+**Limites de la vérification.** Les tests emploient un serveur de modèle déterministe en boucle locale, le compagnon Mac et un serveur SFTP de test. L’envoi à un fournisseur réel, les pièces jointes multimédias, le redémarrage avec brouillon et le matériel physique restent à couvrir. Le premier simulateur signale un échec de migration des données au démarrage. Des journaux du simulateur contiennent aussi des avertissements UIKit `NSMapGet` et `UIAccessibilityLoaderWebShared`. Les autres simulateurs ont terminé leur migration.
+
+**Résultats de la version `cb28755`.** Les trois parcours ont réussi en local, avec le compagnon Mac et en SFTP dans les quatre postures. Deux simulateurs ont exécuté le parcours plié en portrait. Un troisième a reçu le même [ZIP simulateur](revue/saisie-agent/Zed-Duo-cb28755-sim.zip) pour les trois autres postures. Chacun des 15 passages a produit les 23 requêtes attendues et les 16 échanges enregistrés. Les contrôles de la file, des cartes d’outils, de la transcription Markdown et de la recherche dans un fil ont réussi. Les [résultats détaillés](revue/saisie-agent/verification.txt) distinguent les essais rejoués des preuves précédentes. Les 1 085 identifiants communs et les 185 fiches de test documentées ne suffisent pas à établir la parité complète.
