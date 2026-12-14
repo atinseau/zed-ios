@@ -8,6 +8,8 @@ Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécut
 
 Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
 
+Tester les réglages de raisonnement avec `./agent-thinking-test.sh`. Le serveur local enregistre les requêtes avant et après redémarrage. Vérifier `ZED_THINKING_OK`, `ZED_THINKING_RESUME_OK` et `ZED_THINKING_WIRE_OK` en local, via le compagnon Mac et sur SFTP.
+
 Tester le passage de Git à l’Agent avec `./branch-review-test.sh`. Le serveur local compare le message reçu à `git diff --merge-base main --` et vérifie l’absence des brouillons et des données du fil précédent. Vérifier `ZED_BRANCH_REVIEW_OK` et `ZED_BRANCH_WIRE_OK` en local et via le compagnon Mac, puis `ZED_BRANCH_REVIEW_BLOCKED` pour SFTP seul.
 
 Tester l’ouverture depuis Fichiers avec `./entry-open-test.sh`. Pour chaque projet (local, Mac et SFTP), conserver les lignes `ZED_TREE_OPEN_OK`, `ZED_TREE_OPEN_DISK_OK` et les deux mesures `ZED_ENTRY_PAIR_OK` (droite et bas). Le contrôle attend des dimensions stables avec le clavier masqué et compare le contenu des 60 fichiers d’origine.

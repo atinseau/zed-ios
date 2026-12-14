@@ -262,6 +262,11 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `agent::ToggleThinkingEffortMenu` | Agent · … · Raisonnement ou ⌥⌘' | Afficher les niveaux du modèle, le profil et les valeurs par défaut. Fermer par Échap. | ZED_THINKING_OK |
+| `agent::CycleThinkingEffort` | ⌃' dans le panneau Agent | Parcourir les six niveaux de Zed et revenir au premier après le maximum. Inspecter le JSON reçu. | ZED_THINKING_OK |
+| `agent::ToggleThinkingMode` | ⌥⌘K ou Désactivé | Désactiver puis réactiver le niveau précédent. Comparer les requêtes en mode automatique et désactivé. | ZED_THINKING_OK |
+| `agent::SaveThreadAsDefaults` | Agent · Raisonnement · Enregistrer le profil et le niveau | Conserver les préférences après redémarrage pour le même projet, serveur et modèle. Vérifier l’isolation avec un autre modèle. | ZED_THINKING_OK |
+| `agent::ResetThreadToDefaults` | Agent · Raisonnement · Revenir aux valeurs par défaut | Rouvrir le fil, retrouver le niveau désactivé, appliquer le profil et le niveau enregistrés et conserver les huit échanges. | ZED_THINKING_OK |
 | `git::ReviewDiff` | Git · comparaison de branches · Revoir avec l’Agent ou ⌥⌘G puis R | Vérifier les 35 fichiers suivis et l’index contre Git. Garder hors du diff le fichier non suivi et les brouillons. | ZED_BRANCH_REVIEW_OK |
 | `agent::ReviewBranchDiff` | Action GPUI avec base et diff, puis Contexte → @Diff | Créer un fil indépendant, vérifier l’URI, déplier et retirer la pièce, conserver le brouillon et vérifier la requête au modèle. | ZED_BRANCH_REVIEW_OK |
 | `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
@@ -583,8 +588,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 161 | 1 156 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 245 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 166 | 1 161 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 240 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 464 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1883,3 +1888,30 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 **Limites.** Tests sur simulateurs avec des projets éphémères, un serveur SSH en boucle locale et un modèle HTTP de test. Les actions clavier sont déclenchées dans GPUI. Il reste à évaluer la qualité d’une revue avec un vrai modèle, le réseau mobile et le clavier physique. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. Le build iPhoneOS est compilé sans signature pour cette révision. Aucun essai sur appareil physique.
 
 [ZIP simulateur](revue/revue-branche/Zed-Duo-2a651a4-sim.zip) · [Sources](revue/revue-branche/Zed-Duo-sources.zip) · [Bilan](revue/revue-branche/verification.txt)
+
+### Régler le raisonnement par fil et mémoriser les valeurs par défaut
+
+**Parcours.** Dans le panneau Agent, ouvrir **… → Raisonnement** ou utiliser ⌥⌘'. Sur l’écran extérieur en paysage, les valeurs par défaut sont à droite des niveaux. Dans la barre latérale, les groupes apparaissent l’un sous l’autre et défilent si nécessaire. **Terminé** et Échap ferment le menu. Le choix du niveau est immédiat et ne lance aucune requête.
+
+**Référence Zed 1.34.** Le port utilise directement `language_model_core::ReasoningEffort::OPENAI_COMPATIBLE_SELECTABLE`. Le sélecteur reprend les six niveaux de [Zed](zed/crates/language_model_core/src/language_model_core.rs) et les valeurs du [fournisseur Chat Completions compatible](zed/crates/language_models/src/provider/open_ai_compatible.rs). Les réglages de fil sur le bureau se trouvent dans [Thread](zed/crates/agent/src/thread.rs).
+
+| Contrôle | Résultat attendu |
+|---|---|
+| Automatique | Omettre entièrement le paramètre `reasoning_effort`. Conserver cette valeur pour les anciennes conversations sans réglage. |
+| Minimal, Faible, Moyen, Élevé, Très élevé, Maximal | Transmettre respectivement `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. ⌃' passe au niveau suivant et revient à Minimal après Maximal. |
+| Désactivé | Transmettre `none`. ⌥⌘K restaure le niveau précédent. Depuis Automatique, le premier appui sur ⌥⌘K active Moyen. |
+| Enregistrer le profil et le niveau | Définir les valeurs par défaut pour le projet, le serveur et le modèle actifs. Un autre modèle conserve ses propres valeurs. Un fil temporaire ne peut pas modifier les valeurs par défaut. |
+| Revenir aux valeurs par défaut | Rétablir ces deux réglages dans le fil actif sans effacer ses messages. Conserver les restrictions sur l’exploration. |
+
+**Critères vérifiés.** Le scénario ouvre un projet de test local, un dossier du Mac jumelé puis un dossier SFTP dans chaque posture. Pour chaque projet, le serveur contrôle neuf requêtes, dans l’ordre suivant. La première omet le paramètre. Les six suivantes parcourent les niveaux en partant de Très élevé. La huitième demande `none`. Après avoir relancé l’application et vérifié la valeur du premier fil dans SQLite, le scénario restaure les valeurs par défaut et démarre un nouveau fil. La neuvième requête contient `high` et aucun message du premier fil. Une tentative de modification pendant un envoi est refusée. Le test Rust de migration vérifie la reprise des échanges et l’enregistrement du profil.
+
+| Configuration | Accès | Choix | Désactivation | Après relance |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Options](revue/raisonnement-agent/th-menu.png) | [Élevé](revue/raisonnement-agent/th-level.png) | [Désactivé](revue/raisonnement-agent/th-off.png) | [Fil rouvert](revue/raisonnement-agent/th-resume.png) |
+| Plié en paysage · 678 × 466 pt | [Options](revue/raisonnement-agent/th-side-menu.png) | [Élevé](revue/raisonnement-agent/th-side-level.png) | [Désactivé](revue/raisonnement-agent/th-side-off.png) | [Fil rouvert](revue/raisonnement-agent/th-side-resume.png) |
+| Déplié en portrait · 669 × 951 pt | [Options](revue/raisonnement-agent/th-portrait-menu.png) | [Élevé](revue/raisonnement-agent/th-portrait-level.png) | [Désactivé](revue/raisonnement-agent/th-portrait-off.png) | [Fil rouvert](revue/raisonnement-agent/th-portrait-resume.png) |
+| Déplié en paysage · 951 × 669 pt | [Options](revue/raisonnement-agent/th-inner-menu.png) | [Élevé](revue/raisonnement-agent/th-inner-level.png) | [Désactivé](revue/raisonnement-agent/th-inner-off.png) | [Fil rouvert](revue/raisonnement-agent/th-inner-resume.png) |
+
+**Limites.** Le serveur HTTP de test vérifie les paramètres transmis. Les niveaux acceptés, le temps de réponse et le coût dépendent du fournisseur. Le port ne détecte pas automatiquement ses capacités. Les résumés gardent le mode automatique. Les réglages par défaut ne changent ni le modèle ni la vitesse de réponse. Les essais utilisent deux simulateurs, des raccourcis GPUI et SSH en boucle locale. Le premier simulateur a signalé « Data Migration Failed » au démarrage puis a exécuté les tests. Le second a démarré normalement. La cible iPhoneOS a été compilée sans signature ni installation sur appareil.
+
+[Comparer les icônes](revue/icone/index.html) · [ZIP simulateur](revue/raisonnement-agent/Zed-Duo-1ba0b62-sim.zip) · [Sources](revue/raisonnement-agent/Zed-Duo-sources.zip) · [Bilan](revue/raisonnement-agent/verification.txt)

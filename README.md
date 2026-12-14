@@ -486,6 +486,12 @@ Le nouveau brouillon reprend le profil et le résumé. Il démarre sans fichier 
 2. Relisez le résumé. **Joindre** l’ajoute au brouillon. Vous pouvez joindre plusieurs fils. **Retirer** supprime le résumé du brouillon.
 3. Vérifiez les autres pièces jointes et l’historique avant de toucher **Envoyer**. Ce deuxième envoi inclut les résumés sélectionnés. Un résumé ne donne aucun droit de modification sur les fichiers cités.
 
+**Régler le raisonnement.** Dans **Agent → … → Raisonnement**, choisir l’un des six niveaux de Zed, de **Minimal** à **Maximal**. Le nouveau réglage s’applique au prochain envoi du fil. **Automatique** laisse le serveur décider et omet `reasoning_effort`. **Désactivé** envoie explicitement `none`. Vérifier les niveaux pris en charge et le coût auprès du fournisseur. Si le serveur refuse la valeur, repasser à **Automatique** et réessayer manuellement.
+
+Avec le focus dans le panneau Agent, ⌥⌘' ouvre ou ferme le menu, ⌃' passe au niveau suivant et ⌥⌘K désactive ou réactive le niveau choisi. Depuis **Automatique**, ⌥⌘K sélectionne **Moyen**. Les réglages restent verrouillés pendant un envoi ou tant que des messages attendent dans la file.
+
+**Enregistrer le profil et le niveau** définit les valeurs des nouveaux fils pour ce projet, ce serveur et ce modèle. **Revenir aux valeurs par défaut** les applique au fil courant. Les fils temporaires ne modifient pas les valeurs par défaut. Les résumés automatiques gardent les paramètres du serveur.
+
 **Faire relire une branche par l’Agent.** Ouvrir un fichier puis **Git → … → Changements de la branche**. Choisir la base et toucher **Revoir avec l’Agent**, ou utiliser ⌥⌘G puis R dans la comparaison. Le nouveau fil contient uniquement la question et une copie du diff des fichiers suivis depuis l’ancêtre commun. Relire le diff, toucher **Terminé**, adapter la question, puis **Envoyer**. **Brouillon** permet de conserver la demande pour plus tard avec cette même copie. Si le code a changé, refaire la comparaison.
 
 **Dans une question existante**, choisir **Contexte → @Diff** pour joindre le diff avec la branche par défaut. Les autres pièces et l’historique choisis restent inclus. Retirer le fichier actif si nécessaire. **Replier le diff** masque son contenu dans l’aperçu. **Retirer le diff** le détache de la demande. Les pièces jointes se partagent 32 Kio. La revue nécessite un dépôt local ou le compagnon Git à jour sur le Mac. Les connexions SFTP seules ne fournissent pas Git.

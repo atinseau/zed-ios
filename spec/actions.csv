@@ -16,7 +16,7 @@ agent::CycleModeSelector,AGENT,1,1,1,,shift-tab,,agent: cycle mode selector,0,�
 agent::CycleNextInlineAssist,AGENT,0,1,0,,,,agent: cycle next inline assist,0,,,
 agent::CyclePreviousInlineAssist,AGENT,0,1,0,,,,agent: cycle previous inline assist,0,,,
 agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed,0,,,
-agent::CycleThinkingEffort,AGENT,1,1,0,,ctrl-',,agent: cycle thinking effort,0,,,
+agent::CycleThinkingEffort,AGENT,1,1,1,,ctrl-',,agent: cycle thinking effort,0,⌃' dans le panneau Agent,Parcourir les six niveaux de Zed et revenir au premier après le maximum. Inspecter le JSON reçu.,ZED_THINKING_OK
 agent::DismissThreadSearch,AGENT,1,1,1,,escape,,agent: dismiss thread search,0,Échap dans le champ,Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent.,ZED_THREAD_SEARCH_OK
 agent::EditFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-e,,agent: edit first queued message,0,Premier crayon ou ⌃⌘E,Corriger une question sans changer son rang.,ZED_AGENT_QUEUE_OK
 agent::ExpandMessageEditor,AGENT,1,1,1,,shift-alt-escape,,agent: expand message editor,0,Flèches ou ⇧⌥Échap,Agrandir puis réduire le champ sans recréer l’éditeur ni envoyer le message.,ZED_COMPOSER_OK
@@ -53,13 +53,13 @@ agent::RerunRulesToSkillsMigration,AGENT,1,1,0,,,,agent: rerun rules to skills m
 agent::ResetAgentZoom,AGENT,1,1,1,,,,agent: reset agent zoom,0,,,
 agent::ResetFastModeWarnings,AGENT,1,1,0,,,,agent: reset fast mode warnings,0,,,
 agent::ResetOnboarding,AGENT,1,1,1,,,,agent: reset onboarding,0,,,
-agent::ResetThreadToDefaults,AGENT,1,1,0,,,,agent: reset thread to defaults,0,,,
+agent::ResetThreadToDefaults,AGENT,1,1,1,,,,agent: reset thread to defaults,0,Agent · Raisonnement · Revenir aux valeurs par défaut,"Rouvrir le fil, retrouver le niveau désactivé, appliquer le profil et le niveau enregistrés et conserver les huit échanges.",ZED_THINKING_OK
 agent::ResetTrialEndUpsell,AGENT,1,1,0,,,,agent: reset trial end upsell,0,,,
 agent::ResetTrialUpsell,AGENT,1,1,0,,,,agent: reset trial upsell,0,,,
 agent::ResolveConflictedFilesWithAgent,AGENT,1,1,1,,,,agent: resolve conflicted files with agent,0,,,
 agent::ResolveConflictsWithAgent,AGENT,1,1,1,,,,agent: resolve conflicts with agent,0,,,
 agent::ReviewBranchDiff,AGENT,1,1,1,,,,agent: review branch diff,0,"Action GPUI avec base et diff, puis Contexte → @Diff","Créer un fil indépendant, vérifier l’URI, déplier et retirer la pièce, conserver le brouillon et vérifier la requête au modèle.",ZED_BRANCH_REVIEW_OK
-agent::SaveThreadAsDefaults,AGENT,1,1,0,,,,agent: save thread as defaults,0,,,
+agent::SaveThreadAsDefaults,AGENT,1,1,1,,,,agent: save thread as defaults,0,Agent · Raisonnement · Enregistrer le profil et le niveau,"Conserver les préférences après redémarrage pour le même projet, serveur et modèle. Vérifier l’isolation avec un autre modèle.",ZED_THINKING_OK
 agent::ScrollOutputLineDown,AGENT,1,1,1,,down · ctrl-alt-down,,agent: scroll output line down,0,↓,Avancer de trois lignes.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputLineUp,AGENT,1,1,1,,up · ctrl-alt-up,,agent: scroll output line up,0,↑,Revenir vers le haut après une descente.,ZED_THREAD_SEARCH_OK
 agent::ScrollOutputPageDown,AGENT,1,1,1,,pagedown · ctrl-pagedown,,agent: scroll output page down,0,Page suivante,Avancer dans plusieurs messages.,ZED_THREAD_SEARCH_OK
@@ -84,8 +84,8 @@ agent::ToggleOptionsMenu,AGENT,1,1,1,,cmd-alt-m,,agent: toggle options menu,1,�
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
 agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée.",ZED_THREAD_SEARCH_OK
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-s,,agent: toggle steer first queued message,0,Éclair ou ⌃⌘S,"Transmettre une précision après la décision sur un outil, y compris un refus.",ZED_AGENT_QUEUE_OK
-agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,
-agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0,,,
+agent::ToggleThinkingEffortMenu,AGENT,1,1,1,,cmd-alt-',,agent: toggle thinking effort menu,0,Agent · … · Raisonnement ou ⌥⌘',"Afficher les niveaux du modèle, le profil et les valeurs par défaut. Fermer par Échap.",ZED_THINKING_OK
+agent::ToggleThinkingMode,AGENT,1,1,1,,cmd-alt-k,,agent: toggle thinking mode,0,⌥⌘K ou Désactivé,Désactiver puis réactiver le niveau précédent. Comparer les requêtes en mode automatique et désactivé.,ZED_THINKING_OK
 agent::UndoLastReject,AGENT,1,1,1,,shift-alt-u,,agent: undo last reject,0,"⌥⇧U dans Agent, puis commande dans la palette",Rétablir les deux blocs refusés dans la revue en conservant le premier changement. Une nouvelle conversation ne peut pas annuler un ancien refus.,ZED_AGENT_DIFF_OK
 agents_sidebar::FocusSidebarFilter,AGENT,1,1,1,,cmd-f · Vim · /,,agents sidebar: focus sidebar filter,1,,,
 agents_sidebar::ImportThreads,AGENT,1,0,1,,,,agents sidebar: import threads,0,,,
