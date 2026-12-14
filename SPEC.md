@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Diff, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -118,6 +118,8 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 ### 4.2 Essais par commande sur le Duo
 
 Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py), [celui des tâches](test_tasks_duo.py), [celui du débogueur](test_debug_duo.py), [celui des environnements Python](test_toolchains_duo.py), [celui de Jupyter](test_repl_duo.py), [celui des notebooks](test_notebook_duo.py), [celui des profils d’agent](test_profiles_duo.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+
+Les neuf commandes de comparaison Git sont exercées en local sur le Duo par le [test tactile](zed/crates/zed_ios/src/comparison_smoke.rs). La [vérification du protocole SSH](test_mac_login.py) couvre les bases HEAD et branche par défaut sur le Mac jumelé. Le SFTP simple ne propose pas de commande Git.
 
 La [recette des extensions](market-update-test.sh) exerce le catalogue et le cache global de l’application sur le Duo QA. L’activation des thèmes et des extraits est commune aux projets. Ses contrôles portent sur l’installation et la relance de l’app.
 
@@ -239,6 +241,15 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `editor::ToggleEditPrediction` | ⌃⌘E | Activer le calcul hors ligne pour la saisie suivante. Fermer la proposition avec la croix, couper le calcul et reprendre la saisie. | ZED_PRED_OK |
 | `editor::GoToHunk` | ⌘F8 pendant la revue | Passer du premier conflit au second dans un texte diff3, sur les trois profils. | ZED_MERGE_OK |
 | `editor::GoToPreviousHunk` | ⇧⌘F8 pendant la revue | Revenir au premier bloc. Vérifier Actuel, Entrant et Base avec annulation puis Les deux et Entrant. | ZED_MERGE_OK |
+| `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
+| `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
+| `git::ToggleDiffBase` | Deux activations dans l’éditeur | Relire la préférence de branche dans une copie JSON, puis rétablir HEAD. | ZED_GIT_COMPARE_OK |
+| `git::CompareWithBranch` | Choisir main au toucher puis settings.rs | Lister le fichier modifié et le nouveau fichier. Afficher uniquement le patch choisi. Conserver HEAD, le fichier et l’index. | ZED_GIT_COMPARE_OK |
+| `git::Add` | Commande GPUI avec un fichier non suivi | Ouvrir la revue HEAD en laissant le fichier hors index. | ZED_GIT_COMPARE_OK |
+| `git::ViewUncommittedChanges` | Commande GPUI après ajout d’un fichier sur disque | Présenter le fichier non suivi dans la comparaison avec HEAD. | ZED_GIT_COMPARE_OK |
+| `git::ViewStagedChanges` | Commande GPUI avec index vide | Aucune entrée malgré un fichier non suivi. | ZED_GIT_COMPARE_OK |
+| `git::ViewUnstagedChanges` | Commande GPUI avec index vide | Lister le fichier non suivi dans le diff hors index. | ZED_GIT_COMPARE_OK |
 | `git::StageFile` | Action GPUI en local ou Marquer résolu sur Ce Mac | Refuser le brouillon, puis indexer le texte enregistré. Préserver la partie hors index d’un autre fichier. En SFTP, seul le fichier est enregistré. | ZED_MERGE_OK |
 | `git::Commit` | ⌘Entrée dans le panneau Git compact | Ouvrir la confirmation, saisir un message puis vérifier les deux parents du commit en local et sur Ce Mac. L’index SFTP reste inchangé. | ZED_MERGE_OK |
 | `task::Spawn` | ⇧⌘R, puis toucher la tâche et Enregistrer et lancer | Lire le JSONC sur les trois profils. Sur Ce Mac, enregistrer le brouillon, transmettre le symbole et la sélection, suivre la sortie et ouvrir le diagnostic à la bonne colonne. Lancer aussi par étiquette puis arrêter. Local et SFTP restent en lecture. | ZED_TASK_OK |
@@ -498,9 +509,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 093 | 1 088 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 313 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 434 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 099 | 1 094 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 307 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 443 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1439,3 +1450,20 @@ Le [comparatif avant et après](revue/icone/index.html) présente les captures n
 **Recette.** Le [script](toml-test.sh) exerce le téléchargement officiel puis la reprise avec un cache de test distinct sur chacun des deux simulateurs. Le second utilise le [ZIP optimisé](revue/toml/Zed-Duo-5171843-sim.zip) extrait et comparé à l’application compilée. Le [journal](revue/toml/verification.txt) sépare les résultats de cette version des contrôles antérieurs.
 
 **Limites.** Les commandes locales traitent jusqu’à 512 Kio et affichent au plus 64 diagnostics. Le serveur Taplo complet, les schémas distants, la complétion sémantique et les réglages de projet restent à intégrer. La recette TOML porte sur des tampons en mémoire. La persistance des modifications TOML par SSH et la rotation pendant une requête restent à tester. Ce parcours ne valide pas les autres composants WebAssembly du catalogue.
+
+### Comparer un projet Git · `335c19b`
+
+**Parcours.** Dans l’éditeur, Ctrl ⇧ D ouvre la comparaison. Sur le Duo plié, la vue occupe le panneau Git. **Éditeur** rend la place au code. **Choisir…** affiche les [branches locales et distantes](revue/comparaison-git/bd-branches.png). Sélectionner une branche ouvre les [fichiers différents](revue/comparaison-git/bd-files.png). Toucher une ligne donne le [diff unifié](revue/comparaison-git/bd-patch.png). Revenir avec **Fichiers**, puis **Git**. L’action **Changer la base du diff Git** alterne entre HEAD et la branche par défaut pour les prochaines ouvertures.
+
+| Vue | Versions comparées |
+| --- | --- |
+| HEAD | Dernier commit et fichiers enregistrés, y compris les nouveaux fichiers visibles par Git. Une modification indexée puis annulée sur disque disparaît de cette vue. |
+| Index | Dernier commit et index. La modification reste visible ici dans le cas précédent. |
+| Hors index | Index et fichiers enregistrés. Cette vue montre la modification inverse dans le même cas. |
+| Par défaut ou branche choisie | Ancêtre commun avec HEAD et fichiers enregistrés. Les commits exclusifs à la cible ne sont pas présentés comme des suppressions. |
+
+**Références.** Résoudre la branche par défaut depuis les références HEAD de suivi de `upstream`, puis de `origin`, puis chercher la branche locale configurée dans `init.defaultBranch`, `main` ou `master`. Signaler une base manquante ou l’absence d’ancêtre commun. Aucune récupération automatique. Invalider une page ou un fichier si la révision du projet ou la référence a changé. La consultation laisse l’index et la branche intacts. Les boutons **Indexer** et **Retirer** agissent explicitement sur le fichier entier.
+
+**Limites.** Les brouillons non enregistrés sont signalés et exclus. La liste affiche 32 fichiers par page. L’aperçu est borné à 400 lignes, 600 caractères par ligne et environ 60 Kio. Les sous-modules sont ignorés et le contenu binaire ne fournit pas de diff textuel. La revue éditable de plusieurs fichiers dans un seul tampon reste à porter.
+
+**Vérification.** Deux Duo QA pliés en portrait ont exercé les neuf commandes de la section 4.2, dont un après extraction du [ZIP simulateur](revue/comparaison-git/Zed-Duo-335c19b-sim.zip). Le test vérifie l’aller-retour JSON de la préférence dans un profil isolé. La persistance après relance et les autres postures restent à vérifier pour ce panneau. Les [tests du compagnon](test_git_hunks.py) couvrent entre autres les branches divergentes, la référence distante déplacée, la pagination et un dépôt sans commit. Le [test SSH](test_mac_login.py) appelle le sous-système du Mac en boucle locale. Il n’exerce pas le geste tactile distant. [Bilan](revue/comparaison-git/verification.txt) · [Sources](revue/comparaison-git/Zed-Duo-sources.zip)

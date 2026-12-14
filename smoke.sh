@@ -74,6 +74,7 @@ grep -q "^ZED_IOS_BRANCH_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_BLAME_OK local" "$log"
 grep -q "^ZED_IOS_BLAME_TOUCH_OK" "$log"
 grep -q "^ZED_IOS_GIT_LOG_TOUCH_OK" "$log"
+grep -q "^ZED_GIT_COMPARE_OK local" "$log"
 grep -q "^ZED_IOS_LOCAL_OK" "$log"
 grep -q "^ZED_IOS_LANGUAGES_OK" "$log"
 if [[ -n ${SIMCTL_CHILD_ZED_IOS_SSH_TEST:-} ]]; then

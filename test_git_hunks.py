@@ -43,6 +43,96 @@ class HunkTests(unittest.TestCase):
         self.git("add", "--", self.file.name)
         self.git("commit", "-qm", "base")
 
+    def compare(self, base="Head", **fields):
+        return self.call({"Compare": {"base":base, **fields}})["comparison"]
+
+    def test_comparison_merge_base_vs_head(self):
+        self.seed(b"base\n")
+        self.git("branch", "-M", "main")
+        self.git("branch", "feature")
+        (self.root / "upstream").write_text("only on main")
+        self.git("add", "upstream")
+        self.git("commit", "-qm", "upstream")
+        self.git("checkout", "-q", "feature")
+        self.file.write_bytes(b"feature\n")
+        self.git("commit", "-qam", "branch")
+        self.assertEqual(self.compare()["total"], 0)
+        page = self.compare("DefaultBranch")
+        self.assertEqual(page["label"], "main")
+        self.assertEqual(page["ancestor"], self.git("merge-base", "main", "HEAD").decode().strip())
+        self.assertEqual([x["path"] for x in page["files"]], [self.file.name])
+        self.assertIn("+feature", self.call({"Compare": dict(page["query"],file=self.file.name)})["comparison"]["patch"])
+        self.file.write_bytes(b"index\n")
+        self.git("add", "--", self.file.name)
+        self.file.write_bytes(b"saved\n")
+        (self.root / "duo x 🦀.txt").write_text("other file")
+        self.assertIn("périmée",self.call({"Compare":dict(page["query"],file=self.file.name)},fail=True))
+        before = (self.root / ".git/index").read_bytes()
+        for base, old in [("Head","feature"),("DefaultBranch","base")]:
+            page = self.compare(base)
+            self.assertEqual(page["total"], 2)
+            result = self.call({"Compare": dict(page["query"],file=self.file.name)})["comparison"]
+            self.assertIn("-"+old+"\n+saved",result["patch"])
+            self.assertNotIn("other file",result["patch"])
+            self.assertNotIn("+index",result["patch"])
+        for base, total, expected in [("Staged",1,"-feature\n+index"),("Unstaged",2,"-index\n+saved")]:
+            page = self.compare(base)
+            self.assertEqual(page["total"], total)
+            result = self.call({"Compare":dict(page["query"],file=self.file.name)})["comparison"]
+            self.assertIn(expected, result["patch"])
+        self.assertEqual(before,(self.root / ".git/index").read_bytes())
+        self.assertEqual(self.git("branch","--show-current"),b"feature\n")
+
+    def test_comparison_default_and_stale_remote(self):
+        self.seed(b"base\n")
+        self.git("branch","-M","main")
+        first = self.git("rev-parse","HEAD").decode().strip()
+        self.git("branch","team",first)
+        self.git("config","init.defaultBranch","team")
+        self.assertEqual(self.compare("DefaultBranch")["label"],"team")
+        for remote in ["origin","upstream"]:
+            ref = f"refs/remotes/{remote}/trunk"
+            self.git("update-ref",ref,first)
+            self.git("symbolic-ref",f"refs/remotes/{remote}/HEAD",ref)
+            self.assertEqual(self.compare("DefaultBranch")["label"],remote+"/trunk")
+        branch = {"Branch":{"name":"origin/trunk","remote":True,"tip":first}}
+        self.assertEqual(self.compare(branch)["total"],0)
+        self.file.write_text("changed")
+        self.git("commit","-qam","moved")
+        self.git("update-ref","refs/remotes/origin/trunk","HEAD")
+        self.assertIn("changé",self.call({"Compare":{"base":branch}},fail=True))
+        for bad in ["../main","origin/trunk~1","origin/trunk^{tree}","origin/trunk:abc"]:
+            self.call({"Compare":{"base":{"Branch":dict(branch["Branch"],name=bad)}}},fail=True)
+
+    def test_comparison_pages_and_unborn(self):
+        self.file.write_text("untracked\n")
+        first = self.compare()
+        self.assertEqual(first["total"], 1)
+        self.assertIsNone(first["ancestor"])
+        self.seed(b"initial\n")
+        self.file.unlink()
+        for i in range(40):
+            (self.root / f"{i:02}.txt").write_text(f"new {i}\n")
+        first = self.compare()
+        self.assertEqual(first["total"],41)
+        self.assertEqual(len(first["files"]),32)
+        self.call({"Compare":dict(first["query"],file=self.file.name)},fail=True)
+        for path in ["../outside", ".git/config", "/etc/passwd"]:
+            self.call({"Compare":dict(first["query"],file=path)},fail=True)
+        second = self.call({"Compare":dict(first["query"],page=1,file=self.file.name)})["comparison"]
+        self.assertEqual(len(second["files"]),9)
+        self.assertIn("-initial",second["patch"])
+        added = self.call({"Compare":dict(first["query"],file="00.txt")})["comparison"]
+        self.assertIn("+new 0",added["patch"])
+
+    def test_comparison_index_reverted_in_worktree(self):
+        self.seed(b"base\n")
+        self.file.write_bytes(b"index\n")
+        self.git("add","--",self.file.name)
+        self.file.write_bytes(b"base\n")
+        self.assertEqual(self.git("diff","HEAD"),b"")
+        self.assertEqual(self.compare()["total"],0)
+
     def review(self, staged=False):
         revision = self.call("Status")["revision"]
         return self.call({"Diff": dict(path=self.file.name, staged=staged)}, revision)

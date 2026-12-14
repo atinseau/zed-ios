@@ -682,6 +682,37 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncssh.PermissionDenied):
             await self.connect(asyncssh.generate_private_key("ssh-ed25519"))
 
+    async def test_git_comparison_over_ssh(self):
+        async def git(command, revision=""):
+            data = json.dumps(dict(command=command,revision=revision)).encode()
+            response = await self.conn.run(subsystem="zed-git", encoding=None,
+                input=len(data).to_bytes(4,"big") + data, check=True)
+            self.assertEqual(len(response.stdout)-4, int.from_bytes(response.stdout[:4],"big"))
+            reply = json.loads(response.stdout[4:])
+            self.assertIn("Ok", reply)
+            return reply["Ok"]
+
+        async def commit(text):
+            file.write_text(text+"\n")
+            status = await git("Status")
+            staged = await git({"Stage":"app.rs"}, status["revision"])
+            return await git({"Commit":text}, staged["revision"])
+
+        await git("Init")
+        file = self.root / "app.rs"
+        base = await commit("base")
+        await git({"Branch":"duo/topic"}, base["revision"])
+        await commit("feature")
+        file.write_text("working\n")
+        index = (self.root/".git/index").read_bytes()
+        for target, old in [("DefaultBranch","base"), ("Head","feature")]:
+            page = (await git({"Compare":{"base":target}}))["comparison"]
+            self.assertEqual(page["total"], 1)
+            result = await git({"Compare":dict(page["query"],file="app.rs")})
+            self.assertEqual(result["branch"], "duo/topic")
+            self.assertIn("-"+old+"\n+working", result["comparison"]["patch"])
+        self.assertEqual(index, (self.root/".git/index").read_bytes())
+
     async def test_git_is_not_a_shell(self):
         for command in ("zed-git", "git status"):
             with self.assertRaises(asyncssh.ChannelOpenError):

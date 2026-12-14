@@ -538,7 +538,7 @@ feedback::RequestFeature,OPS,1,1,1,,,,feedback: request feature,0,,,
 file_finder::OpenWithoutDismiss,NAV,1,1,0,,,,file finder: open without dismiss,0,,,
 file_finder::SelectPrevious,NAV,1,1,0,,cmd-shift-p,,file finder: select previous,0,,,
 file_finder::Toggle,NAV,1,1,1,,cmd-p · Helix · space f · Vim · space f,,file finder: toggle,1,,,
-git::Add,GIT,1,1,0,,,,git: add,0,,,
+git::Add,GIT,1,1,1,,,,git: add,1,Commande GPUI avec un fichier non suivi,Ouvrir la revue HEAD en laissant le fichier hors index.,ZED_GIT_COMPARE_OK
 git::AddToGitInfoExclude,GIT,1,1,1,,,,git: add to git info exclude,0,,,
 git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore,0,,,
 git::Amend,GIT,1,1,1,,cmd-shift-enter,,git: amend,0,,,
@@ -549,16 +549,16 @@ git::Cancel,GIT,1,1,1,,escape,,git: cancel,0,,,
 git::CheckoutBranch,GIT,1,1,1,,,,git: checkout branch,1,,,
 git::Clone,SYNC,1,1,1,,,,git: clone,1,,,
 git::Commit,GIT,1,1,1,,cmd-enter,,git: commit,1,⌘Entrée dans le panneau Git compact,"Ouvrir la confirmation, saisir un message puis vérifier les deux parents du commit en local et sur Ce Mac. L’index SFTP reste inchangé.",ZED_MERGE_OK
-git::CompareWithBranch,GIT,1,1,0,,,,git: compare with branch,0,,,
+git::CompareWithBranch,GIT,1,1,1,,,,git: compare with branch,1,Choisir main au toucher puis settings.rs,"Lister le fichier modifié et le nouveau fichier. Afficher uniquement le patch choisi. Conserver HEAD, le fichier et l’index.",ZED_GIT_COMPARE_OK
 git::CopyBranchName,GIT,1,1,1,,,,git: copy branch name,1,,,
 git::CopyFilePermalink,GIT,1,1,1,,,,git: copy file permalink,0,,,
 git::CreatePullRequest,SYNC,1,1,1,,,,git: create pull request,0,,,
 git::CreateRemote,SYNC,1,1,1,,,,git: create remote,1,,,
 git::CreateTagAtHead,GIT,1,1,1,,,,git: create tag at head,0,,,
 git::CreateWorktree,GIT,1,1,1,,,,git: create worktree,0,,,
-git::Diff,GIT,1,1,0,,shift-ctrl-d · ctrl-g d,,git: diff,0,,,
-git::DiffBranch,GIT,1,1,0,,,git::BranchDiff,git: diff branch,0,,,
-git::DiffHead,GIT,1,1,0,,,,git: diff head,0,,,
+git::Diff,GIT,1,1,1,,shift-ctrl-d · ctrl-g d,,git: diff,1,"Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence","Afficher HEAD, puis la branche par défaut, sans changer de branche.",ZED_GIT_COMPARE_OK
+git::DiffBranch,GIT,1,1,1,,,git::BranchDiff,git: diff branch,1,Commande sur duo/theme,Montrer le fichier modifié depuis l’ancêtre commun avec main.,ZED_GIT_COMPARE_OK
+git::DiffHead,GIT,1,1,1,,,,git: diff head,1,Commande GPUI avec préférence de branche active,Comparer à HEAD même si le diff habituel utilise la branche par défaut.,ZED_GIT_COMPARE_OK
 git::DropCurrentStash,GIT,1,1,0,,ctrl-shift-backspace,,git: drop current stash,0,,,
 git::ExpandCommitEditor,GIT,1,1,1,,shift-escape,,git: expand commit editor,0,,,
 git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch,1,,,
@@ -599,7 +599,7 @@ git::StashTracked,GIT,1,1,1,,,,git: stash tracked,0,,,
 git::Switch,GIT,1,1,1,,,,git: switch,1,,,
 git::SwitchWorktree,GIT,1,1,1,,,,git: switch worktree,0,,,
 git::ToggleCommitEditor,GIT,1,1,1,,,,git: toggle commit editor,0,,,
-git::ToggleDiffBase,GIT,1,1,0,,,,git: toggle diff base,0,,,
+git::ToggleDiffBase,GIT,1,1,1,,,,git: toggle diff base,1,Deux activations dans l’éditeur,"Relire la préférence de branche dans une copie JSON, puis rétablir HEAD.",ZED_GIT_COMPARE_OK
 git::ToggleFillCommitEditor,GIT,1,1,1,,alt-shift-escape,,git: toggle fill commit editor,0,,,
 git::ToggleStaged,GIT,1,1,1,,cmd-alt-y · space · Helix · g shift-o · Vim · shift-o · Vim · x,,git: toggle staged,1,,,
 git::TrashUntrackedFiles,GIT,1,1,1,,ctrl-g shift-backspace,,git: trash untracked files,0,,,
@@ -610,10 +610,10 @@ git::UnstageFile,GIT,1,1,1,,cmd-shift-y,,git: unstage file,1,,,
 git::UnstageSection,GIT,1,1,1,,,,git: unstage section,0,,,
 git::ViewCommit,GIT,1,1,1,,,,git: view commit,0,,,
 git::ViewFile,GIT,1,1,1,,,,git: view file,0,,,
-git::ViewStagedChanges,GIT,1,1,1,,,,git: view staged changes,0,,,
+git::ViewStagedChanges,GIT,1,1,1,,,,git: view staged changes,1,Commande GPUI avec index vide,Aucune entrée malgré un fichier non suivi.,ZED_GIT_COMPARE_OK
 git::ViewStash,GIT,1,1,1,,,,git: view stash,0,,,
-git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,0,,,
-git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes,0,,,
+git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,1,Commande GPUI après ajout d’un fichier sur disque,Présenter le fichier non suivi dans la comparaison avec HEAD.,ZED_GIT_COMPARE_OK
+git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes,1,Commande GPUI avec index vide,Lister le fichier non suivi dans le diff hors index.,ZED_GIT_COMPARE_OK
 git::Worktree,GIT,1,1,1,,cmd-ctrl-w,,git: worktree,0,,,
 git_graph::CopyCommitSha,GIT,1,1,1,,,,git graph: copy commit sha,0,,,
 git_graph::CopyCommitTag,GIT,1,1,0,,,,git graph: copy commit tag,0,,,
