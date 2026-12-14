@@ -260,6 +260,12 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente en sautant les cartes d’outils. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
+| `agent::ClearMessageQueue` | Vider la file ou ⌥⌘⌫ | Retirer les questions en attente et laisser la réponse en cours se terminer. | ZED_AGENT_QUEUE_OK |
+| `agent::EditFirstQueuedMessage` | Premier crayon ou ⌃⌘E | Corriger une question sans changer son rang. | ZED_AGENT_QUEUE_OK |
+| `agent::RemoveFirstQueuedMessage` | Première corbeille ou ⇧⌘⌫ | Supprimer la première entrée seule. | ZED_AGENT_QUEUE_OK |
+| `agent::SendImmediately` | Envoyer maintenant ou ⇧⌘↵ dans la saisie | Interrompre la réponse en cours et ignorer son retour tardif. | ZED_AGENT_QUEUE_OK |
+| `agent::SendNextQueuedMessage` | Envoyer, palette ou ⌥⇧⌘↵ | Après une erreur 503, retrouver le message en pause et réessayer. | ZED_AGENT_QUEUE_OK |
+| `agent::ToggleSteerFirstQueuedMessage` | Éclair ou ⌃⌘S | Transmettre une précision après la décision sur un outil, y compris un refus. | ZED_AGENT_QUEUE_OK |
 | `agent::OpenActiveThreadAsMarkdown` | Agent → ⋯ → Ouvrir en Markdown, palette et action GPUI | Vérifier le texte et les résultats autorisés, modifier le brouillon, refuser une collision, enregistrer deux fois, afficher l’aperçu puis abandonner une autre copie. | ZED_THREAD_MARKDOWN_OK |
 | `agent::ToggleSearch` | Loupe du fil, ⌘F et palette | Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée. | ZED_THREAD_SEARCH_OK |
 | `agent::DismissThreadSearch` | Échap dans le champ | Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent. | ZED_THREAD_SEARCH_OK |
@@ -482,8 +488,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 083 | 1 078 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 323 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 089 | 1 084 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 317 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 429 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1321,3 +1327,13 @@ Lors du premier essai SFTP sous charge, la suggestion Qwen était active mais le
 **Limites.** La transcription dépend des événements représentés sur le Duo. Elle ne reconstitue pas les résultats temporaires expirés, les pensées, les événements de compactage, les sous-agents ou les échanges de session ACP absents du port. Une copie enregistrée reste un fichier indépendant si le fil est supprimé. L’enregistrement est limité à 2 Mio. Il reste à qualifier le partage depuis des fils privés, les transitions de posture pendant l’écriture, l’interruption réseau, la réponse en cours sur simulateur et le comportement sur appareil physique.
 
 **Résultats.** Les six parcours de transcription ont réussi sur deux simulateurs Duo pliés en portrait, en local, via le compagnon Mac et en SFTP de test. Le second a utilisé le ZIP extrait et a aussi validé les cartes, leur conservation et la recherche du fil dans les trois configurations. Les deux simulateurs ont signalé `Data Migration Failed` au démarrage puis ont exécuté les scénarios. Les 68 tests Rust du port, 9 tests de référence du protocole Agent sur le Mac et 138 tests d’intégration ont réussi. L’inventaire contient 176 fiches avec essais cumulés. Le [bilan](revue/fil-markdown/verification.txt) distingue les contrôles de cette version des résultats antérieurs.
+
+### File de messages de l’Agent · `42f3506`
+
+Depuis le [champ de saisie](revue/file-agent/mq-compose.png), ajouter une question pendant la génération ou interrompre la réponse pour l’envoyer tout de suite. Dans [la file](revue/file-agent/mq-queue.png), chaque ligne permet de modifier le message, de le retirer ou de l’envoyer en priorité. **Arrêter** suspend les départs. Le bouton reste accessible quand la liste est dépliée. Les [six commandes](zed/crates/zed_ios/src/agent_queue.rs) suivent le [modèle de bureau](zed/crates/agent_ui/src/conversation_view/message_queue.rs).
+
+Chaque fil conserve sa [file en mémoire](zed/crates/zed_ios/src/message_queue.rs). Le départ suivant attend la sauvegarde de la réponse, sauf dans un fil privé, ainsi que la décision sur une éventuelle modification proposée. L’éclair permet d’ajouter une précision après acceptation ou refus d’un outil pour une question compatible. Le serveur reçoit un message utilisateur distinct. Un changement de fichier, de profil ou de périmètre [met l’envoi en pause](revue/file-agent/mq-paused.png). Une erreur réseau replace la question à son rang. La fermeture de l’onglet et le changement de projet sont protégés tant qu’il reste des questions. La file ne survit pas à la fermeture forcée de l’app.
+
+Le [scénario GPUI](zed/crates/zed_ios/src/queue_smoke.rs) et le [serveur de test](test_agent_queue.py) contrôlent les gestes, les raccourcis, la palette, l’ordre des requêtes, les refus, le changement d’onglet et [l’historique](revue/file-agent/mq-delivered.png). Les deux Duo pliés en portrait ont reçu chacun les trois parcours du [script](agent-queue-test.sh) en local, avec le compagnon Mac et en SFTP de test. Chaque parcours compte 21 requêtes, 14 échanges enregistrés et deux échanges privés absents du stockage. Le second Duo a utilisé le [ZIP du simulateur](revue/file-agent/Zed-Duo-42f3506-sim.zip). Voir les [résultats](revue/file-agent/verification.txt).
+
+La saisie reste limitée à une ligne de 4 Kio. Les essais utilisent un modèle déterministe en boucle locale. Il reste à vérifier les fournisseurs réels, la compatibilité ACP, les pièces jointes multimédias, les autres postures et le matériel physique.

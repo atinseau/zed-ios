@@ -8,7 +8,7 @@ agent::ArchiveSelectedThread,AGENT,1,1,1,,backspace · shift-backspace,,agent: a
 agent::AuthorizeToolCall,AGENT,1,1,0,,,,agent: authorize tool call,0,,,
 agent::Chat,AGENT,1,1,1,,enter · cmd-enter · Vim · enter,,agent: chat,0,,,
 agent::ChatWithFollow,AGENT,1,1,0,,cmd-enter,,agent: chat with follow,0,,,
-agent::ClearMessageQueue,AGENT,1,1,0,,cmd-alt-backspace,,agent: clear message queue,0,,,
+agent::ClearMessageQueue,AGENT,1,1,1,,cmd-alt-backspace,,agent: clear message queue,0,Vider la file ou ⌥⌘⌫,Retirer les questions en attente et laisser la réponse en cours se terminer.,ZED_AGENT_QUEUE_OK
 agent::CopyThreadToClipboard,AGENT,1,1,1,,,,agent: copy thread to clipboard,1,,,
 agent::CreateSkillFromUrl,AGENT,1,1,1,,,,agent: create skill from url,0,,,
 agent::CycleFavoriteModels,AGENT,1,1,1,,alt-tab,,agent: cycle favorite models,0,,,
@@ -18,7 +18,7 @@ agent::CyclePreviousInlineAssist,AGENT,0,1,0,,,,agent: cycle previous inline ass
 agent::CycleResponseSpeed,AGENT,1,1,0,,ctrl-alt-],,agent: cycle response speed,0,,,
 agent::CycleThinkingEffort,AGENT,1,1,0,,ctrl-',,agent: cycle thinking effort,0,,,
 agent::DismissThreadSearch,AGENT,1,1,1,,escape,,agent: dismiss thread search,0,Échap dans le champ,Effacer les marques et conserver la lecture. Échap à nouveau revient à l’Agent.,ZED_THREAD_SEARCH_OK
-agent::EditFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-e,,agent: edit first queued message,0,,,
+agent::EditFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-e,,agent: edit first queued message,0,Premier crayon ou ⌃⌘E,Corriger une question sans changer son rang.,ZED_AGENT_QUEUE_OK
 agent::ExpandMessageEditor,AGENT,1,1,0,,shift-alt-escape,,agent: expand message editor,0,,,
 agent::FocusAgent,AGENT,1,1,1,,,,agent: focus agent,0,,,
 agent::Follow,AGENT,1,1,0,,,,agent: follow,0,,,
@@ -46,7 +46,7 @@ agent::ReauthenticateAgent,AGENT,1,1,1,,,,agent: reauthenticate agent,0,,,
 agent::Reject,AGENT,1,1,1,,cmd-alt-z,,agent: reject,0,Décocher le premier bloc puis Revue → Refuser la sélection. Refaire avec ⌥⌘Z,Retirer deux blocs appartenant à deux fichiers. Un ancien appui ne peut pas valider le bloc restant.,ZED_AGENT_DIFF_OK
 agent::RejectAll,AGENT,1,1,1,,shift-alt-z,,agent: reject all,0,⌥⇧Z puis commande depuis la palette,Refuser les trois blocs en une fois. Les deux originaux restent inchangés.,ZED_AGENT_DIFF_OK
 agent::RejectOnce,AGENT,1,1,1,,cmd-alt-z,,agent: reject once,0,,,
-agent::RemoveFirstQueuedMessage,AGENT,1,1,0,,cmd-shift-backspace,,agent: remove first queued message,0,,,
+agent::RemoveFirstQueuedMessage,AGENT,1,1,1,,cmd-shift-backspace,,agent: remove first queued message,0,Première corbeille ou ⇧⌘⌫,Supprimer la première entrée seule.,ZED_AGENT_QUEUE_OK
 agent::RemoveSelectedThread,AGENT,1,1,1,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread,1,,,
 agent::RenameSelectedThread,AGENT,1,1,1,,shift-r,,agent: rename selected thread,1,,,
 agent::RerunRulesToSkillsMigration,AGENT,1,1,0,,,,agent: rerun rules to skills migration,0,,,
@@ -72,8 +72,8 @@ agent::SelectAgent,AGENT,1,1,1,,,,agent: select agent,0,,,
 agent::SelectNextThreadMatch,AGENT,1,1,1,,cmd-g · enter,,agent: select next thread match,0,"Flèche tactile, Entrée puis ⌘G","Passer dans une réponse Markdown, boucler sur le premier résultat et avancer dans les résultats d’une expression régulière.",ZED_THREAD_SEARCH_OK
 agent::SelectPermissionGranularity,AGENT,1,1,0,,,,agent: select permission granularity,0,,,
 agent::SelectPreviousThreadMatch,AGENT,1,1,1,,cmd-shift-g · shift-enter,,agent: select previous thread match,0,⇧⌘G et ⇧ Entrée,Boucler vers la fin de la réponse longue depuis le premier résultat.,ZED_THREAD_SEARCH_OK
-agent::SendImmediately,AGENT,1,1,0,,cmd-shift-enter,,agent: send immediately,0,,,
-agent::SendNextQueuedMessage,AGENT,1,1,0,,cmd-shift-alt-enter,,agent: send next queued message,0,,,
+agent::SendImmediately,AGENT,1,1,1,,cmd-shift-enter,,agent: send immediately,0,Envoyer maintenant ou ⇧⌘↵ dans la saisie,Interrompre la réponse en cours et ignorer son retour tardif.,ZED_AGENT_QUEUE_OK
+agent::SendNextQueuedMessage,AGENT,1,1,1,,cmd-shift-alt-enter,,agent: send next queued message,0,"Envoyer, palette ou ⌥⇧⌘↵","Après une erreur 503, retrouver le message en pause et réessayer.",ZED_AGENT_QUEUE_OK
 agent::Toggle,AGENT,1,1,1,,,,agent: toggle,0,,,
 agent::ToggleCommandPattern,AGENT,1,1,0,,,,agent: toggle command pattern,0,,,
 agent::ToggleFastMode,AGENT,1,1,0,,cmd-alt-.,,agent: toggle fast mode,0,,,
@@ -83,7 +83,7 @@ agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new threa
 agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0,,,
 agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
 agent::ToggleSearch,AGENT,1,1,1,,cmd-f,,agent: toggle search,0,"Loupe du fil, ⌘F et palette","Inclure les 12 échanges, ignorer l’URL masquée et filtrer par casse, mot entier et expression régulière. Dans le parcours des outils, trouver le titre de la carte repliée, puis le texte partagé après ouverture. Après relance, refaire la recherche sur la copie explicitement conservée.",ZED_THREAD_SEARCH_OK
-agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message,0,,,
+agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,1,,cmd-ctrl-s,,agent: toggle steer first queued message,0,Éclair ou ⌃⌘S,"Transmettre une précision après la décision sur un outil, y compris un refus.",ZED_AGENT_QUEUE_OK
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,
 agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0,,,
 agent::UndoLastReject,AGENT,1,1,1,,shift-alt-u,,agent: undo last reject,0,"⌥⇧U dans Agent, puis commande dans la palette",Rétablir les deux blocs refusés dans la revue en conservant le premier changement. Une nouvelle conversation ne peut pas annuler un ancien refus.,ZED_AGENT_DIFF_OK

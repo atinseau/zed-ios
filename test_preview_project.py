@@ -94,7 +94,7 @@ async def run_preview(
                     )
                 if kind in ("rv", "cp"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-review-test")
-                if kind in ("tc", "ph", "om"):
+                if kind in ("tc", "ph", "om", "mq"):
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-card-test")
                 if kind == "ap":
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
@@ -131,7 +131,7 @@ async def run_preview(
                             stdout=log,
                             stderr=asyncio.subprocess.STDOUT,
                         )
-                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om") else 45):
+                        async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq") else 45):
                             frames = (
                                 {n: path for n, path in zip(names, images) if n in shots}
                                 if mode == capture_mode else {}
@@ -152,7 +152,7 @@ async def run_preview(
                                             "--display=1",
                                             path,
                                         )
-                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om"):
+                                        if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv", "cp", "ts", "tc", "ph", "om", "mq"):
                                             (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                         del frames[name]
                                 await asyncio.sleep(0.05)

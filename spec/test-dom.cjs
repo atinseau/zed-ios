@@ -12,7 +12,7 @@ get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput()
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1078,323,126,5,12,429,176].entries()){
+for(const [i,n] of [1411,1401,1399,1084,317,126,5,12,429,182].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,15 +25,17 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,176);
+ assert.equal(cards.length,182);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|AGENT_QUEUE)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
  for(const scope of ['local','mac','sftp']){
+  const queued=['touch','keys','palette','FIFO','edit','clear','remove','stop','priority','interrupt','steer','refusal','stale','retry','review','other tab','SQLite','guard close','private','21 requests','14 saved turns'];
+  assert(log.some(l=>l.startsWith('ZED_AGENT_QUEUE_OK '+scope+' ') && queued.every(tag=>l.includes(tag))),scope+' queue');
   const markdownThread=['touch','palette','GPUI','draft','tools','refusal','collision','save all','second save','preview','discard','concurrent edit','close','no resend'];
   assert(log.some(l=>l.startsWith('ZED_THREAD_MARKDOWN_OK '+scope+' ') && markdownThread.every(tag=>l.includes(tag))),scope+' thread Markdown');
   const savedTools=['touch','one approved snapshot','two restarts','scope','search','cancel','remove','SQLite','JSON','no resend'];
@@ -76,7 +78,7 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 176 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 182 cards · local · mac · sftp');
 }
 get('#q').value='ZED_PROFILES_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_NOTEBOOK_OK';get('#q').oninput();count(16);
