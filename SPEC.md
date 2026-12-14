@@ -91,7 +91,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
 | NAV | Partiel | Ouverture rapide, historique, symboles et navigation entre fichiers. | Hiérarchie des appels et signets. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
-| PANE | Partiel | Deux vues du même document, séparation, zoom, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
+| PANE | Partiel | Deux vues du même document, séparation, zoom, sélecteur d’onglets récents avec recherche par chemin, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
 | LANG | Partiel | Sélecteur de langage par onglet, grammaires et plans de symboles sur les langages de test, dont TOML avec Taplo local. | Contrôler chaque langage du catalogue, ses injections et sa détection. |
 | LSP | Partiel | Navigation, renommage, diagnostics du fichier et du projet, et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
@@ -327,6 +327,10 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `agent::ScrollOutputToBottom` | Fin | Atteindre la dernière réponse longue. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToPreviousMessage` | ⇧ Page précédente | Revenir à la question précédente en sautant les cartes d’outils. | ZED_THREAD_SEARCH_OK |
 | `agent::ScrollOutputToNextMessage` | ⇧ Page suivante | Atteindre le début de la question suivante. | ZED_THREAD_SEARCH_OK |
+| `tab_switcher::Toggle` | Onglets → Rechercher un onglet, ⌃Tab et ⌃⇧Tab | Parcourir les derniers onglets dans les deux sens, annuler, filtrer deux fichiers de même nom et ouvrir le bon au toucher. | ZED_SWITCH_OK |
+| `tab_switcher::ToggleAll` | Onglets → Tous les onglets | Rejoindre le volet voisin et distinguer deux vues du même document. | ZED_SWITCH_OK |
+| `tab_switcher::OpenInActivePane` | Onglets → Ouvrir dans ce volet | Garder le côté actif, créer une seconde vue partageant le tampon et ne présenter le chemin qu’une fois. | ZED_SWITCH_OK |
+| `tab_switcher::CloseSelectedItem` | Croix ou ⌃Retour arrière dans le sélecteur | Fermer une vue puis un fichier propre. Protéger l’épingle et annuler la fermeture d’un fichier modifié sans perte. | ZED_SWITCH_OK |
 | `agent::NewThread` | ⌘N dans Agent | Revenir à un fil vide dans le même onglet après avoir rouvert une conversation de 100 échanges. | ZED_NEW_THREAD_UI_OK |
 | `agent::ToggleNewThreadMenu` | + ou ⌥⇧⌘N | Ouvrir le menu au clavier, le fermer avec Échap et le rouvrir au toucher. | ZED_NEW_THREAD_UI_OK |
 | `agent::NewNativeAgentThreadFromSummary` | + → Continuer avec un résumé, limite du fil, Actions et action GPUI avec identifiant | Annuler puis reprendre le fil complet. Valider le résumé et vérifier les deux conversations après un envoi explicite. | ZED_NEW_THREAD_UI_OK |
@@ -567,9 +571,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 146 | 1 141 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 260 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 461 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 150 | 1 145 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 256 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 464 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -983,7 +987,7 @@ Sur le simulateur Duo, déclencher l’action depuis un éditeur, toucher **Clon
 
 **Périmètre PANE.** Le [gestionnaire de session](zed/crates/zed_ios/src/tab_session.rs) ajoute l’épinglage, le déplacement, le changement d’onglet, le retour au dernier fichier actif et les commandes de fermeture de [Zed](zed/crates/workspace/src/pane.rs). Les actions accessibles dépendent du document et de ses voisins. Les regrouper dans **Onglets…** et les proposer dans la recherche des commandes. L’inventaire passe de 362 à 378 actions déclarées au focus d’un texte. Les 16 entrées ajoutées apparaissent dans le filtre PANE. L’action paramétrée `pane::ActivateItem` est également exercée avec ⌃2, hors de ce total.
 
-**Identité et navigation.** Placer les épingles au début de la barre. Un déplacement d’onglet garde le même éditeur actif et reste dans le groupe épinglé ou ordinaire. Toucher la punaise détache l’onglet. ⌘W sur une épingle déplace le focus sur le premier onglet ordinaire disponible. ⌃Tab et ⌃⇧Tab bouclent aux extrémités, sauf si l’action désactive `wrap_around`. **Dernier fichier actif** alterne entre les deux derniers éditeurs encore ouverts. ⇧⌘E lit le dossier parent du fichier actif et défile jusqu’à sa ligne. Ignorer la réponse si le fichier actif a changé pendant la lecture.
+**Identité et navigation.** Placer les épingles au début de la barre. Un déplacement d’onglet garde le même éditeur actif et reste dans le groupe épinglé ou ordinaire. Toucher la punaise détache l’onglet. ⌘W sur une épingle déplace le focus sur le premier onglet ordinaire disponible. ⌥⌘→ et ⌥⌘← bouclent aux extrémités, sauf si l’action désactive `wrap_around`. **Dernier fichier actif** alterne entre les deux derniers éditeurs encore ouverts. ⇧⌘E lit le dossier parent du fichier actif et défile jusqu’à sa ligne. Ignorer la réponse si le fichier actif a changé pendant la lecture.
 
 **Fermeture.** Cibler les onglets par identité. Proposer les autres onglets, les onglets de gauche, ceux de droite, les fichiers sans modification ou toute la barre. Préserver les épingles par défaut. Interroger l’utilisateur pour chaque modification avant de fermer les onglets propres. Une annulation, un conflit, une erreur ou une nouvelle modification pendant l’écriture interrompt la suite. Les étapes déjà terminées restent acquises. La fermeture simple et les groupes emploient le même dialogue. Les intentions de sauvegarde autres que la fermeture standard restent à prendre en charge pour ces actions.
 
@@ -1793,3 +1797,29 @@ Dans l’Agent, toucher **+** ou appuyer sur **⌥⇧⌘N** pour choisir entre u
 **Icône du build `ac72269`.** Le [comparatif avec repères](revue/icone/index.html) montre le fond jusqu’au bord de la tuile. En clair et en sombre, sur l’écran extérieur puis sur l’écran intérieur en portrait et en paysage, le Z mesure 174 × 174 pixels sur 180 × 180. Les 3 pixels de marge protègent ses extrémités sous le masque arrondi d’iOS.
 
 [ZIP simulateur](revue/nouveau-fil/Zed-Duo-ac72269-sim.zip) · [Sources](revue/nouveau-fil/Zed-Duo-sources.zip) · [Bilan](revue/nouveau-fil/verification.txt)
+
+### Retrouver un onglet dans un ou deux volets
+
+Le [sélecteur de Zed](zed/crates/tab_switcher/src/tab_switcher.rs) ordonne les onglets par dernière activation. Le [sélecteur Duo](zed/crates/zed_ios/src/tab_switcher.rs) utilise les éditeurs déjà ouverts et leurs modifications en mémoire. Changer de sélection ne relit pas le fichier distant. Les commandes sont réunies dans **Menu du langage → Onglets…**.
+
+- **Rechercher un onglet** présente les fichiers du volet courant. L’ouverture tactile laisse la liste dégagée. Toucher le champ pour filtrer les noms et dossiers. Le chemin distingue deux fichiers de même nom.
+- **Tous les onglets** inclut l’autre volet et indique sa position dans la liste. Valider rejoint la vue sélectionnée. Deux vues du même fichier ont deux lignes.
+- **Ouvrir dans ce volet** garde le côté actif. En choisissant le fichier de l’autre volet, on crée une deuxième vue du même document. Ce mode affiche une seule ligne par document et préserve la vue initiale pendant la recherche.
+- **Fermer** agit sur la ligne choisie. Une épingle protège le document. Fermer une des deux vues conserve le document partagé. Une modification non enregistrée dans la dernière vue déclenche le dialogue habituel.
+
+**Clavier.** ⌃Tab commence au dernier onglet consulté, ⌃⇧Tab au moins récent. Répéter pour parcourir la liste dans les deux sens. Les flèches permettent d’ajuster la sélection. Entrée valide et Échap annule. Les [commandes UIKit](zed/crates/zed_ios/editor_commands.m) valident aussi au relâchement de Contrôle après un raccourci de navigation. ⌃Retour arrière ferme la sélection. Les commandes de déplacement dans l’ordre de la barre restent disponibles via ⌥⌘← et ⌥⌘→.
+
+**Disposition.** En largeur compacte, le sélecteur remplace temporairement l’éditeur. En largeur étendue, une colonne accueille la liste et l’autre prévisualise le texte courant, y compris les modifications non enregistrées. La prévisualisation laisse le document initial actif jusqu’à la validation.
+
+**Recette.** [tab-switcher-test.sh](tab-switcher-test.sh) ouvre quatre fichiers du [projet de test](test_tab_switcher.py) en local, avec « Ce Mac » et en SFTP. Le [parcours GPUI et UIKit](zed/crates/zed_ios/src/tab_switcher_smoke.rs) teste les deux sens, le passage aux extrémités, l’annulation, le filtre sans résultat, la recherche `tsts/rt`, le toucher, la duplication de vue, le partage du tampon, l’épingle et le refus de perdre un brouillon. Relire les quatre fichiers sur disque à la fin de chaque parcours.
+
+| Configuration | Ouverture tactile | Recherche | Tous les onglets | Épingle et brouillon |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Récents](revue/selecteur-onglets/sw-recent.png) | [Chemin](revue/selecteur-onglets/sw-search.png) | [Deux volets](revue/selecteur-onglets/sw-all.png) | [Modifications](revue/selecteur-onglets/sw-protected.png) |
+| Plié en paysage · 678 × 466 pt | [Récents](revue/selecteur-onglets/sw-side-recent.png) | [Chemin](revue/selecteur-onglets/sw-side-search.png) | [Deux volets](revue/selecteur-onglets/sw-side-all.png) | [Modifications](revue/selecteur-onglets/sw-side-protected.png) |
+| Déplié en portrait · 669 × 951 pt | [Récents](revue/selecteur-onglets/sw-portrait-recent.png) | [Chemin](revue/selecteur-onglets/sw-portrait-search.png) | [Deux volets](revue/selecteur-onglets/sw-portrait-all.png) | [Modifications](revue/selecteur-onglets/sw-portrait-protected.png) |
+| Déplié en paysage · 951 × 669 pt | [Récents](revue/selecteur-onglets/sw-inner-recent.png) | [Chemin](revue/selecteur-onglets/sw-inner-search.png) | [Deux volets](revue/selecteur-onglets/sw-inner-all.png) | [Modifications](revue/selecteur-onglets/sw-inner-protected.png) |
+
+**Limites.** La liste couvre les documents de l’éditeur dans les deux volets du Duo. L’ordre récent est propre à la session. Le réglage de bureau `tab_switcher.show_file_preview` n’est pas encore configurable. Les essais SSH utilisent la boucle locale. Le simulateur passe par les commandes UIKit et déclenche la méthode de validation du relâchement. Il reste à vérifier la livraison de l’événement avec un clavier physique, le pliage pendant la sélection et les très longues listes.
+
+[ZIP simulateur](revue/selecteur-onglets/Zed-Duo-6955f2d-sim.zip) · [Sources](revue/selecteur-onglets/Zed-Duo-sources.zip) · [Bilan](revue/selecteur-onglets/verification.txt)

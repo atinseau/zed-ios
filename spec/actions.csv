@@ -926,10 +926,10 @@ svg::OpenFollowingPreview,VIEW,1,1,1,,,,svg: open following preview,1,Action GPU
 svg::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,svg: open preview,1,SVG · ⇧⌘V,"Afficher le dessin, puis revenir au code avec le même raccourci.",ZED_DATA_PREVIEW_OK
 svg::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,svg: open preview to the side,1,SVG · ⌘K puis V,Modifier la couleur de fond du brouillon et vérifier les pixels recalculés.,ZED_DATA_PREVIEW_OK
 syntax_tree_view::UseActiveEditor,LANG,1,1,0,,,,syntax tree view: use active editor,0,,,
-tab_switcher::CloseSelectedItem,PANE,1,1,0,,ctrl-backspace,,tab switcher: close selected item,0,,,
-tab_switcher::OpenInActivePane,PANE,1,1,0,,Helix · space b,,tab switcher: open in active pane,0,,,
-tab_switcher::Toggle,PANE,1,1,0,,ctrl-shift-tab · ctrl-tab,,tab switcher: toggle,0,,,
-tab_switcher::ToggleAll,PANE,1,1,0,,,,tab switcher: toggle all,0,,,
+tab_switcher::CloseSelectedItem,PANE,1,1,1,,ctrl-backspace,,tab switcher: close selected item,0,Croix ou ⌃Retour arrière dans le sélecteur,Fermer une vue puis un fichier propre. Protéger l’épingle et annuler la fermeture d’un fichier modifié sans perte.,ZED_SWITCH_OK
+tab_switcher::OpenInActivePane,PANE,1,1,1,,Helix · space b,,tab switcher: open in active pane,1,Onglets → Ouvrir dans ce volet,"Garder le côté actif, créer une seconde vue partageant le tampon et ne présenter le chemin qu’une fois.",ZED_SWITCH_OK
+tab_switcher::Toggle,PANE,1,1,1,,ctrl-shift-tab · ctrl-tab,,tab switcher: toggle,1,"Onglets → Rechercher un onglet, ⌃Tab et ⌃⇧Tab","Parcourir les derniers onglets dans les deux sens, annuler, filtrer deux fichiers de même nom et ouvrir le bon au toucher.",ZED_SWITCH_OK
+tab_switcher::ToggleAll,PANE,1,1,1,,,,tab switcher: toggle all,1,Onglets → Tous les onglets,Rejoindre le volet voisin et distinguer deux vues du même document.,ZED_SWITCH_OK
 tabular_data::ClearSelection,VIEW,1,1,1,,escape,,tabular data: clear selection,0,Tableau · Échap,Vider la sélection en gardant la grille ouverte.,ZED_DATA_PREVIEW_OK
 tabular_data::ExtendSelection,VIEW,1,1,1,,shift-up · shift-down · shift-left · shift-right · shift-pageup · shift-pagedown · shift-home · shift-end · cmd-shift-up · cmd-shift-down · cmd-shift-left · cmd-shift-right,,tabular data: extend selection,0,Tableau · ⇧→ puis ⇧↓,Comparer le texte tabulé des quatre cellules à la sélection attendue.,ZED_DATA_PREVIEW_OK
 tabular_data::MoveFocusedCell,VIEW,1,1,1,,up · down · left · right · pageup · pagedown · home · end · cmd-up · cmd-down · cmd-left · cmd-right,,tabular data: move focused cell,0,Tableau · →,Amorcer la sélection dans la première cellule de données.,ZED_DATA_PREVIEW_OK

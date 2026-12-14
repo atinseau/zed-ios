@@ -8,6 +8,8 @@ Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécut
 
 Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
 
+Le sélecteur d’onglets se teste avec `./tab-switcher-test.sh` sur le Duo QA. Conserver les lignes `ZED_SWITCH_OK` et `ZED_SWITCH_DISK_OK` pour les trois types de projet. Le simulateur envoie les commandes UIKit et appelle la méthode de validation au relâchement. La transmission de l’événement physique reste à vérifier avec un clavier externe.
+
 ## Lire les parcours
 
 Dans **Parcours**, le filtre d’état distingue les familles partielles, celles à porter et celles à vérifier. Combinez-le avec le lot et la recherche. Les exemples décrivent les essais réalisés, puis les écarts encore ouverts. **Critères de parité** affiche le contrat complet, la preuve attendue et l’état initial. Les états courants proviennent de la section 4.1 de la spécification. Mettre les deux tableaux à jour dans le même ordre lorsque les familles changent.
