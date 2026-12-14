@@ -533,13 +533,17 @@ Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de ver
 
 **Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes, les extraits de code et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
 
-### Gérer les extensions installées
+### Versions et mises à jour des extensions
 
-Ouvrir **Extensions** avec ⇧⌘X. Dans [le menu ⋯](revue/maj-extensions/xu-menu.png), choisir une catégorie ou **Vérifier les mises à jour**. Cette dernière action envoie au catalogue officiel les identifiants des extensions installées. Elle ne modifie aucun fichier. La flèche circulaire actualise la recherche courante. **Recharger les extensions** relit les archives locales, y compris hors connexion.
+Ouvrir **Extensions** avec ⇧⌘X. Au démarrage, le Duo restaure les extensions locales, puis interroge le catalogue officiel avec les identifiants des paquets à vérifier. Il applique les mises à jour compatibles et installe HTML par défaut. Si vous désinstallez HTML, le Duo conserve ce choix. Pour passer en [mode manuel](revue/versions-extensions/au-manual.png), ouvrir **⋯** et décocher **Actualiser au lancement**.
+
+Pour garder une version précise, déplier une extension et toucher **Autre version…**. Depuis le catalogue, utiliser **⋯** sur sa ligne. Dans la [liste des versions](revue/versions-extensions/au-versions.png), utiliser la loupe pour filtrer les numéros puis **Installer**. La mention [Fixe](revue/versions-extensions/au-pinned.png) exclut le paquet des vérifications automatiques et groupées. **Activer les mises à jour auto** dans sa fiche le réintègre. Vous pouvez aussi décocher **Mises à jour auto** pour conserver la version actuelle sans la retélécharger.
+
+Dans le menu général **⋯**, choisir une catégorie ou **Vérifier les mises à jour**. Cette dernière action envoie les identifiants des extensions installées sans version fixe. Elle ne modifie aucun fichier. La flèche circulaire actualise la recherche courante. **Recharger les extensions** relit les archives locales, y compris hors connexion.
 
 Dans [les mises à jour disponibles](revue/maj-extensions/xu-updates.png), toucher **Mettre à jour** sous le paquet choisi ou **Tout mettre à jour**. Les thèmes et les extraits compatibles se mettent à jour séparément. Si une version supprime le thème actif, choisir d’abord un autre thème. Un paquet d’extraits désactivé reste désactivé. En cas d’échec sur une extension, les mises à jour réussies restent acquises. Vérifier le message d’erreur avant de relancer. **Copier la liste** copie les noms, identifiants et versions installés.
 
-Pour reproduire le test de mise à jour dans un cache isolé sur le Duo QA, lancer `./market-update-test.sh` après compilation. Le scénario dépend de la disponibilité des archives historiques sur le catalogue officiel. Il vérifie aussi la lecture du presse-papiers après copie et restaure le contenu précédent.
+Pour reproduire le test de mise à jour dans un cache isolé sur le Duo QA, lancer `./market-update-test.sh` après compilation. Utiliser `./market-update-test.sh --versions` pour les cinq relances de contrôle du choix des versions. Le scénario dépend de la disponibilité des archives historiques sur le catalogue officiel. Il vérifie aussi la lecture du presse-papiers après copie et restaure le contenu précédent.
 
 ### Extraits du catalogue
 

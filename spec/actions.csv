@@ -1344,7 +1344,7 @@ zed::CopyInstalledExtensionsIntoClipboard,EXT,1,1,1,,,,zed: copy installed exten
 zed::CopySystemSpecsIntoClipboard,CMD,1,1,0,,,,zed: copy system specs into clipboard,0,,,
 zed::DecreaseBufferFontSize,CMD,1,1,1,,cmd--,,zed: decrease buffer font size,0,,,
 zed::DecreaseUiFontSize,CMD,1,1,1,,cmd--,,zed: decrease ui font size,0,,,
-zed::Extensions,EXT,1,1,1,,cmd-shift-x,,zed: extensions,1,"Ouvrir la catégorie Thèmes, puis ⋯ et Vérifier les mises à jour","Détecter les versions disponibles, mettre à jour le thème actif et les extraits désactivés et vérifier le cache à la relance.",ZED_MARKET_UPDATES_OK
+zed::Extensions,EXT,1,1,1,,cmd-shift-x,,zed: extensions,1,"Thèmes, ⋯, Vérifier les mises à jour et Autre version…","Vérifier les mises à jour, filtrer les versions, installer une ancienne version puis relancer avec et sans exclusion. Contrôler le thème actif, les extraits désactivés et HTML.",ZED_MARKET_VERSIONS_OK
 zed::GetMerch,CMD,1,1,1,,,,zed: get merch,0,,,
 zed::Hide,CMD,1,1,0,,cmd-h,,zed: hide,0,,,
 zed::HideOthers,CMD,1,1,0,,alt-cmd-h,,zed: hide others,0,,,

@@ -28,12 +28,21 @@ if(process.argv[2]){
  assert.equal(cards.length,190);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_UPDATES|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
-  if(marker==='ZED_MARKET_UPDATES_OK' || marker==='ZED_EXTENSION_RESTART_OK'){
-   const tags=marker==='ZED_MARKET_UPDATES_OK'
-    ? ['official','cache','single','batch','stale','retry','restart','version']
-    : ['cache','current','category','id','reactivate','clipboard','reload','corrupt','missing','repair'];
-   assert(log.some(line=>line.startsWith(marker+' ') && tags.every(t=>line.includes(t))),marker);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  if(marker==='ZED_MARKET_VERSIONS_OK' || marker==='ZED_EXTENSION_RESTART_OK'){
+   const checks={
+    'ZED_MARKET_UPDATES_OK':['official','cache','single','batch','stale','retry','restart','version'],
+    'ZED_EXTENSION_RESTART_OK':['cache','current','category','id','reactivate','clipboard','reload','corrupt','missing','repair'],
+    'ZED_MARKET_VERSIONS_OK':['startup','pin','inactive','downgrade','resume','preferences','HTML'],
+    'ZED_VERSIONS_OK initial':['automatic','html','inactive','semver','old schema','filter','touch','downgrade','theme'],
+    'ZED_VERSIONS_OK pinned':['skipped','other updated','unpin','global off','remove html'],
+    'ZED_VERSIONS_OK manual':['no network','global on'],
+    'ZED_VERSIONS_OK resume':['upgraded','no reinstall','stale preferences'],
+    'ZED_VERSIONS_OK invalid':['preserved']
+   };
+   for(const [key,tags] of Object.entries(checks)){
+    assert(log.some(line=>line.startsWith(key+' ') && tags.every(t=>line.includes(t))),key);
+   }
    continue;
   }
   for(const scope of ['local','mac','sftp']){

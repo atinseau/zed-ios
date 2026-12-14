@@ -28,12 +28,25 @@ fetch() {
 }
 fetch catppuccin 0.2.26 c547278bdaf958ac19b9a7c1afd5d33cc02da0aeae2db379cdd62ab8666155de
 fetch python-snippets 0.1.1 96439a3a1e488414bcd2484637b6ba6cd8515322858428e4a545e38f9df8561b
-for phase in single restart batch; do
-    if [[ "$phase" != restart ]]; then
+phases=(single restart batch)
+if [[ ${1:-} == --versions ]]; then
+    phases=(versions-initial versions-pinned versions-manual versions-resume versions-invalid)
+    shift
+fi
+for phase in "${phases[@]}"; do
+    if [[ "$phase" == single || "$phase" == batch || "$phase" == versions-initial ]]; then
         cp "$temp/catppuccin" "$cache/catppuccin.tgz"
         cp "$temp/python-snippets" "$cache/python-snippets.inactive"
         printf '"Catppuccin Mocha"\n' >"$cache/theme.json"
     fi
+    case "$phase" in
+        versions-initial|versions-manual|versions-resume) ;;
+        versions-pinned) cp "$temp/python-snippets" "$cache/python-snippets.inactive" ;;
+        versions-invalid)
+            cp "$temp/catppuccin" "$cache/catppuccin.tgz"
+            printf broken >"$cache/preferences.json" ;;
+        *) printf '{"check_on_startup":false}\n' >"$cache/preferences.json" ;;
+    esac
     log="logs/market-upgrade-$phase.log"
     : > "$log"
     SIMCTL_CHILD_ZED_MARKET_CACHE_ID="$run" SIMCTL_CHILD_ZED_IOS_MARKET_CHECK="upgrade-$phase" \
@@ -41,14 +54,14 @@ for phase in single restart batch; do
     pid=$!
     shot=
     for ((i=0;i<650;i++)); do
-        if grep -Eq '^ZED_EXTENSION_(UPGRADE|RESTART)_OK|MARKET_FAILED|panicked' "$log"; then break; fi
+        if grep -Eq '^ZED_VERSIONS_OK |^ZED_EXTENSION_(UPGRADE|RESTART)_OK|MARKET_FAILED|panicked' "$log"; then break; fi
         kill -0 "$pid" 2>/dev/null || break
         next=$(awk '/^ZED_EXTENSION_SHOT / {key=$2} END {print key}' "$log")
         if [[ "$next" != "$shot" ]]; then
             case "$next" in
-                menu) output="${1:-$temp/menu.png}" ;;
-                updates) output="${2:-$temp/updates.png}" ;;
-                done) output="${3:-$temp/done.png}" ;;
+                menu|versions) output="${1:-$temp/menu.png}" ;;
+                updates|pinned) output="${2:-$temp/updates.png}" ;;
+                done|manual) output="${3:-$temp/done.png}" ;;
                 *) exit 1 ;;
             esac
             xcrun simctl io "$device" screenshot --display="${ZED_DUO_DISPLAY:-1}" "$output"
@@ -59,8 +72,21 @@ for phase in single restart batch; do
     xcrun simctl terminate "$device" "$app" || true
     wait "$pid" || true
     pid=
-    grep -E '^ZED_EXTENSION_|MARKET_FAILED|panicked' "$log" || true
+    grep -E '^ZED_VERSIONS_OK |^ZED_EXTENSION_|MARKET_FAILED|panicked' "$log" || true
     if grep -Eq 'MARKET_FAILED|panicked' "$log"; then exit 1;fi
+    if [[ "$phase" == versions-* ]]; then
+        grep -q "^ZED_VERSIONS_OK ${phase#versions-} " "$log"
+        case "$phase" in
+            versions-initial) ids=catppuccin,html,python-snippets; test "$shot" = pinned ;;
+            versions-pinned) ids=html,python-snippets; test "$shot" = manual ;;
+            versions-resume) ids=catppuccin,python-snippets ;;
+            *) ids= ;;
+        esac
+        actual=$(awk '/^ZED_EXTENSION_CHECK / {print $2}' "$log")
+        test "$actual" = "$ids"
+        test -f "$cache/python-snippets.inactive" && test ! -e "$cache/python-snippets.tgz"
+        continue
+    fi
     if [[ "$phase" == restart ]]; then
         grep -q '^ZED_EXTENSION_RESTART_OK ' "$log"
     else
@@ -73,4 +99,8 @@ for phase in single restart batch; do
         grep -Fqx "ZED_EXTENSION_VERSION ${pack%.*} $version" logs/market-upgrade-single.log
     done
 done
+if [[ "$phase" == versions-invalid ]]; then
+    echo 'ZED_MARKET_VERSIONS_OK official · startup · pin · inactive · downgrade · resume · preferences · HTML'
+    exit 0
+fi
 echo 'ZED_MARKET_UPDATES_OK official · cache · single · batch · stale · retry · restart · version'
