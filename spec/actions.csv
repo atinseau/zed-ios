@@ -542,7 +542,7 @@ git::Add,GIT,1,1,1,,,,git: add,1,Commande GPUI avec un fichier non suivi,Ouvrir 
 git::AddToGitInfoExclude,GIT,1,1,1,,,,git: add to git info exclude,0,,,
 git::AddToGitignore,GIT,1,1,1,,,,git: add to gitignore,0,,,
 git::Amend,GIT,1,1,1,,cmd-shift-enter,,git: amend,0,,,
-git::ApplyCurrentStash,GIT,1,1,0,,ctrl-space,,git: apply current stash,0,,,
+git::ApplyCurrentStash,GIT,1,1,1,,ctrl-space,,git: apply current stash,0,Ctrl Espace puis Rétablir l’index,"Restaurer le fichier, les deux blocs et les notes, en gardant les deux stashs.",ZED_GIT_STASH_UI_OK
 git::Blame,GIT,1,1,1,,cmd-alt-g b,editor::ToggleGitBlame,git: blame,1,,,
 git::Branch,GIT,1,1,1,,,branches::OpenRecent,git: branch,1,,,
 git::Cancel,GIT,1,1,1,,escape,,git: cancel,0,,,
@@ -559,7 +559,7 @@ git::CreateWorktree,GIT,1,1,1,,,,git: create worktree,0,,,
 git::Diff,GIT,1,1,1,,shift-ctrl-d · ctrl-g d,,git: diff,1,"Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence","Afficher HEAD, puis la branche par défaut, sans changer de branche.",ZED_GIT_COMPARE_OK
 git::DiffBranch,GIT,1,1,1,,,git::BranchDiff,git: diff branch,1,Commande sur duo/theme,Montrer le fichier modifié depuis l’ancêtre commun avec main.,ZED_GIT_COMPARE_OK
 git::DiffHead,GIT,1,1,1,,,,git: diff head,1,Commande GPUI avec préférence de branche active,Comparer à HEAD même si le diff habituel utilise la branche par défaut.,ZED_GIT_COMPARE_OK
-git::DropCurrentStash,GIT,1,1,0,,ctrl-shift-backspace,,git: drop current stash,0,,,
+git::DropCurrentStash,GIT,1,1,1,,ctrl-shift-backspace,,git: drop current stash,0,Ctrl Maj Retour arrière dans le détail,"Annuler avec Échap, puis supprimer après application sans toucher au stash témoin.",ZED_GIT_STASH_UI_OK
 git::ExpandCommitEditor,GIT,1,1,1,,shift-escape,,git: expand commit editor,0,,,
 git::Fetch,SYNC,1,1,1,,ctrl-g ctrl-g,,git: fetch,1,,,
 git::FetchFrom,SYNC,1,1,1,,,,git: fetch from,1,,,
@@ -572,7 +572,7 @@ git::OpenFileDiff,GIT,1,1,1,,,,git: open file diff,1,,,
 git::OpenFilePermalink,GIT,1,1,1,,,,git: open file permalink,0,,,
 git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files,1,Git → … depuis un espace vide sur le Mac jumelé. ⌘⌥G puis M dans l’éditeur local,"Ouvrir 14 fichiers texte en deux lots, sans doublon. Conserver le brouillon, les CRLF et l’index. Signaler le fichier binaire ignoré.",ZED_GIT_DOCUMENTS_OK
 git::OpenWorktreeInNewWindow,GIT,1,1,1,,,,git: open worktree in new window,0,,,
-git::PopCurrentStash,GIT,1,1,0,,ctrl-shift-space,,git: pop current stash,0,,,
+git::PopCurrentStash,GIT,1,1,1,,ctrl-shift-space,,git: pop current stash,0,Ctrl Maj Espace depuis le détail,Récupérer les changements et l’index partiel. Seul le témoin demeure dans la pile.,ZED_GIT_STASH_UI_OK
 git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull,1,,,
 git::PullRebase,SYNC,1,1,1,,ctrl-g shift-down,,git: pull rebase,0,,,
 git::Push,SYNC,1,1,1,,ctrl-g up,,git: push,1,,,
@@ -591,11 +591,11 @@ git::StageAndNext,GIT,1,1,1,,cmd-y · Helix · g u · Vim · u,,git: stage and n
 git::StageFile,GIT,1,1,1,,cmd-y,,git: stage file,1,Action GPUI en local ou Marquer résolu sur Ce Mac,"Refuser le brouillon, puis indexer le texte enregistré. Préserver la partie hors index d’un autre fichier. En SFTP, seul le fichier est enregistré.",ZED_MERGE_OK
 git::StageRange,GIT,1,1,1,,shift-space · Vim · g x,,git: stage range,0,,,
 git::StageSection,GIT,1,1,1,,,,git: stage section,0,,,
-git::StashAll,GIT,1,1,1,,,,git: stash all,0,,,
-git::StashApply,GIT,1,1,1,,,,git: stash apply,0,,,
-git::StashPop,GIT,1,1,1,,,,git: stash pop,0,,,
-git::StashStaged,GIT,1,1,1,,,,git: stash staged,0,,,
-git::StashTracked,GIT,1,1,1,,,,git: stash tracked,0,,,
+git::StashAll,GIT,1,1,1,,,,git: stash all,1,Tout mettre de côté avec un message,"Après annulation du premier formulaire, créer un seul stash. Recharger le fichier de base et retirer les notes non suivies.",ZED_GIT_STASH_UI_OK
+git::StashApply,GIT,1,1,1,,,,git: stash apply,1,Appliquer le dernier avec restauration de l’index,Revoir les deux changements et conserver la pile.,ZED_GIT_STASH_UI_OK
+git::StashPop,GIT,1,1,1,,,,git: stash pop,1,Appliquer et retirer le dernier avec restauration de l’index,"Comparer au dépôt initial les références, la pile, l’index, les deux diffs et tous les fichiers.",ZED_GIT_STASH_UI_OK
+git::StashStaged,GIT,1,1,1,,,,git: stash staged,1,Stash · Changements indexés,Retirer le bloc indexé de SIZE et garder DELAY à 40 sur disque.,ZED_GIT_STASH_UI_OK
+git::StashTracked,GIT,1,1,1,,,,git: stash tracked,1,Stash · Fichiers suivis,Remettre le fichier suivi dans son état initial et conserver les notes.,ZED_GIT_STASH_UI_OK
 git::Switch,GIT,1,1,1,,,,git: switch,1,,,
 git::SwitchWorktree,GIT,1,1,1,,,,git: switch worktree,0,,,
 git::ToggleCommitEditor,GIT,1,1,1,,,,git: toggle commit editor,0,,,
@@ -611,7 +611,7 @@ git::UnstageSection,GIT,1,1,1,,,,git: unstage section,0,,,
 git::ViewCommit,GIT,1,1,1,,,,git: view commit,0,,,
 git::ViewFile,GIT,1,1,1,,,,git: view file,0,Toucher Ouvrir depuis la comparaison avec main ou HEAD,Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac.,ZED_GIT_FILE_OK
 git::ViewStagedChanges,GIT,1,1,1,,,,git: view staged changes,1,Commande GPUI avec index vide,Aucune entrée malgré un fichier non suivi.,ZED_GIT_COMPARE_OK
-git::ViewStash,GIT,1,1,1,,,,git: view stash,0,,,
+git::ViewStash,GIT,1,1,1,,,,git: view stash,1,Commande Git · Voir les stashs,Retrouver le stash témoin depuis le fichier ouvert.,ZED_GIT_STASH_UI_OK
 git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,1,Commande GPUI après ajout d’un fichier sur disque,Présenter le fichier non suivi dans la comparaison avec HEAD.,ZED_GIT_COMPARE_OK
 git::ViewUnstagedChanges,GIT,1,1,1,,,,git: view unstaged changes,1,Commande GPUI avec index vide,Lister le fichier non suivi dans le diff hors index.,ZED_GIT_COMPARE_OK
 git::Worktree,GIT,1,1,1,,cmd-ctrl-w,,git: worktree,0,,,
@@ -651,8 +651,8 @@ git_panel::ToggleFocus,GIT,1,1,1,,ctrl-shift-g,,git panel: toggle focus,0,,,
 git_panel::ToggleTreeView,GIT,1,1,1,,,,git panel: toggle tree view,0,Git → … → Arbre,"Parcourir les dossiers app, docs et src avant le fichier racine. Lire sur disque la préférence enregistrée.",ZED_GIT_LIST_UI_OK
 git_panel::ViewStagedChanges,GIT,1,1,1,,,,git panel: view staged changes,0,Sélectionner settings.rs dans la liste puis lancer l’action,Isoler la modification de 1 à 2 entre HEAD et l’index. Exclure les modifications locales et le brouillon.,ZED_GIT_TABS_UI_OK
 git_panel::ViewUnstagedChanges,GIT,1,1,1,,,,git panel: view unstaged changes,0,Toucher Hors index dans le diff du même chemin,Retrouver la modification de 2 à 3 en deuxième page malgré les 34 autres fichiers. Laisser l’index intact.,ZED_GIT_TABS_UI_OK
-git_picker::ActivateBranchesTab,GIT,1,1,0,,cmd-1,,git picker: activate branches tab,0,,,
-git_picker::ActivateStashTab,GIT,1,1,0,,cmd-2,,git picker: activate stash tab,0,,,
+git_picker::ActivateBranchesTab,GIT,1,1,1,,cmd-1,,git picker: activate branches tab,0,⌘1 puis essai tactile dans la liste,Basculer vers le sélecteur de branches.,ZED_GIT_STASH_UI_OK
+git_picker::ActivateStashTab,GIT,1,1,1,,cmd-2,,git picker: activate stash tab,0,⌘2 puis essai tactile depuis les branches,Retrouver la pile et son premier élément.,ZED_GIT_STASH_UI_OK
 go_to_line::Toggle,NAV,1,1,1,,ctrl-g,,go to line: toggle,1,,,
 highlights_tree_view::ToggleSemanticTokens,LANG,1,1,0,,,,highlights tree view: toggle semantic tokens,0,,,
 highlights_tree_view::ToggleSyntaxTokens,LANG,1,1,0,,,,highlights tree view: toggle syntax tokens,0,,,
@@ -920,8 +920,8 @@ skill_creator::FocusPreviousField,AGENT,1,1,0,,shift-tab · Vim · shift-tab,,sk
 skill_creator::SaveSkill,AGENT,1,1,0,,cmd-enter,,skill creator: save skill,0,,,
 snippets::ConfigureSnippets,SNIP,1,1,1,,,,snippets: configure snippets,1,,,
 snippets::OpenFolder,SNIP,1,1,0,,,,snippets: open folder,0,,,
-stash_picker::DropStashItem,GIT,1,1,0,,ctrl-shift-backspace,,stash picker: drop stash item,0,,,
-stash_picker::ShowStashItem,GIT,1,1,0,,ctrl-shift-v,,stash picker: show stash item,0,,,
+stash_picker::DropStashItem,GIT,1,1,1,,ctrl-shift-backspace,,stash picker: drop stash item,0,Ctrl Maj Retour arrière dans la liste,"Supprimer le doublon temporaire, garder la version précédente et le témoin.",ZED_GIT_STASH_UI_OK
+stash_picker::ShowStashItem,GIT,1,1,1,,ctrl-shift-v,,stash picker: show stash item,0,Ctrl Maj V dans la liste,"Consulter les trois versions du changement dans Index, Hors index et Nouveaux.",ZED_GIT_STASH_UI_OK
 svg::OpenFollowingPreview,VIEW,1,1,1,,,,svg: open following preview,1,Action GPUI · Suivre les SVG,Ouvrir un autre SVG puis un fichier contenant une image externe. Contrôler le nouveau rendu puis le refus.,ZED_DATA_PREVIEW_OK
 svg::OpenPreview,VIEW,1,1,1,,cmd-shift-v,,svg: open preview,1,SVG · ⇧⌘V,"Afficher le dessin, puis revenir au code avec le même raccourci.",ZED_DATA_PREVIEW_OK
 svg::OpenPreviewToTheSide,VIEW,1,1,1,,cmd-k v,,svg: open preview to the side,1,SVG · ⌘K puis V,Modifier la couleur de fond du brouillon et vérifier les pixels recalculés.,ZED_DATA_PREVIEW_OK

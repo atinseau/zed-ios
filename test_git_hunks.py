@@ -46,6 +46,178 @@ class HunkTests(unittest.TestCase):
     def compare(self, base="Head", **fields):
         return self.call({"Compare": {"base":base, **fields}})["comparison"]
 
+    def stash(self, operation, *, dirty=(), fail=False, revision=None):
+        if revision is None:
+            revision = self.call("Status")["revision"]
+        return self.call({"Stash": dict(operation=operation, dirty=list(dirty))}, revision, fail)
+
+    def test_stash_all_interoperates_with_git_and_restores_partial_index(self):
+        self.seed(b"base\n")
+        self.file.write_bytes(b"staged\n")
+        self.git("add", ".")
+        self.file.write_bytes(b"working\n")
+        extra = self.root / "folder" / "new 🦀.txt"
+        extra.parent.mkdir()
+        extra.write_bytes(b"extra\r\n")
+        saved = self.stash({"Save": dict(kind="All", message="sauvegarde")})
+        self.assertEqual(self.file.read_bytes(), b"base\n")
+        self.assertFalse(extra.exists())
+        key = saved["stashes"]["entries"][0]["key"]
+        self.assertEqual(self.git("rev-parse", "stash").decode().strip(), key["id"])
+        self.assertEqual(self.git("show", "stash^2:" + self.file.name), b"staged\n")
+        self.assertEqual(self.git("show", "stash:" + self.file.name), b"working\n")
+        self.assertEqual(self.git("show", "stash^3:folder/" + extra.name), b"extra\r\n")
+        for scope, path, text in [("Work", self.file.name, "+working"), ("Index", self.file.name, "+staged"),
+                                  ("Unstaged", self.file.name, "-staged"), ("Untracked", "folder/" + extra.name, "+extra")]:
+            page = self.call({"Stashes": dict(selected=key, scope=scope, file=path)})["stashes"]
+            self.assertIn(text, page["patch"])
+        self.call({"Stashes": dict(selected=key, scope="Index", file="../outside")}, fail=True)
+        self.git("stash", "apply", "--index", "-q")
+        self.assertEqual(self.file.read_bytes(), b"working\n")
+        self.assertEqual(extra.read_bytes(), b"extra\r\n")
+        self.git("stash", "push", "-u", "-qm", "depuis Git")
+        key = self.call({"Stashes": dict(filter="depuis")})["stashes"]["entries"][0]["key"]
+        restored = self.stash({"Apply": dict(key=key, pop=True, restore_index=True)})
+        self.assertEqual(self.git("show", ":" + self.file.name), b"staged\n")
+        self.assertEqual(self.file.read_bytes(), b"working\n")
+        self.assertEqual(extra.read_bytes(), b"extra\r\n")
+        self.assertEqual(len(restored["stashes"]["entries"]), 1)
+        self.assertIn(b"sauvegarde", self.git("stash", "list"))
+
+    def test_stash_tracked_preserves_created_files_and_ignored_files(self):
+        self.seed(b"base\n")
+        self.file.unlink()
+        (self.root / ".git/info/exclude").write_text("*.log\n")
+        (self.root / "secret.log").write_bytes(b"ignored")
+        (self.root / "new.txt").write_bytes(b"index")
+        self.git("add", "new.txt")
+        (self.root / "new.txt").write_bytes(b"work")
+        (self.root / "loose.txt").write_bytes(b"untracked")
+        saved = self.stash({"Save": dict(kind="Tracked", message="")})
+        self.assertEqual(self.file.read_bytes(), b"base\n")
+        self.assertEqual(self.git("show", ":new.txt"), b"index")
+        self.assertEqual((self.root / "new.txt").read_bytes(), b"work")
+        self.assertEqual((self.root / "loose.txt").read_bytes(), b"untracked")
+        self.assertNotIn(b"new.txt", self.git("ls-tree", "-r", "--name-only", "stash^2"))
+        self.stash({"Save": dict(kind="Tracked", message="")}, fail=True)
+        key = saved["stashes"]["entries"][0]["key"]
+        self.stash({"Apply": dict(key=key, pop=False, restore_index=False)})
+        self.assertFalse(self.file.exists())
+        self.assertEqual((self.root / "secret.log").read_bytes(), b"ignored")
+        self.assertEqual(self.git("show", ":new.txt"), b"index")
+
+    def test_stash_staged_separates_hunks_in_one_file(self):
+        gap = b"middle\n" * 20
+        self.seed(b"one\n" + gap + b"two\n")
+        self.file.write_bytes(b"ONE\n" + gap + b"two\n")
+        self.git("add", ".")
+        self.file.write_bytes(b"ONE\n" + gap + b"TWO\n")
+        saved = self.stash({"Save": dict(kind="Staged", message="first")})
+        self.assertEqual(self.file.read_bytes(), b"one\n" + gap + b"TWO\n")
+        self.assertEqual(self.git("show", ":" + self.file.name), b"one\n" + gap + b"two\n")
+        self.assertEqual(self.git("show", "stash:" + self.file.name), b"ONE\n" + gap + b"two\n")
+        key = saved["stashes"]["entries"][0]["key"]
+        self.stash({"Apply": dict(key=key, pop=True, restore_index=True)})
+        self.assertEqual(self.file.read_bytes(), b"ONE\n" + gap + b"TWO\n")
+        self.assertEqual(self.git("show", ":" + self.file.name), b"ONE\n" + gap + b"two\n")
+        self.assertEqual(self.git("stash", "list"), b"")
+
+    def test_stash_rejects_stale_draft_lock_and_overlapping_hunks(self):
+        self.seed(b"base\n")
+        self.file.write_bytes(b"staged\n")
+        self.git("add", ".")
+        stale = self.call("Status")["revision"]
+        self.file.write_bytes(b"working\n")
+        save = {"Save": dict(kind="All", message="refus")}
+        before = (self.root / ".git/index").read_bytes()
+        self.stash(save, dirty=[self.file.name], fail=True)
+        self.stash(save, revision=stale, fail=True)
+        self.stash({"Save": dict(kind="Staged", message="")}, fail=True)
+        lock = self.root / ".git/index.lock"
+        lock.write_text("external")
+        self.stash(save, fail=True)
+        self.assertEqual(lock.read_text(), "external")
+        self.assertEqual((self.root / ".git/index").read_bytes(), before)
+        self.assertEqual(self.git("stash", "list"), b"")
+        self.assertEqual(self.file.read_bytes(), b"working\n")
+
+    def test_stash_pinned_drop_and_non_head_pop(self):
+        self.seed(b"base\n")
+        for i in range(3):
+            self.file.write_text(f"edition {i}\n")
+            self.git("stash", "push", "-qm", f"essai {i}")
+        entries = self.call({"Stashes": {}})["stashes"]["entries"]
+        old = entries[1]["key"]
+        self.stash({"Drop": entries[0]["key"]})
+        before = self.git("stash", "list")
+        self.stash({"Drop": old}, fail=True)
+        self.stash({"Apply": dict(key=old, pop=True, restore_index=False)}, fail=True)
+        self.assertEqual(self.git("stash", "list"), before)
+        recent = self.call({"Stashes": {}})["stashes"]["entries"]
+        self.stash({"Apply": dict(key=recent[1]["key"], pop=True, restore_index=False)})
+        self.assertEqual(self.file.read_text(), "edition 0\n")
+        self.assertIn(b"essai 1", self.git("stash", "list"))
+        self.stash({"Drop": recent[0]["key"]})
+        self.assertEqual(self.git("stash", "list"), b"")
+
+    def test_stash_index_only_pop_requires_restoring_the_index(self):
+        self.seed(b"base\n")
+        self.file.write_bytes(b"index only\n")
+        self.git("add", ".")
+        self.file.write_bytes(b"base\n")
+        save = self.stash({"Save": dict(kind="All", message="index only")})
+        key = save["stashes"]["entries"][0]["key"]
+        self.stash({"Apply": dict(key=key, pop=True, restore_index=False)}, fail=True)
+        self.assertIn(b"index only", self.git("stash", "list"))
+        self.stash({"Apply": dict(key=key, pop=True, restore_index=True)})
+        self.assertEqual(self.git("show", ":" + self.file.name), b"index only\n")
+        self.assertEqual(self.file.read_bytes(), b"base\n")
+        self.assertEqual(self.git("stash", "list"), b"")
+
+    def test_stash_pop_preserves_unique_index_even_with_other_changes(self):
+        self.seed(b"base\n")
+        other = self.root / "other"
+        other.write_bytes(b"one\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "two files")
+        self.file.write_bytes(b"index only\n")
+        self.git("add", self.file.name)
+        self.file.write_bytes(b"base\n")
+        other.write_bytes(b"two\n")
+        saved = self.stash({"Save": dict(kind="All", message="mixed")})
+        key = saved["stashes"]["entries"][0]["key"]
+        self.stash({"Apply": dict(key=key, pop=True, restore_index=False)}, fail=True)
+        self.assertEqual(other.read_bytes(), b"one\n")
+        self.assertEqual(self.git("show", "stash^2:" + self.file.name), b"index only\n")
+        self.stash({"Apply": dict(key=key, pop=True, restore_index=True)})
+        self.assertEqual(self.git("show", ":" + self.file.name), b"index only\n")
+        self.assertEqual(other.read_bytes(), b"two\n")
+        self.assertEqual(self.git("stash", "list"), b"")
+
+    def test_stash_pop_never_discards_conflicts_or_clobbers_untracked(self):
+        self.seed(b"base\n")
+        self.file.write_bytes(b"stash\n")
+        extra = self.root / "extra"
+        extra.write_bytes(b"secret")
+        self.git("stash", "push", "-u", "-qm", "safe")
+        key = self.call({"Stashes": {}})["stashes"]["entries"][0]["key"]
+        pop = {"Apply": dict(key=key, pop=True, restore_index=False)}
+        self.stash(pop, dirty=[self.file.name], fail=True)
+        self.file.write_bytes(b"independent\n")
+        self.stash(pop, fail=True)
+        self.assertEqual(self.file.read_bytes(), b"independent\n")
+        self.assertFalse(extra.exists())
+        self.file.write_bytes(b"base\n")
+        extra.write_bytes(b"other")
+        self.stash(pop, fail=True)
+        self.assertEqual(extra.read_bytes(), b"other")
+        extra.unlink()
+        extra.symlink_to(self.file)
+        self.stash(pop, fail=True)
+        self.assertTrue(extra.is_symlink())
+        self.assertEqual(self.file.read_bytes(), b"base\n")
+        self.assertEqual(self.git("rev-parse", "stash").decode().strip(), key["id"])
+
     def test_modified_files_distinguish_type_change(self):
         self.seed(b"base\n")
         target = self.root / "other.txt"

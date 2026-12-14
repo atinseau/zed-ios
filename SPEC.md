@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Onglets Modifs et Historique, graphe centré sur un commit, copie de tags simples ou annotés, arbre des fichiers modifiés, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Stashs avec consultation des diffs, application et restauration de l’index partiel, onglets Modifs et Historique, graphe centré sur un commit, copie de tags simples ou annotés, arbre des fichiers modifiés, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -259,6 +259,19 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git_panel::ShowBranchChanges` | Action GPUI depuis l’historique puis depuis les modifications | Comparer feature à main, puis retrouver la base choisie. Ne changer ni branche ni référence. | ZED_GIT_TABS_UI_OK |
 | `git_panel::CompareAgainstBase` | Ouvrir le sélecteur GPUI puis toucher base | Inclure baseline.txt depuis l’ancêtre commun de base et feature, absent de la comparaison avec main. | ZED_GIT_TABS_UI_OK |
 | `git_panel::ShowUncommittedChanges` | Action GPUI après comparaison | Retrouver les modifications locales et conserver la base de comparaison en mémoire. | ZED_GIT_TABS_UI_OK |
+| `git::ViewStash` | Commande Git · Voir les stashs | Retrouver le stash témoin depuis le fichier ouvert. | ZED_GIT_STASH_UI_OK |
+| `git_picker::ActivateBranchesTab` | ⌘1 puis essai tactile dans la liste | Basculer vers le sélecteur de branches. | ZED_GIT_STASH_UI_OK |
+| `git_picker::ActivateStashTab` | ⌘2 puis essai tactile depuis les branches | Retrouver la pile et son premier élément. | ZED_GIT_STASH_UI_OK |
+| `git::StashAll` | Tout mettre de côté avec un message | Après annulation du premier formulaire, créer un seul stash. Recharger le fichier de base et retirer les notes non suivies. | ZED_GIT_STASH_UI_OK |
+| `stash_picker::ShowStashItem` | Ctrl Maj V dans la liste | Consulter les trois versions du changement dans Index, Hors index et Nouveaux. | ZED_GIT_STASH_UI_OK |
+| `git::DropCurrentStash` | Ctrl Maj Retour arrière dans le détail | Annuler avec Échap, puis supprimer après application sans toucher au stash témoin. | ZED_GIT_STASH_UI_OK |
+| `git::ApplyCurrentStash` | Ctrl Espace puis Rétablir l’index | Restaurer le fichier, les deux blocs et les notes, en gardant les deux stashs. | ZED_GIT_STASH_UI_OK |
+| `git::StashTracked` | Stash · Fichiers suivis | Remettre le fichier suivi dans son état initial et conserver les notes. | ZED_GIT_STASH_UI_OK |
+| `git::StashApply` | Appliquer le dernier avec restauration de l’index | Revoir les deux changements et conserver la pile. | ZED_GIT_STASH_UI_OK |
+| `stash_picker::DropStashItem` | Ctrl Maj Retour arrière dans la liste | Supprimer le doublon temporaire, garder la version précédente et le témoin. | ZED_GIT_STASH_UI_OK |
+| `git::PopCurrentStash` | Ctrl Maj Espace depuis le détail | Récupérer les changements et l’index partiel. Seul le témoin demeure dans la pile. | ZED_GIT_STASH_UI_OK |
+| `git::StashStaged` | Stash · Changements indexés | Retirer le bloc indexé de SIZE et garder DELAY à 40 sur disque. | ZED_GIT_STASH_UI_OK |
+| `git::StashPop` | Appliquer et retirer le dernier avec restauration de l’index | Comparer au dépôt initial les références, la pile, l’index, les deux diffs et tous les fichiers. | ZED_GIT_STASH_UI_OK |
 | `git_graph::ScrollDown` | Ctrl D dans le graphe | Descendre d’une demi-page, passer à la seconde page et s’arrêter au dernier commit. | ZED_GIT_GRAPH_UI_OK |
 | `git_graph::ScrollUp` | Ctrl U dans le graphe | Remonter d’une demi-page selon la hauteur affichée et revenir à la première page. | ZED_GIT_GRAPH_UI_OK |
 | `git_graph::FocusNextTabStop` | Tab dans l’historique | Donner le focus au champ de recherche sans modifier le brouillon de code. | ZED_GIT_GRAPH_UI_OK |
@@ -548,9 +561,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 134 | 1 129 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 272 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 453 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 141 | 1 136 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 265 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 459 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1657,3 +1670,24 @@ Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut
 **Limites.** La lecture conserve les plafonds de 4 096 commits parcourus, 24 commits et 48 fichiers par page. L’arbre regroupe uniquement les fichiers de la page affichée. Les tags sont consultables et copiables. La création, la suppression et la publication de tags restent à porter. Les essais utilisent deux simulateurs, des projets locaux et le compagnon Mac recompilé en boucle locale SSH. Le témoin SFTP simple conserve l’accès aux fichiers sans commandes Git. Les quatre dispositions sont testées séparément. La rotation en cours de chargement et l’appareil physique restent à vérifier.
 
 [ZIP simulateur](revue/graphe-commits/Zed-Duo-f012514-sim.zip) · [Sources](revue/graphe-commits/Zed-Duo-sources.zip) · [Bilan](revue/graphe-commits/verification.txt)
+
+### Stashs Git sur le Duo et le Mac jumelé · 9ceea0d
+
+**Objectif.** Mettre de côté une intervention en cours, relire les changements et retrouver exactement les blocs qui étaient prêts à committer. Les treize commandes ci-dessus couvrent sept nouveaux identifiants GPUI et six commandes déjà inscrites, désormais reliées à l’interface. Le registre ne mesure pas à lui seul la parité avec le bureau.
+
+**Parcours.** Dans Git → … → Stashs, ouvrir **+** pour choisir entre tous les changements non ignorés, les fichiers déjà présents dans HEAD et les seuls changements indexés. Le message est facultatif. Le sélecteur commun aux branches et aux stashs accepte le numéro, un fragment de SHA ou le message comme filtre. Les listes sont paginées par 32. Le détail sépare le diff par rapport au commit de départ, la version indexée, les changements hors index et les fichiers non suivis.
+
+**Protection des données.** La création écrit les objets Git, la référence et le journal avant de nettoyer les fichiers. Le second parent contient l’index et le troisième les éventuels fichiers non suivis. Une application ou une suppression vérifie le rang et l’empreinte du stash choisi sous verrou. Un changement de révision, un brouillon concerné ou un conflit interrompt l’opération. Le retrait après application exige de rétablir l’index si un chemin diffère à la fois entre HEAD et l’index sauvegardés et entre cet index et la copie de travail sauvegardée. L’application seule permet de garder le stash.
+
+**Recette.** Lancer `./git-stash-test.sh` sur un Duo QA avec le compagnon Mac recompilé. Dans chaque dépôt temporaire, partir d’un stash témoin, de SIZE indexé, de DELAY modifié hors index dans le même fichier et de notes non suivies. Tester les onglets, les trois modes de création, les diffs, l’annulation, l’application avec et sans retrait et la suppression. Vérifier la réouverture du contenu dans l’éditeur, puis comparer avec Git la branche, les références, les identifiants et messages de la pile, les entrées de l’index, les deux diffs et les octets de chaque fichier. Les huit tests ciblés de `test_git_hunks.py` couvrent aussi les échanges avec Git en ligne de commande et les refus sur données concurrentes.
+
+| Duo | Création | Liste | Détail | Diff | Suppression | Application |
+|---|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Choix](revue/stash-git/gs-create.png) | [Pile](revue/stash-git/gs-list.png) | [Fichiers](revue/stash-git/gs-detail.png) | [Hors index](revue/stash-git/gs-patch.png) | [Annulation](revue/stash-git/gs-drop.png) | [Restauration](revue/stash-git/gs-apply.png) |
+| Plié en paysage · 678 × 466 pt | [Choix](revue/stash-git/gs-side-create.png) | [Pile](revue/stash-git/gs-side-list.png) | [Fichiers](revue/stash-git/gs-side-detail.png) | [Hors index](revue/stash-git/gs-side-patch.png) | [Annulation](revue/stash-git/gs-side-drop.png) | [Restauration](revue/stash-git/gs-side-apply.png) |
+| Déplié en portrait · 669 × 951 pt | [Choix](revue/stash-git/gs-portrait-create.png) | [Pile](revue/stash-git/gs-portrait-list.png) | [Fichiers](revue/stash-git/gs-portrait-detail.png) | [Hors index](revue/stash-git/gs-portrait-patch.png) | [Annulation](revue/stash-git/gs-portrait-drop.png) | [Restauration](revue/stash-git/gs-portrait-apply.png) |
+| Déplié en paysage · 951 × 669 pt | [Choix](revue/stash-git/gs-inner-create.png) | [Pile](revue/stash-git/gs-inner-list.png) | [Fichiers](revue/stash-git/gs-inner-detail.png) | [Hors index](revue/stash-git/gs-inner-patch.png) | [Annulation](revue/stash-git/gs-inner-drop.png) | [Restauration](revue/stash-git/gs-inner-apply.png) |
+
+**Limites.** Tests séparés dans chaque disposition sur simulateur, avec le compagnon Mac en boucle locale SSH. SFTP seul reste limité aux fichiers. Le port refuse les liens et sous-modules concernés, les fichiers à restaurer de plus de 2 Mio et les sorties cumulées de plus de 64 Mio. Les fusions ambiguës exigent une résolution préalable. La récupération après arrêt brutal au milieu d’une écriture, la rotation pendant une opération et les essais sur appareil physique restent à vérifier.
+
+[ZIP simulateur](revue/stash-git/Zed-Duo-9ceea0d-sim.zip) · [Sources](revue/stash-git/Zed-Duo-sources.zip) · [Bilan](revue/stash-git/verification.txt)
