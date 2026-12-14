@@ -533,6 +533,14 @@ Zed réserve `.DS_Store` et les noms formés de `.zed-` suivi d’un UUID de ver
 
 **Extensions** interroge le [catalogue officiel de Zed](https://zed.dev/extensions). La liste initiale comprend les thèmes, les extraits de code et HTML. La loupe envoie la recherche à l’API Zed. Utiliser **Installer**, puis déplier le nom de l’extension pour choisir une variante ou désinstaller. **One Dark** restaure le thème initial. Les couleurs du code et du fond de l’éditeur suivent le thème. Les panneaux mobiles gardent leurs propres couleurs.
 
+### Gérer les extensions installées
+
+Ouvrir **Extensions** avec ⇧⌘X. Dans [le menu ⋯](revue/maj-extensions/xu-menu.png), choisir une catégorie ou **Vérifier les mises à jour**. Cette dernière action envoie au catalogue officiel les identifiants des extensions installées. Elle ne modifie aucun fichier. La flèche circulaire actualise la recherche courante. **Recharger les extensions** relit les archives locales, y compris hors connexion.
+
+Dans [les mises à jour disponibles](revue/maj-extensions/xu-updates.png), toucher **Mettre à jour** sous le paquet choisi ou **Tout mettre à jour**. Les thèmes et les extraits compatibles se mettent à jour séparément. Si une version supprime le thème actif, choisir d’abord un autre thème. Un paquet d’extraits désactivé reste désactivé. En cas d’échec sur une extension, les mises à jour réussies restent acquises. Vérifier le message d’erreur avant de relancer. **Copier la liste** copie les noms, identifiants et versions installés.
+
+Pour reproduire le test de mise à jour dans un cache isolé sur le Duo QA, lancer `./market-update-test.sh` après compilation. Le scénario dépend de la disponibilité des archives historiques sur le catalogue officiel. Il vérifie aussi la lecture du presse-papiers après copie et restaure le contenu précédent.
+
 ### Extraits du catalogue
 
 Dans **Extensions**, toucher **Extraits**, puis **Installer**. Ouvrir un fichier Python et saisir `ifm` avec Python Snippets installé. Valider la proposition, remplacer le module par `pathlib`, puis passer au champ suivant avec ⇥ et saisir `Path`. Le résultat est `from pathlib import Path`. La liste **Extraits de code…** du fichier permet aussi de rechercher les extraits actifs.
