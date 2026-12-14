@@ -28,7 +28,7 @@ if(process.argv[2]){
  assert.equal(cards.length,230);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|GIT_COMPARE|GIT_TABS_UI|GIT_REVIEW_UI|GIT_LIST_UI|GIT_FILE|GIT_INIT|SELECTORS_UI|EXCHANGE_UI|EXCHANGE|DESKTOP_IMPORT|ENDINGS|GIT_DOCUMENTS|TASK|DEBUG|TOOLCHAIN|REPL|NOTEBOOK|PROFILES|AGENT_DIFF|DEFERRED_REVIEW|THREAD_SEARCH|THREAD_MARKDOWN|MARKET_VERSIONS|EXTENSION_RESTART|AGENT_CONTEXT|AGENT_QUEUE|COMPOSER)_OK$/);
   if(['ZED_EXCHANGE_UI_OK','ZED_EXCHANGE_OK','ZED_DESKTOP_IMPORT_OK'].includes(marker)){
    const evidence={
     ZED_EXCHANGE_UI_OK:' · cmd-alt-m · shift-tab · Write Ask Minimal Write · malformed · Return · cancel · scope · private · touch · JSON · restart',
@@ -51,9 +51,16 @@ if(process.argv[2]){
    assert(log.includes('ZED_GIT_TABS_OK sftp unsupported · files only · unchanged'),'SFTP Git tabs');
    continue;
   }
-  if(marker==='ZED_GIT_LIST_UI_OK'){
+  if(marker==='ZED_GIT_REVIEW_UI_OK'){
    for(const scope of ['local','mac']){
-    assert(log.includes(marker+' '+scope+' · touch · staging status none · name path · tree · partial · cmd-up cmd-down up down left right · Enter diff · persisted'),marker+' '+scope);
+    assert(log.includes(marker+' '+scope+' · 35 files · first last previous next · scroll · touch 31 32 31 · index 2 disk 3 · draft'),marker+' '+scope);
+    assert(log.includes('ZED_GIT_REVIEW_OK '+scope+' feature · refs · index · disk · unchanged'),'Git review refs '+scope);
+   }
+   assert(log.includes('ZED_GIT_REVIEW_OK sftp unsupported · files only · unchanged'),'SFTP Git review');
+  }
+  if(marker==='ZED_GIT_LIST_UI_OK'||marker==='ZED_GIT_REVIEW_UI_OK'){
+   for(const scope of ['local','mac']){
+    assert(log.includes('ZED_GIT_LIST_UI_OK '+scope+' · touch · staging status none · name path · tree · partial · cmd-up cmd-down up down left right · Enter diff · persisted'),marker+' '+scope);
     assert(log.includes('ZED_GIT_LIST_OK '+scope+' partial index · HEAD · disk · unchanged'),'Git index '+scope);
    }
    assert(log.includes('ZED_GIT_LIST_OK sftp unsupported · files only · unchanged'),'SFTP Git list');
@@ -167,7 +174,8 @@ if(process.argv[2]){
 get('#q').value='ZED_EXCHANGE_UI_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_EXCHANGE_OK';get('#q').oninput();count(1);
 get('#q').value='ZED_GIT_TABS_UI_OK';get('#q').oninput();count(9);
-get('#q').value='ZED_GIT_LIST_UI_OK';get('#q').oninput();count(12);
+get('#q').value='ZED_GIT_LIST_UI_OK';get('#q').oninput();count(8);
+get('#q').value='ZED_GIT_REVIEW_UI_OK';get('#q').oninput();count(4);
 get('#q').value='ZED_DESKTOP_IMPORT_OK';get('#q').oninput();count(1);
 get('#q').value='ZED_PROFILES_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_NOTEBOOK_OK';get('#q').oninput();count(16);

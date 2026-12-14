@@ -5,7 +5,7 @@ from test_git_panel import git
 from test_preview_project import run
 
 
-def project(root):
+def project(root, kind="gt", suite="TABS"):
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.name", "Duo QA")
     git(root, "config", "user.email", "duo@example.invalid")
@@ -40,13 +40,13 @@ def project(root):
         if mode == "sftp":
             detail = "unsupported · files only"
         else:
-            marker = f"ZED_GIT_TABS_UI_OK {mode} "
-            log = Path(f"logs/preview-gt-{mode}.log").read_text()
+            marker = f"ZED_GIT_{suite}_UI_OK {mode} "
+            log = Path(f"logs/preview-{kind}-{mode}.log").read_text()
             rows = [line for line in log.splitlines() if line.startswith(marker)]
             assert len(rows) == 1, rows
             print(rows[0], flush=True)
             detail = "feature · refs · index · disk"
-        print("ZED_GIT_TABS_OK", mode, detail, "· unchanged", flush=True)
+        print(f"ZED_GIT_{suite}_OK", mode, detail, "· unchanged", flush=True)
 
     return verify
 

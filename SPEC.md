@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Onglets Modifs et Historique, comparaison du fichier sélectionné, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Onglets Modifs et Historique, lecture de plusieurs diffs avec sélection synchronisée, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -265,10 +265,10 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git_panel::SetSortByName` | Git → … → Nom | Placer src/a.rs avant app/z.rs et conserver les chemins visibles dans la liste. | ZED_GIT_LIST_UI_OK |
 | `git_panel::SetSortByPath` | Action GPUI dans Git | Retrouver l’ordre des chemins complets et conserver les deux versions de settings.rs dans Git. | ZED_GIT_LIST_UI_OK |
 | `git_panel::ToggleTreeView` | Git → … → Arbre | Parcourir les dossiers app, docs et src avant le fichier racine. Lire sur disque la préférence enregistrée. | ZED_GIT_LIST_UI_OK |
-| `git_panel::FirstEntry` | ⌘↑ dans l’arbre | Sélectionner le premier dossier app. | ZED_GIT_LIST_UI_OK |
-| `git_panel::LastEntry` | ⌘↓ dans l’arbre | Atteindre settings.rs en fin de liste. | ZED_GIT_LIST_UI_OK |
-| `git_panel::PreviousEntry` | ↑ depuis settings.rs | Sélectionner src/a.rs sans modifier le texte ouvert. | ZED_GIT_LIST_UI_OK |
-| `git_panel::NextEntry` | ↓ depuis app, puis Retour | Ouvrir le diff hors index de app/z.rs. Conserver HEAD, l’index et les fichiers. | ZED_GIT_LIST_UI_OK |
+| `git_panel::FirstEntry` | ⌘↑ dans l’arbre ou la comparaison | Sélectionner le premier dossier app dans l’arbre et le premier fichier dans le diff. | ZED_GIT_REVIEW_UI_OK |
+| `git_panel::LastEntry` | ⌘↓ dans l’arbre ou la comparaison | Atteindre settings.rs en fin de liste et retrouver son diff hors index sur la seconde page. | ZED_GIT_REVIEW_UI_OK |
+| `git_panel::PreviousEntry` | ↑ depuis settings.rs ou chevron précédent | Remonter d’une entrée. Dans la comparaison, revenir de la seconde page à la première en conservant la base. | ZED_GIT_REVIEW_UI_OK |
+| `git_panel::NextEntry` | ↓ dans l’arbre ou la comparaison | Descendre d’une entrée. Le diff suit la sélection. Après défilement, avancer au toucher depuis le fichier visible. | ZED_GIT_REVIEW_UI_OK |
 | `git_panel::CollapseSelectedEntry` | ← depuis src/a.rs | Replier le dossier parent src et le sélectionner. | ZED_GIT_LIST_UI_OK |
 | `git_panel::ExpandSelectedEntry` | → depuis src | Déplier le dossier sélectionné. | ZED_GIT_LIST_UI_OK |
 | `git::ToggleDiffBase` | Deux activations dans l’éditeur | Relire la préférence de branche dans une copie JSON, puis rétablir HEAD. | ZED_GIT_COMPARE_OK |
@@ -1602,6 +1602,29 @@ Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut
 
 **Vérifications.** Chaque disposition utilise une relance par profil. Pour les dépôts locaux et le compagnon Mac par SSH en boucle locale, comparer la branche active, les références, les octets de l’index et le contenu des fichiers avant et après. Sur SFTP simple, vérifier l’indisponibilité des commandes Git et l’ouverture du fichier. Deux tests Rust couvrent aussi le rejet des requêtes périmées, des chemins invalides, du mauvais côté d’un diff et le choix d’une base quand la branche par défaut manque.
 
-**Limites.** La comparaison occupe le panneau Git du Duo. La navigation synchronisée dans un diff multi-fichiers ouvert à côté du panneau desktop reste à porter. La mémoire des onglets et de la base se limite à la session. Le compagnon Mac doit intégrer les nouvelles requêtes `CompareAt` et `BranchChanges`. Les changements de posture pendant un chargement et l’utilisation sur un appareil physique restent à vérifier.
+**Limites.** La comparaison occupe le panneau Git du Duo. La section suivante décrit la navigation synchronisée ajoutée depuis cet essai. La mémoire des onglets et de la base se limite à la session. Le compagnon Mac doit intégrer les nouvelles requêtes `CompareAt` et `BranchChanges`. Les changements de posture pendant un chargement et l’utilisation sur un appareil physique restent à vérifier.
 
 [ZIP simulateur](revue/onglets-historique/Zed-Duo-f4630d2-sim.zip) · [Sources](revue/onglets-historique/Zed-Duo-sources.zip) · [Bilan](revue/onglets-historique/verification.txt)
+
+### Lecture de plusieurs diffs et synchronisation de la liste Git · 2b9c414
+
+**Comportement attendu.** Dans la comparaison d’un projet, choisir un fichier aligne son diff en haut de la vue. La sélection suit aussi le défilement dans l’autre sens. Sur les deux écrans dépliés testés, la liste reste à gauche, avec le fichier actif surligné et visible. En dessous de 650 points utiles, le diff occupe la largeur disponible et **Fichiers** ramène à la liste. Une seule ligne regroupe le chemin et les actions du fichier actif. **Ouvrir** retrouve le document de travail et son brouillon.
+
+**Navigation.** Les quatre commandes `git_panel::FirstEntry`, `LastEntry`, `PreviousEntry` et `NextEntry` s’appliquent aussi à la comparaison. Les chevrons et les flèches verticales franchissent une frontière de page. ⌘↑ et ⌘↓ atteignent les extrémités du résultat complet. La navigation s’arrête aux extrémités. Le défilement libre se limite aux fichiers chargés.
+
+**Données.** Le compagnon Mac et le moteur local préparent une fenêtre de diffs adjacents dans la page de 32 fichiers, dans la limite de 96 Kio et de 800 lignes supplémentaires. Chaque extrait reste limité à 400 lignes, environ 60 Kio et 600 caractères par ligne. Le changement de sélection dans cette fenêtre réutilise les données déjà lues. Hors de la fenêtre, la requête vérifie l’empreinte du dépôt et de la base. Si elles ont changé, actualiser la comparaison. Un ancien compagnon peut exiger une mise à jour pour franchir les pages avec les flèches.
+
+**Essai sur 35 fichiers.** Le [scénario](git-review-test.sh) déclenche les raccourcis GPUI, déplace la zone de défilement par programmation, vérifie la position de la ligne surlignée quand elle est visible et touche les chevrons entre les fichiers 32 et 33 dans les deux sens. Le dernier fichier contient 2 dans l’index et 3 sur disque. Un appui sur **Ouvrir** doit retrouver le même tampon avec son texte non enregistré. Comparer les références, la branche, les octets de l’index et les fichiers avant et après. Sur un profil SFTP seul, la lecture des fichiers reste disponible et la comparaison Git reste indisponible.
+
+| Duo | Flèche ↓ | Défilement | Page suivante | Dernier fichier |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [2 sur 35](revue/diff-multiple/gr-next.png) | [31 sur 35](revue/diff-multiple/gr-scroll.png) | [33 sur 35](revue/diff-multiple/gr-page.png) | [Index → disque](revue/diff-multiple/gr-draft.png) |
+| Plié en paysage · 678 × 466 pt | [2 sur 35](revue/diff-multiple/gr-side-next.png) | [31 sur 35](revue/diff-multiple/gr-side-scroll.png) | [33 sur 35](revue/diff-multiple/gr-side-page.png) | [Index → disque](revue/diff-multiple/gr-side-draft.png) |
+| Déplié en portrait · 669 × 951 pt | [2 sur 35](revue/diff-multiple/gr-portrait-next.png) | [31 sur 35](revue/diff-multiple/gr-portrait-scroll.png) | [33 sur 35](revue/diff-multiple/gr-portrait-page.png) | [Index → disque](revue/diff-multiple/gr-portrait-draft.png) |
+| Déplié en paysage · 951 × 669 pt | [2 sur 35](revue/diff-multiple/gr-inner-next.png) | [31 sur 35](revue/diff-multiple/gr-inner-scroll.png) | [33 sur 35](revue/diff-multiple/gr-inner-page.png) | [Index → disque](revue/diff-multiple/gr-inner-draft.png) |
+
+**Périmètre vérifié.** Chaque position a été testée séparément en local, via SSH en boucle locale sur le Mac et sur le profil SFTP seul. Le passage d’une posture à l’autre pendant une lecture et les gestes de défilement sur appareil physique restent à vérifier. Les quatre commandes existaient déjà et conservent leurs contrôles de navigation dans l’arbre. Cette évolution ne change pas le nombre de commandes enregistrées.
+
+**Icône.** Le [comparatif clair et sombre](revue/icone/index.html) utilise six captures du ZIP de cette version. Le dessin occupe 174 × 174 pixels sur les tuiles de 180 × 180 pixels dans les trois grilles d’accueil observées. Les quatre marges mesurent 3 pixels.
+
+[ZIP simulateur](revue/diff-multiple/Zed-Duo-2b9c414-sim.zip) · [Sources](revue/diff-multiple/Zed-Duo-sources.zip) · [Bilan](revue/diff-multiple/verification.txt)

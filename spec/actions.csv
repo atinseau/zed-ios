@@ -632,12 +632,12 @@ git_panel::Close,GIT,1,1,1,,,,git panel: close,0,Action GPUI dans la comparaison
 git_panel::CollapseSelectedEntry,GIT,1,1,1,,left · Vim · h,,git panel: collapse selected entry,0,← depuis src/a.rs,Replier le dossier parent src et le sélectionner.,ZED_GIT_LIST_UI_OK
 git_panel::CompareAgainstBase,GIT,1,1,1,,,,git panel: compare against base,1,Ouvrir le sélecteur GPUI puis toucher base,"Inclure baseline.txt depuis l’ancêtre commun de base et feature, absent de la comparaison avec main.",ZED_GIT_TABS_UI_OK
 git_panel::ExpandSelectedEntry,GIT,1,1,1,,right · Vim · l,,git panel: expand selected entry,0,→ depuis src,Déplier le dossier sélectionné.,ZED_GIT_LIST_UI_OK
-git_panel::FirstEntry,GIT,1,1,1,,cmd-up,,git panel: first entry,0,⌘↑ dans l’arbre,Sélectionner le premier dossier app.,ZED_GIT_LIST_UI_OK
+git_panel::FirstEntry,GIT,1,1,1,,cmd-up,,git panel: first entry,0,⌘↑ dans l’arbre ou la comparaison,Sélectionner le premier dossier app dans l’arbre et le premier fichier dans le diff.,ZED_GIT_REVIEW_UI_OK
 git_panel::FocusChanges,GIT,1,1,0,,tab · shift-tab · alt-up · Vim · tab · Vim · shift-tab,,git panel: focus changes,0,,,
 git_panel::FocusEditor,GIT,1,1,0,,alt-down · tab · shift-tab · Vim · i,,git panel: focus editor,0,,,
-git_panel::LastEntry,GIT,1,1,1,,cmd-down,,git panel: last entry,0,⌘↓ dans l’arbre,Atteindre settings.rs en fin de liste.,ZED_GIT_LIST_UI_OK
-git_panel::NextEntry,GIT,1,1,1,,down,,git panel: next entry,0,"↓ depuis app, puis Retour","Ouvrir le diff hors index de app/z.rs. Conserver HEAD, l’index et les fichiers.",ZED_GIT_LIST_UI_OK
-git_panel::PreviousEntry,GIT,1,1,1,,up,,git panel: previous entry,0,↑ depuis settings.rs,Sélectionner src/a.rs sans modifier le texte ouvert.,ZED_GIT_LIST_UI_OK
+git_panel::LastEntry,GIT,1,1,1,,cmd-down,,git panel: last entry,0,⌘↓ dans l’arbre ou la comparaison,Atteindre settings.rs en fin de liste et retrouver son diff hors index sur la seconde page.,ZED_GIT_REVIEW_UI_OK
+git_panel::NextEntry,GIT,1,1,1,,down,,git panel: next entry,0,↓ dans l’arbre ou la comparaison,"Descendre d’une entrée. Le diff suit la sélection. Après défilement, avancer au toucher depuis le fichier visible.",ZED_GIT_REVIEW_UI_OK
+git_panel::PreviousEntry,GIT,1,1,1,,up,,git panel: previous entry,0,↑ depuis settings.rs ou chevron précédent,"Remonter d’une entrée. Dans la comparaison, revenir de la seconde page à la première en conservant la base.",ZED_GIT_REVIEW_UI_OK
 git_panel::SetGroupByNone,GIT,1,1,1,,,,git panel: set group by none,0,Action GPUI dans Git,Réunir les quatre chemins sans titres ni doublons. Relire le réglage enregistré.,ZED_GIT_LIST_UI_OK
 git_panel::SetGroupByStaging,GIT,1,1,1,,,,git panel: set group by staging,0,Action GPUI dans Git,Séparer index et répertoire de travail. Un chemin partiellement indexé apparaît dans chaque section avec son propre diff.,ZED_GIT_LIST_UI_OK
 git_panel::SetGroupByStatus,GIT,1,1,1,,,,git panel: set group by status,0,Git → … → Statut,Obtenir trois suivis et un nouveau. Le fichier partiellement indexé n’apparaît qu’une fois et porte le signe ±.,ZED_GIT_LIST_UI_OK
