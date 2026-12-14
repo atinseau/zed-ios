@@ -629,26 +629,26 @@ git_graph::ToggleChangedFilesView,GIT,1,1,0,,,,git graph: toggle changed files v
 git_panel::ActivateChangesTab,GIT,1,1,0,,cmd-1,,git panel: activate changes tab,0,,,
 git_panel::ActivateHistoryTab,GIT,1,1,0,,cmd-2,,git panel: activate history tab,0,,,
 git_panel::Close,GIT,1,1,0,,,,git panel: close,0,,,
-git_panel::CollapseSelectedEntry,GIT,1,1,0,,left · Vim · h,,git panel: collapse selected entry,0,,,
+git_panel::CollapseSelectedEntry,GIT,1,1,1,,left · Vim · h,,git panel: collapse selected entry,0,← depuis src/a.rs,Replier le dossier parent src et le sélectionner.,ZED_GIT_LIST_UI_OK
 git_panel::CompareAgainstBase,GIT,1,1,0,,,,git panel: compare against base,0,,,
-git_panel::ExpandSelectedEntry,GIT,1,1,0,,right · Vim · l,,git panel: expand selected entry,0,,,
-git_panel::FirstEntry,GIT,1,1,0,,cmd-up,,git panel: first entry,0,,,
+git_panel::ExpandSelectedEntry,GIT,1,1,1,,right · Vim · l,,git panel: expand selected entry,0,→ depuis src,Déplier le dossier sélectionné.,ZED_GIT_LIST_UI_OK
+git_panel::FirstEntry,GIT,1,1,1,,cmd-up,,git panel: first entry,0,⌘↑ dans l’arbre,Sélectionner le premier dossier app.,ZED_GIT_LIST_UI_OK
 git_panel::FocusChanges,GIT,1,1,0,,tab · shift-tab · alt-up · Vim · tab · Vim · shift-tab,,git panel: focus changes,0,,,
 git_panel::FocusEditor,GIT,1,1,0,,alt-down · tab · shift-tab · Vim · i,,git panel: focus editor,0,,,
-git_panel::LastEntry,GIT,1,1,0,,cmd-down,,git panel: last entry,0,,,
-git_panel::NextEntry,GIT,1,1,0,,down,,git panel: next entry,0,,,
-git_panel::PreviousEntry,GIT,1,1,0,,up,,git panel: previous entry,0,,,
-git_panel::SetGroupByNone,GIT,1,1,0,,,,git panel: set group by none,0,,,
-git_panel::SetGroupByStaging,GIT,1,1,0,,,,git panel: set group by staging,0,,,
-git_panel::SetGroupByStatus,GIT,1,1,0,,,,git panel: set group by status,0,,,
-git_panel::SetSortByName,GIT,1,1,0,,,,git panel: set sort by name,0,,,
-git_panel::SetSortByPath,GIT,1,1,0,,,,git panel: set sort by path,0,,,
+git_panel::LastEntry,GIT,1,1,1,,cmd-down,,git panel: last entry,0,⌘↓ dans l’arbre,Atteindre settings.rs en fin de liste.,ZED_GIT_LIST_UI_OK
+git_panel::NextEntry,GIT,1,1,1,,down,,git panel: next entry,0,"↓ depuis app, puis Retour","Ouvrir le diff hors index de app/z.rs. Conserver HEAD, l’index et les fichiers.",ZED_GIT_LIST_UI_OK
+git_panel::PreviousEntry,GIT,1,1,1,,up,,git panel: previous entry,0,↑ depuis settings.rs,Sélectionner src/a.rs sans modifier le texte ouvert.,ZED_GIT_LIST_UI_OK
+git_panel::SetGroupByNone,GIT,1,1,1,,,,git panel: set group by none,0,Action GPUI dans Git,Réunir les quatre chemins sans titres ni doublons. Relire le réglage enregistré.,ZED_GIT_LIST_UI_OK
+git_panel::SetGroupByStaging,GIT,1,1,1,,,,git panel: set group by staging,0,Action GPUI dans Git,Séparer index et répertoire de travail. Un chemin partiellement indexé apparaît dans chaque section avec son propre diff.,ZED_GIT_LIST_UI_OK
+git_panel::SetGroupByStatus,GIT,1,1,1,,,,git panel: set group by status,0,Git → … → Statut,Obtenir trois suivis et un nouveau. Le fichier partiellement indexé n’apparaît qu’une fois et porte le signe ±.,ZED_GIT_LIST_UI_OK
+git_panel::SetSortByName,GIT,1,1,1,,,,git panel: set sort by name,0,Git → … → Nom,Placer src/a.rs avant app/z.rs et conserver les chemins visibles dans la liste.,ZED_GIT_LIST_UI_OK
+git_panel::SetSortByPath,GIT,1,1,1,,,,git panel: set sort by path,0,Action GPUI dans Git,Retrouver l’ordre des chemins complets et conserver les deux versions de settings.rs dans Git.,ZED_GIT_LIST_UI_OK
 git_panel::ShowBranchChanges,GIT,1,1,0,,,,git panel: show branch changes,0,,,
 git_panel::ShowUncommittedChanges,GIT,1,1,0,,,,git panel: show uncommitted changes,0,,,
 git_panel::Toggle,GIT,1,1,0,,,,git panel: toggle,0,,,
 git_panel::ToggleFillCoAuthors,GIT,1,1,0,,,,git panel: toggle fill co authors,0,,,
 git_panel::ToggleFocus,GIT,1,1,1,,ctrl-shift-g,,git panel: toggle focus,0,,,
-git_panel::ToggleTreeView,GIT,1,1,0,,,,git panel: toggle tree view,0,,,
+git_panel::ToggleTreeView,GIT,1,1,1,,,,git panel: toggle tree view,0,Git → … → Arbre,"Parcourir les dossiers app, docs et src avant le fichier racine. Lire sur disque la préférence enregistrée.",ZED_GIT_LIST_UI_OK
 git_panel::ViewStagedChanges,GIT,1,1,0,,,,git panel: view staged changes,0,,,
 git_panel::ViewUnstagedChanges,GIT,1,1,0,,,,git panel: view unstaged changes,0,,,
 git_picker::ActivateBranchesTab,GIT,1,1,0,,cmd-1,,git picker: activate branches tab,0,,,

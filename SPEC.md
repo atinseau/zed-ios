@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -250,6 +250,18 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
 | `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
+| `git_panel::SetGroupByStaging` | Action GPUI dans Git | Séparer index et répertoire de travail. Un chemin partiellement indexé apparaît dans chaque section avec son propre diff. | ZED_GIT_LIST_UI_OK |
+| `git_panel::SetGroupByStatus` | Git → … → Statut | Obtenir trois suivis et un nouveau. Le fichier partiellement indexé n’apparaît qu’une fois et porte le signe ±. | ZED_GIT_LIST_UI_OK |
+| `git_panel::SetGroupByNone` | Action GPUI dans Git | Réunir les quatre chemins sans titres ni doublons. Relire le réglage enregistré. | ZED_GIT_LIST_UI_OK |
+| `git_panel::SetSortByName` | Git → … → Nom | Placer src/a.rs avant app/z.rs et conserver les chemins visibles dans la liste. | ZED_GIT_LIST_UI_OK |
+| `git_panel::SetSortByPath` | Action GPUI dans Git | Retrouver l’ordre des chemins complets et conserver les deux versions de settings.rs dans Git. | ZED_GIT_LIST_UI_OK |
+| `git_panel::ToggleTreeView` | Git → … → Arbre | Parcourir les dossiers app, docs et src avant le fichier racine. Lire sur disque la préférence enregistrée. | ZED_GIT_LIST_UI_OK |
+| `git_panel::FirstEntry` | ⌘↑ dans l’arbre | Sélectionner le premier dossier app. | ZED_GIT_LIST_UI_OK |
+| `git_panel::LastEntry` | ⌘↓ dans l’arbre | Atteindre settings.rs en fin de liste. | ZED_GIT_LIST_UI_OK |
+| `git_panel::PreviousEntry` | ↑ depuis settings.rs | Sélectionner src/a.rs sans modifier le texte ouvert. | ZED_GIT_LIST_UI_OK |
+| `git_panel::NextEntry` | ↓ depuis app, puis Retour | Ouvrir le diff hors index de app/z.rs. Conserver HEAD, l’index et les fichiers. | ZED_GIT_LIST_UI_OK |
+| `git_panel::CollapseSelectedEntry` | ← depuis src/a.rs | Replier le dossier parent src et le sélectionner. | ZED_GIT_LIST_UI_OK |
+| `git_panel::ExpandSelectedEntry` | → depuis src | Déplier le dossier sélectionné. | ZED_GIT_LIST_UI_OK |
 | `git::ToggleDiffBase` | Deux activations dans l’éditeur | Relire la préférence de branche dans une copie JSON, puis rétablir HEAD. | ZED_GIT_COMPARE_OK |
 | `git::CompareWithBranch` | Choisir main au toucher puis settings.rs | Lister le fichier modifié et le nouveau fichier. Afficher uniquement le patch choisi. Conserver HEAD, le fichier et l’index. | ZED_GIT_COMPARE_OK |
 | `git::Add` | Commande GPUI avec un fichier non suivi | Ouvrir la revue HEAD en laissant le fichier hors index. | ZED_GIT_COMPARE_OK |
@@ -519,8 +531,8 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 105 | 1 100 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 301 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Simulateur iOS | 1 117 | 1 112 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 289 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
 | Au focus d’un fichier texte | 449 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
@@ -1539,3 +1551,24 @@ Le transfert conserve le texte du format `SharedThread` 1.0.0 (JSON compressé a
 Les six parcours couvrent un projet local, le compagnon Mac par SSH en boucle locale et SFTP. Pour chacun, le test vérifie la conservation du fil initial, le refus d’un contenu mal formé, l’absence d’envoi à l’import, puis une seule requête au modèle simulé après envoi explicite. Le lecteur Rust de Zed Desktop relit le fil exporté et le convertit en Markdown. Le Presse-papiers universel entre appareils physiques et le passage d’un écran à l’autre en cours d’import restent à essayer.
 
 [Comparer les icônes](revue/icone/index.html) · [ZIP simulateur](revue/echange-agent/Zed-Duo-d71e7f7-sim.zip) · [Sources](revue/echange-agent/Zed-Duo-sources.zip) · [Bilan](revue/echange-agent/verification.txt)
+
+### Organiser le panneau Git · a434938
+
+Dans **Git → …**, choisir un regroupement, la liste ou l’arbre. Le réglage s’enregistre dans les préférences du Duo. La liste propose le tri par nom ou chemin. L’arbre montre les dossiers avant les fichiers et mémorise les replis séparément pour chaque section pendant la session du projet.
+
+- **Index** sépare le contenu du prochain commit et les modifications qui restent sur disque. Un fichier partiellement indexé apparaît dans les deux sections. Le diff et le bouton de chaque ligne ciblent la version correspondante.
+- **Statut** sépare les conflits, les fichiers suivis et les nouveaux. **Aucun** rassemble tous les chemins. Ces deux vues affichent une seule ligne par chemin. Pour un fichier partiellement indexé (±), toucher le chemin ouvre le diff de la copie de travail. Utiliser **Index** dans le diff pour examiner l’autre côté. Le bouton + indexe le reste du fichier, le bouton − retire le fichier de l’index. Les commandes groupées agissent sur tout le dépôt, y compris les dossiers repliés.
+- Au clavier, ↑ et ↓ déplacent la sélection, ⌘↑ et ⌘↓ atteignent les extrémités, ← replie le dossier courant ou le parent, → déplie ou avance. Retour ouvre le diff du fichier ou bascule le dossier. Au toucher, utiliser directement la ligne du dossier ou du fichier.
+
+| Duo · captures de Ce Mac | Menu | Par statut | Par nom | Dossiers |
+|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Réglages](revue/arbre-git/gl-options.png) | [Index partiel](revue/arbre-git/gl-status.png) | [Liste](revue/arbre-git/gl-names.png) | [Sélection](revue/arbre-git/gl-tree.png) |
+| Plié en paysage · 678 × 466 pt | [Réglages](revue/arbre-git/gl-side-options.png) | [Index partiel](revue/arbre-git/gl-side-status.png) | [Liste](revue/arbre-git/gl-side-names.png) | [Sélection](revue/arbre-git/gl-side-tree.png) |
+| Déplié en portrait · 669 × 951 pt | [Réglages](revue/arbre-git/gl-portrait-options.png) | [Index partiel](revue/arbre-git/gl-portrait-status.png) | [Liste](revue/arbre-git/gl-portrait-names.png) | [Sélection](revue/arbre-git/gl-portrait-tree.png) |
+| Déplié en paysage · 951 × 669 pt | [Réglages](revue/arbre-git/gl-inner-options.png) | [Index partiel](revue/arbre-git/gl-inner-status.png) | [Liste](revue/arbre-git/gl-inner-names.png) | [Sélection](revue/arbre-git/gl-inner-tree.png) |
+
+**Recette.** [Rejouer les essais](git-listing-test.sh) sur un Duo QA. Le dépôt jetable contient quatre chemins modifiés dont un partiellement indexé. Sur chaque écran et dans chaque orientation, exécuter les commandes en local et via SSH vers le compagnon Mac en boucle locale. Vérifier la sélection, le diff hors index et les préférences écrites. Comparer HEAD, les octets de l’index et le contenu des fichiers avant et après navigation. Vérifier le refus de Git et l’accès à un fichier sur le profil SFTP simple.
+
+**Limites.** Chaque disposition part d’une relance. La rotation en cours d’indexation, la restauration après redémarrage, la manipulation des boutons + et − dans une ligne regroupée et le défilement d’un très grand dépôt restent à valider sur appareil. Les tests de navigation au clavier vérifient la sélection puis l’ouverture par Retour. Le déplacement synchronisé d’un diff déjà ouvert sur desktop reste à porter.
+
+[ZIP simulateur](revue/arbre-git/Zed-Duo-a434938-sim.zip) · [Sources](revue/arbre-git/Zed-Duo-sources.zip) · [Bilan](revue/arbre-git/verification.txt)
