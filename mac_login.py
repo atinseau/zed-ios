@@ -20,6 +20,7 @@ import asyncssh
 import paired_lsp
 import paired_tasks
 import paired_debug
+import paired_repl
 import paired_toolchains
 from import_hosts import app_data, save
 
@@ -481,7 +482,7 @@ async def serve_trash(process, root, identity, base, lock):
     process.exit(0)
 
 
-async def start(root, allowed, host, identity=None, trash_root=None, *, task_approval=None, debug_approval=None):
+async def start(root, allowed, host, identity=None, trash_root=None, *, task_approval=None, debug_approval=None, repl_approval=None):
     if identity is None:
         identity = root.lstat()
     if not stat.S_ISDIR(identity.st_mode):
@@ -495,6 +496,8 @@ async def start(root, allowed, host, identity=None, trash_root=None, *, task_app
             return False
 
         def subsystem_requested(self, subsystem):
+            if subsystem == "zed-repl":
+                return repl_approval is not None
             if subsystem == "zed-debug":
                 return debug_approval is not None
             if subsystem == "zed-tasks":
@@ -519,6 +522,8 @@ async def start(root, allowed, host, identity=None, trash_root=None, *, task_app
     async def paired_request(process):
         if process.subsystem == "zed-toolchains":
             return await paired_toolchains.serve(process, root, identity)
+        if process.subsystem == "zed-repl" and repl_approval is not None:
+            return await paired_repl.serve(process, root, identity, task_lock, repl_approval)
         if process.subsystem == "zed-debug" and debug_approval is not None:
             return await paired_debug.serve(process, root, identity, task_lock, debug_approval)
         if process.subsystem == "zed-tasks" and task_approval is not None:
@@ -600,7 +605,7 @@ def device_id(path):
 
 def selected_device(base, arguments):
     if arguments not in ([], ["duo"], ["qa"]):
-        raise SystemExit("Usage: ./mac-ssh.sh [duo|qa] [--tasks] [--debug]")
+        raise SystemExit("Usage: ./mac-ssh.sh [duo|qa] [--tasks] [--debug] [--repl]")
     name = arguments[0] if arguments else "duo"
     primary = device_id(base / "duo.id")
     device = device_id(base / "qa.id") if name == "qa" else primary
@@ -614,21 +619,24 @@ async def main():
     args = sys.argv[1:]
     tasks = "--tasks" in args
     debug = "--debug" in args
+    repl = "--repl" in args
+    if repl:
+        args.remove("--repl")
     if tasks:
         args.remove("--tasks")
     if debug:
         args.remove("--debug")
-    if (tasks or debug) and not sys.stdin.isatty():
-        raise SystemExit("Une session interactive sur le Mac est requise pour --tasks et --debug.")
+    if (tasks or debug or repl) and not sys.stdin.isatty():
+        raise SystemExit("Une session interactive sur le Mac est requise pour --tasks, --debug ou --repl.")
     name, device = selected_device(BASE, args)
     subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True)
     lock = (BASE / f"logs/{name}-sftp.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with project_root(BASE, name) as root:
-        await serve(device, root, tasks=tasks, debug=debug)
+        await serve(device, root, tasks=tasks, debug=debug, repl=repl)
 
 
-async def serve(device, root, *, tasks=False, debug=False):
+async def serve(device, root, *, tasks=False, debug=False, repl=False):
     data = app_data(device)
     allowed = asyncssh.read_public_key(data / "id_ed25519.pub")
     host = asyncssh.generate_private_key("ssh-ed25519")
@@ -639,8 +647,9 @@ async def serve(device, root, *, tasks=False, debug=False):
     trash = Path.home() / "Library/Application Support/Zed Duo/Trash"
     async with await start(root, allowed, host, identity, trash,
                            task_approval=paired_tasks.confirm if tasks else None,
+                           repl_approval=paired_tasks.confirm if repl else None,
                            debug_approval=paired_tasks.confirm if debug else None) as server:
-        config = dict(project_id=project_id(identity), preserves_metadata=True, tasks=tasks, debug=debug,
+        config = dict(project_id=project_id(identity), preserves_metadata=True, tasks=tasks, debug=debug, repl=repl,
                       server=dict(host="127.0.0.1",port=server.get_port(),
                                   user="duo",label="Ce Mac",root="/"),
                       pin=host.get_fingerprint("sha256"), expires=int(time.time())+TTL)

@@ -216,6 +216,9 @@ print("confirmed", flush=True)
                 output += chunk
             case.assertIn(b"\\u001b[31m", output)
             case.assertNotIn(b"\x1b[31m", output)
+            if module == "test_paired_repl":
+                case.assertIn(b'"kernel": "ipykernel"', output)
+                case.assertIn(b'"cells": [', output)
             if module == "test_paired_debug":
                 case.assertIn(b'"adapter": "LLDB"', output)
             code = re.search(rb"tapant ([0-9a-f]{6}) ", output)[1]

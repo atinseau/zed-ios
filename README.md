@@ -273,6 +273,27 @@ Dans **Fichiers**, toucher **Chercher**. Depuis l’éditeur, utiliser **⇧⌘F
 
 La recherche signale les résultats partiels. Limites actuelles de 500 résultats, 10 000 entrées parcourues, 64 Mio de texte et environ 15 secondes de parcours. Les limites du stockage et le délai SSH s’appliquent aussi. Restreindre les chemins et sélectionner au plus 12 fichiers par remplacement.
 
+### Exécuter des cellules Python avec Jupyter
+
+Sur le Mac, `./setup.sh` installe aussi `ipykernel` et `jupyter-client`. Pour mettre à jour une installation existante, lancer `uv pip install --python .venv/bin/python ipykernel==7.4.0 jupyter-client==8.10.0` dans le dossier du port.
+
+1. Partager un projet de confiance avec `./mac-ssh.sh --repl`. Les options `--tasks` et `--debug` restent indépendantes.
+2. Sur le Duo, ouvrir **Ce Mac**, puis un fichier `.py`. Dans le menu Python, choisir **Jupyter…**. Le noyau utilise le Python du service Mac et le dossier partagé comme répertoire de travail. Le sélecteur d’environnement destiné aux tâches et à l’analyse ne change pas encore ce noyau.
+3. Sélectionner des lignes ou placer le curseur dans une cellule délimitée par `# %%`. **Exécuter** (⌃⌥Entrée) conserve le curseur. **Exécuter et avancer** (⌃⇧Entrée) passe à la suite. Sans marqueur ni sélection, la commande prend la ligne courante ou la prochaine ligne non vide.
+4. Lire le contenu exact des cellules dans le terminal du Mac. Saisir le code affiché pour autoriser cette demande ou appuyer sur Entrée pour refuser. Le code s’exécute avec les droits de votre compte Mac et peut modifier vos fichiers. Le canal est désactivé sans `--repl`.
+5. Revenir à l’éditeur pour voir les résultats sous le code. En mode plié, faire défiler le fichier ou masquer le clavier tactile si une image dépasse la zone visible. Le panneau affiche les sorties complètes dans les limites du service et permet de copier le texte. La croix retire un résultat. **Tout effacer** conserve les variables. **Interrompre** demande l’arrêt du calcul en cours. **Redémarrer** détruit le noyau, le prochain calcul approuvé en crée un nouveau. **Arrêter** ferme la session.
+
+Exemple à essayer dans un fichier Python du projet partagé.
+
+```python
+# %%
+valeur = 40
+# %%
+valeur + 2
+```
+
+Placer le curseur sur la première cellule, exécuter et avancer, puis exécuter la seconde pour obtenir `42`. Les sorties restent en mémoire pendant la session du projet. Une fermeture du canal SSH met fin au noyau. Les fichiers `.ipynb`, les autres noyaux, la saisie interactive, les widgets et le rendu HTML ne sont pas pris en charge dans ce panneau.
+
 ### Choisir un environnement Python sur Ce Mac
 
 1. Ouvrir le dossier du projet avec **Ce Mac** puis un fichier Python. Dans le menu des actions de l’éditeur, toucher **Environnement Python…** ou utiliser ⌃⌥P.

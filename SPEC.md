@@ -106,7 +106,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | TASK | Partiel | Catalogue JSONC, contexte du fichier, exécution approuvée sur Ce Mac, relance, arrêt, sortie et retour aux erreurs. | Tâches globales, de langage, tests au curseur, exécution locale et serveurs non jumelés. |
 | DEBUG | Partiel | Scénarios Zed, LLDB via Ce Mac, points, pas à pas, fils, pile, variables et console. | Autres adaptateurs, attachement, compilation, expressions, points conditionnels et débogage autonome. |
 | TERM | À porter | — | Fournisseur différé à la demande de l’utilisateur. Prévoir clavier, redimensionnement et reprise. |
-| REPL | À porter | — | Exécuter des cellules et reprendre après interruption. |
+| REPL | Partiel | Python sur Ce Mac, sélections et cellules Jupytext, sorties intégrées, PNG, interruption, reprise, redémarrage et arrêt. | Éditeur de notebooks .ipynb, autres noyaux, entrées interactives, sessions multiples, widgets et graphiques interactifs. |
 | VIEW | Partiel | Markdown en direct, tâches et liens internes. Lecteur d’images local et SSH avec zoom, déplacement et ajustement. SVG autonomes et tableaux locaux ou distants. | Images externes des SVG, grandes grilles et tri tactile, images intégrées au Markdown, onglets d’images persistants, synchronisation du défilement. |
 | COLLAB | À porter | — | Session partagée avec deux identités et retrait d’accès. |
 | ACCOUNT | À porter | — | Comptes, organisations et restrictions de service. |
@@ -117,7 +117,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 
 ### 4.2 Essais par commande sur le Duo
 
-Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py), [celui des tâches](test_tasks_duo.py), [celui du débogueur](test_debug_duo.py), [celui des environnements Python](test_toolchains_duo.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
+Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](test_markdown_preview.py), [celui du lecteur d’images](test_image_viewer.py), [celui des SVG et tableaux](test_data_preview.py), [celui des signatures](test_signature_help.py), [celui des corrections](test_code_action.py), [celui des indices](test_inlay_hints.py), [celui du formatage](test_format.py), [celui de Vim et Helix](test_modal.py), [celui des commandes Ex](test_ex.py), [celui des prédictions](test_predictions.py), [celui des conflits Git](test_merge.py), [celui des tâches](test_tasks_duo.py), [celui du débogueur](test_debug_duo.py), [celui des environnements Python](test_toolchains_duo.py), [celui de Jupyter](test_repl_duo.py) et les [contrôles GPUI](zed/crates/zed_ios/src/workspace_smoke.rs) utilisent les profils local, Ce Mac et SFTP. Pour les signatures, corrections, indices et opérations de formatage de ces tests, seul Ce Mac traite la requête. Les deux autres profils contrôlent l’absence d’appel au serveur. Chaque ligne décrit la variante réellement exercée. L’identifiant de preuve permet de retrouver la séquence dans le journal de validation. Ces fiches couvrent une partie du registre. Leur absence indique qu’aucune fiche n’est encore indexée pour l’action.
 
 | Commande | Geste et contexte | Observation et limites | Preuve |
 | --- | --- | --- | --- |
@@ -252,6 +252,14 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `debugger::Continue` | F5 pendant la pause | Lire Total = 42 et le code de sortie 0 sur Ce Mac. | ZED_DEBUG_OK |
 | `toolchain::Select` | ⌃⌥P, toucher .venv puis utiliser les flèches et Entrée | Sur Ce Mac, lire le type et le résultat 42. Après changement, vérifier le retour au bon interpréteur et l’effacement des diagnostics. Les profils non jumelés indiquent la limite. | ZED_TOOLCHAIN_OK |
 | `toolchain::AddToolchain` | ⇧⌘A depuis le panneau, saisir outils/texte/bin/python | Sur Ce Mac, retrouver une erreur str vers int à la ligne 2 et la sortie bleu. Relancer, retrouver le choix puis oublier le chemin. Les profils non jumelés n’exposent pas l’ajout. | ZED_TOOLCHAIN_OK |
+| `repl::Run` | Sélectionner deux lignes, ⌃⇧Entrée, puis toucher Exécuter et avancer | Lire été. Le curseur rejoint la première cellule # %%, puis la suivante. Vérifier le refus en local et SFTP. | ZED_REPL_OK |
+| `repl::RunInPlace` | ⌃⌥Entrée sur la cellule v + 2 | Lire 42 dans le panneau et sous la cellule, sans déplacement. Afficher aussi une sortie PNG et ignorer un résultat tardif dans l’éditeur. | ZED_REPL_OK |
+| `repl::Sessions` | Replier le panneau, puis invoquer la commande depuis l’éditeur | Retrouver les résultats du noyau en cours dans le panneau Jupyter. | ZED_REPL_OK |
+| `repl::ClearCurrentOutput` | Effacer le résultat de la cellule v + 2 | Les deux entrées antérieures restent dans le panneau. | ZED_REPL_OK |
+| `repl::Interrupt` | Interrompre time.sleep(60) en cours d’exécution | Lire KeyboardInterrupt. La cellule suivante retrouve v à 40 dans le même noyau. | ZED_REPL_OK |
+| `repl::ClearOutputs` | Effacer les résultats après plusieurs exécutions | Le panneau ne contient plus de résultat, le noyau reste disponible. | ZED_REPL_OK |
+| `repl::Restart` | Réinitialiser la session, puis demander v | Après accord sur le Mac, le nouveau noyau signale NameError. | ZED_REPL_OK |
+| `repl::Shutdown` | Arrêter le noyau depuis le panneau | Attendre la fermeture confirmée du canal et le retour à l’état inactif. | ZED_REPL_OK |
 
 ## 5. Architecture et migration
 
@@ -437,9 +445,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 054 | 1 049 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 352 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 418 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 062 | 1 057 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 344 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 426 | Actions annoncées dans le contexte GPUI testé. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1140,3 +1148,21 @@ Une édition invalide les indices des onglets du même serveur. Après 650 ms sa
 **Validation.** Les [tests du Mac](test_toolchains.py) créent deux environnements temporaires dans le même dépôt. Le [scénario GPUI](zed/crates/zed_ios/src/toolchain_smoke.rs) piloté par [le test Duo](test_toolchains_duo.py) sélectionne [.venv](revue/environnements/env-number.png), puis ajoute [outils/texte](revue/environnements/env-text.png). Le même import fournit successivement un entier puis une chaîne. Contrôler le [diagnostic de type](revue/environnements/env-diagnostics.png) et les résultats des tâches, d’abord 42 puis [bleu](revue/environnements/env-output.png). Vérifier la réouverture, les flèches, l’oubli du chemin et le retour au choix par défaut. Les profils local et SFTP simple doivent rester sans exécution.
 
 **Écarts.** Restent la création de nouveaux environnements depuis le Duo, les gestionnaires externes, les interpréteurs hors du projet, les sélections par sous-dossier, les autres langages, les conteneurs et la transmission du choix au débogueur et au terminal. Un essai sur iPhone physique reste nécessaire.
+
+### Sessions Jupyter et cellules Python · `74c6846`
+
+**Contrat.** Dans un fichier Python de Ce Mac, sélectionner plusieurs lignes ou délimiter des cellules par `# %%`. Les [actions partagées](zed/crates/zed_actions/src/lib.rs) ouvrent la session, exécutent sur place ou avancent, interrompent, effacent un résultat ou tous les résultats, redémarrent et arrêtent le noyau. Le [module Desktop](zed/crates/repl/src/repl_editor.rs) et le [port Duo](zed/crates/zed_ios/src/repl.rs) utilisent la [même sélection des plages](zed/crates/language/src/code_cells.rs) pour les cellules Jupytext et les lignes ordinaires. Le [guide](README.md#exécuter-des-cellules-python-avec-jupyter) décrit les commandes tactiles et les raccourcis.
+
+**Session.** Le [service sur le Mac](paired_repl.py) démarre un processus `ipykernel` dans le dossier du projet et communique avec lui par sockets Unix dans un dossier temporaire privé. Un canal SSH dédié `zed-repl` transporte les commandes et les résultats. Le [transport](zed/crates/zed_ios/src/session_wire.rs) est également utilisé par LLDB. Le compte du Mac doit autoriser chaque lot de cellules dans le terminal. Les tâches, le débogueur et les calculs partagent un verrou pendant l’exécution. Le serveur ne propose pas ce canal sans `--repl`. Les projets locaux et les profils SFTP simples n’exécutent rien dans ce panneau.
+
+**État.** Les cellules utilisent le contenu du brouillon. Une commande interrompue laisse le noyau actif. Un redémarrage détruit le processus, le prochain calcul accepté démarre le nouveau noyau. Fermer le canal ou changer de projet coupe la session. Le [panneau](zed/crates/zed_ios/src/repl_view.rs) conserve le texte envoyé et les résultats. Un résultat s’insère sous la cellule si son contenu correspond encore à celui envoyé. Effacer une sortie ne modifie ni le fichier ni les variables du noyau.
+
+**Limites.** Au plus 32 cellules et 64 Kio par requête. Délai de 90 secondes pour l’autorisation, 120 secondes par cellule et 30 minutes pour le canal. Au plus 128 Kio de texte par cellule. L’éditeur résume les sorties de plus de six lignes. Le panneau retient 32 entrées et quatre images récentes, avec au plus une image PNG par cellule, 512 Kio en base64 et 1 048 576 pixels par image. Les représentations HTML et les scripts de widgets ne sont pas interprétés.
+
+**Preuves.** Les [tests du Mac](test_paired_repl.py) vérifient le canal désactivé, le refus, la confirmation interactive sur un pseudo-terminal privé, le remplacement du projet pendant la confirmation, la coupure pendant l’attente, le refus d’une exécution concurrente, les erreurs, le nettoyage et la terminaison du processus après déconnexion. Les [essais GPUI](zed/crates/zed_ios/src/repl_smoke.rs) utilisent un [fichier temporaire avec accents et CRLF](test_repl_duo.py). Comparer [le panneau](revue/jupyter/rp-result.png), [les résultats dans le fichier](revue/jupyter/rp-inline.png), [l’interruption](revue/jupyter/rp-interrupt.png), [le PNG dans le panneau](revue/jupyter/rp-image.png) et [sous la cellule](revue/jupyter/rp-png.png). Avec [le clavier AZERTY ouvert](revue/jupyter/rp-zip-png.png), le dernier résultat peut se trouver plus bas que la partie visible du fichier. Faire défiler ou consulter [le résultat dans le panneau](revue/jupyter/rp-zip-image.png). Le [NameError après redémarrage](revue/jupyter/rp-restart.png) est attendu. Le fichier sur disque conserve ses octets initiaux.
+
+**Écarts.** Un seul noyau Python par session Duo, fourni par l’installation du service Mac. Restent le choix du noyau et de son environnement, les cellules Markdown exécutables, les notebooks structurés `.ipynb`, le dialogue avec les entrées interactives, les widgets, les autres formats riches, la reprise après une coupure, les autres hôtes et l’exécution autonome sur iPhone.
+
+### Vérification du bouton de prédiction · `8974721`
+
+Lors du premier essai SFTP sous charge, la suggestion Qwen était active mais le toucher simulé n’a pas inséré le texte attendu. Le [scénario de prédiction](zed/crates/zed_ios/src/prediction_smoke.rs) attend désormais la mise en page de la barre d’actions et vise le centre du bouton **Tout**. Il vérifie toujours le contenu exact et l’annulation. Le contrôle a ensuite réussi en local, avec Ce Mac et en SFTP simple. Cette instrumentation est réservée au simulateur. La cause exacte du premier échec reste indéterminée.

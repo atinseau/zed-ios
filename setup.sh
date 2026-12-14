@@ -12,7 +12,7 @@ fi
 rustup target add aarch64-apple-ios-sim aarch64-apple-ios
 rustup component add rustfmt
 if [[ ! -d .venv ]]; then uv venv --managed-python; fi
-uv pip install --python .venv/bin/python cmake==3.31.10 ninja==1.13.2 asyncssh==2.24.2 json5==0.12.1 ruff==0.17.6
+uv pip install --python .venv/bin/python cmake==3.31.10 ninja==1.13.2 asyncssh==2.24.2 json5==0.12.1 ruff==0.17.6 jupyter-client==8.10.0 ipykernel==7.4.0
 if [[ ! -s duo.id ]]; then
     xcrun simctl create "Zed – iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo com.apple.CoreSimulator.SimRuntime.iOS-27-1 > duo.id
 fi

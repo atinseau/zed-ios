@@ -876,15 +876,15 @@ recent_projects::ToggleActionsMenu,FILE,1,1,1,,cmd-k,,recent projects: toggle ac
 remote_debug::SimulateDisconnect,REM,1,1,1,,,,remote debug: simulate disconnect,0,,,
 remote_debug::SimulateTimeout,REM,1,1,1,,,,remote debug: simulate timeout,0,,,
 remote_debug::SimulateTimeoutExhausted,REM,1,1,1,,,,remote debug: simulate timeout exhausted,0,,,
-repl::ClearCurrentOutput,REPL,1,1,0,,,,repl: clear current output,0,,,
-repl::ClearOutputs,REPL,1,1,0,,,,repl: clear outputs,0,,,
-repl::Interrupt,REPL,1,1,0,,,,repl: interrupt,0,,,
+repl::ClearCurrentOutput,REPL,1,1,1,,,,repl: clear current output,1,Effacer le résultat de la cellule v + 2,Les deux entrées antérieures restent dans le panneau.,ZED_REPL_OK
+repl::ClearOutputs,REPL,1,1,1,,,,repl: clear outputs,1,Effacer les résultats après plusieurs exécutions,"Le panneau ne contient plus de résultat, le noyau reste disponible.",ZED_REPL_OK
+repl::Interrupt,REPL,1,1,1,,,,repl: interrupt,1,Interrompre time.sleep(60) en cours d’exécution,Lire KeyboardInterrupt. La cellule suivante retrouve v à 40 dans le même noyau.,ZED_REPL_OK
 repl::RefreshKernelspecs,REPL,1,1,0,,,,repl: refresh kernelspecs,0,,,
-repl::Restart,REPL,1,1,0,,,,repl: restart,0,,,
-repl::Run,REPL,1,1,0,,ctrl-shift-enter,,repl: run,0,,,
-repl::RunInPlace,REPL,1,1,0,,ctrl-alt-enter,,repl: run in place,0,,,
-repl::Sessions,REPL,1,1,0,,,,repl: sessions,0,,,
-repl::Shutdown,REPL,1,1,0,,,,repl: shutdown,0,,,
+repl::Restart,REPL,1,1,1,,,,repl: restart,1,"Réinitialiser la session, puis demander v","Après accord sur le Mac, le nouveau noyau signale NameError.",ZED_REPL_OK
+repl::Run,REPL,1,1,1,,ctrl-shift-enter,,repl: run,1,"Sélectionner deux lignes, ⌃⇧Entrée, puis toucher Exécuter et avancer","Lire été. Le curseur rejoint la première cellule # %%, puis la suivante. Vérifier le refus en local et SFTP.",ZED_REPL_OK
+repl::RunInPlace,REPL,1,1,1,,ctrl-alt-enter,,repl: run in place,1,⌃⌥Entrée sur la cellule v + 2,"Lire 42 dans le panneau et sous la cellule, sans déplacement. Afficher aussi une sortie PNG et ignorer un résultat tardif dans l’éditeur.",ZED_REPL_OK
+repl::Sessions,REPL,1,1,1,,,,repl: sessions,1,"Replier le panneau, puis invoquer la commande depuis l’éditeur",Retrouver les résultats du noyau en cours dans le panneau Jupyter.,ZED_REPL_OK
+repl::Shutdown,REPL,1,1,1,,,,repl: shutdown,1,Arrêter le noyau depuis le panneau,Attendre la fermeture confirmée du canal et le retour à l’état inactif.,ZED_REPL_OK
 search::FocusSearch,FIND,1,1,1,,cmd-f · cmd-shift-f,,search: focus search,0,,,
 search::NextHistoryQuery,FIND,1,1,1,,down,,search: next history query,0,Champ de recherche · ↓,"Récupère le brouillon en cours, même si sa syntaxe est incomplète.",ZED_BUFFER_FIND_OK
 search::PreviousHistoryQuery,FIND,1,1,1,,up,,search: previous history query,0,Champ de recherche · ↑,Retrouve le motif utilisé avant la modification de la requête.,ZED_BUFFER_FIND_OK

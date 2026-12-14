@@ -5,14 +5,14 @@ const doc=dom.window.document;
 const get=q=>doc.querySelector(q);
 const count=n=>assert.ok(get('#count').textContent.startsWith(n+" "),get('#count').textContent);
 count(33);
-for(const [state,n] of Object.entries({'Partiel':27,'À porter':4,'À vérifier':2})){
+for(const [state,n] of Object.entries({'Partiel':28,'À porter':3,'À vérifier':2})){
  get('#mode').value=state;get('#mode').onchange();count(n);
 }
 get('#reset').click();get('#q').value='git https temporaire';get('#q').oninput();count(1);
 assert(get('article code').textContent.includes('Partiel'));
 assert(get('details small').textContent.includes('À porter'));
 get('#actions').click();count(1411);
-for(const [i,n] of [1411,1401,1399,1049,352,126,5,12,418,131].entries()){
+for(const [i,n] of [1411,1401,1399,1057,344,126,5,12,426,139].entries()){
  get('#mode').selectedIndex=i;get('#mode').onchange();count(n);
 }
 if(process.argv[2]){
@@ -25,15 +25,17 @@ if(process.argv[2]){
  }
  const cards=[...doc.querySelectorAll('main article')];
  assert.equal(new Set(cards.map(card=>card.querySelector('h2').textContent)).size,cards.length);
- assert.equal(cards.length,131);
+ assert.equal(cards.length,139);
  for(const card of cards){
   const marker=card.querySelector('code:last-of-type').textContent;
-  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN)_OK$/);
+  assert.match(marker,/^ZED_(?:TREE_[A-Z_]+|BUFFER_FIND|MARKDOWN|IMAGE|DATA_PREVIEW|SIGNATURE|CODE_ACTION|INLAY|FORMAT|MODAL|MODAL_SEARCH|EX|PRED|MERGE|TASK|DEBUG|TOOLCHAIN|REPL)_OK$/);
   for(const scope of ['local','mac','sftp']){
    assert(log.some(l=>l.startsWith(marker+' '+scope+' ')),marker+' · '+scope);
   }
  }
  for(const scope of ['local','mac','sftp']){
+  const repl=['GPUI','keys','Python','CRLF',...(scope==='mac'?['SSH','Jupyter','touch','selection','advance','in place','42','inline','interrupt','resume','PNG','stale','clear','restart','NameError','stop']:['unpaired','no execution'])];
+  assert(log.some(l=>l.startsWith('ZED_REPL_OK '+scope+' ') && repl.every(tag=>l.includes(tag))),scope+' Jupyter');
   const env=['GPUI','keys','Python',...(scope==='mac'?['SSH','touch','add','two venvs','basedpyright','stale cleared','task','42','bleu','restart','arrows','forget','reset']:['unpaired','no execution'])];
   assert(log.some(l=>l.startsWith('ZED_TOOLCHAIN_OK '+scope+' ') && env.every(tag=>l.includes(tag))),scope+' Python');
   const debug=['GPUI','keys','JSONC','F9',...(scope==='mac'?['touch','SSH','LLDB','input 40','into','stack','threads','over','delta 2','out','clear','continue','Total = 42','exit 0']:['no execution'])];
@@ -58,8 +60,9 @@ if(process.argv[2]){
  assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK mac ') && l.includes('touch') && l.includes('overloads') && l.includes('stale')));
  for(const mode of ['local','sftp'])assert(log.some(l=>l.startsWith('ZED_SIGNATURE_OK '+mode+' unpaired')));
  assert(log.some(l=>l.startsWith('ZED_IMAGE_PIXELS_OK ')),'missing rendered image comparison');
- console.log('ZED_SPEC_EVIDENCE_OK 131 cards · local · mac · sftp');
+ console.log('ZED_SPEC_EVIDENCE_OK 139 cards · local · mac · sftp');
 }
+get('#q').value='ZED_REPL_OK';get('#q').oninput();count(8);
 get('#q').value='ZED_TOOLCHAIN_OK';get('#q').oninput();count(2);
 get('#q').value='ZED_DEBUG_OK';get('#q').oninput();count(12);
 get('#q').value='ZED_TASK_OK';get('#q').oninput();count(2);
