@@ -30,9 +30,12 @@ def chat_messages(body):
     tools = body.get("tools", [])
     if not isinstance(tools, list) or len(tools) > len(TOOLS):
         raise ValueError()
+    offered = set()
     for tool in tools:
-        if tool["type"] != "function" or tool["function"]["name"] not in TOOLS:
+        name = tool["function"]["name"]
+        if tool["type"] != "function" or name not in TOOLS or name in offered:
             raise ValueError()
+        offered.add(name)
     turns = body["messages"]
     if not isinstance(turns, list) or not 1 <= len(turns) <= (18 if tools else 10):
         raise ValueError()
@@ -51,7 +54,7 @@ def chat_messages(body):
             call, = turn["tool_calls"]
             fun = call["function"]
             args = json.loads(fun["arguments"])
-            if not tools or fun["name"] not in TOOLS or not isinstance(args, dict):
+            if fun["name"] not in offered or not isinstance(args, dict):
                 raise ValueError()
             waiting = call["id"]
             if not isinstance(waiting, str) or not waiting:
@@ -98,7 +101,9 @@ def choose_tool(messages, tools):
     # Restrict the small model's choice when the request names an operation.
     names = {t["function"]["name"] for t in tools}
     command, _, pattern = request.strip().partition(" ")
-    if command in ("/find_path", "/grep") and command[1:] in names:
+    if command in ("/find_path", "/grep"):
+        if command[1:] not in names:
+            return None
         if not pattern.strip():
             raise ValueError()
         key = "glob" if command == "/find_path" else "regex"

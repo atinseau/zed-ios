@@ -102,6 +102,22 @@ class LocalServerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             agent_local.tool_message(selection.replace("read_file", "terminal"), tools, "Read demo.py")
 
+    def test_profile_tools_restrict_previous_calls_and_explicit_commands(self):
+        grep = dict(type="function", function=dict(name="grep"))
+        messages = [dict(role="user", content="/find_path **/*.rs")]
+        self.assertIsNone(agent_local.choose_tool(messages, [grep]))
+        self.assertEqual(self.request(messages=messages, tools=[grep, grep])[0], 400)
+        messages.extend([
+            dict(role="assistant", content="", tool_calls=[dict(
+                id="read", type="function",
+                function=dict(name="read_file", arguments='{"path":"demo.py"}'))]),
+            dict(role="tool", content="synthetic", tool_call_id="read"),
+        ])
+        self.assertEqual(self.request(messages=messages, tools=[grep])[0], 400)
+        with_read = [grep, dict(type="function", function=dict(name="read_file"))]
+        self.assertEqual(agent_local.chat_messages(dict(messages=messages, tools=with_read))[0][-1]["content"],
+                         "synthetic")
+
     def test_unmatched_tool_result(self):
         status, _, _ = self.request(messages=[dict(role="tool", content="text", tool_call_id="fake")])
         self.assertEqual(status, 400)

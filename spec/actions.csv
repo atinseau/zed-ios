@@ -27,7 +27,7 @@ agent::Keep,AGENT,1,1,0,,cmd-y · cmd-alt-y,,agent: keep,0,,,
 agent::KeepAll,AGENT,1,1,0,,shift-alt-y,,agent: keep all,0,,,
 agent::LoadThreadFromClipboard,AGENT,1,1,0,,,,agent: load thread from clipboard,0,,,
 agent::LogoutAgent,AGENT,1,1,1,,,,agent: logout agent,0,,,
-agent::ManageProfiles,AGENT,1,1,0,,cmd-alt-p,,agent: manage profiles,0,,,
+agent::ManageProfiles,AGENT,1,1,1,,cmd-alt-p,,agent: manage profiles,0,"Ouvrir la gestion via ⌥⌘P et depuis la palette, dupliquer Ask puis ne conserver que grep","Vérifier le blocage de read_file, le refus de partage et l’isolation du modèle. Sur Ce Mac, relancer, renommer et supprimer le profil.",ZED_PROFILES_OK
 agent::ManageSkills,AGENT,1,1,1,,cmd-alt-l,"agent::OpenRulesLibrary, assistant::OpenRulesLibrary, assistant::DeployPromptLibrary",agent: manage skills,0,,,
 agent::NewExternalAgentThread,AGENT,1,1,0,,,,agent: new external agent thread,0,,,
 agent::NewNativeAgentThreadFromSummary,AGENT,1,1,0,,,,agent: new native agent thread from summary,0,,,
@@ -81,7 +81,7 @@ agent::ToggleFocus,AGENT,1,1,1,,cmd-?,assistant::ToggleFocus,agent: toggle focus
 agent::ToggleModelSelector,AGENT,1,1,1,,cmd-alt-/,"assistant::ToggleModelSelector, assistant2::ToggleModelSelector",agent: toggle model selector,0,,,
 agent::ToggleNewThreadMenu,AGENT,1,1,0,,cmd-alt-shift-n,,agent: toggle new thread menu,0,,,
 agent::ToggleOptionsMenu,AGENT,1,1,0,,cmd-alt-m,,agent: toggle options menu,0,,,
-agent::ToggleProfileSelector,AGENT,1,1,0,,cmd-i,,agent: toggle profile selector,0,,,
+agent::ToggleProfileSelector,AGENT,1,1,1,,cmd-i,,agent: toggle profile selector,0,"Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent",Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications.,ZED_PROFILES_OK
 agent::ToggleSearch,AGENT,1,1,0,,cmd-f,,agent: toggle search,0,,,
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message,0,,,
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,

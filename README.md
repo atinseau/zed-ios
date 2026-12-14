@@ -439,7 +439,17 @@ Chaque envoi transmet au serveur le chemin et le texte de chaque fichier sélect
 
 Le bouton **Réponses progressives**, sous le choix du modèle, est activé par défaut. Le désactiver pour les serveurs qui exigent `stream: false`. Si le serveur renvoie directement du JSON, la réponse s’affiche en une fois.
 
-**Explorer le projet.** Ouvrir **Agent → ⋯ → Explorer le projet** dans le fil voulu. Cette option vaut pour le fil actuellement ouvert. Toucher **Exploration active** pour la désactiver. Le modèle reçoit le fichier actif, les pièces jointes sélectionnées et le contexte habituel dès que vous envoyez une demande. L’exploration lui permet de demander ensuite une liste, une lecture ou une recherche dans le projet.
+**Profils de l’agent.** Dans un fil ouvert, toucher le nom du profil ou utiliser ⌘I quand le panneau Agent a le focus. La recherche d’actions propose aussi `agent::ToggleProfileSelector` et `agent::ManageProfiles`.
+
+| Profil initial | Question | Proposer un diff | Outils de lecture disponibles |
+| --- | --- | --- | --- |
+| Write | Oui | Oui, avec revue | Lire, lister, chercher un chemin ou du texte |
+| Ask | Oui | Non | Les quatre outils de lecture |
+| Minimal | Oui | Non | Aucun |
+
+Dans la liste, toucher **…** à côté d’un profil ou utiliser ⌥⌘P pour gérer le profil actif. **Dupliquer** crée un profil personnalisé. Cocher uniquement les outils souhaités, puis toucher **Utiliser dans ce fil**. **Définir par défaut** s’applique aux fils sans choix explicite dans ce projet, pour ce serveur IA et ce modèle. Les changements apportés à un profil modifient ses capacités dans les autres fils qui l’utilisent. Les profils personnalisés peuvent être renommés et supprimés. Les trois profils fournis peuvent être réinitialisés.
+
+**Explorer le projet.** Toucher **Explorer** à côté du profil pour activer ou désactiver la lecture supplémentaire. Choisir explicitement un profil disposant d’outils active cette option. Un nouveau fil et un fil rouvert démarrent avec l’exploration désactivée. Le modèle reçoit le fichier actif, les pièces jointes sélectionnées et le contexte habituel dès que vous envoyez une demande. L’exploration lui permet de demander ensuite une liste, une lecture ou une recherche dans le projet selon les outils autorisés. Minimal conserve le fichier actif, les pièces jointes et le contexte récent à chaque envoi.
 
 1. Lire le chemin, le projet et le destinataire. **Aperçu** charge une copie locale du résultat, avec priorité au contenu de l’onglet déjà ouvert. Pour un projet distant, cela peut déclencher une lecture SSH.
 2. Relire le contenu et vérifier les informations sensibles. **Partager une fois** transmet exactement cet aperçu au modèle. **Refuser** transmet un refus. Le serveur peut toujours utiliser les informations déjà reçues. **Arrêter** interrompt la demande.

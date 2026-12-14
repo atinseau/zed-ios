@@ -92,6 +92,8 @@ async def run_preview(
                         servers=[dict(remote, label="Preview")],
                         pins={f"[127.0.0.1]:{server.get_port()}": pin},
                     )
+                if kind == "ap":
+                    initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
                 if carry:
                     initial.update(carry)
                 mac.save(settings, initial)
@@ -114,7 +116,7 @@ async def run_preview(
                         stdout=log,
                         stderr=asyncio.subprocess.STDOUT,
                     )
-                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb") else 45):
+                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap") else 45):
                         frames = (
                             dict(zip(names, images)) if mode == capture_mode else {}
                         )
@@ -134,7 +136,7 @@ async def run_preview(
                                         "--display=1",
                                         path,
                                     )
-                                    if kind in ("task", "debug", "env", "repl", "nb"):
+                                    if kind in ("task", "debug", "env", "repl", "nb", "ap"):
                                         (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                     del frames[name]
                             await asyncio.sleep(0.05)
@@ -145,17 +147,19 @@ async def run_preview(
                         saved = json.loads(settings.read_text())
                         for key in carry:
                             carry[key] = saved[key]
-                    if kind == "env" and mode == "mac":
+                    if kind in ("env", "ap") and mode == "mac":
                         await asyncio.to_thread(sim, "terminate", device, app)
                         await asyncio.wait_for(proc.wait(), 10)
                         saved = json.loads(settings.read_text())
-                        choices = saved["python_toolchains"]
+                        key = "python_toolchains" if kind == "env" else "agent_profiles"
+                        choices = saved[key]
                         assert len(choices) == 1
-                        assert next(iter(choices.values()))["active"]["directory"] == "outils/texte"
-                        # Keep the actual saved toolchain data and restore the test's local entry point.
-                        mac.save(settings, dict(initial, python_toolchains=choices))
+                        if kind == "env":
+                            assert next(iter(choices.values()))["active"]["directory"] == "outils/texte"
+                        # Restore the actual saved preferences under the same test identity.
+                        mac.save(settings, dict(initial, **{key: choices}))
                         marker.unlink()
-                        stage = "tree-env-resume"
+                        stage = f"tree-{kind}-resume"
                         marker = data / f"qa-{stage}-{run}.ok"
                         env["SIMCTL_CHILD_ZED_IOS_RECOVERY_STAGE"] = stage
                         proc = await asyncio.create_subprocess_exec(
@@ -164,10 +168,10 @@ async def run_preview(
                         async with asyncio.timeout(35):
                             while not marker.exists():
                                 if proc.returncode is not None:
-                                    raise RuntimeError("Toolchain resume failed")
+                                    raise RuntimeError(kind + " resume failed")
                                 await asyncio.sleep(.1)
                         if marker.read_text() != "ok":
-                            raise RuntimeError("Toolchain resume " + marker.read_text())
+                            raise RuntimeError(kind + " resume " + marker.read_text())
                     verify(mode)
     finally:
         if config and profile.exists() and json.loads(profile.read_text()) == config:
@@ -176,6 +180,8 @@ async def run_preview(
             path.unlink()
         marker.unlink(missing_ok=True)
         settings.unlink(missing_ok=True)
+        for path in data.glob(f"qa-threads-{run}.sqlite*"):
+            path.unlink()
         shutil.rmtree(local)
         shutil.rmtree(data / f"qa-recovery-{run}", ignore_errors=True)
 
