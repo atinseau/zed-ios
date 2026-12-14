@@ -4,3 +4,4 @@
 /.rustup/
 /artefacts/
 .DS_Store
+/gpui/

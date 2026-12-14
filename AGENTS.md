@@ -8,7 +8,8 @@ Ce dossier compile l’application Zed pour iOS, avec l’iPhone Duo comme appar
 - Aucun changement cassant. Les comportements, réglages, raccourcis, actions et API publiques de Zed restent identiques pour les utilisateurs du bureau.
 - Notre build de Zed doit rester compilable et lançable sur macOS, Linux et Windows. On injecte seulement du code propre à iOS, par `cfg(target_os = "ios")`, par les sections `[target.'cfg(target_os = "ios")'.*]` des `Cargo.toml`, dans `crates/zed/resources/ios` ou dans `crates/zed/src/zed/ios`.
 - Une crate partagée ne change que si la modification sert aussi le bureau ou répond à une contrainte d’iOS identifiée. Le changement arrive avec ses tests GPUI.
-- GPUI vient du dépôt `zed-industries/gpui`, épinglé par révision dans `zed/Cargo.toml`. Un manque de GPUI se corrige dans ce dépôt, puis Zed passe à la nouvelle révision.
+- GPUI vient du dépôt `zed-industries/gpui`, épinglé par révision dans `zed/Cargo.toml`. Un manque de GPUI se corrige dans le clone local `gpui/` (branche `ios/native-views`), que `.cargo/config.toml` substitue à la révision épinglée par `[patch]`. Les changements suivent `gpui/AGENTS.md`, avec une entrée dans `gpui/RELEASE_NOTES.md`.
+- Le `[patch]` retire les lignes `source` des crates GPUI dans `zed/Cargo.lock`. Ne jamais committer ces lignes-là.
 
 ## Vérifications
 
