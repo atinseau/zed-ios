@@ -566,11 +566,11 @@ git::FetchFrom,SYNC,1,1,1,,,,git: fetch from,1,,,
 git::FileHistory,GIT,1,1,1,,,,git: file history,1,,,
 git::ForcePush,SYNC,1,1,1,,ctrl-g shift-up,,git: force push,0,,,
 git::GenerateCommitMessage,GIT,1,1,1,,alt-tab,,git: generate commit message,0,,,
-git::Init,GIT,1,1,1,,,,git: init,0,,,
-git::OpenFileAtHead,GIT,1,1,1,,,,git: open file at head,0,Toucher Ouvrir depuis le diff d’un commit,Revenir à la copie de travail dans le même onglet et garder le contenu de l’éditeur.,ZED_GIT_FILE_OK
+git::Init,GIT,1,1,1,,,,git: init,1,Toucher Initialiser Git depuis un dossier sans dépôt ni onglet,"Créer main sans indexer les documents en local et sur Ce Mac. En SFTP simple, vérifier l’absence de création et la lecture du fichier.",ZED_GIT_INIT_OK
+git::OpenFileAtHead,GIT,1,1,1,,,,git: open file at head,0,Toucher Ouvrir depuis le diff d’un commit,Revenir à la copie de travail dans le même onglet et garder le brouillon en local et sur Ce Mac.,ZED_GIT_FILE_OK
 git::OpenFileDiff,GIT,1,1,1,,,,git: open file diff,1,,,
 git::OpenFilePermalink,GIT,1,1,1,,,,git: open file permalink,0,,,
-git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files,1,"⌘⌥G puis M dans l’éditeur, puis seconde activation de la commande","Ouvrir 14 fichiers texte en deux lots, sans doublon. Conserver le brouillon, les CRLF et l’index. Signaler le fichier binaire ignoré.",ZED_GIT_DOCUMENTS_OK
+git::OpenModifiedFiles,GIT,1,1,1,,cmd-alt-g m,,git: open modified files,1,Git → … depuis un espace vide sur le Mac jumelé. ⌘⌥G puis M dans l’éditeur local,"Ouvrir 14 fichiers texte en deux lots, sans doublon. Conserver le brouillon, les CRLF et l’index. Signaler le fichier binaire ignoré.",ZED_GIT_DOCUMENTS_OK
 git::OpenWorktreeInNewWindow,GIT,1,1,1,,,,git: open worktree in new window,0,,,
 git::PopCurrentStash,GIT,1,1,0,,ctrl-shift-space,,git: pop current stash,0,,,
 git::Pull,SYNC,1,1,1,,ctrl-g down,,git: pull,1,,,
@@ -609,7 +609,7 @@ git::UnstageAndNext,GIT,1,1,1,,cmd-shift-y · Helix · g shift-u · Vim · shift
 git::UnstageFile,GIT,1,1,1,,cmd-shift-y,,git: unstage file,1,,,
 git::UnstageSection,GIT,1,1,1,,,,git: unstage section,0,,,
 git::ViewCommit,GIT,1,1,1,,,,git: view commit,0,,,
-git::ViewFile,GIT,1,1,1,,,,git: view file,0,Toucher Ouvrir depuis la comparaison avec main,Retrouver l’éditeur de settings.rs sans remplacer son contenu ni créer un autre onglet.,ZED_GIT_FILE_OK
+git::ViewFile,GIT,1,1,1,,,,git: view file,0,Toucher Ouvrir depuis la comparaison avec main ou HEAD,Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac.,ZED_GIT_FILE_OK
 git::ViewStagedChanges,GIT,1,1,1,,,,git: view staged changes,1,Commande GPUI avec index vide,Aucune entrée malgré un fichier non suivi.,ZED_GIT_COMPARE_OK
 git::ViewStash,GIT,1,1,1,,,,git: view stash,0,,,
 git::ViewUncommittedChanges,GIT,1,1,1,,,,git: view uncommitted changes,1,Commande GPUI après ajout d’un fichier sur disque,Présenter le fichier non suivi dans la comparaison avec HEAD.,ZED_GIT_COMPARE_OK

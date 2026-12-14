@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -241,9 +241,10 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `editor::ToggleEditPrediction` | ⌃⌘E | Activer le calcul hors ligne pour la saisie suivante. Fermer la proposition avec la croix, couper le calcul et reprendre la saisie. | ZED_PRED_OK |
 | `editor::GoToHunk` | ⌘F8 pendant la revue | Passer du premier conflit au second dans un texte diff3, sur les trois profils. | ZED_MERGE_OK |
 | `editor::GoToPreviousHunk` | ⇧⌘F8 pendant la revue | Revenir au premier bloc. Vérifier Actuel, Entrant et Base avec annulation puis Les deux et Entrant. | ZED_MERGE_OK |
-| `git::OpenModifiedFiles` | ⌘⌥G puis M dans l’éditeur, puis seconde activation de la commande | Ouvrir 14 fichiers texte en deux lots, sans doublon. Conserver le brouillon, les CRLF et l’index. Signaler le fichier binaire ignoré. | ZED_GIT_DOCUMENTS_OK |
-| `git::OpenFileAtHead` | Toucher Ouvrir depuis le diff d’un commit | Revenir à la copie de travail dans le même onglet et garder le contenu de l’éditeur. | ZED_GIT_FILE_OK |
-| `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main | Retrouver l’éditeur de settings.rs sans remplacer son contenu ni créer un autre onglet. | ZED_GIT_FILE_OK |
+| `git::Init` | Toucher Initialiser Git depuis un dossier sans dépôt ni onglet | Créer main sans indexer les documents en local et sur Ce Mac. En SFTP simple, vérifier l’absence de création et la lecture du fichier. | ZED_GIT_INIT_OK |
+| `git::OpenModifiedFiles` | Git → … depuis un espace vide sur le Mac jumelé. ⌘⌥G puis M dans l’éditeur local | Ouvrir 14 fichiers texte en deux lots, sans doublon. Conserver le brouillon, les CRLF et l’index. Signaler le fichier binaire ignoré. | ZED_GIT_DOCUMENTS_OK |
+| `git::OpenFileAtHead` | Toucher Ouvrir depuis le diff d’un commit | Revenir à la copie de travail dans le même onglet et garder le brouillon en local et sur Ce Mac. | ZED_GIT_FILE_OK |
+| `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
 | `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
@@ -514,7 +515,7 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
 | Simulateur iOS | 1 100 | 1 095 identifiants partagés avec la 1.34 et cinq propres au port |
 | Identifiants 1.34 absents du registre mobile | 306 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 444 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Au focus d’un fichier texte | 445 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -810,7 +811,7 @@ Le [gestionnaire de Zed](zed/crates/editor/src/editor.rs) demande un projet pour
 
 ### Transferts Git HTTPS · `26c292b`
 
-**Accès.** Depuis Git → Distants, afficher l’adresse, la branche source, la destination et les écarts connus. Comparer le commit courant à la référence de suivi locale. Accepter une URL HTTPS sans identifiants ni paramètres pour `git::CreateRemote`. Les commandes `git::Fetch`, `git::FetchFrom`, `git::Pull`, `git::Push` et `git::PushTo` présentent le choix du distant et l’action correspondante. Lorsqu’une branche suit un autre nom sur le distant choisi, utiliser ce nom. Sinon, proposer le nom de la branche locale. Le choix du distant ne lance aucun transfert.
+**Accès.** Depuis Git → … → Distants, afficher l’adresse, la branche source, la destination et les écarts connus. Comparer le commit courant à la référence de suivi locale. Accepter une URL HTTPS sans identifiants ni paramètres pour `git::CreateRemote`. Les commandes `git::Fetch`, `git::FetchFrom`, `git::Pull`, `git::Push` et `git::PushTo` présentent le choix du distant et l’action correspondante. Lorsqu’une branche suit un autre nom sur le distant choisi, utiliser ce nom. Sinon, proposer le nom de la branche locale. Le choix du distant ne lance aucun transfert.
 
 **Réseau.** Utiliser le protocole Git HTTP intelligent. Libgit2 assure la négociation des objets et la gestion du dépôt. Le transport Reqwest et Rustls vérifie le certificat et refuse les redirections. Le champ masqué accepte un identifiant et un jeton séparés par un deux-points pour une seule opération. Le champ est remplacé à la fermeture du formulaire. Le profil Ce Mac transmet ces données au service jumelé par SSH. Les essais utilisent exclusivement des données synthétiques et un certificat éphémère limité à la boucle locale du banc de test.
 
@@ -1479,4 +1480,21 @@ Le [comparatif avant et après](revue/icone/index.html) présente les captures n
 
 **Essais.** Sur les deux Duo pliés en portrait, les [tests tactiles](zed/crates/zed_ios/src/git_documents_smoke.rs) retrouvent le même éditeur après ouverture depuis un commit et une comparaison de branches. Le [scénario à 14 onglets](revue/onglets-git/gd-tabs.png) vérifie un brouillon, une modification postérieure à l’indexation, les CRLF, le traitement d’un binaire et l’absence de doublons à la seconde invocation. Un essai local et un essai SSH via le compagnon Mac vérifient la lecture du fichier UTF-8 après un chemin trop long. Le [test du compagnon](test_git_hunks.py) distingue un remplacement par lien symbolique d’une modification de texte.
 
-**Portée.** Les tests distants exercent la sélection et la lecture. Le parcours tactile complet reste à vérifier sur un projet distant, en paysage et sur l’écran intérieur. Le SFTP simple conserve l’explorateur de fichiers. L’ouverture groupée accepte les documents texte de 2 Mio au maximum par fichier. Les limites de reprise de session s’appliquent séparément. [Build simulateur](revue/onglets-git/Zed-Duo-48eea3d-sim.zip) · [Sources](revue/onglets-git/Zed-Duo-sources.zip) · [Résultats](revue/onglets-git/verification.txt)
+**Portée.** Les tests distants exercent la sélection et la lecture. La section suivante complète le parcours tactile sur un projet distant, en paysage et sur l’écran intérieur. Le SFTP simple conserve l’explorateur de fichiers. L’ouverture groupée accepte les documents texte de 2 Mio au maximum par fichier. Les limites de reprise de session s’appliquent séparément. [Build simulateur](revue/onglets-git/Zed-Duo-48eea3d-sim.zip) · [Sources](revue/onglets-git/Zed-Duo-sources.zip) · [Résultats](revue/onglets-git/verification.txt)
+
+### Démarrer depuis le panneau Git · `c3076b2`
+
+**Parcours.** Ouvrir un projet sans onglet. Dans Git, **Initialiser Git** crée une branche principale `main` avec un index vide. Dans un dépôt existant, **Git → …** réunit l’ouverture des fichiers modifiés, les distants et le choix de la base de comparaison. **Diff** reste directement accessible. Les commandes de projet fonctionnent aussi depuis la palette sans fichier actif. Sans éditeur ouvert, le panneau Git reçoit le focus même sur l’écran intérieur.
+
+**Disposition.** Sur l’écran extérieur, Git utilise la zone de l’éditeur et la flèche permet de revenir au code. En paysage, la bande de commandes peut défiler sous la zone système. Sur l’écran intérieur, Git et le code restent visibles côte à côte. La [galerie des seize captures SSH](revue/navigation-git/index.html) permet de comparer le menu, la comparaison, l’historique et le retour au brouillon.
+
+| Duo | Vue en points | Menu | Retour au code |
+|---|---|---|---|
+| Plié en portrait | 466 × 678 | [Menu](revue/navigation-git/gp-fold-options.png) | [Brouillon](revue/navigation-git/gp-fold-editor.png) |
+| Plié en paysage | 678 × 466 | [Menu](revue/navigation-git/gp-side-options.png) | [Brouillon](revue/navigation-git/gp-side-editor.png) |
+| Déplié en portrait | 669 × 951 | [Menu](revue/navigation-git/gp-inner-options.png) | [Brouillon](revue/navigation-git/gp-inner-editor.png) |
+| Déplié en paysage | 951 × 669 | [Menu](revue/navigation-git/gp-wide-options.png) | [Brouillon](revue/navigation-git/gp-wide-editor.png) |
+
+**Recette.** [Le test](test_git_panel.py) lance six scénarios par disposition. En local et avec le compagnon Mac par SSH de test, vérifier l’initialisation, puis ouvrir deux fichiers suivis depuis un projet sans onglet. Contrôler les fins de ligne CRLF, revenir à la copie de travail depuis la comparaison, saisir un brouillon et le retrouver dans le même éditeur après consultation de l’historique. Vérifier séparément le contenu du commit (20), de l’index (30) et du disque (42). En SFTP simple, vérifier le refus de Git et la lecture du fichier. Ces essais utilisent des interactions GPUI simulées. Zed redémarre dans chaque position. Le pliage pendant la saisie et le geste de défilement dans la bande latérale restent à tester.
+
+**Livraison locale.** [Icône en clair et sombre](revue/icone/index.html) · [Build simulateur](revue/navigation-git/Zed-Duo-c3076b2-sim.zip) · [Sources du port et patch](revue/navigation-git/Zed-Duo-sources.zip) · [Résultats](revue/navigation-git/verification.txt)
