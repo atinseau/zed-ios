@@ -298,7 +298,7 @@ editor::DisplayCursorNames,EDIT,1,1,1,,ctrl-cmd-c,,editor: display cursor names,
 editor::DuplicateLineDown,EDIT,1,1,1,Dupliquer la ligne,alt-shift-down,,editor: duplicate line down,1,,,
 editor::DuplicateLineUp,EDIT,1,1,1,Dupliquer la ligne au-dessus,alt-shift-up,,editor: duplicate line up,1,,,
 editor::DuplicateSelection,EDIT,1,1,1,Dupliquer la sélection,,,editor: duplicate selection,1,,,
-editor::EditBookmark,EDIT,1,1,1,,,,editor: edit bookmark,1,,,
+editor::EditBookmark,EDIT,1,1,1,,,,editor: edit bookmark,1,Signets · Renommer le signet,Vérifier le nom prérempli puis relire « Réseau » depuis le stockage.,ZED_BOOKMARKS_OK
 editor::EditLogBreakpoint,EDIT,1,1,1,,shift-f9 · Helix · space shift-g ctrl-l,,editor: edit log breakpoint,1,,,
 editor::EditReviewComment,EDIT,1,1,1,,,,editor: edit review comment,0,,,
 editor::EnableBreakpoint,EDIT,1,1,1,,,,editor: enable breakpoint,1,,,
@@ -336,13 +336,13 @@ editor::GoToDiagnostic,LSP,1,1,1,,f8 · Vim · g ] · Vim · ] d · Helix · spa
 editor::GoToHunk,EDIT,1,1,1,,cmd-f8 · Vim · ] c · Helix · g,,editor: go to hunk,1,⌘F8 pendant la revue,"Passer du premier conflit au second dans un texte diff3, sur les trois profils.",ZED_MERGE_OK
 editor::GoToImplementation,LSP,1,1,1,,shift-f12 · Vim · g r i · Vim · g shift-i · Helix · g i,,editor: go to implementation,1,,,
 editor::GoToImplementationSplit,LSP,1,1,1,,,,editor: go to implementation split,1,,,
-editor::GoToNextBookmark,EDIT,1,1,1,,,,editor: go to next bookmark,1,,,
+editor::GoToNextBookmark,EDIT,1,1,1,,,,editor: go to next bookmark,1,Signets · Signet suivant,"Depuis le dernier repère, revenir au premier.",ZED_BOOKMARKS_OK
 editor::GoToNextChange,EDIT,1,1,1,,cmd-shift-alt-backspace,,editor: go to next change,1,,,
 editor::GoToNextDocumentHighlight,EDIT,1,1,1,,,,editor: go to next document highlight,1,,,
 editor::GoToNextReference,EDIT,1,1,1,,,,editor: go to next reference,1,,,
 editor::GoToNextSymbol,EDIT,1,1,1,,,,editor: go to next symbol,1,,,
 editor::GoToParentModule,EDIT,1,1,1,,,,editor: go to parent module,0,,,
-editor::GoToPreviousBookmark,EDIT,1,1,1,,,,editor: go to previous bookmark,1,,,
+editor::GoToPreviousBookmark,EDIT,1,1,1,,,,editor: go to previous bookmark,1,Signets · Signet précédent,"Depuis le premier repère, revenir au début de la dernière ligne marquée.",ZED_BOOKMARKS_OK
 editor::GoToPreviousChange,EDIT,1,1,1,,cmd-shift-backspace,,editor: go to previous change,1,,,
 editor::GoToPreviousDiagnostic,LSP,1,1,1,,shift-f8 · Vim · g [ · Vim · [ d · Helix · d,,editor: go to previous diagnostic,1,,,
 editor::GoToPreviousDocumentHighlight,EDIT,1,1,1,,,,editor: go to previous document highlight,1,,,
@@ -490,8 +490,8 @@ editor::Tab,EDIT,1,1,1,,tab,,editor: tab,1,,,
 editor::ToggleAllDiffHunks,EDIT,1,1,1,,,,editor: toggle all diff hunks,1,,,
 editor::ToggleAutoSignatureHelp,LSP,1,1,1,,,,editor: toggle auto signature help,0,Ce Mac · menu du langage puis action GPUI,"Activer dans cet éditeur, changer d’argument, vérifier l’indice courant et désactiver.",ZED_SIGNATURE_OK
 editor::ToggleBlockComments,EDIT,1,1,1,Commenter le bloc,cmd-k cmd-/ · shift-alt-a,,editor: toggle block comments,1,,,
-editor::ToggleBookmark,EDIT,1,1,1,,,,editor: toggle bookmark,1,,,
-editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label,1,,,
+editor::ToggleBookmark,EDIT,1,1,1,,,,editor: toggle bookmark,1,Fichier · Signets · Basculer le signet,Ajouter une ligne à une sélection déjà marquée en partie. Répéter pour effacer les deux repères.,ZED_BOOKMARKS_OK
+editor::ToggleBookmarkWithLabel,EDIT,1,1,1,,,,editor: toggle bookmark with label,1,Signets · Basculer avec un nom,Nommer « Cache » le premier repère de main.py.,ZED_BOOKMARKS_OK
 editor::ToggleBreadcrumb,EDIT,1,1,1,,,,editor: toggle breadcrumb,1,,,
 editor::ToggleBreakpoint,EDIT,1,1,1,,f9 · Helix · space shift-g b,,editor: toggle breakpoint,1,F9 dans demo.c,Créer le point à la ligne 11 sur les trois profils. Seul le Mac jumelé le transmet à LLDB.,ZED_DEBUG_OK
 editor::ToggleCase,EDIT,1,1,1,,,,editor: toggle case,1,,,
@@ -528,7 +528,7 @@ editor::UnfoldRecursive,EDIT,1,1,1,Déplier récursivement,cmd-k cmd-] · Vim ·
 editor::UniqueLinesCaseInsensitive,EDIT,1,1,1,Retirer les doublons sans tenir compte de la casse,,,editor: unique lines case insensitive,1,,,
 editor::UniqueLinesCaseSensitive,EDIT,1,1,1,Retirer les lignes en double,,,editor: unique lines case sensitive,1,,,
 editor::UnwrapSyntaxNode,EDIT,1,1,1,,,,editor: unwrap syntax node,1,,,
-editor::ViewBookmarks,EDIT,1,1,1,,,,editor: view bookmarks,0,,,
+editor::ViewBookmarks,EDIT,1,1,1,,,,editor: view bookmarks,1,Signets · Voir les extraits,Afficher les extraits en lecture seule et rouvrir autre.py avec son signet.,ZED_BOOKMARKS_OK
 editor::WrapSelectionsInTag,EDIT,1,1,1,,,,editor: wrap selections in tag,0,,,
 editor::WrapWithAbbreviation,EDIT,1,1,1,,,,editor: wrap with abbreviation,0,,,
 encoding_selector::Toggle,DOC,1,1,0,,cmd-k n,,encoding selector: toggle,0,,,
@@ -809,7 +809,7 @@ picker::SetPreviewRight,CMD,1,1,1,,cmd-alt-right,,picker: set preview right,0,,,
 picker::ToggleActionsMenu,CMD,1,1,1,,cmd-shift-a,,picker: toggle actions menu,0,,,
 picker::ToggleMultiSelect,CMD,1,1,1,,cmd-shift-s,,picker: toggle multi select,0,,,
 picker::TogglePreview,CMD,1,1,1,,cmd-alt-p,,picker: toggle preview,0,,,
-project_bookmarks::Toggle,NAV,1,1,0,,,,project bookmarks: toggle,0,,,
+project_bookmarks::Toggle,NAV,1,1,1,,,,project bookmarks: toggle,1,Signets · Signets du projet,Filtrer trois repères par « Réseau ». Rejoindre la ligne déplacée dans le brouillon après ajout d’un emoji.,ZED_BOOKMARKS_OK
 project_panel::CollapseAllEntries,FILE,1,1,0,,cmd-left,,project panel: collapse all entries,0,,,
 project_panel::CollapseSelectedEntry,FILE,1,1,1,,left · Vim · h,,project panel: collapse selected entry,0,Fichiers · ←,Le panneau remonte d’un niveau et sélectionne le dossier quitté.,ZED_TREE_MOVE_OK
 project_panel::CollapseSelectedEntryAndChildren,FILE,1,1,0,,,,project panel: collapse selected entry and children,0,,,
@@ -1257,7 +1257,7 @@ workspace::ActivatePreviousPane,PANE,1,1,1,,Vim · ctrl-w p · Vim · ctrl-w ctr
 workspace::ActivatePreviousWindow,PANE,1,1,1,,,,workspace: activate previous window,0,,,
 workspace::AddFolderToProject,FILE,1,1,1,,cmd-shift-a,,workspace: add folder to project,0,,,
 workspace::ClearAllNotifications,PANE,1,1,1,,,,workspace: clear all notifications,0,,,
-workspace::ClearBookmarks,PANE,1,1,1,,,,workspace: clear bookmarks,0,,,
+workspace::ClearBookmarks,PANE,1,1,1,,,,workspace: clear bookmarks,1,Signets · Effacer les signets du projet,"Annuler, confirmer puis vérifier en mémoire et sur disque le retrait des repères.",ZED_BOOKMARKS_OK
 workspace::ClearNavigationHistory,PANE,1,1,1,,,,workspace: clear navigation history,0,,,
 workspace::ClearTrustedWorktrees,PANE,1,1,1,,,,workspace: clear trusted worktrees,0,,,
 workspace::CloseActiveDock,PANE,1,1,1,,ctrl-alt-w,,workspace: close active dock,0,,,

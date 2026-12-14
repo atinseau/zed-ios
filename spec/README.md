@@ -8,6 +8,8 @@ Les mentions de fils s’appuient aussi sur `agent::OpenAddContextMenu`. Exécut
 
 Le scénario `./new-thread-test.sh` contrôle les trois commandes de création d’un fil et l’état des deux conversations SQLite. Inclure les marqueurs `ZED_NEW_THREAD_UI_OK` et `ZED_NEW_THREAD_OK` en local, sur Mac et en SFTP. Le modèle de test vérifie les échanges en boucle locale.
 
+Tester les signets avec `./bookmarks-test.sh`. Le parcours vérifie les huit commandes de la palette et les actions GPUI, le filtre accentué, la navigation circulaire, le cas de deux curseurs, le déplacement d’une ancre dans un brouillon et le saut vers un fichier fermé. Les marqueurs `ZED_BOOKMARKS_OK` et `ZED_BOOKMARKS_DISK_OK` sont tous deux requis en local, sur Ce Mac et sur SFTP. Le second contrôle le contenu des deux fichiers sources. La persistance des repères est vérifiée séparément dans le processus iOS en relisant les réglages.
+
 Tester la hiérarchie avec `./call-hierarchy-test.sh`. Les marqueurs `ZED_CALLS_OK` et `ZED_CALLS_DISK_OK` vérifient neuf requêtes du Mac, aucune en local et sur SFTP, et les originaux dans chacun des trois projets.
 
 Tester le plan du fichier avec `./outline-panel-test.sh`. Vérifier `ZED_OUTLINE_OK` et `ZED_OUTLINE_DISK_OK` en local, via le compagnon Mac et sur SFTP. Le scénario vérifie le suivi du curseur, les replis, le filtre et l’épingle dans deux onglets puis relit les deux originaux.

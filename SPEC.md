@@ -89,7 +89,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | FILE | Partiel | Créer, renommer, déplacer, dupliquer, annuler et restaurer en local et sur Ce Mac. Aperçus, volets et défilement dans les trois types de projet. | Sélection multiple, glisser-déposer et import depuis Fichiers. |
 | REM | Partiel | Profils SFTP, service Ce Mac et reprise après renouvellement du profil. | Serveur headless officiel et connexion depuis un téléphone physique. |
 | ENV | Partiel | Python sur Ce Mac, détection et ajout de venv, choix par projet, analyse et exécution des tâches après accord. | Portées globale et par sous-projet, autres gestionnaires, langages, conteneurs et sélection dans le terminal. |
-| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, navigation entre fichiers et hiérarchie des appels sur Ce Mac. | Plan multifichier, signets et hiérarchie des appels sans compagnon. |
+| NAV | Partiel | Ouverture rapide, historique, symboles, plan du fichier avec filtre et épingle, signets du projet et navigation entre fichiers. Hiérarchie des appels sur Ce Mac. | Plan multifichier, édition dans les extraits de signets et hiérarchie des appels sans compagnon. |
 | FIND | Partiel | Recherche et remplacement du fichier avec le moteur du bureau, sélections, historique par onglet et multicurseur. Recherche par dossier et remplacement multifichier avec aperçu local et SSH. | Résultats globaux éditables, historique persistant, saisie multiligne et options partagées entre recherches. |
 | PANE | Partiel | Deux vues du même document, séparation, zoom, sélecteur d’onglets récents avec recherche par chemin, fermeture et réouverture. | Groupes supplémentaires et projets à plusieurs racines. |
 | EDIT | Partiel | Curseurs multiples, commandes de sélection et annulations dans Editor. | Rejouer les séquences de sélection inversée avec plis et IME. |
@@ -262,6 +262,14 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::ViewFile` | Toucher Ouvrir depuis la comparaison avec main ou HEAD | Réutiliser l’onglet existant ou rouvrir le fichier fermé depuis le disque du projet local ou de Ce Mac. | ZED_GIT_FILE_OK |
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
+| `editor::ToggleBookmark` | Fichier · Signets · Basculer le signet | Ajouter une ligne à une sélection déjà marquée en partie. Répéter pour effacer les deux repères. | ZED_BOOKMARKS_OK |
+| `editor::ToggleBookmarkWithLabel` | Signets · Basculer avec un nom | Nommer « Cache » le premier repère de main.py. | ZED_BOOKMARKS_OK |
+| `editor::EditBookmark` | Signets · Renommer le signet | Vérifier le nom prérempli puis relire « Réseau » depuis le stockage. | ZED_BOOKMARKS_OK |
+| `editor::GoToPreviousBookmark` | Signets · Signet précédent | Depuis le premier repère, revenir au début de la dernière ligne marquée. | ZED_BOOKMARKS_OK |
+| `editor::GoToNextBookmark` | Signets · Signet suivant | Depuis le dernier repère, revenir au premier. | ZED_BOOKMARKS_OK |
+| `project_bookmarks::Toggle` | Signets · Signets du projet | Filtrer trois repères par « Réseau ». Rejoindre la ligne déplacée dans le brouillon après ajout d’un emoji. | ZED_BOOKMARKS_OK |
+| `editor::ViewBookmarks` | Signets · Voir les extraits | Afficher les extraits en lecture seule et rouvrir autre.py avec son signet. | ZED_BOOKMARKS_OK |
+| `workspace::ClearBookmarks` | Signets · Effacer les signets du projet | Annuler, confirmer puis vérifier en mémoire et sur disque le retrait des repères. | ZED_BOOKMARKS_OK |
 | `call_hierarchy::ShowIncomingCalls` | Ce Mac · Appels entrants ou ⌘K ⌘H | Deux fonctions appellent total. La première regroupe deux sites. La palette masque la commande en local et sur SFTP. | ZED_CALLS_OK |
 | `call_hierarchy::ShowOutgoingCalls` | Ce Mac · Appels sortants | Refaire l’analyse de facture après suppression d’un des deux appels dans le brouillon. Rejoindre le premier site après un emoji. | ZED_CALLS_OK |
 | `call_hierarchy::ToggleDirection` | Hiérarchie · ⇄ ou ⌘K ⌘H | Passer des appelants de facture aux fonctions appelées puis inverser à nouveau le sens. | ZED_CALLS_OK |
@@ -608,9 +616,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 180 | 1 175 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 226 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 468 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 181 | 1 176 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 225 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 471 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1979,3 +1987,24 @@ Le [panneau de Zed](zed/crates/project_panel/src/project_panel.rs) distingue l�
 **Limites.** La hiérarchie exige le compagnon mis à jour et un serveur compatible. Le projet analysé est la copie temporaire de Ce Mac avec ses exclusions. Le port utilise la première déclaration préparée et limite chaque niveau à 300 entrées. Les cibles hors projet sont exclues et rendent la liste partielle. L’aperçu au survol du bureau, la largeur paramétrable, le réseau extérieur, le clavier physique et les changements de posture pendant une requête restent à vérifier ou adapter. Les captures des parcours utilisent TypeScript. Les autres langages ont été testés côté Mac.
 
 [Comparatif de l’icône](revue/icone/index.html) · [ZIP simulateur](revue/hierarchie-appels/Zed-Duo-953ae38-sim.zip) · [Sources](revue/hierarchie-appels/Zed-Duo-sources.zip) · [Bilan](revue/hierarchie-appels/verification.txt)
+
+### Retrouver les signets du projet · `ca59281`
+
+**Parcours.** Dans un fichier enregistré, ouvrir le menu du langage puis **Signets…**. Les huit commandes sont aussi dans la palette. Pour ajouter plusieurs repères, placer les curseurs sur les lignes voulues. Si des lignes sont déjà marquées, elles conservent leur nom et les autres reçoivent un signet. Si toutes sont marquées, la commande les retire. **Précédent** et **Suivant** parcourent le fichier en boucle. **Signets du projet** recherche un nom, un chemin ou le texte de la ligne d’un repère anonyme. **Aperçu** montre les extraits. **Voir les extraits des signets** ouvre directement cette vue. Toucher un résultat pour éditer le fichier à la ligne indiquée. La suppression globale demande confirmation.
+
+**Référence.** Le [guide de navigation de Zed](zed/docs/src/finding-navigating.md#project-bookmarks) décrit la recherche avec aperçu. Le [contrôleur iOS](zed/crates/zed_ios/src/bookmarks.rs) raccorde les ancres de Zed aux documents ouverts sans objet de projet Desktop. Les repères apparaissent dans la marge native de l’éditeur. Les réglages de l’iPhone enregistrent le chemin relatif, la ligne et le nom, sous une clé dérivée de l’identité locale, du jumelage ou du serveur vérifié et de sa racine. Le navigateur lit les brouillons ouverts et demande au stockage les seuls fichiers marqués fermés. Il vérifie l’empreinte du contenu au saut.
+
+**Recette.** Exécuter `./bookmarks-test.sh` sur le simulateur de test. Le [scénario GPUI](zed/crates/zed_ios/src/bookmarks_smoke.rs) recherche les huit commandes dans la palette, exécute leurs actions et contrôle les positions des curseurs. Il relit les réglages sur disque, insère un commentaire avec emoji avant le repère nommé « Réseau », active l’aperçu au toucher et retrouve le repère sur la troisième ligne. Il rouvre ensuite le second fichier, vérifie le repère restauré puis annule et confirme l’effacement. Le [test hôte](test_bookmarks.py) compare les deux sources à leurs originaux après chaque parcours. Les captures montrent le projet Ce Mac via SSH de test en boucle locale.
+
+| Duo | Marge | Nom | Recherche | Extraits | Fichier rouvert |
+| --- | --- | --- | --- | --- | --- |
+| Plié en portrait · 466 × 678 pt | [Signets](revue/signets/bm-gutter.png) | [Renommer](revue/signets/bm-label.png) | [Liste](revue/signets/bm-list.png) | [Aperçu](revue/signets/bm-preview.png) | [Saut](revue/signets/bm-jump.png) |
+| Plié en paysage · 678 × 466 pt | [Signets](revue/signets/bm-side-gutter.png) | [Renommer](revue/signets/bm-side-label.png) | [Liste](revue/signets/bm-side-list.png) | [Aperçu](revue/signets/bm-side-preview.png) | [Saut](revue/signets/bm-side-jump.png) |
+| Déplié en portrait · 669 × 951 pt | [Signets](revue/signets/bm-portrait-gutter.png) | [Renommer](revue/signets/bm-portrait-label.png) | [Liste](revue/signets/bm-portrait-list.png) | [Aperçu](revue/signets/bm-portrait-preview.png) | [Saut](revue/signets/bm-portrait-jump.png) |
+| Déplié en paysage · 951 × 669 pt | [Signets](revue/signets/bm-inner-gutter.png) | [Renommer](revue/signets/bm-inner-label.png) | [Liste](revue/signets/bm-inner-list.png) | [Aperçu](revue/signets/bm-inner-preview.png) | [Saut](revue/signets/bm-inner-jump.png) |
+
+**Couverture.** Les trois modes de projet et les quatre configurations donnent douze parcours. La première configuration utilise le build avant compression, les trois autres configurations utilisent la copie décompressée et vérifiée. Les deux simulateurs ont signalé « Data Migration Failed » au démarrage puis exécuté les scénarios. Le [comparatif clair et sombre](revue/icone/index.html) montre les six captures de l’icône du build. Le fond remplit la tuile. Le Z de 174 × 174 pixels garde 3 pixels sur chaque bord de la tuile de 180 × 180 pixels.
+
+**Limites.** Les extraits sont en lecture seule. La collecte indique les repères indisponibles pour une ligne absente, un fichier inaccessible ou un dépassement du budget de 16 Mio. Les fichiers fermés utilisent le dernier numéro de ligne enregistré. Une modification extérieure ou un brouillon abandonné peut décaler ce numéro. Les tests relisent les réglages dans le processus courant. Restent à tester la relance complète, le changement de posture pendant la lecture, les commandes de marge sur écran physique, le clavier matériel et le réseau extérieur.
+
+[ZIP simulateur](revue/signets/Zed-Duo-ca59281-sim.zip) · [Sources](revue/signets/Zed-Duo-sources.zip) · [Bilan](revue/signets/verification.txt)

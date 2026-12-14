@@ -98,6 +98,8 @@ Les commandes de position sont également disponibles dans le menu du langage et
 
 ### Aller à un symbole
 
+**Signets.** Dans un fichier enregistré, ouvrir le menu du langage puis **Signets…**. Marquer une ou plusieurs lignes, ajouter un nom ou passer au repère suivant. **Signets du projet** retrouve aussi les fichiers fermés par nom, chemin ou texte d’une ligne sans nom. Toucher **Aperçu** pour vérifier le contexte puis une ligne du résultat pour modifier le fichier. Les repères et leurs noms restent dans les réglages de cet iPhone, séparés par projet local, jumelage ou racine SSH. **Effacer les signets du projet** demande confirmation.
+
 **Panneau du plan.** Ouvrir un fichier puis toucher l’icône d’arborescence à côté de **Chercher** dans **Fichiers**, ou utiliser ⇧⌘B. Le panneau affiche les déclarations, leurs niveaux d’imbrication et les numéros de ligne. ⇧⌘O conserve la recherche ponctuelle. Le panneau travaille sur le texte de l’onglet, y compris les changements non enregistrés des fichiers SSH.
 
 - Sur l’écran intérieur, la liste reste à côté du code. Un appui sur une déclaration la centre dans l’éditeur. Un double appui, Espace ou Entrée rend la main à l’éditeur. Sur l’écran extérieur, un appui revient directement au code.
