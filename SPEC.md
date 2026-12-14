@@ -97,7 +97,7 @@ Le tableau distingue ce qui a été exercé de ce qui reste à livrer ou à vér
 | LSP | Partiel | Navigation, renommage, diagnostics et complétion via Ce Mac. Signatures Python, Rust, JavaScript et TypeScript avec surcharges et paramètre actif. Corrections au curseur et indices de type et de paramètre via Ce Mac. Acceptation des éditions proposées pour plusieurs curseurs. Formatage du document et, selon le langage, des sélections. | Refactorisations multifichiers, formatage des seules lignes modifiées, actions de code sur sélection et chargement des indices par zone visible. |
 | EXT | Partiel | Catalogue par catégorie, thèmes, HTML et TOML WebAssembly, installation, historique des versions, exclusions, mises à jour au démarrage ou manuelles, rechargement et reprise. | Autres extensions exécutables et extensions de développement. |
 | SNIP | Partiel | Extraits JSONC et packs Python, Rust et TypeScript avec tabulations liées. | Vérifier les transformations et variables avancées. |
-| GIT | Partiel | Regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
+| GIT | Partiel | Onglets Modifs et Historique, comparaison du fichier sélectionné, choix de base, regroupement par statut ou index, tri, arbre et navigation clavier, initialisation sans onglet, ouverture groupée des fichiers modifiés, retour au code depuis un diff, comparaison avec HEAD, l’index ou une branche, index par bloc, historique, attribution, branches et résolution de conflits texte avec commit à deux parents en local et sur le Mac. | Dépôts multiples, conflits binaires, rebase et opérations avancées sur l’historique. |
 | SYNC | Partiel | Clone, fetch, pull et push sur un serveur Git HTTPS temporaire. | Connexion aux forges, demandes de fusion et autres transports. |
 | MODEL | Partiel | Qwen local et flux de réponses compatibles Chat Completions. | Matrice des fournisseurs, authentification et politiques d’organisation. |
 | AGENT | Partiel | Profils Write, Ask, Minimal et personnalisés, échange de fils texte avec Zed Desktop, fils persistants, archivage, brouillons, file de messages, extraits de code, choix de l’historique et revue multifichier par bloc. | Mentions de dossiers et diagnostics, agents externes ACP et réglages par fournisseur. |
@@ -250,6 +250,15 @@ La [recette des extensions](market-update-test.sh) exerce le catalogue et le cac
 | `git::Diff` | Ctrl ⇧ D dans l’éditeur, puis commande après changement de préférence | Afficher HEAD, puis la branche par défaut, sans changer de branche. | ZED_GIT_COMPARE_OK |
 | `git::DiffHead` | Commande GPUI avec préférence de branche active | Comparer à HEAD même si le diff habituel utilise la branche par défaut. | ZED_GIT_COMPARE_OK |
 | `git::DiffBranch` | Commande sur duo/theme | Montrer le fichier modifié depuis l’ancêtre commun avec main. | ZED_GIT_COMPARE_OK |
+| `git_panel::Toggle` | Action GPUI depuis le fichier ouvert | Ouvrir Git et lui donner le focus sans remplacer le brouillon de l’éditeur. | ZED_GIT_TABS_UI_OK |
+| `git_panel::Close` | Action GPUI dans la comparaison | Fermer le panneau et retrouver le même éditeur, son texte non enregistré et le focus. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ActivateHistoryTab` | Toucher Historique puis ⌘2 dans Git | Trouver les trois commits, filtrer sur le fichier puis retrouver le commit sélectionné après un aller-retour. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ActivateChangesTab` | Toucher Modifs puis ⌘1 dans Git | Revenir aux fichiers, puis au diff de la deuxième page après consultation d’un commit. Les deux cibles tactiles restent fixes. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ViewStagedChanges` | Sélectionner settings.rs dans la liste puis lancer l’action | Isoler la modification de 1 à 2 entre HEAD et l’index. Exclure les modifications locales et le brouillon. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ViewUnstagedChanges` | Toucher Hors index dans le diff du même chemin | Retrouver la modification de 2 à 3 en deuxième page malgré les 34 autres fichiers. Laisser l’index intact. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ShowBranchChanges` | Action GPUI depuis l’historique puis depuis les modifications | Comparer feature à main, puis retrouver la base choisie. Ne changer ni branche ni référence. | ZED_GIT_TABS_UI_OK |
+| `git_panel::CompareAgainstBase` | Ouvrir le sélecteur GPUI puis toucher base | Inclure baseline.txt depuis l’ancêtre commun de base et feature, absent de la comparaison avec main. | ZED_GIT_TABS_UI_OK |
+| `git_panel::ShowUncommittedChanges` | Action GPUI après comparaison | Retrouver les modifications locales et conserver la base de comparaison en mémoire. | ZED_GIT_TABS_UI_OK |
 | `git_panel::SetGroupByStaging` | Action GPUI dans Git | Séparer index et répertoire de travail. Un chemin partiellement indexé apparaît dans chaque section avec son propre diff. | ZED_GIT_LIST_UI_OK |
 | `git_panel::SetGroupByStatus` | Git → … → Statut | Obtenir trois suivis et un nouveau. Le fichier partiellement indexé n’apparaît qu’une fois et porte le signe ±. | ZED_GIT_LIST_UI_OK |
 | `git_panel::SetGroupByNone` | Action GPUI dans Git | Réunir les quatre chemins sans titres ni doublons. Relire le réglage enregistré. | ZED_GIT_LIST_UI_OK |
@@ -531,9 +540,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 117 | 1 112 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 289 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 449 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 126 | 1 121 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 280 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 453 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1572,3 +1581,27 @@ Dans **Git → …**, choisir un regroupement, la liste ou l’arbre. Le réglag
 **Limites.** Chaque disposition part d’une relance. La rotation en cours d’indexation, la restauration après redémarrage, la manipulation des boutons + et − dans une ligne regroupée et le défilement d’un très grand dépôt restent à valider sur appareil. Les tests de navigation au clavier vérifient la sélection puis l’ouverture par Retour. Le déplacement synchronisé d’un diff déjà ouvert sur desktop reste à porter.
 
 [ZIP simulateur](revue/arbre-git/Zed-Duo-a434938-sim.zip) · [Sources](revue/arbre-git/Zed-Duo-sources.zip) · [Bilan](revue/arbre-git/verification.txt)
+
+### Onglets Git et comparaison du fichier sélectionné · f4630d2
+
+Dans un dépôt avec des commits, **Modifs** et **Historique** partagent le haut du panneau. Les deux onglets restent aux mêmes coordonnées quand on passe de l’un à l’autre. Avec le focus dans Git, ⌘1 rappelle les modifications et ⌘2 l’historique. Dans l’éditeur, ces raccourcis continuent de viser les groupes d’édition.
+
+**Parcours de référence.** Le [test du simulateur](git-tabs-test.sh) part d’un brouillon sur `settings.rs` dans une branche `feature`. Les valeurs lues dans HEAD, dans l’index et sur disque sont respectivement 1, 2 et 3.
+
+1. Toucher **Historique**. Le graphe comporte trois commits. **Ce fichier** limite la vue à un seul commit, **Dépôt** rétablit les trois.
+2. Revenir aux modifications et sélectionner le fichier. Lancer le diff indexé pour voir 1 → 2, puis toucher **Hors index** pour voir 2 → 3. Les 34 autres fichiers placent cette version de `settings.rs` en deuxième page. Le brouillon reste visible dans l’éditeur déplié et absent des deux diffs.
+3. Depuis ce diff, ouvrir l’historique avec ⌘2, toucher le dernier commit et alterner avec ⌘1 et ⌘2. Retrouver la comparaison puis le détail du commit si la révision du dépôt est inchangée.
+4. Comparer à `main`, puis choisir `base` et vérifier que `baseline.txt` apparaît. Revenir aux changements non validés puis réafficher la comparaison. La base reste en mémoire pour ce projet. Fermer Git et retrouver le brouillon dans le même éditeur.
+
+| Duo · captures de Ce Mac | Modifs | Historique | Filtre | HEAD → index | Index → disque | Base |
+|---|---|---|---|---|---|---|
+| Plié en portrait · 466 × 678 pt | [Liste](revue/onglets-historique/gt-changes.png) | [Graphe](revue/onglets-historique/gt-history.png) | [Ce fichier](revue/onglets-historique/gt-file.png) | [1 → 2](revue/onglets-historique/gt-staged.png) | [2 → 3](revue/onglets-historique/gt-unstaged.png) | [Branche](revue/onglets-historique/gt-branch.png) |
+| Plié en paysage · 678 × 466 pt | [Liste](revue/onglets-historique/gt-side-changes.png) | [Graphe](revue/onglets-historique/gt-side-history.png) | [Ce fichier](revue/onglets-historique/gt-side-file.png) | [1 → 2](revue/onglets-historique/gt-side-staged.png) | [2 → 3](revue/onglets-historique/gt-side-unstaged.png) | [Branche](revue/onglets-historique/gt-side-branch.png) |
+| Déplié en portrait · 669 × 951 pt | [Liste](revue/onglets-historique/gt-portrait-changes.png) | [Graphe](revue/onglets-historique/gt-portrait-history.png) | [Ce fichier](revue/onglets-historique/gt-portrait-file.png) | [1 → 2](revue/onglets-historique/gt-portrait-staged.png) | [2 → 3](revue/onglets-historique/gt-portrait-unstaged.png) | [Branche](revue/onglets-historique/gt-portrait-branch.png) |
+| Déplié en paysage · 951 × 669 pt | [Liste](revue/onglets-historique/gt-inner-changes.png) | [Graphe](revue/onglets-historique/gt-inner-history.png) | [Ce fichier](revue/onglets-historique/gt-inner-file.png) | [1 → 2](revue/onglets-historique/gt-inner-staged.png) | [2 → 3](revue/onglets-historique/gt-inner-unstaged.png) | [Branche](revue/onglets-historique/gt-inner-branch.png) |
+
+**Vérifications.** Chaque disposition utilise une relance par profil. Pour les dépôts locaux et le compagnon Mac par SSH en boucle locale, comparer la branche active, les références, les octets de l’index et le contenu des fichiers avant et après. Sur SFTP simple, vérifier l’indisponibilité des commandes Git et l’ouverture du fichier. Deux tests Rust couvrent aussi le rejet des requêtes périmées, des chemins invalides, du mauvais côté d’un diff et le choix d’une base quand la branche par défaut manque.
+
+**Limites.** La comparaison occupe le panneau Git du Duo. La navigation synchronisée dans un diff multi-fichiers ouvert à côté du panneau desktop reste à porter. La mémoire des onglets et de la base se limite à la session. Le compagnon Mac doit intégrer les nouvelles requêtes `CompareAt` et `BranchChanges`. Les changements de posture pendant un chargement et l’utilisation sur un appareil physique restent à vérifier.
+
+[ZIP simulateur](revue/onglets-historique/Zed-Duo-f4630d2-sim.zip) · [Sources](revue/onglets-historique/Zed-Duo-sources.zip) · [Bilan](revue/onglets-historique/verification.txt)
