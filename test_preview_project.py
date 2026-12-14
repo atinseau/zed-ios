@@ -92,6 +92,8 @@ async def run_preview(
                         servers=[dict(remote, label="Preview")],
                         pins={f"[127.0.0.1]:{server.get_port()}": pin},
                     )
+                if kind == "rv":
+                    initial.update(agent_endpoint=verify.endpoint, agent_model="duo-review-test")
                 if kind == "ap":
                     initial.update(agent_endpoint=verify.endpoint, agent_model="duo-profile-test")
                 if carry:
@@ -116,7 +118,7 @@ async def run_preview(
                         stdout=log,
                         stderr=asyncio.subprocess.STDOUT,
                     )
-                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap") else 45):
+                    async with asyncio.timeout(70 if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv") else 45):
                         frames = (
                             dict(zip(names, images)) if mode == capture_mode else {}
                         )
@@ -136,7 +138,7 @@ async def run_preview(
                                         "--display=1",
                                         path,
                                     )
-                                    if kind in ("task", "debug", "env", "repl", "nb", "ap"):
+                                    if kind in ("task", "debug", "env", "repl", "nb", "ap", "rv"):
                                         (data / f"qa-{kind}-{name}-{run}.ok").unlink()
                                     del frames[name]
                             await asyncio.sleep(0.05)

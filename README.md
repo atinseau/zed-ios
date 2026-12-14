@@ -466,7 +466,13 @@ Après la réponse, déplier **Accès de la dernière demande** et toucher un ch
 
 **Gérer une conversation.** Le menu **⋯** permet de renommer, archiver, restaurer, copier au format JSON ou supprimer le fil ouvert. La suppression nécessite une confirmation. Un fil archivé doit être restauré pour poursuivre la discussion. Chaque fil conserve au plus 100 échanges. Les réponses peuvent contenir du code ou des informations sensibles. Le stockage SQLite local ne comporte pas de chiffrement applicatif supplémentaire. Les pièces jointes et les modifications exécutables ne sont pas restaurées. Le résumé d’une modification reste dans le fil.
 
-**Modifier** présente un diff par fichier. Tous les blocs sont retenus au départ. Toucher une ligne marquée **Retenu** pour ignorer ce bloc ou **Tout retirer** pour repartir de zéro. **Refuser** laisse les fichiers intacts. **Appliquer** vérifie tous les onglets concernés avant de changer les brouillons. Si un fichier retenu a changé ou a été fermé, même rouvert depuis, relancer la demande ou exclure ses blocs. Annuler séparément dans chaque onglet. Enregistrer explicitement puis ouvrir **Git** pour vérifier les modifications.
+**Modifier** présente les changements par fichier. Les blocs sont tous cochés au départ. Toucher une ligne pour l’exclure ou la remettre dans la sélection. **Appliquer** garde les blocs cochés, refuse les autres et termine la revue.
+
+Pour décider en plusieurs étapes, ouvrir [**Revue**](revue/relecture/rv-menu.png). **Garder la sélection** (⌘Y ou ⌥⌘Y) modifie les brouillons concernés. **Refuser la sélection** (⌥⌘Z) retire les blocs cochés. Les autres restent à examiner. **Tout garder** (⌥⇧Y) et **Tout refuser** (⌥⇧Z) concernent tous les blocs encore en attente. Depuis le texte, ⌃⇧R rouvre la proposition du fil actif.
+
+Dans **Agent**, toucher la flèche d’annulation ou **Annuler le dernier refus** (⌥⇧U) pour remettre les blocs refusés en revue, y compris après un refus global. Cette possibilité reste en mémoire dans le fil actuel. Elle expire notamment au prochain envoi ou changement de profil. Pour annuler une modification déjà appliquée, utiliser ⌘Z dans le fichier concerné.
+
+Avant toute modification, Zed vérifie ensemble les onglets du lot. Si un fichier a changé, a été fermé puis rouvert ou est protégé, le lot reste en attente. Exclure ses blocs ou relancer la demande. Enregistrer explicitement puis ouvrir **Git** pour vérifier les modifications.
 
 Le protocole ACP, les agents externes, les outils autonomes sur le dépôt et l’exécution de commandes restent à intégrer.
 

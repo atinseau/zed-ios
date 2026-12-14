@@ -23,8 +23,8 @@ agent::ExpandMessageEditor,AGENT,1,1,0,,shift-alt-escape,,agent: expand message 
 agent::FocusAgent,AGENT,1,1,1,,,,agent: focus agent,0,,,
 agent::Follow,AGENT,1,1,0,,,,agent: follow,0,,,
 agent::ImportThreadsFromOtherChannels,AGENT,1,1,0,,,,agent: import threads from other channels,0,,,
-agent::Keep,AGENT,1,1,0,,cmd-y · cmd-alt-y,,agent: keep,0,,,
-agent::KeepAll,AGENT,1,1,0,,shift-alt-y,,agent: keep all,0,,,
+agent::Keep,AGENT,1,1,1,,cmd-y · cmd-alt-y,,agent: keep,0,⌘Y dans la revue,Appliquer l’insertion Unicode retenue au brouillon seul. Rouvrir les blocs refusés et vérifier les nouveaux décalages.,ZED_AGENT_DIFF_OK
+agent::KeepAll,AGENT,1,1,1,,shift-alt-y,,agent: keep all,0,⌥⇧Y sur deux documents après modification manuelle du second,"Vérifier le refus du lot entier. Annuler la saisie manuelle, réessayer puis annuler les trois transactions. Contrôler les originaux CRLF.",ZED_AGENT_DIFF_OK
 agent::LoadThreadFromClipboard,AGENT,1,1,0,,,,agent: load thread from clipboard,0,,,
 agent::LogoutAgent,AGENT,1,1,1,,,,agent: logout agent,0,,,
 agent::ManageProfiles,AGENT,1,1,1,,cmd-alt-p,,agent: manage profiles,0,"Ouvrir la gestion via ⌥⌘P et depuis la palette, dupliquer Ask puis ne conserver que grep","Vérifier le blocage de read_file, le refus de partage et l’isolation du modèle. Sur Ce Mac, relancer, renommer et supprimer le profil.",ZED_PROFILES_OK
@@ -35,7 +35,7 @@ agent::NewTerminalThread,AGENT,1,1,0,,,,agent: new terminal thread,0,,,
 agent::NewThread,AGENT,1,1,1,,cmd-n,,agent: new thread,1,,,
 agent::OpenActiveThreadAsMarkdown,AGENT,1,1,0,,,,agent: open active thread as markdown,0,,,
 agent::OpenAddContextMenu,AGENT,1,1,0,,ctrl-;,,agent: open add context menu,0,,,
-agent::OpenAgentDiff,AGENT,1,1,0,,shift-ctrl-r,,agent: open agent diff,0,,,
+agent::OpenAgentDiff,AGENT,1,1,1,,shift-ctrl-r,,agent: open agent diff,1,"⌃⇧R depuis le texte, puis recherche d’actions",Retrouver la proposition et sa sélection dans le panneau Agent.,ZED_AGENT_DIFF_OK
 agent::OpenGlobalAGENTS.mdRules,AGENT,1,1,1,,,,agent: open global AGENTS.md rules,0,,,
 agent::OpenPermissionDropdown,AGENT,1,1,0,,cmd-alt-a,,agent: open permission dropdown,0,,,
 agent::OpenProjectAGENTS.mdRules,AGENT,1,1,1,,,,agent: open project AGENTS.md rules,0,,,
@@ -43,8 +43,8 @@ agent::OpenSettings,AGENT,1,1,1,,cmd-alt-c,agent::OpenConfiguration,agent: open 
 agent::OpenSkillCreator,AGENT,1,1,1,,,,agent: open skill creator,0,,,
 agent::PasteRaw,AGENT,1,1,1,,cmd-shift-v,,agent: paste raw,0,,,
 agent::ReauthenticateAgent,AGENT,1,1,1,,,,agent: reauthenticate agent,0,,,
-agent::Reject,AGENT,1,1,0,,cmd-alt-z,,agent: reject,0,,,
-agent::RejectAll,AGENT,1,1,0,,shift-alt-z,,agent: reject all,0,,,
+agent::Reject,AGENT,1,1,1,,cmd-alt-z,,agent: reject,0,Décocher le premier bloc puis Revue → Refuser la sélection. Refaire avec ⌥⌘Z,Retirer deux blocs appartenant à deux fichiers. Un ancien appui ne peut pas valider le bloc restant.,ZED_AGENT_DIFF_OK
+agent::RejectAll,AGENT,1,1,1,,shift-alt-z,,agent: reject all,0,⌥⇧Z puis commande depuis la palette,Refuser les trois blocs en une fois. Les deux originaux restent inchangés.,ZED_AGENT_DIFF_OK
 agent::RejectOnce,AGENT,1,1,1,,cmd-alt-z,,agent: reject once,0,,,
 agent::RemoveFirstQueuedMessage,AGENT,1,1,0,,cmd-shift-backspace,,agent: remove first queued message,0,,,
 agent::RemoveSelectedThread,AGENT,1,1,1,,shift-backspace · cmd-shift-backspace · Vim · d d,,agent: remove selected thread,1,,,
@@ -86,7 +86,7 @@ agent::ToggleSearch,AGENT,1,1,0,,cmd-f,,agent: toggle search,0,,,
 agent::ToggleSteerFirstQueuedMessage,AGENT,1,1,0,,cmd-ctrl-s,,agent: toggle steer first queued message,0,,,
 agent::ToggleThinkingEffortMenu,AGENT,1,1,0,,cmd-alt-',,agent: toggle thinking effort menu,0,,,
 agent::ToggleThinkingMode,AGENT,1,1,0,,cmd-alt-k,,agent: toggle thinking mode,0,,,
-agent::UndoLastReject,AGENT,1,1,0,,shift-alt-u,,agent: undo last reject,0,,,
+agent::UndoLastReject,AGENT,1,1,1,,shift-alt-u,,agent: undo last reject,0,"⌥⇧U dans Agent, puis commande dans la palette",Rétablir les deux blocs refusés dans la revue en conservant le premier changement. Une nouvelle conversation ne peut pas annuler un ancien refus.,ZED_AGENT_DIFF_OK
 agents_sidebar::FocusSidebarFilter,AGENT,1,1,1,,cmd-f · Vim · /,,agents sidebar: focus sidebar filter,1,,,
 agents_sidebar::ImportThreads,AGENT,1,0,1,,,,agents sidebar: import threads,0,,,
 agents_sidebar::NewThreadInGroup,AGENT,1,1,0,,cmd-n · Vim · o · Vim · shift-o,,agents sidebar: new thread in group,0,,,

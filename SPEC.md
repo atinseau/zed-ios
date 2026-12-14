@@ -252,6 +252,12 @@ Le [scénario de l’explorateur](test_entry_rename.py), [celui du Markdown](tes
 | `debugger::Continue` | F5 pendant la pause | Lire Total = 42 et le code de sortie 0 sur Ce Mac. | ZED_DEBUG_OK |
 | `toolchain::Select` | ⌃⌥P, toucher .venv puis utiliser les flèches et Entrée | Sur Ce Mac, lire le type et le résultat 42. Après changement, vérifier le retour au bon interpréteur et l’effacement des diagnostics. Les profils non jumelés indiquent la limite. | ZED_TOOLCHAIN_OK |
 | `toolchain::AddToolchain` | ⇧⌘A depuis le panneau, saisir outils/texte/bin/python | Sur Ce Mac, retrouver une erreur str vers int à la ligne 2 et la sortie bleu. Relancer, retrouver le choix puis oublier le chemin. Les profils non jumelés n’exposent pas l’ajout. | ZED_TOOLCHAIN_OK |
+| `agent::OpenAgentDiff` | ⌃⇧R depuis le texte, puis recherche d’actions | Retrouver la proposition et sa sélection dans le panneau Agent. | ZED_AGENT_DIFF_OK |
+| `agent::Keep` | ⌘Y dans la revue | Appliquer l’insertion Unicode retenue au brouillon seul. Rouvrir les blocs refusés et vérifier les nouveaux décalages. | ZED_AGENT_DIFF_OK |
+| `agent::Reject` | Décocher le premier bloc puis Revue → Refuser la sélection. Refaire avec ⌥⌘Z | Retirer deux blocs appartenant à deux fichiers. Un ancien appui ne peut pas valider le bloc restant. | ZED_AGENT_DIFF_OK |
+| `agent::UndoLastReject` | ⌥⇧U dans Agent, puis commande dans la palette | Rétablir les deux blocs refusés dans la revue en conservant le premier changement. Une nouvelle conversation ne peut pas annuler un ancien refus. | ZED_AGENT_DIFF_OK |
+| `agent::KeepAll` | ⌥⇧Y sur deux documents après modification manuelle du second | Vérifier le refus du lot entier. Annuler la saisie manuelle, réessayer puis annuler les trois transactions. Contrôler les originaux CRLF. | ZED_AGENT_DIFF_OK |
+| `agent::RejectAll` | ⌥⇧Z puis commande depuis la palette | Refuser les trois blocs en une fois. Les deux originaux restent inchangés. | ZED_AGENT_DIFF_OK |
 | `agent::ToggleProfileSelector` | Ouvrir le sélecteur au toucher, dans la recherche d’actions et avec ⌘I depuis Agent | Choisir Minimal puis Ask avec les flèches et Entrée. Contrôler l’absence d’outils puis les quatre outils annoncés. Vérifier le refus des modifications. | ZED_PROFILES_OK |
 | `agent::ManageProfiles` | Ouvrir la gestion via ⌥⌘P et depuis la palette, dupliquer Ask puis ne conserver que grep | Vérifier le blocage de read_file, le refus de partage et l’isolation du modèle. Sur Ce Mac, relancer, renommer et supprimer le profil. | ZED_PROFILES_OK |
 | `notebook::OpenNotebook` | Afficher le JSON puis invoquer la commande d’ouverture | Les trois cellules et le titre Markdown réapparaissent. | ZED_NOTEBOOK_OK |
@@ -463,9 +469,9 @@ L’[inventaire hors ligne](spec/Parite.html) se filtre par lot, famille, nom, v
 | Zed 1.34.0 compilé sur le Mac | 1 401 | Référence principale |
 | Zed 1.32.0 installé sur le Mac | 1 399 | Compatibilité, dont cinq identifiants absents de la 1.34 |
 | Union des deux bureaux | 1 406 | Sept identifiants présents seulement en 1.34 côté bureau |
-| Simulateur iOS | 1 064 | 1 059 identifiants partagés avec la 1.34 et cinq propres au port |
-| Identifiants 1.34 absents du registre mobile | 342 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
-| Au focus d’un fichier texte | 427 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
+| Simulateur iOS | 1 070 | 1 065 identifiants partagés avec la 1.34 et cinq propres au port |
+| Identifiants 1.34 absents du registre mobile | 336 | Rechercher aussi les adaptations existantes avant de conclure à une fonction manquante |
+| Au focus d’un fichier texte | 428 | Actions annoncées dans le contexte GPUI testé. La commande `notebook::OpenNotebook` vérifie aussi le suffixe du document actif. La présence d’un gestionnaire ne garantit pas la parité du résultat. |
 | Menu des commandes d’édition | 126 | Identifiants d’édition directement associés aux commandes de la palette. Les boutons de panneaux sont comptés séparément dans leurs parcours. |
 | Manuel de la 1.34 | 348 entrées de réglages et 190 pages indexées | Certaines entrées se répètent dans des sections différentes. Le catalogue d’extensions évolue indépendamment. |
 
@@ -1212,3 +1218,15 @@ Lors du premier essai SFTP sous charge, la suggestion Qwen était active mais le
 **Compagnon local.** Avec `./agent-local.sh` actif, lancer `uv run --managed-python --python .venv/bin/python python test_profiles_duo.py --model`. Contrôler que la commande `/grep DEMO_VALUE` sélectionne le seul outil proposé, que Qwen restitue la valeur 617 du résultat synthétique et que le service refuse une reprise contenant un appel de lecture absent du profil. Les tests de référence de [Zed Desktop](zed/crates/agent_settings/src/agent_settings.rs) couvrent séparément les valeurs et règles de permission.
 
 **Écarts.** Le Duo expose quatre outils de lecture et les propositions de modification. Il manque notamment le modèle par profil, les agents ACP, la configuration des serveurs MCP, les règles par chemin, le choix automatique d’une politique selon le type de commande et la synchronisation avec les profils sur ordinateur. Pas de validation sur un iPhone physique à ce stade.
+
+### Revue des changements proposés par l’agent
+
+**Version `1bf039d` · couverture partielle.** [Build optimisé pour simulateur](revue/relecture/Zed-Duo-1bf039d-sim.zip) · [Blocs](revue/relecture/rv-blocks.png) · [Menu](revue/relecture/rv-menu.png) · [Refus partiel](revue/relecture/rv-partial.png) · [Annulation](revue/relecture/rv-restore.png)
+
+**Décider sans perdre la proposition.** Les six commandes de la section 4.2 sont déclarées dans [zed_actions](zed/crates/zed_actions/src/lib.rs) et réexportées par [agent_ui](zed/crates/agent_ui/src/agent_ui.rs). Le bureau décide sur les changements dans la sélection de l’éditeur. Le Duo utilise les blocs cochés dans le panneau Agent. Les brouillons restent inchangés jusqu’à la décision. Le menu Revue regroupe les actions sur la sélection et sur l’ensemble des blocs en attente. Appliquer termine la revue en une étape. Après un refus, la flèche d’annulation remet le dernier lot refusé en attente. Elle respecte les changements déjà gardés.
+
+**Cohérence.** [Le calcul des blocs](zed/crates/zed_ios/src/agent_review.rs) utilise la proposition initiale et l’ordre des changements dans le fichier. Les lignes du diff et les positions en octets tiennent compte des décisions précédentes. [Le port](zed/crates/zed_ios/src/agent.rs) vérifie avant la première écriture l’identité des éditeurs ciblés, leur chemin et leur contenu, la protection en écriture et la saisie en cours. Un nouveau lot invalide les gestes portant sur la proposition précédente. Seul un enregistrement explicite écrit les fichiers sur disque.
+
+**Vérification.** Lancer [agent-diff-test.sh](agent-diff-test.sh) sur un simulateur QA. Le [serveur de test local](test_agent_diff_duo.py) reçoit deux fichiers autorisés et renvoie trois blocs déterministes. Exercer le toucher, la palette et les raccourcis dans un projet local, sur Ce Mac puis en SFTP. Rétablir deux blocs après l’insertion de « Résumé 🪶 ». Le bloc suivant doit commencer en ligne 10 des deux côtés. Modifier le second fichier à la main. Le refus du lot doit préserver le premier. Annuler la saisie, garder le lot et vérifier les deux brouillons. Annuler les transactions séparément. Contrôler les octets CRLF des originaux. Répéter depuis le ZIP sur un second simulateur.
+
+**Limites.** La proposition active et le dernier refus sont en mémoire dans l’onglet. L’historique conserve un bilan. La reprise d’une revue après arrêt, les modifications sur fichiers fermés, les créations et suppressions proposées par l’agent et la revue directement dans les lignes de l’éditeur restent à porter. Les essais spécifiques de cette vue utilisent le Duo plié en portrait. Les essais de géométrie des groupes d’éditeurs ne prouvent pas la revue dans les autres postures.
