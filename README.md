@@ -42,6 +42,7 @@ Ce fichier définit `ROOT`, `ZED`, `ARTEFACTS` et les dossiers de Rust. Cargo co
 ## Spécifications
 
 - [Cible iOS dans le code source de Zed](spec/cible-ios.md) décrit l’architecture, l’arborescence et les étapes.
+- [Ergonomie tactile et accessibilité sur iPhone Duo](spec/ergonomie-tactile.md) traite les problèmes de la revue du 15 décembre 2026, par lots.
 - [actions.csv](spec/actions.csv) relie les actions de Zed à leurs preuves.
 - [Journal de l’application parallèle](spec/parite-zed_ios.md) garde l’historique de `crates/zed_ios`.
 
