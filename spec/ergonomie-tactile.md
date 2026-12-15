@@ -304,7 +304,14 @@ Ces points entrent dans la vérification de chaque lot concerné.
 | 4. Clavier logiciel | | `1c6f3b4` |
 | 5. Barre de navigation native dans toutes les postures | `55d3c6d4` | `feeee55` |
 | 6. Pointeur grossier | `ec0368fb`, `1cc9db17` | `a535476`, `0818024`, `172ac2d`, `095cf2e` |
+| 7. Appui long et clic secondaire | `e06b40c4` | `65f48cd` |
 | 8. Glisser au doigt | `448aa319` | `43c9d0c`, `767d684` |
+| 9. Disposition au pliage | | `28cbcfe` |
+| 10. Terminal local et clavier matériel | `d7ef8eb4` | `26b8b6c` |
+| 11. Préférences d'accessibilité du système | `c94d25b6` | `93b89b1` |
+| 12. VoiceOver | `41e3f7a5` | `388f3b6` |
+
+Un correctif hors lot s'ajoute à GPUI (`38685703`). La marge du clavier logiciel prenait la hauteur de son cadre, qu'iOS place sous l'écran quand un clavier matériel est relié, ce qui laissait une bande vide en bas de la fenêtre en déplié.
 
 La documentation de Zed décrit ces adaptations dans la section « Touch » de `docs/src/development/ios.md` (`5bded0d`).
 
@@ -317,7 +324,14 @@ La documentation de Zed décrit ces adaptations dans la section « Touch » de `
 - **Coins arrondis.** La barre d'état et la barre de titre calculent leur marge à partir de leurs bornes au dessin précédent. Après un changement de posture, la marge juste arrive donc avec une image de retard.
 - **Clavier logiciel.** Le simulateur n'affiche pas le clavier logiciel quand un clavier matériel est relié. Le lot 4 est couvert par le test `test_content_ends_above_the_software_keyboard` et reste à vérifier à l'écran sur l'appareil.
 - **Barre horizontale.** En déplié portrait et en ouverture partielle, la bande au-dessus de la barre de navigation n'a de place que pour la barre native. Les boutons de panneaux restent alors dans la barre d'état. Le déplié paysage et le plié gardent la barre verticale, avec les boutons de panneaux en dessous.
+- **Appui long et infobulles.** Une infobulle ne s'affiche à l'appui long que si aucun auditeur n'arrête la propagation du clic secondaire, comme le font les menus contextuels. Empêcher l'action par défaut ne compte pas, parce que tout élément qui prend le focus le fait à chaque appui. Un appui long que rien ne prend ne fait plus défiler une liste quand le doigt bouge ensuite.
+- **Volets.** Les volets ont leur propre minimum, 40 colonnes et 8 lignes (`Workspace::set_min_pane_size`), au lieu du minimum du centre. Avec 60 colonnes, deux volets côte à côte ne s'afficheraient jamais sur le Duo. Ce choix a été fait sans réponse à la question posée, et se change dans `crates/zed/src/zed/ios/layout.rs`. Le volet affiché seul prend le cadre d'un volet agrandi.
+- **Liste des fils.** Elle passe avant les docks et ne se masque que si le centre, docks fermés, resterait sous le minimum.
+- **Clavier matériel.** UIKit ne répète pas les pressions d'une touche maintenue, donc une flèche ou un raccourci maintenu n'agit qu'une fois.
+- **Terminal.** `Project::supports_terminal` est faux pour les projets locaux sur iOS, ce qui coupe aussi les terminaux du panneau Agent pour ces projets. Le panneau ne restaure plus les terminaux locaux d'une session précédente. Le test de l'état vide ne tourne que sous iOS. Il compile pour le simulateur, mais le binaire de test s'y bloque, comme celui de `gpui_platform_ios`.
+- **Contraste.** Le réglage `theme` accepte deux thèmes, `light_high_contrast` et `dark_high_contrast`, au lieu d'un seul. Seul iOS rapporte la préférence pour l'instant.
+- **VoiceOver.** Zed ne construit son arbre d'accessibilité qu'avec `ZED_EXPERIMENTAL_A11Y=1`, comme sur le bureau. Les boutons à icône sans libellé dans Zed se lisent comme des boutons sans nom. La vue de saisie reste à l'origine de la fenêtre, et l'activation par VoiceOver n'a pas pu être essayée dans le simulateur.
 
 ### Reste à faire
 
-Lots 7, 9, 10, 11 et 12, dans cet ordre, puis, sur l'appareil, la vérification du lot 4 et la réévaluation de D5.
+Sur l'appareil, la vérification des lots 4 et 12 avec le clavier logiciel et VoiceOver, et la réévaluation de D5. Il reste aussi à placer la vue de saisie au curseur, pour la dictée et les suggestions du clavier, et à répéter les touches maintenues.
