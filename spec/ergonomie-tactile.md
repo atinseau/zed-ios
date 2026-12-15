@@ -201,7 +201,7 @@ Les projets distants gardent leurs terminaux.
 
 **Tests.** `theme` vérifie que les tailles effectives suivent le facteur simulé.
 
-**Hors du lot.** Les couleurs du thème clair sont partagées avec le bureau, et Zed n’a pas de thème à fort contraste. Voir la décision D4.
+**Contraste.** Les couleurs du thème clair sont partagées avec le bureau et ne changent pas. Selon la décision D4, le réglage `theme` de Zed accepte en plus un thème pour le contraste augmenté, à côté de ses thèmes clair et sombre. Zed le choisit quand la fenêtre indique que l’utilisateur demande plus de contraste, comme il choisit déjà entre clair et sombre selon l’apparence du système. Sans ce thème dans les réglages, rien ne change.
 
 ### Lot 12. VoiceOver
 
@@ -232,10 +232,12 @@ Les projets distants gardent leurs terminaux.
 | 6. Pointeur grossier | `gpui`, `gpui_platform_ios`, `gpui_platform_web`, `ui`, `workspace` | Aucun | Moyenne |
 | 7. Appui long | `gpui` | Aucun | Petite |
 | 8. Glisser au doigt | `gpui`, `workspace` | Lot 6 pour les poignées | Moyenne |
-| 9. Disposition au pliage | `workspace`, `crates/zed/src/zed/ios` | Décision D2 | Moyenne |
+| 9. Disposition au pliage | `workspace`, `crates/zed/src/zed/ios` | Aucun | Moyenne |
 | 10. Terminal et clavier | `project`, `terminal_view`, `gpui`, `gpui_platform_ios` | Aucun | Moyenne |
-| 11. Préférences du système | `gpui`, `gpui_platform_ios`, `theme` | Décision D3 | Moyenne |
+| 11. Préférences du système | `gpui`, `gpui_platform_ios`, `theme`, `settings_content` | Aucun | Moyenne |
 | 12. VoiceOver | `gpui_platform_ios` | Aucun | Grande |
+
+Selon la décision D7, le travail commence par les onglets avec les lots 1, 6 et 8, puis suit l’ordre du tableau.
 
 Chaque lot fait l’objet de commits séparés dans GPUI et dans Zed, comme les précédents. `docs/src/development/ios.md` suit chaque lot, en particulier la section « Gaps in GPUI ».
 
@@ -266,16 +268,19 @@ Chaque lot fait l’objet de commits séparés dans GPUI et dans Zed, comme les 
 | P11 | La taille du texte d’iOS change celle de Zed. |
 | P12 | Un projet local n’affiche plus d’erreur de terminal, et ⌘⇧P ouvre la palette avec un clavier matériel. |
 
-## 6. Décisions à valider
+## 6. Décisions
 
-| N° | Question | Proposition |
-| --- | --- | --- |
-| D1 | En déplié portrait et en ouverture partielle, la barre de navigation horizontale prend environ 50 points de hauteur. | L’accepter, pour garder des boutons natifs partout (lot 5). |
-| D2 | En déplié portrait, le panneau de projet ne tient pas à côté de 60 colonnes. | Garder 60 colonnes, ou fixer le minimum pour que le panneau de projet tienne en déplié portrait, soit environ 50 colonnes avec la police par défaut. |
-| D3 | La taille du texte d’iOS s’applique-t-elle à l’éditeur ? | Oui, à l’interface et à l’éditeur, comme le font les apps d’Apple pour leur contenu. |
-| D4 | Contraste du thème clair et réglage « Augmenter le contraste ». | Ne pas toucher aux thèmes du bureau. Proposer à l’équipe de Zed un choix de thème qui suit ce réglage, comme le choix clair ou sombre suit l’apparence du système. |
-| D5 | Après la fermeture d’un onglet, les suivants se décalent sous le doigt. Le bureau fait de même. | Ne rien changer tant que les lots 6 et 8 ne sont pas faits, puis réévaluer sur l’appareil. |
-| D6 | Noms des nouvelles API de GPUI (`primary_pointer_is_coarse`, `rounded_corner_inset`, extension de la zone de toucher). | Les confirmer avec les conventions de `gpui/AGENTS.md` au premier lot qui les introduit. |
+Décisions prises le 15 décembre 2026. D1 et D2 suivent la recommandation donnée à l’utilisateur, qui peut encore les changer.
+
+| N° | Question | Décision | Raison |
+| --- | --- | --- | --- |
+| D1 | Comment montrer les commandes en déplié portrait et en ouverture partielle ? | Barre de navigation native horizontale, au prix d’environ 50 points de hauteur (lot 5). | Les boutons natifs suivent d’eux-mêmes VoiceOver, l’agrandissement des libellés à l’appui long, « Formes des boutons », « Texte en gras », « Augmenter le contraste », Contrôle de sélection et la navigation au clavier. Ils apparaissent aussi sur les iPhone sans barre verticale. |
+| D2 | Faut-il réduire le minimum du centre pour que le panneau de projet tienne en déplié portrait ? | Non, le minimum reste à 60 colonnes. | Le minimum se mesure en colonnes de la police de l’éditeur, qui grandit avec la taille du texte d’iOS (D3). 50 colonnes ne suffiraient qu’à la taille par défaut, et l’éditeur couperait la plupart des lignes. Le bouton du panneau l’ouvre toujours d’un toucher. |
+| D3 | La taille du texte d’iOS s’applique-t-elle à l’éditeur ? | Oui, à l’interface et à l’éditeur (lot 11). | Les apps d’Apple agrandissent aussi leur contenu. |
+| D4 | Que faire du réglage « Augmenter le contraste » ? | Le réglage `theme` de Zed accepte un thème pour le contraste augmenté (lot 11). Les thèmes du bureau ne changent pas. | Même principe que le choix clair ou sombre selon l’apparence du système. |
+| D5 | Les onglets qui se décalent sous le doigt après une fermeture | Réévaluer sur l’appareil après les lots 6 et 8. | Le bureau fait de même, et les zones de toucher agrandies peuvent suffire. |
+| D6 | Noms des nouvelles API de GPUI | Choisis à chaque lot selon les conventions de `gpui/AGENTS.md`, et relus dans les commits. | Évite d’arrêter le travail pour chaque nom. |
+| D7 | Ordre de travail | Les onglets d’abord (lots 1, 6 et 8), puis les autres lots dans l’ordre. | Priorité de l’utilisateur. |
 
 ## 7. Ce que la revue n’a pas couvert
 
