@@ -299,6 +299,10 @@ Ces points entrent dans la vérification de chaque lot concerné.
 | Lot | Commits GPUI | Commits Zed |
 | --- | --- | --- |
 | 1. Réglages iOS existants | | `4795123` |
+| 2. Coins arrondis | `bb60737d` | `bcabfc1` |
+| 3. Menus dans la zone visible | `8657749a` | |
+| 4. Clavier logiciel | | `1c6f3b4` |
+| 5. Barre de navigation native dans toutes les postures | `55d3c6d4` | `feeee55` |
 | 6. Pointeur grossier | `ec0368fb`, `1cc9db17` | `a535476`, `0818024`, `172ac2d`, `095cf2e` |
 | 8. Glisser au doigt | `448aa319` | `43c9d0c`, `767d684` |
 
@@ -310,7 +314,10 @@ La documentation de Zed décrit ces adaptations dans la section « Touch » de `
 - **Barre de défilement.** La barre d'onglets et le rail montrent la barre de défilement de `ui`. Le rail ne fait pas encore défiler le bouton du panneau actif jusqu'à le rendre visible.
 - **Séparateurs des volets.** Un glisser qui commence à moins de 16 points d'un séparateur le déplace, au lieu d'une zone de 44 points. Seuls les glissers y commencent, pour que les touchers près du séparateur atteignent toujours les volets. Les docks se redimensionnent par `on_drag`, donc par un appui long suivi d'un glisser.
 - **Infobulles.** Les infobulles au survol ne s'affichent plus quand la dernière entrée est tactile, comme les styles de survol. Sinon, un doigt qui dépose un onglet laissait l'infobulle de l'onglet voisin. Ce point est vérifié dans le simulateur seulement, faute d'un test GPUI fiable.
+- **Coins arrondis.** La barre d'état et la barre de titre calculent leur marge à partir de leurs bornes au dessin précédent. Après un changement de posture, la marge juste arrive donc avec une image de retard.
+- **Clavier logiciel.** Le simulateur n'affiche pas le clavier logiciel quand un clavier matériel est relié. Le lot 4 est couvert par le test `test_content_ends_above_the_software_keyboard` et reste à vérifier à l'écran sur l'appareil.
+- **Barre horizontale.** En déplié portrait et en ouverture partielle, la bande au-dessus de la barre de navigation n'a de place que pour la barre native. Les boutons de panneaux restent alors dans la barre d'état. Le déplié paysage et le plié gardent la barre verticale, avec les boutons de panneaux en dessous.
 
 ### Reste à faire
 
-Lots 2, 3, 4, 5, 7, 9, 10, 11 et 12, dans cet ordre, puis la réévaluation de D5 sur l'appareil.
+Lots 7, 9, 10, 11 et 12, dans cet ordre, puis, sur l'appareil, la vérification du lot 4 et la réévaluation de D5.
