@@ -292,3 +292,25 @@ Décisions prises le 15 décembre 2026. D1 et D2 suivent la recommandation donn�
 
 Ces points entrent dans la vérification de chaque lot concerné.
 
+## 8. Avancement
+
+### Lots terminés le 15 décembre 2026
+
+| Lot | Commits GPUI | Commits Zed |
+| --- | --- | --- |
+| 1. Réglages iOS existants | | `4795123` |
+| 6. Pointeur grossier | `ec0368fb`, `1cc9db17` | `a535476`, `0818024`, `172ac2d`, `095cf2e` |
+| 8. Glisser au doigt | `448aa319` | `43c9d0c`, `767d684` |
+
+La documentation de Zed décrit ces adaptations dans la section « Touch » de `docs/src/development/ios.md` (`5bded0d`).
+
+### Écarts avec la spec
+
+- **Zones de toucher.** Une zone étendue cède les touchers aux éléments qui ont eux aussi une zone de toucher. Elle peut donc prendre un toucher sur un élément voisin sans zone, comme le libellé d'un onglet à côté de sa croix. Le premier essai, qui cédait à tout élément, ne fonctionnait pas, parce que les conteneurs comme la barre d'onglets reçoivent eux aussi les touchers.
+- **Barre de défilement.** La barre d'onglets et le rail montrent la barre de défilement de `ui`. Le rail ne fait pas encore défiler le bouton du panneau actif jusqu'à le rendre visible.
+- **Séparateurs des volets.** Un glisser qui commence à moins de 16 points d'un séparateur le déplace, au lieu d'une zone de 44 points. Seuls les glissers y commencent, pour que les touchers près du séparateur atteignent toujours les volets. Les docks se redimensionnent par `on_drag`, donc par un appui long suivi d'un glisser.
+- **Infobulles.** Les infobulles au survol ne s'affichent plus quand la dernière entrée est tactile, comme les styles de survol. Sinon, un doigt qui dépose un onglet laissait l'infobulle de l'onglet voisin. Ce point est vérifié dans le simulateur seulement, faute d'un test GPUI fiable.
+
+### Reste à faire
+
+Lots 2, 3, 4, 5, 7, 9, 10, 11 et 12, dans cet ordre, puis la réévaluation de D5 sur l'appareil.
