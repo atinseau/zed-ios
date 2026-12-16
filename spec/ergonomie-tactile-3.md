@@ -58,4 +58,4 @@ Chaque lot est vérifié dans le simulateur « Zed – Duo QA », plié et dépl
 | --- | --- | --- |
 | 19. Panneaux par-dessus l'éditeur | `c9944b7` | Déplié paysage : panneau de projet juxtaposé, agent ouvert ensuite par-dessus l'éditeur, fermé au toucher de l'éditeur. Plié : panneau de projet par-dessus l'éditeur, fermé au toucher de l'éditeur même quand l'éditeur a déjà le focus, et à l'ouverture du terminal. |
 | 20. Liste des fils par-dessus l'espace de travail | `c0cbcf0` | Déplié paysage : panneau de projet ouvert, puis liste des fils par-dessus l'espace de travail, le panneau reste en place, le retour ferme la liste puis le panneau. Plié : liste par-dessus l'espace de travail, fermée au toucher de l'éditeur. |
-| 21. Boutons révélés au survol, visibles au toucher | | |
+| 21. Boutons révélés au survol, visibles au toucher | `179fc05` | Déplié paysage et plié : « + » et « … » visibles sur chaque en-tête de projet de la liste des fils, et un toucher simple sur « … » ouvre le menu du projet. Liste passée à droite en plié : elle reste visible, par-dessus l'espace de travail. |
