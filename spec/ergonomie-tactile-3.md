@@ -48,6 +48,10 @@ Suite de `spec/ergonomie-tactile-2.md` (lots 13 à 18). Les règles de `AGENTS.m
 
 **Tests.** Test GPUI dans `crates/ui` : un bouton révélé par le survol d'un autre élément ne prend pas de clic à la souris tant que ce groupe n'est pas survolé, et en prend un avec un pointeur grossier.
 
+### Correctif trouvé en vérifiant le cas sans projet
+
+Le workspace réduit la taille enregistrée de ses docks à sa largeur quand ses bornes changent. Pendant l'image où la liste des fils s'ouvre à côté d'un iPhone Duo plié, avant de passer par-dessus, l'espace de travail ne fait que 82 points, et le panneau de projet restait ensuite à 76 points. Avec une taille minimale du centre, un dock qui ne tient pas passe par-dessus le centre, sans dépasser la largeur du workspace, donc le workspace ne réduit plus les tailles enregistrées. Le bureau garde ce comportement.
+
 ## Vérification
 
 Chaque lot est vérifié dans le simulateur « Zed – Duo QA », plié et déplié, en reprenant les scènes des constats : sans projet, panneau de projet ouvert, puis liste des fils, puis liste à droite, puis retour.
@@ -59,3 +63,4 @@ Chaque lot est vérifié dans le simulateur « Zed – Duo QA », plié et dépl
 | 19. Panneaux par-dessus l'éditeur | `c9944b7` | Déplié paysage : panneau de projet juxtaposé, agent ouvert ensuite par-dessus l'éditeur, fermé au toucher de l'éditeur. Plié : panneau de projet par-dessus l'éditeur, fermé au toucher de l'éditeur même quand l'éditeur a déjà le focus, et à l'ouverture du terminal. |
 | 20. Liste des fils par-dessus l'espace de travail | `c0cbcf0` | Déplié paysage : panneau de projet ouvert, puis liste des fils par-dessus l'espace de travail, le panneau reste en place, le retour ferme la liste puis le panneau. Plié : liste par-dessus l'espace de travail, fermée au toucher de l'éditeur. |
 | 21. Boutons révélés au survol, visibles au toucher | `179fc05` | Déplié paysage et plié : « + » et « … » visibles sur chaque en-tête de projet de la liste des fils, et un toucher simple sur « … » ouvre le menu du projet. Liste passée à droite en plié : elle reste visible, par-dessus l'espace de travail. |
+| Correctif : tailles des docks conservées | `fa1b915` | Déplié paysage sans projet : panneau de projet à 240 points après des ouvertures de la liste des fils en plié, liste à gauche puis à droite par-dessus l'espace de travail, panneau en place, retours dans l'ordre, sans panique dans la console. Plié sans projet (version précédant le correctif) : panneau de projet, liste des fils, passage à droite et retour. |
