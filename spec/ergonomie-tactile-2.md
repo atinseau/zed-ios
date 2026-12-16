@@ -65,7 +65,7 @@ Les lots 13 à 16 sont faits en parallèle par des sous-agents qui partagent l'a
 | 15. Liste des fils dans le groupe natif | | `ce9275b` | Déplié paysage : en tête du groupe, sélectionnée quand elle est ouverte. |
 | 16. Poignées au doigt | `01a42993` | `640c997`, `ec16a4c` | Déplié paysage : panneau du bas et séparateur de volets, dans les deux sens, sans appui long. |
 | 17. Revue des coins | | | Rapport dans `artefacts/revue-coins.md`. Rayons de 55 points à l'intérieur, 8 et 59 à l'extérieur. |
-| 18. Commandes hors des coins du bas | | `2618cbb`, `38803e1` | Déplié paysage : la barre d'état passe au-dessus de l'indicateur d'accueil. Le déplié portrait et le plié restent à vérifier. |
+| 18. Commandes hors des coins du bas | | `2618cbb`, `38803e1` | Déplié paysage : la barre d'état passe au-dessus de l'indicateur d'accueil. Déplié portrait : la barre native du haut affiche la liste des fils, l'agent et le terminal, le « … » range les autres panneaux et les menus, la barre d'état ne garde que ses indicateurs, à 38 points du bas. Plié : la bande verticale porte les panneaux, la barre d'état est à 38 points du bas. Dans les deux postures, un panneau ouvert depuis la barre native se ferme par le retour. |
 
 ### Décisions prises en cours de route
 
