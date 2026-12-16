@@ -23,14 +23,14 @@ Suite de `spec/ergonomie-tactile-2.md` (lots 13 à 18). Les règles de `AGENTS.m
 - Un panneau ouvert est toujours visible. Il est **juxtaposé** (à côté du centre, comme aujourd'hui) ou **superposé** (par-dessus le centre, à son bord).
 - Les panneaux d'un même axe (gauche, droite et liste des fils, ou bas) sont placés dans l'ordre où ils se sont ouverts, que le workspace retient déjà pour le retour (`Workspace::opened_panels`). Le plus ancien est juxtaposé s'il laisse au centre sa taille minimale, puis le suivant, et ainsi de suite. Les autres sont superposés. Ouvrir un panneau ne déplace donc jamais ceux qui sont déjà là.
 - Quand la fenêtre change de taille (rotation, pliage), les panneaux sont replacés avec la même règle. Rien ne se ferme.
-- Comme un panneau zoomé dans Zed, un panneau superposé se ferme quand un volet du centre prend le focus, par exemple quand on touche l'éditeur, et quand on ouvre un autre panneau.
+- Un panneau superposé se ferme quand on touche le centre, comme les barres latérales d'iPadOS, même si le centre a déjà le focus. Comme un panneau zoomé dans Zed, il se ferme aussi quand un volet du centre prend le focus et quand on ouvre un autre panneau.
 - Les boutons des panneaux, le retour et la session voient un panneau superposé comme ouvert, puisqu'il l'est.
 
 ## Lots
 
 ### Lot 19. Les panneaux par-dessus l'éditeur
 
-**Zed (`crates/workspace`).** `Dock::closed_for_space` et `Dock::opened_explicitly` laissent la place à un état `floating` du dock ouvert. `Workspace::fit_docks_to_min_center_size` applique les règles ci-dessus axe par axe, avec `opened_panels` pour l'ordre (`DockFit` ne garde que la taille déjà placée). `render_dock` ne place plus un dock superposé dans la rangée. Le workspace le dessine au-dessus du centre, à son bord, avec sa taille (pour un panneau de taille souple, la part qu'il prendrait de la largeur), une ombre et `occlude`, sous le panneau zoomé. `dismiss_zoomed_items_to_reveal` ferme aussi les docks superposés autres que celui qu'on révèle. `handle_pane_focused` ferme les docks superposés quand un volet du centre prend le focus. `capture_dock_state` n'a plus de cas particulier.
+**Zed (`crates/workspace`).** `Dock::closed_for_space` et `Dock::opened_explicitly` laissent la place à un état `floating` du dock ouvert. `Workspace::fit_docks_to_min_center_size` applique les règles ci-dessus axe par axe, avec `opened_panels` pour l'ordre (`DockFit` ne garde que la taille déjà placée). `render_dock` ne place plus un dock superposé dans la rangée. Le workspace le dessine au-dessus du centre, à son bord, avec sa taille (pour un panneau de taille souple, la part qu'il prendrait de la largeur), une ombre et `occlude`, sous le panneau zoomé. `dismiss_zoomed_items_to_reveal` ferme aussi les docks superposés autres que celui qu'on révèle. `handle_pane_focused` ferme les docks superposés quand un volet du centre prend le focus, et le centre les ferme quand on le touche (`capture_any_mouse_down`), même s'il a déjà le focus. `capture_dock_state` n'a plus de cas particulier.
 
 **Zed (`crates/zed/src/zed/ios/layout.rs`).** La documentation du module décrit le nouveau modèle.
 
@@ -56,6 +56,6 @@ Chaque lot est vérifié dans le simulateur « Zed – Duo QA », plié et dépl
 
 | Lot | Zed | Vérifié dans le simulateur |
 | --- | --- | --- |
-| 19. Panneaux par-dessus l'éditeur | | |
+| 19. Panneaux par-dessus l'éditeur | `c9944b7` | Déplié paysage : panneau de projet juxtaposé, agent ouvert ensuite par-dessus l'éditeur, fermé au toucher de l'éditeur. Plié : panneau de projet par-dessus l'éditeur, fermé au toucher de l'éditeur même quand l'éditeur a déjà le focus, et à l'ouverture du terminal. |
 | 20. Liste des fils par-dessus l'espace de travail | | |
 | 21. Boutons révélés au survol, visibles au toucher | | |
