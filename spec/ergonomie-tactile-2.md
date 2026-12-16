@@ -58,4 +58,19 @@ Les lots 13 à 16 sont faits en parallèle par des sous-agents qui partagent l'a
 
 ## Avancement
 
-À compléter au fil des lots.
+| Lot | GPUI | Zed | Vérifié dans le simulateur |
+| --- | --- | --- | --- |
+| 13. Clavier sur demande | `622027d6` | `b75fb77` | Déplié paysage : la liste des fils ne l'ouvre plus, la palette l'ouvre, le retour le ferme. Le test natif de saisie passe. |
+| 14. Le retour ferme les panneaux | | `ce9275b`, `fb9186a` | Déplié paysage : liste des fils, panneau du bas puis panneau de droite fermés dans l'ordre inverse de leur ouverture. |
+| 15. Liste des fils dans le groupe natif | | `ce9275b` | Déplié paysage : en tête du groupe, sélectionnée quand elle est ouverte. |
+| 16. Poignées au doigt | `01a42993` | `640c997`, `ec16a4c` | Déplié paysage : panneau du bas et séparateur de volets, dans les deux sens, sans appui long. |
+| 17. Revue des coins | | | Rapport dans `artefacts/revue-coins.md`. Rayons de 55 points à l'intérieur, 8 et 59 à l'extérieur. |
+| 18. Commandes hors des coins du bas | | `2618cbb`, `38803e1` | Déplié paysage : la barre d'état passe au-dessus de l'indicateur d'accueil. Le déplié portrait et le plié restent à vérifier. |
+
+### Décisions prises en cours de route
+
+- Le clavier se demande aussi pour les variantes de `NewFile` en volet scindé, et le sélecteur d'onglets du volet courant, qui n'a pas de champ, ne le demande pas. Avec un clavier matériel relié (`GCKeyboard`), la vue de saisie prend la frappe dès le focus.
+- Le retour ferme le dernier panneau ouvert, même si un autre a le focus. Une liste des fils masquée faute de place garde sa place dans l'ordre.
+- La zone de saisie des poignées fait 24 points. Un simple toucher dans cette zone revient à la poignée.
+- Les boutons à icône de la liste des fils prennent le texte de leur infobulle, et le menu d'un projet s'appelle « Project Options ».
+- Lot 18, validé par l'utilisateur : le fond des barres du bas descend jusqu'au bord, et leurs commandes passent au-dessus de l'indicateur d'accueil. En déplié portrait, la barre native du haut affiche aussi les boutons de panneaux.
