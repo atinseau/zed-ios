@@ -10,6 +10,7 @@ Ce dossier compile l’application Zed pour iOS, avec l’iPhone Duo comme appar
 - Une crate partagée ne change que si la modification sert aussi le bureau ou répond à une contrainte d’iOS identifiée. Le changement arrive avec ses tests GPUI.
 - GPUI vient du dépôt `zed-industries/gpui`, épinglé par révision dans `zed/Cargo.toml`. Un manque de GPUI se corrige dans le clone local `gpui/` (branche `ios/native-views`), que `.cargo/config.toml` substitue à la révision épinglée par `[patch]`. Les changements suivent `gpui/AGENTS.md`, avec une entrée dans `gpui/RELEASE_NOTES.md`.
 - Le `[patch]` retire les lignes `source` des crates GPUI dans `zed/Cargo.lock`. Ne jamais committer ces lignes-là.
+- `zed/` et `gpui/` sont des sous-modules qui pointent vers les forks `atinseau/zed` et `atinseau/gpui`. Le remote `upstream` de chaque fork désigne `zed-industries` et sert seulement à récupérer l’amont. Après un commit dans un fork, le pousser vers `origin`, puis committer à la racine le nouveau commit du sous-module.
 
 ## Vérifications
 

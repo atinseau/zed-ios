@@ -1,18 +1,30 @@
 # Zed pour iOS · dossier de travail
 
-Ce dossier sert à compiler l’application Zed (`crates/zed`) pour iOS, avec l’iPhone Duo comme appareil de référence. Le code source se trouve dans le fork de Zed. Ce dépôt Git contient l’outillage et les spécifications.
+Ce dossier sert à compiler l’application Zed (`crates/zed`) pour iOS, avec l’iPhone Duo comme appareil de référence. Le code source se trouve dans les forks de Zed et de GPUI. Ce dépôt Git contient l’outillage, les spécifications et, sous forme de sous-modules, la référence au commit de chaque fork.
 
 ## Arborescence
 
 ```text
 zed-ios/
-├── zed/          fork de Zed sur la branche ios/target, seul code source
+├── zed/          sous-module, fork atinseau/zed sur la branche ios/target, seul code source
+├── gpui/         sous-module, fork atinseau/gpui sur la branche ios/native-views
 ├── outillage/    scripts de compilation, de simulateur et de signature
 ├── spec/         spécification de la cible iOS et matrice de parité
 ├── artefacts/    builds, captures, journaux et preuves, non suivis par Git
 ├── .cargo/       Cargo local
 └── .rustup/      Rust 1.100.0 et cibles iOS
 ```
+
+## Forks et amont
+
+Ce dépôt ne contient pas le code de Zed ni celui de GPUI. Il enregistre seulement le commit de chaque fork. Les deux forks suivent l’amont avec deux remotes :
+
+| Remote | Dépôt | Usage |
+| --- | --- | --- |
+| `upstream` | `zed-industries/zed`, `zed-industries/gpui` | Récupération seule, l’envoi est désactivé |
+| `origin` | `atinseau/zed`, `atinseau/gpui` | Destination de `git push` |
+
+Pour suivre l’amont, lancer `git fetch upstream` dans le fork, puis rebaser ou fusionner la branche iOS sur `upstream/main`. Après un commit dans `zed/` ou `gpui/`, le pousser vers le fork, puis committer ici le nouveau commit du sous-module. Un nouveau clone se prépare avec `git submodule update --init`.
 
 ## Environnement
 

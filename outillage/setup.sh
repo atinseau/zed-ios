@@ -5,7 +5,7 @@ unset CDPATH
 outillage=$(cd "$(dirname "$0")" && pwd)
 source "$outillage/env.sh"
 if [[ ! -e $ZED/.git ]]; then
-    echo "Le fork de Zed est attendu dans $ZED." >&2
+    echo "Le fork de Zed est attendu dans $ZED. Le récupérer avec « git submodule update --init »." >&2
     exit 1
 fi
 mkdir -p "$ARTEFACTS"

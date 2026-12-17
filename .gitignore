@@ -1,7 +1,5 @@
-# Fork de Zed, chaînes d’outils locales et artefacts
-/zed/
+# Chaînes d’outils locales et artefacts. zed/ et gpui/ sont des sous-modules.
 /.cargo/
 /.rustup/
 /artefacts/
 .DS_Store
-/gpui/
