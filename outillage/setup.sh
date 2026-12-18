@@ -19,7 +19,7 @@ if [[ ! -x $CARGO_HOME/bin/rustup ]]; then
 fi
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 rustup target add aarch64-apple-ios-sim aarch64-apple-ios
-rustup component add rustfmt
+rustup component add rustfmt clippy
 if ! command -v cmake >/dev/null; then
     echo "cmake est nécessaire pour wasmtime. L’installer avec « brew install cmake »." >&2
     exit 1

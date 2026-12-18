@@ -24,14 +24,11 @@ Ce dépôt ne contient pas le code de Zed ni celui de GPUI. Il enregistre seulem
 | `upstream` | `zed-industries/zed`, `zed-industries/gpui` | Récupération seule, l’envoi est désactivé |
 | `origin` | `atinseau/zed`, `atinseau/gpui` | Destination de `git push` |
 
-Pour suivre l’amont, lancer `git fetch upstream` dans le fork, puis rebaser ou fusionner la branche iOS sur `upstream/main`. Après un commit dans `zed/` ou `gpui/`, le pousser vers le fork, puis committer ici le nouveau commit du sous-module. Un nouveau clone se prépare avec `git submodule update --init`.
+La branche `ios/duo` de ce dépôt épingle le couple de commits validé. Le premier point de retour est le tag annoté `ios-v1.34.0-1`. Un nouveau clone se prépare avec `git submodule update --init`. La configuration suivie dans `.cargo/config.toml` substitue le fork GPUI lors de la compilation.
 
-Un correctif repris d’une pull request de l’amont encore en revue garde son auteur et cite la pull request dans son message. Au rebasage, si l’amont l’a fusionnée, on retire notre copie et on garde la sienne.
+Pour examiner une mise à jour, lancer `outillage/upstream check` à la racine. Le script compare le couple enregistré dans Git à Zed officiel et à la révision GPUI demandée par Zed. Il ne modifie aucun fichier de travail. `outillage/upstream sync` prépare ensuite des fusions isolées.
 
-| Commit de `ios/target` | Pull request de l’amont | Objet |
-| --- | --- | --- |
-| `786df3d` | [zed#67345](https://github.com/zed-industries/zed/pull/67345) | La preview Markdown ne met en page que les blocs proches de la zone visible |
-| `aa29963` | À proposer sur zed#67345 | Défilement vers un titre ou une position dans une preview qui vient de s’ouvrir |
+Voir [le guide de synchronisation](spec/synchronisation.md) pour la validation, la publication et le retour arrière, et [le registre des modifications](spec/patches.md) pour les correctifs à suivre.
 
 ## Environnement
 
@@ -47,6 +44,7 @@ Ce fichier définit `ROOT`, `ZED`, `ARTEFACTS` et les dossiers de Rust. Cargo co
 
 | Script | Rôle |
 | --- | --- |
+| `outillage/upstream` | Suivi de l’amont, simulation, fusions isolées et validation |
 | `outillage/env.sh` | Variables de compilation |
 | `outillage/setup.sh` | Installation de Rust, des cibles iOS et du simulateur Duo |
 | `outillage/cargo-ios.sh` | Commande Cargo sur le fork pour le simulateur ou l’appareil, par exemple `outillage/cargo-ios.sh check zed sim` |
