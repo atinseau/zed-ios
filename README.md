@@ -25,7 +25,7 @@
     <img src="docs/images/editor-light.png" alt="Zed on an unfolded iPhone Duo with a Rust module, two open tabs, the project tree and native panel buttons" width="100%">
   </picture>
   <br>
-  <sub>Rust in the editor · Project tree on the right · Native iPhone Duo controls</sub>
+  <sub>Rust in the editor · Project tree on the right · iPhone Duo simulator</sub>
 </p>
 
 > [!IMPORTANT]
@@ -100,13 +100,17 @@ Start with a local folder, open a Rust file and jump between symbols. The worksp
 
 Connect to an SSH host to work in a repository that already has its dependencies and toolchain. The editor runs on the phone. The shell, tasks, Git commands and language servers run on the host.
 
-[![Zed SSH terminal on iPhone Duo with the compact Esc, Ctrl, Tab and arrow keys above the iOS keyboard](docs/images/ssh-terminal.png)](docs/images/ssh-terminal.png)
+<p align="center">
+  <a href="docs/images/ssh-terminal.png"><img src="docs/images/ssh-terminal.png" width="100%" alt="Zed SSH terminal on an unfolded iPhone Duo in landscape, with a colorful Zed logo and Git revisions above the compact Esc, Ctrl, Tab and arrow keys"></a>
+  <br>
+  <sub>Captured on a physical iPhone Duo in landscape. A custom shell script on the Mac draws the Zed logo and shows the two fork revisions.</sub>
+</p>
 
 1. Open the command palette and search for **Open Remote**.
 2. Select an SSH connection and a project directory. Verify the host fingerprint before accepting it.
 3. Open **Terminal** and tap the prompt. Tap **ctrl**, then **C** to interrupt a command. **Tab** completes paths and the arrows navigate shell history.
 
-The download bundles the matching remote server for **macOS on Apple silicon**. The screenshots above are from Zed running in the iPhone Duo simulator with a sample project and a real SSH session.
+The download bundles the matching remote server for **macOS on Apple silicon**.
 
 <details>
 <summary><strong>What works locally and what needs a host?</strong></summary>
