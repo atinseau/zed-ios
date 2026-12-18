@@ -26,6 +26,13 @@ Ce dépôt ne contient pas le code de Zed ni celui de GPUI. Il enregistre seulem
 
 Pour suivre l’amont, lancer `git fetch upstream` dans le fork, puis rebaser ou fusionner la branche iOS sur `upstream/main`. Après un commit dans `zed/` ou `gpui/`, le pousser vers le fork, puis committer ici le nouveau commit du sous-module. Un nouveau clone se prépare avec `git submodule update --init`.
 
+Un correctif repris d’une pull request de l’amont encore en revue garde son auteur et cite la pull request dans son message. Au rebasage, si l’amont l’a fusionnée, on retire notre copie et on garde la sienne.
+
+| Commit de `ios/target` | Pull request de l’amont | Objet |
+| --- | --- | --- |
+| `786df3d` | [zed#67345](https://github.com/zed-industries/zed/pull/67345) | La preview Markdown ne met en page que les blocs proches de la zone visible |
+| `aa29963` | À proposer sur zed#67345 | Défilement vers un titre ou une position dans une preview qui vient de s’ouvrir |
+
 ## Environnement
 
 Charger l’environnement avant toute commande Cargo.
