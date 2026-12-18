@@ -3,5 +3,6 @@
 !/.cargo/config.toml
 /.rustup/
 /artifacts/
+/target/
 /artefacts/
 .DS_Store

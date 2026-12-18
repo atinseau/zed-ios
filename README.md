@@ -10,18 +10,18 @@ On a Mac with Xcode, CMake and uv, initialize the submodules and install the loc
 git submodule update --init
 tools/setup.sh
 source tools/env.sh
-cd zed
+cd upstreams/zed
 script/check-ios
 ```
 
-Source `tools/env.sh` before running Cargo. It defines `ROOT`, `ZED`, `ARTIFACTS` and the local Rust directories. Cargo builds in `zed/target` so Zed can find resources relative to its Git root.
+Source `tools/env.sh` before running Cargo. It defines `ROOT`, `ZED`, `ARTIFACTS` and the local Rust directories. Cargo builds in `upstreams/zed/target` so Zed can find resources relative to its Git root.
 
 ## Workspace
 
 | Path | Purpose |
 | --- | --- |
-| `zed/` | Application source in `atinseau/zed` on `ios/target` |
-| `gpui/` | Platform support in `atinseau/gpui` on `ios/native-views` |
+| `upstreams/zed/` | Application source in `atinseau/zed` on `ios/target` |
+| `upstreams/gpui/` | Platform support in `atinseau/gpui` on `ios/native-views` |
 | `tools/` | Build, simulator, signing and upstream synchronization tools |
 | `spec/` | Design decisions, reviews and test evidence |
 | `artifacts/` | Local builds, logs, screenshots and isolated update candidates |
@@ -30,7 +30,7 @@ Source `tools/env.sh` before running Cargo. It defines `ROOT`, `ZED`, `ARTIFACTS
 
 ## Upstream updates
 
-The `ios/duo` branch pins the tested pair of fork commits. Both forks fetch from `zed-industries` through the read-only `upstream` remote and push to `atinseau` through `origin`. The first annotated release tag is `ios-v1.34.0-1`.
+The `master` branch pins the tested pair of fork commits. Both forks fetch from `zed-industries` through the read-only `upstream` remote and push to `atinseau` through `origin`. The first annotated release tag is `ios-v1.34.0-1`.
 
 Run `tools/upstream check` at the repository root to preview conflicts against upstream Zed and the GPUI revision it pins. Run `tools/upstream sync` to prepare isolated merges. The [sync guide](spec/upstream-sync.md) covers validation, publication and rollback. The [patch register](spec/patches.md) lists changes to review.
 

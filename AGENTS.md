@@ -15,7 +15,7 @@ Use the user's preferred language for conversation.
 
 Build Zed itself for iOS. The iPhone Duo is the reference device. Read
 `README.md` and `spec/ios-target.md` before starting. The application source
-lives in the `zed/` fork.
+lives in the `upstreams/zed/` fork.
 
 - Change behavior where Zed defines it, following the project's conventions.
   Do not patch dependencies in `.cargo/`, apply external fixes, mask symptoms
@@ -27,12 +27,12 @@ lives in the `zed/` fork.
   `crates/zed/resources/ios` or `crates/zed/src/zed/ios`.
 - Change a shared crate only for a desktop improvement or an identified iOS
   constraint. Include GPUI tests with each such change.
-- Zed pins `zed-industries/gpui` in `zed/Cargo.toml`. Fix GPUI gaps in
-  `gpui/` on `ios/native-views`. The workspace uses the local checkout through
-  `[patch]` in `.cargo/config.toml`. Follow `gpui/AGENTS.md` and include an
-  entry for `gpui/RELEASE_NOTES.md` using the release note format required
+- Zed pins `zed-industries/gpui` in `upstreams/zed/Cargo.toml`. Fix GPUI gaps in
+  `upstreams/gpui/` on `ios/native-views`. The workspace uses the local checkout through
+  `[patch]` in `.cargo/config.toml`. Follow `upstreams/gpui/AGENTS.md` and include an
+  entry for `upstreams/gpui/RELEASE_NOTES.md` using the release note format required
   by that revision.
-- Never commit the removal of GPUI `source` lines from `zed/Cargo.lock` caused
+- Never commit the removal of GPUI `source` lines from `upstreams/zed/Cargo.lock` caused
   by the local Cargo patch.
 - The submodules track `atinseau/zed` and `atinseau/gpui`. Use `upstream`
   only to fetch from `zed-industries`. After committing in a fork, push to
@@ -41,7 +41,7 @@ lives in the `zed/` fork.
 ## Verification
 
 - Source `tools/env.sh` before running any Cargo command.
-- From `zed/`, run `script/check-ios` for both iOS targets, then
+- From `upstreams/zed/`, run `script/check-ios` for both iOS targets, then
   `cargo check -p zed` and `./script/clippy` for macOS.
 - This Mac has no Linux or Windows cross-compiler. Test common code on macOS
   and verify platform-specific code on its target platform.

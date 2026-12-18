@@ -2,7 +2,7 @@
 # Load the Zed iOS build environment with source tools/env.sh.
 ROOT="$(unset CDPATH; cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)" || return 1
 export ROOT
-export ZED="$ROOT/zed" ARTIFACTS="$ROOT/artifacts"
+export ZED="$ROOT/upstreams/zed" ARTIFACTS="$ROOT/artifacts"
 export RUSTUP_HOME="$ROOT/.rustup" CARGO_HOME="$ROOT/.cargo" CARGO_TARGET_DIR="$ZED/target"
 export PATH="$CARGO_HOME/bin:/opt/homebrew/bin:$PATH"
 export RUSTUP_TOOLCHAIN=1.100.0

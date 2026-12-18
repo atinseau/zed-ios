@@ -1,8 +1,8 @@
 [submodule "zed"]
-	path = zed
+	path = upstreams/zed
 	url = https://github.com/atinseau/zed.git
 	branch = ios/target
 [submodule "gpui"]
-	path = gpui
+	path = upstreams/gpui
 	url = https://github.com/atinseau/gpui.git
 	branch = ios/native-views

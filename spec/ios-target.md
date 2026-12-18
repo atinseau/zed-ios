@@ -97,9 +97,10 @@ Follow Zed's existing platform conventions. `script/bundle-ios` replaces `packag
 
 ```text
 ~/Documents/Devs/OpenSources/zed-ios/
-├── zed/          Zed application
-├── gpui/         GPUI platform support
-├── tools/        Workspace scripts pending migration to zed/script/ios
+├── upstreams/
+│   ├── zed/      Zed application
+│   └── gpui/     GPUI platform support
+├── tools/        Workspace scripts pending migration to upstreams/zed/script/ios
 ├── spec/         Specifications and parity matrix
 └── artifacts/    Local builds, screenshots, logs and evidence
 ```

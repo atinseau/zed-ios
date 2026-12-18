@@ -21,7 +21,7 @@ The starting point is the pair of submodule references recorded in the root comm
 
 `sync` creates three worktrees on `codex/sync-<first 12 characters of the Zed SHA>` under `artifacts/sync/<12 characters>/`. Keep these Git worktrees throughout review. Repeating the command with the same branch name leaves existing merges untouched. The command performs no pushes.
 
-1. Review `git status` in the candidate's `gpui` and `zed` directories. Git may reuse a previous conflict resolution through `rerere`. Review it before staging. A fork that already includes the target needs no merge commit.
+1. Review `git status` in the candidate's `upstreams/gpui` and `upstreams/zed` directories. Git may reuse a previous conflict resolution through `rerere`. Review it before staging. A fork that already includes the target needs no merge commit.
 2. Resolve conflicts in the component that owns the behavior. Check the [patch register](patches.md). Use the same `rev` for every GPUI dependency in Zed, including `gpui_platform_ios`. Inspect the regenerated paths in `.cargo/config.toml`.
 3. Stage each resolved file explicitly. Review `git diff --cached --check` and `git diff --cached`, then run `git commit` in each fork with a pending merge. Keep the upstream GPUI Git sources in the committed `Cargo.lock`. Leave local path substitutions and their extra dependencies unstaged.
 4. From the original repository root, run `tools/upstream validate`. To repeat one step, use `--only sources`, `--only gpui`, `--only build`, `--only native` or `--only duo`. In a separate clone of a candidate branch, initialize the submodules and Rust toolchain, then use `--here --zed <upstream commit>`.
@@ -31,9 +31,9 @@ Full validation checks ancestry and dependencies, runs GPUI tests on macOS, chec
 
 ## Publish after review
 
-Push the candidate branches of both forks to their respective `origin` remotes. In the root candidate worktree, stage just `zed`, `gpui` and `.cargo/config.toml`. Verify the hashes, commit the pair and push the root branch for review. The permanent branches remain available during testing.
+Push the candidate branches of both forks to their respective `origin` remotes. In the root candidate worktree, stage just `upstreams/zed`, `upstreams/gpui` and `.cargo/config.toml`. Verify the hashes, commit the pair and push the root branch for review. The permanent branches remain available during testing.
 
-After approval, verify that each permanent branch is still an ancestor of its tested candidate. If any branch has advanced independently, integrate its changes and repeat validation. Fast-forward `origin/ios/native-views` and `origin/ios/target` first, then `origin/ios/duo`. Stop if any push fails. Never force-push or overwrite a tag. Create an annotated tag named `ios-v<Zed version>-<build number>` on the approved root commit.
+After approval, verify that each permanent branch is still an ancestor of its tested candidate. If any branch has advanced independently, integrate its changes and repeat validation. Fast-forward `origin/ios/native-views` and `origin/ios/target` first, then `origin/master`. Stop if any push fails. Never force-push or overwrite a tag. Create an annotated tag named `ios-v<Zed version>-<build number>` on the approved root commit.
 
 ## Restore the first release
 

@@ -41,10 +41,20 @@ class UpstreamTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
         init(self.root)
-        self.zed = self.root / "zed"
-        self.gpui = self.root / "gpui"
+        workspace = self.root / "upstreams"
+        workspace.mkdir()
+        self.zed = workspace / "zed"
+        self.gpui = workspace / "gpui"
         for repo in [self.zed, self.gpui]:
             init(repo)
+            git(
+                self.root,
+                "config",
+                "--file",
+                ".gitmodules",
+                f"submodule.{repo.name}.path",
+                f"upstreams/{repo.name}",
+            )
         packages = ["gpui", "gpui_platform_ios"]
         for name in packages:
             folder = self.gpui / "crates" / name
@@ -77,7 +87,7 @@ class UpstreamTest(unittest.TestCase):
                 "--cacheinfo",
                 "160000",
                 git(repo, "rev-parse", "HEAD"),
-                repo.name,
+                repo.relative_to(self.root).as_posix(),
             )
         (self.root / ".cargo").mkdir()
         (self.root / ".cargo/config.toml").write_text(f'[patch."{GPUI}"]\n')
@@ -86,16 +96,17 @@ class UpstreamTest(unittest.TestCase):
         self.candidate = self.root / "artifacts/sync" / self.target[:12]
 
     def test_isolation_lock_and_repeated_sync(self):
-        (self.zed / "patch").write_text("travail en cours")
+        (self.zed / "patch").write_text("work in progress")
         upstream.prepare(self.root, self.base, self.targets)
         with self.assertRaisesRegex(ValueError, "Unfinished merge"):
             upstream.verify(self.candidate, self.target)
         for name in upstream.FORKS:
-            repo = self.candidate / name
+            repo = self.candidate / "upstreams" / name
             git(repo, "commit", "-m", "Merge upstream")
             self.assertEqual((repo / "patch").read_text(), "iOS")
             self.assertEqual(
-                git(self.root / name, "rev-parse", "HEAD"), self.base[name]
+                git(self.root / "upstreams" / name, "rev-parse", "HEAD"),
+                self.base[name],
             )
         upstream.verify(self.candidate, self.target)
         self.assertEqual(
@@ -104,14 +115,17 @@ class UpstreamTest(unittest.TestCase):
         self.assertEqual(
             upstream.candidate_revision(self.candidate, None, True), self.target[:12]
         )
-        self.assertEqual((self.zed / "patch").read_text(), "travail en cours")
-        self.assertFalse((self.candidate / "gpui/crates/metal/later").exists())
+        self.assertEqual((self.zed / "patch").read_text(), "work in progress")
+        self.assertFalse(
+            (self.candidate / "upstreams/gpui/crates/metal/later").exists()
+        )
         self.assertIn(
-            "gpui/crates/metal", (self.candidate / ".cargo/config.toml").read_text()
+            'path = "upstreams/gpui/crates/metal"',
+            (self.candidate / ".cargo/config.toml").read_text(),
         )
         with self.assertRaisesRegex(ValueError, "already prepared"):
             upstream.prepare(self.root, self.base, self.targets)
-        zed = self.candidate / "zed"
+        zed = self.candidate / "upstreams/zed"
         (zed / "Cargo.lock").write_text('[[package]]\nname="gpui"\n')
         commit(zed, "Accidentally remove Git sources")
         with self.assertRaisesRegex(ValueError, "GPUI Git sources"):
@@ -131,7 +145,7 @@ class UpstreamTest(unittest.TestCase):
         self.assertEqual(git(self.zed, "status", "--porcelain"), "")
         upstream.prepare(self.root, self.base, dict(self.targets, zed=target))
         candidate = self.root / "artifacts/sync" / target[:12]
-        self.assertTrue(git(candidate / "zed", "ls-files", "-u"))
+        self.assertTrue(git(candidate / "upstreams/zed", "ls-files", "-u"))
         self.assertEqual(git(self.zed, "status", "--porcelain"), "")
 
     def test_mixed_pins_are_rejected(self):

@@ -35,7 +35,7 @@ iOS places the status bar at the top when the vertical bar is absent.
 
 ## 2. Principles
 
-1. Fix platform gaps in `gpui/` on `ios/native-views` with tests and an entry for `gpui/RELEASE_NOTES.md`. Change Zed behavior in its owning crate.
+1. Fix platform gaps in `upstreams/gpui/` on `ios/native-views` with tests and an entry for `upstreams/gpui/RELEASE_NOTES.md`. Change Zed behavior in its owning crate.
 2. Preserve desktop behavior. Use safe areas, corner radii, system bar items, keyboard overlap, pointer type or defaults in the `"ios"` block of `assets/settings/default.json`.
 3. Detect touch through the primary pointer, following CSS `pointer: coarse`. Shared UI components should use that capability on any platform. Reserve `cfg(target_os = "ios")` for actual iOS constraints.
 4. Use native navigation buttons and menus wherever UIKit supplies them.
@@ -142,7 +142,7 @@ Prioritize tabs through stages 1, 6 and 8, then follow table order. Keep Zed and
 
 ## 5. Verification
 
-Source `tools/env.sh` before running Cargo. Run `cargo test -p <crate> --lib` for affected crates, `./script/clippy` and `cargo check -p zed` for desktop, `script/check-ios` for both iOS targets and `cargo clippy` in `gpui/` for affected GPUI crates.
+Source `tools/env.sh` before running Cargo. Run `cargo test -p <crate> --lib` for affected crates, `./script/clippy` and `cargo check -p zed` for desktop, `script/check-ios` for both iOS targets and `cargo clippy` in `upstreams/gpui/` for affected GPUI crates.
 
 The simulator test `testPilote` under `artifacts/fps-defilement` replays the review in each configuration and records a screenshot and accessibility tree. Use Device Hub for posture changes. Confirm corner taps and the software keyboard on the physical device because the simulator accepts taps outside visible corners and may hide the keyboard.
 
@@ -170,7 +170,7 @@ The simulator test `testPilote` under `artifacts/fps-defilement` replays the rev
 | D3 | Scale both UI and editor text with iOS preferences, following Apple's content scaling. |
 | D4 | Let `theme` select a high-contrast theme as it does for light and dark appearances. Retain desktop themes. |
 | D5 | Reassess tab movement after closing on hardware after stages 6 and 8. Expanded targets may suffice. |
-| D6 | Choose GPUI API names per stage under `gpui/AGENTS.md` and review them in commits. |
+| D6 | Choose GPUI API names per stage under `upstreams/gpui/AGENTS.md` and review them in commits. |
 | D7 | Start with stages 1, 6 and 8 to prioritize tabs, then follow table order. |
 
 ## 7. Remaining review gaps

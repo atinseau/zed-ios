@@ -4,7 +4,7 @@ This review covers the old `ios/duo` branch at `archive/zed_ios` and supports st
 
 ## Method
 
-The command `git -C zed diff 07bdb60 archive/zed_ios -- . ':!crates/zed_ios' ':!Cargo.lock'` identified 49 files with 3,600 additions and 619 deletions. For each file, `git log 07bdb60..archive/zed_ios -- <file>` established intent. Running `git grep` against `archive/zed_ios -- crates/zed_ios` confirmed that the separate app used all new public APIs.
+The command `git -C upstreams/zed diff 07bdb60 archive/zed_ios -- . ':!crates/zed_ios' ':!Cargo.lock'` identified 49 files with 3,600 additions and 619 deletions. For each file, `git log 07bdb60..archive/zed_ios -- <file>` established intent. Running `git grep` against `archive/zed_ios -- crates/zed_ios` confirmed that the separate app used all new public APIs.
 
 General fixes had to reproduce a desktop bug in a test that failed on `ios/target` at `75db219` and passed after the change.
 

@@ -50,7 +50,7 @@ For folded, unfolded portrait and unfolded landscape, list controls whose touch 
 
 ## Coordination
 
-Stages 13–16 ran in parallel in a shared working tree. Each contributor changed only their assigned files, ran Cargo for their crates and committed the stage without `zed/Cargo.lock`. Stage 17 had exclusive use of the simulator until the corner review was complete. Simulator checks for the other stages followed.
+Stages 13–16 ran in parallel in a shared working tree. Each contributor changed only their assigned files, ran Cargo for their crates and committed the stage without `upstreams/zed/Cargo.lock`. Stage 17 had exclusive use of the simulator until the corner review was complete. Simulator checks for the other stages followed.
 
 ## Results
 
