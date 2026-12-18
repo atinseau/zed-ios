@@ -1,4 +1,4 @@
-"""Essais sans réseau sur deux forks Git jetables."""
+"""Offline integration tests using two temporary Git forks."""
 
 import tempfile
 import unittest
@@ -63,8 +63,8 @@ class UpstreamTest(unittest.TestCase):
         folder.mkdir()
         (folder / "Cargo.toml").write_text('[package]\nname="gpui_renderer_metal"\n')
         self.pin = commit(self.gpui, "Metal")
-        (folder / "later").write_text("ne doit pas être repris")
-        commit(self.gpui, "Après la révision épinglée")
+        (folder / "later").write_text("must stay out of the merge")
+        commit(self.gpui, "After the pinned revision")
         write_zed(self.zed, self.pin, "1.35.0", [*packages, "gpui_renderer_metal"])
         self.target = commit(self.zed, "1.35.0")
         for repo in [self.zed, self.gpui]:
@@ -81,18 +81,18 @@ class UpstreamTest(unittest.TestCase):
             )
         (self.root / ".cargo").mkdir()
         (self.root / ".cargo/config.toml").write_text(f'[patch."{GPUI}"]\n')
-        commit(self.root, "Couple stable")
+        commit(self.root, "Stable pair")
         self.base, self.targets = upstream.plan(self.root, "upstream/main", True)
-        self.candidate = self.root / "artefacts/sync" / self.target[:12]
+        self.candidate = self.root / "artifacts/sync" / self.target[:12]
 
     def test_isolation_lock_and_repeated_sync(self):
         (self.zed / "patch").write_text("travail en cours")
         upstream.prepare(self.root, self.base, self.targets)
-        with self.assertRaisesRegex(ValueError, "Fusion"):
+        with self.assertRaisesRegex(ValueError, "Unfinished merge"):
             upstream.verify(self.candidate, self.target)
         for name in upstream.FORKS:
             repo = self.candidate / name
-            git(repo, "commit", "-m", "Fusion")
+            git(repo, "commit", "-m", "Merge upstream")
             self.assertEqual((repo / "patch").read_text(), "iOS")
             self.assertEqual(
                 git(self.root / name, "rev-parse", "HEAD"), self.base[name]
@@ -109,12 +109,12 @@ class UpstreamTest(unittest.TestCase):
         self.assertIn(
             "gpui/crates/metal", (self.candidate / ".cargo/config.toml").read_text()
         )
-        with self.assertRaisesRegex(ValueError, "déjà préparée"):
+        with self.assertRaisesRegex(ValueError, "already prepared"):
             upstream.prepare(self.root, self.base, self.targets)
         zed = self.candidate / "zed"
         (zed / "Cargo.lock").write_text('[[package]]\nname="gpui"\n')
-        commit(zed, "Suppression accidentelle des sources")
-        with self.assertRaisesRegex(ValueError, "sources Git GPUI"):
+        commit(zed, "Accidentally remove Git sources")
+        with self.assertRaisesRegex(ValueError, "GPUI Git sources"):
             upstream.verify(self.candidate, self.target)
 
     def test_no_update_does_not_create_branches(self):
@@ -124,21 +124,21 @@ class UpstreamTest(unittest.TestCase):
 
     def test_conflict_is_reported_without_changing_the_index(self):
         git(self.zed, "switch", "main")
-        (self.zed / "patch").write_text("amont")
-        target = commit(self.zed, "Conflit")
+        (self.zed / "patch").write_text("upstream")
+        target = commit(self.zed, "Conflict")
         git(self.zed, "switch", "ios")
         self.assertEqual(upstream.conflicts(self.zed, "HEAD", target), ["patch"])
         self.assertEqual(git(self.zed, "status", "--porcelain"), "")
         upstream.prepare(self.root, self.base, dict(self.targets, zed=target))
-        candidate = self.root / "artefacts/sync" / target[:12]
+        candidate = self.root / "artifacts/sync" / target[:12]
         self.assertTrue(git(candidate / "zed", "ls-files", "-u"))
         self.assertEqual(git(self.zed, "status", "--porcelain"), "")
 
     def test_mixed_pins_are_rejected(self):
         with (self.zed / "Cargo.toml").open("a") as manifest:
             manifest.write(f'other = {{git="{GPUI}", rev="{self.pin}"}}\n')
-        commit(self.zed, "Révisions incohérentes")
-        with self.assertRaisesRegex(ValueError, "une seule révision"):
+        commit(self.zed, "Inconsistent pins")
+        with self.assertRaisesRegex(ValueError, "exactly one full GPUI revision"):
             upstream.gpui_revision(self.zed, "HEAD")
 
 

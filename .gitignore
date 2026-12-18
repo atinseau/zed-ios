@@ -1,6 +1,7 @@
-# Chaînes d’outils locales et artefacts. zed/ et gpui/ sont des sous-modules.
+# Local toolchains and build output. Track only the shared Cargo configuration.
 /.cargo/*
 !/.cargo/config.toml
 /.rustup/
+/artifacts/
 /artefacts/
 .DS_Store

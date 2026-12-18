@@ -1,4 +1,4 @@
-"""Synchroniser les deux forks à partir du couple de commits enregistré par zed-ios."""
+"""Sync both forks from the commits pinned by zed-ios."""
 
 import argparse
 import os
@@ -36,7 +36,7 @@ def gpui_revision(zed, rev):
         if isinstance(dep, dict) and dep.get("git") == GPUI
     }
     if len(pins) != 1 or not re.fullmatch("[0-9a-f]{40}", next(iter(pins)) or ""):
-        raise ValueError(f"{rev} doit épingler une seule révision complète de GPUI")
+        raise ValueError(f"{rev} must pin exactly one full GPUI revision")
     return pins.pop()
 
 
@@ -67,7 +67,7 @@ def fetch(repo):
 def ancestor(repo, before, after):
     result = run(repo, "git", "merge-base", "--is-ancestor", before, after)
     if result.returncode:
-        raise ValueError(f"{repo.name} · {before} n’est pas un ancêtre de {after}")
+        raise ValueError(f"{repo.name} · {before} is not an ancestor of {after}")
 
 
 def plan(root, revision, offline):
@@ -75,9 +75,7 @@ def plan(root, revision, offline):
     for name in FORKS:
         repo = root / name
         if not (repo / ".git").exists():
-            raise ValueError(
-                "Initialiser les sous-modules avec git submodule update --init"
-            )
+            raise ValueError("Initialize submodules with git submodule update --init")
         if not offline:
             fetch(repo)
     zed = root / "zed"
@@ -98,13 +96,13 @@ def plan(root, revision, offline):
         git(repo, "merge-base", base[name], targets[name])
         count = git(repo, "rev-list", "--count", f"{base[name]}..{targets[name]}")
         print(
-            f"{name} · {base[name][:10]} + {targets[name][:10]} · {count} commits amont"
+            f"{name} · {base[name][:10]} + {targets[name][:10]} · {count} upstream commit{'s' if count != 1 else ''}"
         )
     candidates = git(
         root, "branch", "--format=%(refname:short)", "--list", "codex/sync-*"
     )
     for branch in candidates.splitlines():
-        print(f"Branche de synchronisation locale · {branch}")
+        print(f"Local sync branch · {branch}")
     return base, targets
 
 
@@ -127,30 +125,30 @@ def conflicts(repo, base, target):
 def prepare(root, base, targets):
     suffix = targets["zed"][:12]
     branch = f"codex/sync-{suffix}"
-    candidate = root / "artefacts" / "sync" / suffix
+    candidate = root / "artifacts" / "sync" / suffix
     if all(
         git(root / name, "rev-list", "--count", f"{base[name]}..{targets[name]}") == "0"
         for name in FORKS
     ):
-        print("Les révisions sont déjà intégrées.")
+        print("Both revisions are already integrated.")
         return
     if candidate.exists() or any(
         git(repo, "branch", "--list", branch)
         for repo in [root, *(root / name for name in FORKS)]
     ):
-        raise ValueError(f"Synchronisation déjà préparée · {branch} · {candidate}")
+        raise ValueError(f"Sync already prepared · {branch} · {candidate}")
     for name in FORKS:
         repo = root / name
         if git(repo, "rev-parse", "HEAD") != base[name] or git(
             repo, "status", "--porcelain"
         ):
             print(
-                f"{name} · seules les sources du commit racine {base[name][:12]} seront reprises."
+                f"{name} · using the pinned commit {base[name][:12]} and leaving local changes untouched."
             )
         git(root / name, "config", "--local", "rerere.enabled", "true")
         git(root / name, "config", "--local", "rerere.autoupdate", "false")
     git(root, "worktree", "add", "-b", branch, str(candidate), "HEAD")
-    print(f"Candidat · {candidate}", flush=True)
+    print(f"Candidate · {candidate}", flush=True)
     for name in FORKS:
         repo = candidate / name
         git(root / name, "worktree", "add", "-b", branch, str(repo), base[name])
@@ -158,7 +156,7 @@ def prepare(root, base, targets):
         if result.returncode and not git(repo, "ls-files", "-u"):
             result.check_returncode()
     update_config(candidate, targets)
-    print("Inspecter chaque fusion et la terminer dans son dossier avant validation.")
+    print("Review and finish each merge in its worktree before running validate.")
 
 
 def gpui_packages(zed, rev):
@@ -168,7 +166,7 @@ def gpui_packages(zed, rev):
         p["name"] for p in packages if p.get("source") == f"git+{GPUI}?rev={pin}#{pin}"
     }
     if "gpui" not in names or "gpui_platform_ios" not in names:
-        raise ValueError(f"{rev} · sources Git GPUI manquantes dans Cargo.lock")
+        raise ValueError(f"{rev} · Cargo.lock is missing GPUI Git sources")
     return names
 
 
@@ -180,10 +178,10 @@ def patches(gpui, revision, names):
             name = manifest(gpui, revision, filename).get("package", {}).get("name")
             if name in names:
                 if name in paths:
-                    raise ValueError(f"Plusieurs chemins GPUI pour {name}")
+                    raise ValueError(f"Multiple GPUI paths for {name}")
                 paths[name] = {"path": str(Path("gpui") / Path(filename).parent)}
     if names - paths.keys():
-        raise ValueError(f"Crates GPUI introuvables · {sorted(names - paths.keys())}")
+        raise ValueError(f"Missing GPUI crates · {sorted(names - paths.keys())}")
     return paths
 
 
@@ -198,9 +196,7 @@ def update_config(candidate, targets):
         or list(tomllib.loads(original)) != ["patch"]
         or list(tomllib.loads(original)["patch"]) != [GPUI]
     ):
-        raise ValueError(
-            f"Vérifier manuellement {config} avant de régénérer les chemins GPUI"
-        )
+        raise ValueError(f"Review {config} before regenerating GPUI paths")
     names = gpui_packages(candidate / "zed", targets["zed"])
     entries = patches(candidate / "gpui", targets["gpui"], names)
     config.write_text(
@@ -215,7 +211,7 @@ def update_config(candidate, targets):
 
 
 def check_local_lock(zed, names):
-    # La substitution peut aussi ajouter les dépendances propres au backend iOS.
+    # The local patch can also add iOS backend dependencies.
     def normalized(lock):
         for package in lock["package"]:
             if package["name"] in names:
@@ -225,7 +221,7 @@ def check_local_lock(zed, names):
 
     local = tomllib.loads((zed / "Cargo.lock").read_text())
     if normalized(local) != normalized(manifest(zed, "HEAD", "Cargo.lock")):
-        raise ValueError("Changements hors GPUI dans le Cargo.lock de travail")
+        raise ValueError("The working Cargo.lock contains changes outside GPUI")
 
 
 def verify(candidate, target):
@@ -233,7 +229,7 @@ def verify(candidate, target):
     gpui = candidate / "gpui"
     if not (candidate / ".git").exists():
         raise ValueError(
-            f"Candidat absent · {candidate} · lancer sync --zed {target[:12]}"
+            f"Candidate not found · {candidate} · run sync --zed {target[:12]}"
         )
     pin = gpui_revision(zed, target)
     for name, rev in [("gpui", pin), ("zed", target)]:
@@ -250,10 +246,10 @@ def verify(candidate, target):
             stdout=subprocess.DEVNULL,
         )
         if merging.returncode == 0 or git(repo, "ls-files", "-u"):
-            raise ValueError(f"Fusion à terminer · {repo}")
+            raise ValueError(f"Unfinished merge · {repo}")
         ancestor(repo, rev, "HEAD")
         if git(repo, "ls-files", "--others", "--exclude-standard"):
-            raise ValueError(f"Fichiers non suivis à examiner · {repo}")
+            raise ValueError(f"Review untracked files · {repo}")
         ancestor(repo, git(candidate, "rev-parse", f"HEAD:{name}"), "HEAD")
         run(repo, "git", "diff", "--cached", "--exit-code", "--quiet", check=True)
         paths = ["--", ".", ":(exclude)Cargo.lock"] if name == "zed" else []
@@ -262,19 +258,21 @@ def verify(candidate, target):
         zed, "HEAD"
     ):
         raise ValueError(
-            "La version ou la révision GPUI de la fusion diffère de la cible"
+            "The merged Zed version or GPUI revision differs from the target"
         )
     names = gpui_packages(zed, "HEAD")
     if not gpui_packages(zed, target) <= names:
-        raise ValueError("Le commit Zed a perdu des sources GPUI du Cargo.lock amont")
+        raise ValueError(
+            "The Zed commit dropped GPUI sources from the upstream Cargo.lock"
+        )
     check_local_lock(zed, names)
     config = tomllib.loads((candidate / ".cargo/config.toml").read_text())
     if config["patch"][GPUI] != patches(gpui, "HEAD", names):
         raise ValueError(
-            "La configuration Cargo du candidat ne couvre pas le GPUI épinglé"
+            "The candidate Cargo configuration does not match the GPUI pin"
         )
     print(
-        f"Sources vérifiées · Zed {version(zed, 'HEAD')} · GPUI {pin[:12]} · {len(names)} crates",
+        f"Sources verified · Zed {version(zed, 'HEAD')} · GPUI {pin[:12]} · {len(names)} crates",
         flush=True,
     )
 
@@ -289,9 +287,9 @@ def execute(repo, command, **extra):
 
 
 def test_duo(candidate, native_only):
-    duo = candidate / "outillage/duo.sh"
+    duo = candidate / "tools/duo.sh"
     device = run(
-        candidate, str(duo), "creer", "qa", check=True, stdout=subprocess.PIPE
+        candidate, str(duo), "create", "qa", check=True, stdout=subprocess.PIPE
     ).stdout.strip()
     run(candidate, "xcrun", "simctl", "bootstatus", device, "-b", check=True)
     execute(
@@ -306,11 +304,11 @@ def test_duo(candidate, native_only):
     app = zed / "target/aarch64-apple-ios-sim/debug/bundle/ios/Zed.app"
     info = plistlib.loads((app / "Info.plist").read_bytes())
     if info["CFBundleShortVersionString"] != version(zed, "HEAD"):
-        raise ValueError("Version de Zed.app différente de celle des sources")
+        raise ValueError("Zed.app version differs from the source version")
     result = run(
         candidate,
         str(duo),
-        "installer",
+        "install",
         str(app),
         "qa",
         check=True,
@@ -318,7 +316,7 @@ def test_duo(candidate, native_only):
     )
     print(result.stdout.strip())
     pid = int(result.stdout.strip().split(": ")[-1])
-    # simctl rend la main avant la première image et les éventuels plantages au démarrage.
+    # simctl returns before the first frame and may miss a startup crash.
     time.sleep(5)
     process = run(
         candidate,
@@ -331,13 +329,13 @@ def test_duo(candidate, native_only):
         stdout=subprocess.PIPE,
     )
     if Path(process.stdout.strip()).name != info["CFBundleExecutable"]:
-        raise ValueError("Zed a quitté le simulateur au démarrage")
+        raise ValueError("Zed exited during simulator startup")
     run(
         candidate,
         str(duo),
-        "capture",
-        str(candidate / "artefacts/duo.png"),
-        "plie",
+        "screenshot",
+        str(candidate / "artifacts/duo.png"),
+        "folded",
         "qa",
         check=True,
     )
@@ -359,7 +357,7 @@ def validate(candidate, target, only):
             pkg.get("source", "").startswith("git+" + GPUI + "?")
             for pkg in local["package"]
         ):
-            raise ValueError("Cargo utilise encore une copie distante de GPUI")
+            raise ValueError("Cargo still uses a remote copy of GPUI")
     if only in (None, "build"):
         execute(zed, "script/check-ios --locked")
         execute(zed, "cargo check --locked -p zed")
@@ -385,34 +383,34 @@ def candidate_revision(root, revision, here):
     else:
         candidates = [
             path.name
-            for path in (root / "artefacts/sync").glob("*")
+            for path in (root / "artifacts/sync").glob("*")
             if re.fullmatch("[0-9a-f]{12}", path.name) and (path / ".git").exists()
         ]
         if len(candidates) == 1:
             return candidates[0]
-    raise ValueError("Préciser le commit du candidat avec --zed")
+    raise ValueError("Specify the candidate commit with --zed")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="tools/upstream", description=__doc__)
     parser.add_argument("command", choices=["status", "check", "sync", "validate"])
-    parser.add_argument("--zed", help="commit de main à intégrer ou à valider")
+    parser.add_argument("--zed", help="upstream main commit to merge or validate")
     parser.add_argument(
-        "--offline", action="store_true", help="utiliser les références locales"
+        "--offline", action="store_true", help="use local Git references"
     )
     parser.add_argument(
         "--only",
         choices=["sources", "gpui", "build", "native", "duo"],
-        help="limiter validate à une étape",
+        help="run a single validation step",
     )
     parser.add_argument(
         "--here",
         action="store_true",
-        help="valider le checkout courant d’une branche candidate",
+        help="validate the current candidate checkout",
     )
     args = parser.parse_args()
     if (args.only or args.here) and args.command != "validate":
-        parser.error("--only et --here s’appliquent à validate")
+        parser.error("--only and --here require validate")
     if args.command == "validate":
         revision = candidate_revision(ROOT, args.zed, args.here)
         target = git(
@@ -423,7 +421,7 @@ def main():
             f"{revision}^{{commit}}",
         )
         validate(
-            ROOT if args.here else ROOT / "artefacts/sync" / target[:12],
+            ROOT if args.here else ROOT / "artifacts/sync" / target[:12],
             target,
             args.only,
         )
@@ -432,7 +430,11 @@ def main():
     if args.command == "check":
         for name in FORKS:
             paths = conflicts(ROOT / name, base[name], targets[name])
-            print(f"{name} · {len(paths)} fichiers en conflit", *paths, sep="\n  ")
+            print(
+                f"{name} · {len(paths)} conflicting file{'s' if len(paths) != 1 else ''}",
+                *paths,
+                sep="\n  ",
+            )
     elif args.command == "sync":
         prepare(ROOT, base, targets)
 
@@ -441,4 +443,4 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Échec de la synchronisation · {error}")
+        sys.exit(f"Sync failed · {error}")

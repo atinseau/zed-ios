@@ -1,14 +1,14 @@
 #!/bin/bash
-# Prépare la chaîne Rust locale, vérifie cmake et crée le simulateur Duo principal.
+# Install the local Rust toolchain, check CMake and create the main Duo simulator.
 set -euo pipefail
 unset CDPATH
-outillage=$(cd "$(dirname "$0")" && pwd)
-source "$outillage/env.sh"
+tools=$(cd "$(dirname "$0")" && pwd)
+source "$tools/env.sh"
 if [[ ! -e $ZED/.git ]]; then
-    echo "Le fork de Zed est attendu dans $ZED. Le récupérer avec « git submodule update --init »." >&2
+    echo "Expected Zed in $ZED. Run git submodule update --init." >&2
     exit 1
 fi
-mkdir -p "$ARTEFACTS"
+mkdir -p "$ARTIFACTS"
 if [[ ! -x $CARGO_HOME/bin/rustup ]]; then
     init=$(mktemp -d)
     trap 'rm -rf "$init"' EXIT
@@ -21,7 +21,7 @@ rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 rustup target add aarch64-apple-ios-sim aarch64-apple-ios
 rustup component add rustfmt clippy
 if ! command -v cmake >/dev/null; then
-    echo "cmake est nécessaire pour wasmtime. L’installer avec « brew install cmake »." >&2
+    echo "Wasmtime requires CMake. Install it with brew install cmake." >&2
     exit 1
 fi
-"$outillage/duo.sh" creer duo
+"$tools/duo.sh" create duo

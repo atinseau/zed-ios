@@ -11,7 +11,7 @@ if [[ $# != 0 && $# != 1 && $# != 3 ]]; then
     exit 2
 fi
 icons=()
-packages=("$ARTEFACTS/build/Zed.app" "$ARTEFACTS/build/iphoneos/Zed.app")
+packages=("$ARTIFACTS/build/Zed.app" "$ARTIFACTS/build/iphoneos/Zed.app")
 if [[ -n ${ZED_SIM_ICON_APP:-} ]]; then
     packages=("$ZED_SIM_ICON_APP")
 fi

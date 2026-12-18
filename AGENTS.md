@@ -1,19 +1,47 @@
-# Consignes pour les agents
+# Zed for iOS
 
-Ce dossier compile l’application Zed pour iOS, avec l’iPhone Duo comme appareil de référence. Le seul code source est le fork de Zed dans `zed/`. Lire `README.md` et `spec/cible-ios.md` avant de commencer.
+## Repository language
 
-## Règles
+**Write all repository content in English.** This rule applies to every new or
+modified file in this repository and to our changes in the Zed and GPUI forks.
+Use English for file and directory names, code identifiers, comments, tests,
+fixtures, CLI commands and flags, help, logs, errors, documentation, release
+notes, branch names, commit messages and pull requests. Translate existing
+French wording when you touch a file. Preserve upstream localization resources,
+literal test data and external identifiers when their exact spelling matters.
+Use the user's preferred language for conversation.
 
-- Tout changement se fait dans le code source de Zed, à l’endroit où le comportement est défini, de la manière dont l’équipe de Zed l’écrirait. Aucun contournement n’est autorisé. Sont exclus en particulier les correctifs appliqués hors du dépôt, les modifications des dépendances dans `.cargo/`, les valeurs codées en dur qui masquent un symptôme et les vues ou crates parallèles à celles de Zed.
-- Aucun changement cassant. Les comportements, réglages, raccourcis, actions et API publiques de Zed restent identiques pour les utilisateurs du bureau.
-- Notre build de Zed doit rester compilable et lançable sur macOS, Linux et Windows. On injecte seulement du code propre à iOS, par `cfg(target_os = "ios")`, par les sections `[target.'cfg(target_os = "ios")'.*]` des `Cargo.toml`, dans `crates/zed/resources/ios` ou dans `crates/zed/src/zed/ios`.
-- Une crate partagée ne change que si la modification sert aussi le bureau ou répond à une contrainte d’iOS identifiée. Le changement arrive avec ses tests GPUI.
-- GPUI vient du dépôt `zed-industries/gpui`, épinglé par révision dans `zed/Cargo.toml`. Un manque de GPUI se corrige dans le clone local `gpui/` (branche `ios/native-views`), que `.cargo/config.toml` substitue à la révision épinglée par `[patch]`. Les changements suivent `gpui/AGENTS.md`, avec une entrée dans `gpui/RELEASE_NOTES.md`.
-- Le `[patch]` retire les lignes `source` des crates GPUI dans `zed/Cargo.lock`. Ne jamais committer ces lignes-là.
-- `zed/` et `gpui/` sont des sous-modules qui pointent vers les forks `atinseau/zed` et `atinseau/gpui`. Le remote `upstream` de chaque fork désigne `zed-industries` et sert seulement à récupérer l’amont. Après un commit dans un fork, le pousser vers `origin`, puis committer à la racine le nouveau commit du sous-module.
+## Project
 
-## Vérifications
+Build Zed itself for iOS. The iPhone Duo is the reference device. Read
+`README.md` and `spec/ios-target.md` before starting. The application source
+lives in the `zed/` fork.
 
-- Charger `outillage/env.sh` avant toute commande Cargo.
-- `zed/script/check-ios` compile les deux cibles iOS. `cargo check -p zed` et `./script/clippy` vérifient le bureau sur le Mac.
-- Ce Mac n’a pas de compilateur croisé pour Linux et Windows. Le code compilé sur ces plateformes passe donc par du code commun testé sur le Mac, sinon il doit être vérifié sur ces plateformes.
+- Change behavior where Zed defines it, following the project's conventions.
+  Do not patch dependencies in `.cargo/`, apply external fixes, mask symptoms
+  with hardcoded values or build parallel views or crates.
+- Preserve desktop behavior, settings, shortcuts, actions and public APIs.
+  Zed must still build and run on macOS, Linux and Windows.
+- Isolate iOS code with `cfg(target_os = "ios")`, platform-specific
+  `[target.'cfg(target_os = "ios")'.*]` sections in Cargo manifests,
+  `crates/zed/resources/ios` or `crates/zed/src/zed/ios`.
+- Change a shared crate only for a desktop improvement or an identified iOS
+  constraint. Include GPUI tests with each such change.
+- Zed pins `zed-industries/gpui` in `zed/Cargo.toml`. Fix GPUI gaps in
+  `gpui/` on `ios/native-views`. The workspace uses the local checkout through
+  `[patch]` in `.cargo/config.toml`. Follow `gpui/AGENTS.md` and include an
+  entry for `gpui/RELEASE_NOTES.md` using the release note format required
+  by that revision.
+- Never commit the removal of GPUI `source` lines from `zed/Cargo.lock` caused
+  by the local Cargo patch.
+- The submodules track `atinseau/zed` and `atinseau/gpui`. Use `upstream`
+  only to fetch from `zed-industries`. After committing in a fork, push to
+  `origin` before committing the new submodule reference in the root repository.
+
+## Verification
+
+- Source `tools/env.sh` before running any Cargo command.
+- From `zed/`, run `script/check-ios` for both iOS targets, then
+  `cargo check -p zed` and `./script/clippy` for macOS.
+- This Mac has no Linux or Windows cross-compiler. Test common code on macOS
+  and verify platform-specific code on its target platform.
