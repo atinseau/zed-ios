@@ -1,39 +1,36 @@
 #!/bin/bash
-# Simulateurs iPhone Duo pour Zed : création, installation d’une app et captures d’écran.
-# Les identifiants des simulateurs sont rangés dans artefacts/simulateurs/<nom>.id.
+# Manage the primary and QA iPhone Duo simulators.
 set -euo pipefail
 unset CDPATH
 source "$(dirname "$0")/env.sh"
 
-ids="$ARTEFACTS/simulateurs"
+ids="$ARTIFACTS/simulators"
 type=com.apple.CoreSimulator.SimDeviceType.iPhone-Duo
 runtime=${ZED_DUO_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-1}
 uuid='^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'
 
 usage() {
-    cat <<'AIDE'
-Usage : outillage/duo.sh <commande> [arguments]
+    cat <<'HELP'
+Usage: tools/duo.sh <command> [arguments]
 
-  creer [duo|qa]                  crée le simulateur s’il n’existe pas et affiche son identifiant
-  id [duo|qa]                     affiche l’identifiant d’un simulateur existant
-  installer <Zed.app> [duo|qa]    démarre le simulateur, installe l’app et la lance
-  capture <image.png> [plie|deplie] [duo|qa]
-                                  capture l’écran extérieur (plié) ou intérieur (déplié)
-  ecrans [duo|qa]                 liste les écrans du simulateur et leurs numéros
-  aide                            affiche cette aide
+  create [duo|qa]                      Create the simulator if needed and print its ID.
+  id [duo|qa]                          Print the saved simulator ID.
+  install <Zed.app> [duo|qa]           Boot the simulator, install the app and launch it.
+  screenshot <image.png> [folded|unfolded] [duo|qa]
+                                       Capture the outer or inner display.
+  displays [duo|qa]                    List displays and their IDs.
+  help                                 Show this help.
 
-Le simulateur « duo » sert au travail courant. Le simulateur « qa » sert aux tests
-et doit rester distinct du premier. La posture (plié ou déplié, portrait ou paysage)
-se choisit dans Device Hub. simctl ne sait pas la changer.
-Variables : ZED_DUO_DISPLAY remplace le numéro d’écran (1 pour l’écran extérieur,
-3 pour l’écran intérieur par défaut). ZED_DUO_RUNTIME choisit le runtime iOS.
-AIDE
+Use duo for development and qa for tests. Choose the posture and orientation
+in Device Hub. simctl cannot switch postures. ZED_DUO_DISPLAY overrides the
+display ID (outer 1, inner 3). ZED_DUO_RUNTIME selects the iOS runtime.
+HELP
 }
 
 check_name() {
     case "$1" in
         duo | qa) ;;
-        *) echo "Simulateur inconnu : $1 (duo ou qa attendu)." >&2; return 1 ;;
+        *) echo "Unknown simulator $1. Expected duo or qa." >&2; return 1 ;;
     esac
 }
 
@@ -41,27 +38,26 @@ exists() {
     xcrun simctl list devices -j | grep -q "\"udid\" : \"$1\""
 }
 
-# Affiche l’identifiant enregistré d’un simulateur existant.
 read_id() {
     local name=$1 file="$ids/$1.id" device primary
     check_name "$name"
     if [[ ! -s $file ]]; then
-        echo "Aucun simulateur « $name ». Lancer « outillage/duo.sh creer $name »." >&2
+        echo "No saved ID for $name. Run tools/duo.sh create $name." >&2
         return 1
     fi
     device=$(tr 'a-f' 'A-F' < "$file")
     if [[ ! $device =~ $uuid ]]; then
-        echo "Identifiant invalide dans $file." >&2
+        echo "Invalid simulator ID in $file." >&2
         return 1
     fi
     if ! exists "$device"; then
-        echo "Le simulateur $device de $file n’existe plus. Lancer « outillage/duo.sh creer $name »." >&2
+        echo "Simulator $device from $file no longer exists. Run tools/duo.sh create $name." >&2
         return 1
     fi
     if [[ $name == qa && -s $ids/duo.id ]]; then
         primary=$(tr 'a-f' 'A-F' < "$ids/duo.id")
         if [[ $device == "$primary" ]]; then
-            echo "Le Duo QA doit être distinct du Duo principal." >&2
+            echo "QA must use a different simulator from the primary Duo." >&2
             return 1
         fi
     fi
@@ -87,8 +83,8 @@ boot() {
 }
 
 install() {
-    local app=${1:?Chemin de Zed.app attendu} device bundle
-    [[ -d $app && -f $app/Info.plist ]] || { echo "App introuvable : $app" >&2; return 1; }
+    local app=${1:?Expected a path to Zed.app} device bundle
+    [[ -d $app && -f $app/Info.plist ]] || { echo "App not found at $app" >&2; return 1; }
     app=$(cd "$app" && pwd)
     device=$(read_id "${2:-duo}")
     bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
@@ -98,24 +94,24 @@ install() {
 }
 
 capture() {
-    local output=${1:?Chemin de l’image attendu} posture=${2:-plie} display device
+    local output=${1:?Expected an image path} posture=${2:-folded} display device
     case "$posture" in
-        plie) display=${ZED_DUO_DISPLAY:-1} ;;
-        deplie) display=${ZED_DUO_DISPLAY:-3} ;;
-        *) echo "Posture inconnue : $posture (plie ou deplie attendu)." >&2; return 1 ;;
+        folded) display=${ZED_DUO_DISPLAY:-1} ;;
+        unfolded) display=${ZED_DUO_DISPLAY:-3} ;;
+        *) echo "Unknown posture $posture. Expected folded or unfolded." >&2; return 1 ;;
     esac
     device=$(read_id "${3:-duo}")
     xcrun simctl io "$device" screenshot --display="$display" "$output"
 }
 
-command=${1:-aide}
+command=${1:-help}
 shift || true
 case "$command" in
-    creer) create "$@" ;;
+    create) create "$@" ;;
     id) read_id "${1:-duo}" ;;
-    installer) install "$@" ;;
-    capture) capture "$@" ;;
-    ecrans) xcrun simctl io "$(read_id "${1:-duo}")" enumerate ;;
-    aide | -h | --help) usage ;;
+    install) install "$@" ;;
+    screenshot) capture "$@" ;;
+    displays) xcrun simctl io "$(read_id "${1:-duo}")" enumerate ;;
+    help | -h | --help) usage ;;
     *) usage >&2; exit 2 ;;
 esac

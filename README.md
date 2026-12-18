@@ -1,66 +1,58 @@
-# Zed pour iOS · dossier de travail
+# Zed for iOS
 
-Ce dossier sert à compiler l’application Zed (`crates/zed`) pour iOS, avec l’iPhone Duo comme appareil de référence. Le code source se trouve dans les forks de Zed et de GPUI. Ce dépôt Git contient l’outillage, les spécifications et, sous forme de sous-modules, la référence au commit de chaque fork.
+Build the Zed desktop editor from `crates/zed` for iOS. The iPhone Duo is the reference device. This repository pins the Zed and GPUI forks and contains the build tools, specifications and test records.
 
-## Arborescence
+## Getting started
 
-```text
-zed-ios/
-├── zed/          sous-module, fork atinseau/zed sur la branche ios/target, seul code source
-├── gpui/         sous-module, fork atinseau/gpui sur la branche ios/native-views
-├── outillage/    scripts de compilation, de simulateur et de signature
-├── spec/         spécification de la cible iOS et matrice de parité
-├── artefacts/    builds, captures, journaux et preuves, non suivis par Git
-├── .cargo/       Cargo local
-└── .rustup/      Rust 1.100.0 et cibles iOS
-```
-
-## Forks et amont
-
-Ce dépôt ne contient pas le code de Zed ni celui de GPUI. Il enregistre seulement le commit de chaque fork. Les deux forks suivent l’amont avec deux remotes :
-
-| Remote | Dépôt | Usage |
-| --- | --- | --- |
-| `upstream` | `zed-industries/zed`, `zed-industries/gpui` | Récupération seule, l’envoi est désactivé |
-| `origin` | `atinseau/zed`, `atinseau/gpui` | Destination de `git push` |
-
-La branche `ios/duo` de ce dépôt épingle le couple de commits validé. Le premier point de retour est le tag annoté `ios-v1.34.0-1`. Un nouveau clone se prépare avec `git submodule update --init`. La configuration suivie dans `.cargo/config.toml` substitue le fork GPUI lors de la compilation.
-
-Pour examiner une mise à jour, lancer `outillage/upstream check` à la racine. Le script compare le couple enregistré dans Git à Zed officiel et à la révision GPUI demandée par Zed. Il ne modifie aucun fichier de travail. `outillage/upstream sync` prépare ensuite des fusions isolées.
-
-Voir [le guide de synchronisation](spec/synchronisation.md) pour la validation, la publication et le retour arrière, et [le registre des modifications](spec/patches.md) pour les correctifs à suivre.
-
-## Environnement
-
-Charger l’environnement avant toute commande Cargo.
+On a Mac with Xcode, CMake and uv, initialize the submodules and install the local Rust toolchain. The setup script also creates the primary Duo simulator.
 
 ```bash
-source outillage/env.sh
+git submodule update --init
+tools/setup.sh
+source tools/env.sh
+cd zed
+script/check-ios
 ```
 
-Ce fichier définit `ROOT`, `ZED`, `ARTEFACTS` et les dossiers de Rust. Cargo compile dans `zed/target`, le dossier habituel de Zed, car Zed cherche ses ressources dans la racine Git au-dessus de ses exécutables. La première installation se fait avec `outillage/setup.sh`. Ce script installe Rust et les cibles iOS, vérifie `cmake` et crée le simulateur Duo principal.
+Source `tools/env.sh` before running Cargo. It defines `ROOT`, `ZED`, `ARTIFACTS` and the local Rust directories. Cargo builds in `zed/target` so Zed can find resources relative to its Git root.
 
-## Scripts
+## Workspace
 
-| Script | Rôle |
+| Path | Purpose |
 | --- | --- |
-| `outillage/upstream` | Suivi de l’amont, simulation, fusions isolées et validation |
-| `outillage/env.sh` | Variables de compilation |
-| `outillage/setup.sh` | Installation de Rust, des cibles iOS et du simulateur Duo |
-| `outillage/cargo-ios.sh` | Commande Cargo sur le fork pour le simulateur ou l’appareil, par exemple `outillage/cargo-ios.sh check zed sim` |
-| `outillage/test-gpui.sh` | Tests d’une crate de Zed sur le Mac, par exemple `outillage/test-gpui.sh editor` |
-| `outillage/duo.sh` | Création des simulateurs Duo, installation d’une app et captures des écrans plié et déplié |
-| `outillage/test-icon.sh` | Comparaison de l’icône iOS avec l’icône de Zed sur macOS |
-| `outillage/test-archive-icon.sh` | Contrôle de l’icône d’une archive de simulateur sur un Duo temporaire |
-| `outillage/sign-development.py` | Signature locale d’un IPA de développement, avec `uv run --managed-python` |
+| `zed/` | Application source in `atinseau/zed` on `ios/target` |
+| `gpui/` | Platform support in `atinseau/gpui` on `ios/native-views` |
+| `tools/` | Build, simulator, signing and upstream synchronization tools |
+| `spec/` | Design decisions, reviews and test evidence |
+| `artifacts/` | Local builds, logs, screenshots and isolated update candidates |
+| `.cargo/` | Local Cargo installation and tracked GPUI path overrides |
+| `.rustup/` | Rust 1.100.0 and iOS targets |
 
-`outillage/duo.sh aide` liste les commandes du simulateur. La posture du Duo se choisit dans Device Hub. Les identifiants des simulateurs sont rangés dans `artefacts/simulateurs`.
+## Upstream updates
 
-## Spécifications
+The `ios/duo` branch pins the tested pair of fork commits. Both forks fetch from `zed-industries` through the read-only `upstream` remote and push to `atinseau` through `origin`. The first annotated release tag is `ios-v1.34.0-1`.
 
-- [Cible iOS dans le code source de Zed](spec/cible-ios.md) décrit l’architecture, l’arborescence et les étapes.
-- [Ergonomie tactile et accessibilité sur iPhone Duo](spec/ergonomie-tactile.md) traite les problèmes de la revue du 15 décembre 2026, par lots.
-- [actions.csv](spec/actions.csv) relie les actions de Zed à leurs preuves.
-- [Journal de l’application parallèle](spec/parite-zed_ios.md) garde l’historique de `crates/zed_ios`.
+Run `tools/upstream check` at the repository root to preview conflicts against upstream Zed and the GPUI revision it pins. Run `tools/upstream sync` to prepare isolated merges. The [sync guide](spec/upstream-sync.md) covers validation, publication and rollback. The [patch register](spec/patches.md) lists changes to review.
 
-L’ancienne application `crates/zed_ios`, ses scripts et ses services d’appariement sont conservés par le tag `archive/zed_ios` de ce dépôt et du fork.
+## Tools
+
+| Command | Purpose |
+| --- | --- |
+| `tools/upstream --help` | List synchronization commands |
+| `tools/cargo-ios.sh check zed sim` | Run Cargo for the simulator. Use `device` for an iPhone. |
+| `tools/test-gpui.sh editor` | Run a Zed crate's library tests on macOS |
+| `tools/duo.sh help` | Create simulators, install the app and capture either display |
+| `tools/ssh-host.sh` | Run the local SSH test host |
+| `tools/test-icon.sh` | Compare the iOS icon with the macOS artwork |
+| `tools/test-archive-icon.sh` | Check an exported simulator app on a temporary Duo |
+| `uv run --managed-python tools/sign-development.py` | Sign a local development IPA |
+
+Select the folded or unfolded posture and orientation in Device Hub. Simulator IDs live under `artifacts/simulators/`.
+
+## Specifications and history
+
+- [iOS target](spec/ios-target.md) covers architecture and implementation milestones.
+- [Touch interaction and accessibility](spec/touch-interactions.md), [second pass](spec/touch-interactions-2.md) and [third pass](spec/touch-interactions-3.md) track Duo input and layout work.
+- [Panel review](spec/panel-review.md) records the behavior of panels, the thread sidebar and modals.
+- [Action matrix](spec/actions.csv) maps Zed actions to evidence.
+- [Migration review](spec/ios-duo-review.md) and [legacy parity log](spec/zed-ios-parity.md) document the retired `crates/zed_ios` application. The `archive/zed_ios` tag preserves its code, scripts and pairing services in this repository and the Zed fork.

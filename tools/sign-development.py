@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 
-BUILD=Path(__file__).resolve().parent.parent/"artefacts/build"
+BUILD=Path(__file__).resolve().parent.parent/"artifacts/build"
 SOURCE=BUILD/"iphoneos/Zed.app"
 
 def read_profile(path):
@@ -37,14 +37,14 @@ def signing_material(bundle):
                 if fingerprint.encode() in identities:
                     found.append((path,profile,fingerprint,aid))
     if len(found)!=1:
-        raise SystemExit(f"Profils de développement compatibles trouvés ({len(found)}). Un seul est attendu.")
+        raise SystemExit(f"Expected one matching development profile, found {len(found)}.")
     return found[0]
 
 def main():
     os.umask(0o077)
     metadata=plistlib.loads((SOURCE/"Info.plist").read_bytes())
     if metadata.get("CFBundleSupportedPlatforms")!=["iPhoneOS"]:
-        raise SystemExit(f"Vérifiez la cible dans {SOURCE}.")
+        raise SystemExit(f"Check the target platform in {SOURCE}.")
     path,profile,identity,aid=signing_material(metadata["CFBundleIdentifier"])
     team=profile["TeamIdentifier"][0]
     ent={"application-identifier":aid,"com.apple.developer.team-identifier":team,
@@ -71,11 +71,11 @@ def main():
         subprocess.run(["codesign","--verify","--strict",extracted],check=True)
         actual=plistlib.loads(subprocess.check_output(["codesign","-d","--entitlements","-","--xml",extracted],stderr=subprocess.DEVNULL))
         if actual!=ent or read_profile(extracted/"embedded.mobileprovision")["UUID"]!=profile["UUID"]:
-            raise SystemExit("Vérification du profil ou des droits impossible")
+            raise SystemExit("The embedded profile or entitlements failed verification")
         os.replace(archive,BUILD/archive.name)
-    print("IPA de développement signé et vérifié après extraction.")
-    print("Appareils enregistrés",len(profile["ProvisionedDevices"]))
-    print("Expiration du profil (UTC)",profile["ExpirationDate"].date())
+    print("Signed the development IPA and verified the extracted app.")
+    print("Registered devices",len(profile["ProvisionedDevices"]))
+    print("Profile expiration (UTC)",profile["ExpirationDate"].date())
 
 if __name__=="__main__":
     main()

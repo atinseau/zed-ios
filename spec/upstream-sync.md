@@ -1,51 +1,47 @@
-# Suivre Zed et GPUI
+# Updating Zed and GPUI
 
-Le dépôt racine enregistre un couple de commits. Les branches iOS permanentes suivent leurs homologues sur `origin`. Les branches `upstream/main` servent à récupérer les nouveautés. Dans GPUI, la cible de la fusion est toujours la révision que Zed demande dans son `Cargo.toml`.
+The root repository pins a pair of tested commits. Each iOS branch tracks its counterpart on `origin`. Fetch changes from `upstream/main`. Always use the GPUI revision in the target Zed commit's `Cargo.toml`.
 
-## Examiner une mise à jour
+## Preview an update
 
-Depuis la racine, avec Git disposant de `merge-tree --write-tree` et `uv` pour Python 3.11 ou plus récent, lancer les commandes suivantes selon le besoin. La commande charge elle-même `outillage/env.sh`.
+Run the following commands at the repository root. You need Git with `merge-tree --write-tree` support and uv with Python 3.11 or later. The wrapper sources `tools/env.sh`.
 
-| Commande | Effet |
+| Command | Behavior |
 | --- | --- |
-| `outillage/upstream status` | Récupère les branches amont et indique versions, commits et branches candidates locales. |
-| `outillage/upstream check` | Simule les deux fusions et liste les fichiers en conflit. Un rapport avec conflits est une simulation réussie. |
-| `outillage/upstream sync --zed e3fce01cb7a8` | Prépare les deux fusions sur la révision choisie de Zed. Sans `--zed`, prend la tête de main au moment du lancement. |
-| `outillage/upstream validate --zed e3fce01cb7a8` | Vérifie et teste le candidat déjà préparé. Quand il n’y en a qu’un, `--zed` est facultatif. |
+| `tools/upstream status` | Fetches upstream branches and reports versions, revisions and existing local candidates. |
+| `tools/upstream check` | Simulates both merges. Conflicts appear in the report and count as a successful simulation. |
+| `tools/upstream sync --zed e3fce01cb7a8` | Prepares both merges at the specified Zed commit. Omit `--zed` to use the current head of main. |
+| `tools/upstream validate --zed e3fce01cb7a8` | Tests an existing candidate. The revision is optional when there is only one candidate. |
 
-Les trois premières commandes acceptent `--offline` pour réutiliser les références locales. En ligne, elles créent le remote de lecture `upstream` s’il manque. Dans un clone peu profond, approfondir l’historique si Git ne trouve pas d’ancêtre commun. Un changement de lignée de GPUI ou un retour à une ancienne révision demande une revue.
+Use `--offline` with the first three commands to use existing Git references. Online runs add a fetch-only `upstream` remote if missing. Deepen shallow clones if Git cannot find a common ancestor. Review any change in GPUI ancestry or rollback to an older revision manually.
 
-Le rapport part des deux références enregistrées dans le commit racine courant. Les modifications locales, y compris les commits d’un fork qui ne sont pas encore référencés, restent dans le dossier initial. Il faut d’abord les publier et les référencer si elles doivent faire partie du candidat.
+The starting point is the pair of submodule references recorded in the root commit. Local edits and fork commits outside this pair stay in their original worktrees. To include a change, publish its fork commit and record its submodule reference first.
 
-## Préparer puis valider
+## Prepare and test a candidate
 
-`sync` crée trois worktrees sur `codex/sync-<12 premiers caractères du commit Zed>` dans `artefacts/sync/<12 caractères>/`. Ces dossiers contiennent du travail Git. Les conserver pendant la revue. Une seconde tentative avec le même nom s’arrête sans écraser les fusions. La commande n’envoie rien sur GitHub.
+`sync` creates three worktrees on `codex/sync-<first 12 characters of the Zed SHA>` under `artifacts/sync/<12 characters>/`. Keep these Git worktrees throughout review. Repeating the command with the same branch name leaves existing merges untouched. The command performs no pushes.
 
-1. Examiner chaque `git status` dans les sous-dossiers `gpui` et `zed` du candidat. Git peut réutiliser les résolutions mémorisées par `rerere`. Il laisse leur indexation au développeur. Un fork déjà à jour ne demande aucun commit.
-2. Résoudre chaque conflit dans le composant concerné. Relire le [registre des modifications](patches.md). Conserver le même `rev` sur toutes les dépendances GPUI de Zed, y compris `gpui_platform_ios`. Vérifier les chemins régénérés dans `.cargo/config.toml`.
-3. Dans chaque fork, ajouter les fichiers résolus explicitement. Contrôler `git diff --cached --check` et `git diff --cached`, puis terminer la fusion avec `git commit`. Les nouvelles révisions Git de GPUI doivent figurer dans le `Cargo.lock` committé. Les suppressions de `source` et les dépendances dues à la substitution locale restent hors du commit.
-4. Depuis la racine initiale, exécuter `outillage/upstream validate`. Pour reprendre une étape, sélectionner `--only sources`, `--only gpui`, `--only build`, `--only native` ou `--only duo`. Dans un clone indépendant de la branche candidate, utiliser `--here --zed <commit amont>` après initialisation des sous-modules et de la chaîne Rust.
-5. Contrôler sur le Duo les quatre postures, les menus natifs, VoiceOver, la saisie et le terminal SSH. Conserver les preuves dans `artefacts/`. Le lancement automatique vérifie le processus et capture l’écran extérieur. Les postures se choisissent dans Device Hub.
+1. Review `git status` in the candidate's `gpui` and `zed` directories. Git may reuse a previous conflict resolution through `rerere`. Review it before staging. A fork that already includes the target needs no merge commit.
+2. Resolve conflicts in the component that owns the behavior. Check the [patch register](patches.md). Use the same `rev` for every GPUI dependency in Zed, including `gpui_platform_ios`. Inspect the regenerated paths in `.cargo/config.toml`.
+3. Stage each resolved file explicitly. Review `git diff --cached --check` and `git diff --cached`, then run `git commit` in each fork with a pending merge. Keep the upstream GPUI Git sources in the committed `Cargo.lock`. Leave local path substitutions and their extra dependencies unstaged.
+4. From the original repository root, run `tools/upstream validate`. To repeat one step, use `--only sources`, `--only gpui`, `--only build`, `--only native` or `--only duo`. In a separate clone of a candidate branch, initialize the submodules and Rust toolchain, then use `--here --zed <upstream commit>`.
+5. Check menus, VoiceOver, text input and the remote terminal in all four Duo postures. Save evidence in `artifacts/`. The automatic smoke test checks the process and captures the outer display. Switch postures in Device Hub.
 
-La validation complète combine contrôle des sources et des ascendances, tests de GPUI sur Mac, vérification des deux cibles iOS, vérification macOS, Clippy, test du clavier du terminal, construction de Zed.app pour le simulateur et tests UIKit sur un Duo QA propre au candidat. Le candidat utilise les outils Rust du dossier initial et ses propres dossiers `target`. Pour limiter la charge, définir par exemple `CARGO_BUILD_JOBS=8`. Les tests Git de l’outil fonctionnent hors ligne avec `uv run --managed-python python -B outillage/test_upstream.py`.
+Full validation checks ancestry and dependencies, runs GPUI tests on macOS, checks both iOS targets and macOS, runs Clippy and the terminal keyboard test, builds the simulator app and tests UIKit on the candidate's QA Duo. Each candidate uses the main checkout's Rust tools and separate `target` directories. Set `CARGO_BUILD_JOBS=8` to limit parallelism. Run the offline Git integration tests with `uv run --managed-python python -B tools/test_upstream.py`.
 
-## Publier après revue
+## Publish after review
 
-Pousser les branches candidates des deux forks vers leurs `origin`. Dans le worktree racine du candidat, indexer uniquement les références `zed`, `gpui` et la configuration `.cargo/config.toml`, vérifier les SHA et committer. Pousser cette branche racine pour la revue. Les trois branches permanentes restent disponibles tout au long des essais.
+Push the candidate branches of both forks to their respective `origin` remotes. In the root candidate worktree, stage just `zed`, `gpui` and `.cargo/config.toml`. Verify the hashes, commit the pair and push the root branch for review. The permanent branches remain available during testing.
 
-Après accord, vérifier que les trois branches permanentes sont encore ancêtres des commits testés. Si l’une a avancé indépendamment, intégrer ses modifications et relancer la validation. Avancer par fast-forward les forks sur `origin/ios/native-views` et `origin/ios/target`, puis le dépôt racine sur `origin/ios/duo`. Un push refusé arrête la publication. Ne jamais forcer ni écraser un tag. Poser un tag annoté `ios-v<version Zed>-<numéro>` sur le commit racine accepté.
+After approval, verify that each permanent branch is still an ancestor of its tested candidate. If any branch has advanced independently, integrate its changes and repeat validation. Fast-forward `origin/ios/native-views` and `origin/ios/target` first, then `origin/ios/duo`. Stop if any push fails. Never force-push or overwrite a tag. Create an annotated tag named `ios-v<Zed version>-<build number>` on the approved root commit.
 
-## Retrouver la première version
+## Restore the first release
 
-Pour vérifier l’ancienne version sans toucher au travail courant, cloner le tag dans un nouveau dossier depuis le répertoire parent.
+Clone the tag into a separate directory to inspect the original build without changing your checkout.
 
 ```bash
 git clone --branch ios-v1.34.0-1 --recurse-submodules git@github.com:atinseau/zed-ios.git zed-ios-1.34
 cd zed-ios-1.34
-outillage/setup.sh
-source outillage/env.sh
-cd zed
-script/check-ios
 ```
 
-Le tag enregistre le code et les chemins de GPUI. Il ne contient ni certificats, ni outils téléchargés, ni IPA. Pour rétablir un couple antérieur dans la branche stable, créer un nouveau commit racine reprenant les deux références et la configuration du tag, puis refaire les contrôles.
+The tag predates the tools directory rename. Follow its README to install the toolchain and run `script/check-ios` from the Zed submodule. The tag records source and GPUI paths. Certificates, downloaded tools and IPAs remain local. To roll back the stable branch, create a new root commit restoring both submodule references and the Cargo configuration from the tag, then repeat validation.

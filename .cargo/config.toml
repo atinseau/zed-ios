@@ -1,6 +1,5 @@
-# Les chemins de ce fichier sont relatifs à la racine du dépôt.
-# Remplace GPUI par le clone local de zed-ios/gpui, qui porte les changements de GPUI
-# pour iOS en attendant leur intégration dans zed-industries/gpui.
+# Paths are relative to the workspace root. Build against the local GPUI fork
+# until the iOS changes land upstream.
 [patch."https://github.com/zed-industries/gpui"]
 gpui = { path = "gpui/crates/gpui" }
 gpui-macros = { path = "gpui/crates/gpui_macros" }
