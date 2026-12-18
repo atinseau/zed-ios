@@ -1,66 +1,61 @@
-# Ergonomie tactile, troisième passe
+# Touch interaction, third pass
 
-Suite de `spec/ergonomie-tactile-2.md` (lots 13 à 18). Les règles de `AGENTS.md` s'appliquent : changements dans le code de Zed ou de GPUI, génériques, sans contournement ni changement cassant, avec leurs tests GPUI, et une entrée dans `gpui/RELEASE_NOTES.md` pour chaque changement de GPUI.
+This review follows [stages 13–18](touch-interactions-2.md). Apply the rules in [AGENTS.md](../AGENTS.md). Make reusable changes in Zed or GPUI, preserve desktop behavior and include GPUI tests and release notes.
 
-## Constats sur l'iPhone Duo
+## Findings on the iPhone Duo
 
-1. Sur un petit écran, le workspace réserve au centre une taille minimale (60 colonnes et 8 lignes de la police du code, `crates/zed/src/zed/ios/layout.rs`). Un panneau ou la liste des fils qui la réduirait est masqué sans rien montrer (`Dock::closed_for_space`, `MultiWorkspace::sidebar_closed_for_space`). Pour Zed, il reste ouvert.
-2. Ouvrir la liste des fils masque donc le panneau de projet, et la liste prend sa place avec un message presque identique. Le message semble changer de place.
-3. Changer le côté de la liste des fils peut masquer la liste et faire revenir le panneau de projet. « Rien ne s'affiche. »
-4. Le retour ferme le dernier panneau ouvert, même masqué. Toucher la croix ne change alors rien à l'écran, et la liste des fils semble impossible à replier.
-5. Les boutons `visible_on_hover` (par exemple « … » et « Nouveau fil » des en-têtes de projet de la liste des fils) n'apparaissent qu'au survol. Au doigt, on ne les voit pas.
+1. The workspace reserves a minimum of 60 code columns and 8 lines in `crates/zed/src/zed/ios/layout.rs`. On a small screen, a panel or thread list that would shrink this area disappears silently through `Dock::closed_for_space` or `MultiWorkspace::sidebar_closed_for_space`. Zed still considers it open.
+2. Opening the thread list hides the project panel and replaces it with a nearly identical message. It looks like the same message moved.
+3. Moving the thread list to the other side can hide it and bring the project panel back. The user sees no list.
+4. Back closes the last panel opened, even when hidden. Tapping the close icon can leave the visible UI unchanged, making the thread list appear impossible to dismiss.
+5. The “…” and “New Thread” buttons on project headers in the thread list use `visible_on_hover`. A touch user cannot see them.
 
-## Décisions
+## Decisions
 
-| | Décision |
-| --- | --- |
-| Panneaux | Modèle d'iPadOS. Un panneau qui ne tient pas à côté de l'éditeur s'affiche par-dessus, à son bord et à sa taille. Aucun panneau n'est plus masqué sans qu'on le voie. |
-| Boutons au survol | Avec un pointeur grossier (un doigt), les boutons révélés au survol restent visibles. |
+Follow the iPadOS sidebar model. A panel that cannot fit beside the editor opens over it, on the same edge and at its requested size. Keep hover controls visible when the primary pointer is coarse.
 
-## Règles du modèle
+## Layout rules
 
-- Seule une taille minimale du centre active ce modèle. Sans elle, le réglage par défaut, rien ne change : c'est le cas du bureau.
-- Un panneau ouvert est toujours visible. Il est **juxtaposé** (à côté du centre, comme aujourd'hui) ou **superposé** (par-dessus le centre, à son bord).
-- Les panneaux d'un même axe (gauche, droite et liste des fils, ou bas) sont placés dans l'ordre où ils se sont ouverts, que le workspace retient déjà pour le retour (`Workspace::opened_panels`). Le plus ancien est juxtaposé s'il laisse au centre sa taille minimale, puis le suivant, et ainsi de suite. Les autres sont superposés. Ouvrir un panneau ne déplace donc jamais ceux qui sont déjà là.
-- Quand la fenêtre change de taille (rotation, pliage), les panneaux sont replacés avec la même règle. Rien ne se ferme.
-- Un panneau superposé se ferme quand on touche le centre, comme les barres latérales d'iPadOS, même si le centre a déjà le focus. Comme un panneau zoomé dans Zed, il se ferme aussi quand un volet du centre prend le focus et quand on ouvre un autre panneau.
-- Les boutons des panneaux, le retour et la session voient un panneau superposé comme ouvert, puisqu'il l'est.
+- Enable this model only when the workspace has a minimum center size. The desktop default leaves it unset.
+- An open panel remains visible either beside the center or floating over its edge.
+- Place panels on each axis in the opening order already recorded by `Workspace::opened_panels`. The left and right docks and thread list share the horizontal axis. The bottom dock uses the vertical axis. Start with the oldest and place each beside the center if the minimum still fits. Float the rest. Opening another panel leaves earlier panels in place.
+- Recalculate layout on rotation or folding without closing panels.
+- Dismiss a floating panel on a tap in the center, even if the center already has focus. As with zoomed panels, also dismiss it when a center pane gains focus or another panel opens.
+- Panel buttons, Back and session persistence all treat a floating panel as open.
 
-## Lots
+## Stages
 
-### Lot 19. Les panneaux par-dessus l'éditeur
+### 19. Float panels over the editor
 
-**Zed (`crates/workspace`).** `Dock::closed_for_space` et `Dock::opened_explicitly` laissent la place à un état `floating` du dock ouvert. `Workspace::fit_docks_to_min_center_size` applique les règles ci-dessus axe par axe, avec `opened_panels` pour l'ordre (`DockFit` ne garde que la taille déjà placée). `render_dock` ne place plus un dock superposé dans la rangée. Le workspace le dessine au-dessus du centre, à son bord, avec sa taille (pour un panneau de taille souple, la part qu'il prendrait de la largeur), une ombre et `occlude`, sous le panneau zoomé. `dismiss_zoomed_items_to_reveal` ferme aussi les docks superposés autres que celui qu'on révèle. `handle_pane_focused` ferme les docks superposés quand un volet du centre prend le focus, et le centre les ferme quand on le touche (`capture_any_mouse_down`), même s'il a déjà le focus. `capture_dock_state` n'a plus de cas particulier.
+In `crates/workspace`, replace `Dock::closed_for_space` and `Dock::opened_explicitly` with a `floating` state on the open dock. `Workspace::fit_docks_to_min_center_size` applies the rules on each axis in `opened_panels` order. `DockFit` tracks only the size already allocated.
 
-**Zed (`crates/zed/src/zed/ios/layout.rs`).** La documentation du module décrit le nouveau modèle.
+Exclude floating docks from the row in `render_dock`. Draw them along the center edge below the zoomed panel, using a shadow and `occlude`. A flexible panel keeps its normal share of the width. Dismiss other floating docks through `dismiss_zoomed_items_to_reveal`. Handle focus changes in `handle_pane_focused` and taps through `capture_any_mouse_down`. Remove the special case in `capture_dock_state`. Document this layout in `crates/zed/src/zed/ios/layout.rs`.
 
-**Tests.** Les tests GPUI du workspace qui portaient sur la fermeture pour manque de place sont réécrits : un dock qui ne tient pas est superposé et reste ouvert, l'ordre d'ouverture décide lequel, un redimensionnement replace les docks sans en fermer, le focus du centre et l'ouverture d'un autre dock ferment le dock superposé, la session garde les docks ouverts, et sans taille minimale rien ne change.
+Update workspace GPUI tests to cover floating docks, opening order, resizing without dismissal, center focus, opening another dock, session persistence and an unset minimum size.
 
-### Lot 20. La liste des fils par-dessus l'espace de travail
+### 20. Float the thread list over the workspace
 
-**Zed (`crates/workspace`).** `MultiWorkspace` remplace `sidebar_closed_for_space`, `sidebar_kept_open` et `sidebar_fitted_width` par un état superposé de la liste, que le workspace actif fixe en plaçant ses panneaux : la liste entre dans l'axe horizontal avec les docks de gauche et de droite, à sa place dans `opened_panels`. Superposée, la liste se dessine par-dessus l'espace de travail, à son bord, avec une ombre. `sidebar_open` ne dépend plus de la place. Le focus d'un volet du centre et l'ouverture d'un dock ferment la liste superposée, et l'ouvrir ferme les docks superposés.
+In `MultiWorkspace`, replace `sidebar_closed_for_space`, `sidebar_kept_open` and `sidebar_fitted_width` with the list's floating state. The active workspace positions the list with left and right docks in `opened_panels` order. Draw a floating list over the workspace edge with a shadow. Keep `sidebar_open` independent of available space. Dismiss the floating list on center focus or when opening a dock. Opening the list dismisses floating docks.
 
-**Tests.** `test_sidebar_hides_while_it_leaves_too_little_room` devient un test de la liste superposée : déplié elle est juxtaposée, plié elle est superposée et reste ouverte, déplié de nouveau elle est juxtaposée. Un test reprend le cas du constat 2 : panneau de projet ouvert, puis liste des fils, sans que le panneau de projet ne disparaisse.
+Replace `test_sidebar_hides_while_it_leaves_too_little_room` with an unfold, fold and unfold sequence. The list starts beside the workspace, floats while folded, then returns beside it. Also open the project panel followed by the thread list and verify the project panel stays visible.
 
-### Lot 21. Les boutons révélés au survol, visibles au toucher
+### 21. Show hover controls on touch screens
 
-**Zed (`crates/ui`).** `ButtonLike` retient le groupe de `visible_on_hover` et ne cache le bouton, au rendu, que si le pointeur principal de la fenêtre n'est pas grossier, comme `ListItem` le fait déjà pour ce qu'il révèle au survol. `IconButton`, `Button` et `Disclosure` en profitent. À la souris, rien ne change.
+In `crates/ui`, retain the `visible_on_hover` group in `ButtonLike`. At render time, hide controls only on devices with a fine primary pointer, following `ListItem`. This covers `IconButton`, `Button` and `Disclosure`. Test that a mouse click outside the hover state misses the button while a coarse pointer can activate it.
 
-**Tests.** Test GPUI dans `crates/ui` : un bouton révélé par le survol d'un autre élément ne prend pas de clic à la souris tant que ce groupe n'est pas survolé, et en prend un avec un pointeur grossier.
+### Fix found during testing without a project
 
-### Correctif trouvé en vérifiant le cas sans projet
+When bounds change, the workspace clamps stored dock sizes to its width. On the first frame of opening the thread list on a folded Duo, the workspace shrank to 82 points before the list floated. This left the project panel at 76 points. With a minimum center size, constrain the floating dock to the available width while preserving its saved size. Keep the existing desktop behavior.
 
-Le workspace réduit la taille enregistrée de ses docks à sa largeur quand ses bornes changent. Pendant l'image où la liste des fils s'ouvre à côté d'un iPhone Duo plié, avant de passer par-dessus, l'espace de travail ne fait que 82 points, et le panneau de projet restait ensuite à 76 points. Avec une taille minimale du centre, un dock qui ne tient pas passe par-dessus le centre, sans dépasser la largeur du workspace, donc le workspace ne réduit plus les tailles enregistrées. Le bureau garde ce comportement.
+## Verification
 
-## Vérification
+Use the Zed – Duo QA simulator in both postures. Start without a project, open the project panel and then the thread list, move the list to the right and press Back.
 
-Chaque lot est vérifié dans le simulateur « Zed – Duo QA », plié et déplié, en reprenant les scènes des constats : sans projet, panneau de projet ouvert, puis liste des fils, puis liste à droite, puis retour.
+## Results
 
-## Avancement
-
-| Lot | Zed | Vérifié dans le simulateur |
+| Stage | Zed | Simulator evidence |
 | --- | --- | --- |
-| 19. Panneaux par-dessus l'éditeur | `c9944b7` | Déplié paysage : panneau de projet juxtaposé, agent ouvert ensuite par-dessus l'éditeur, fermé au toucher de l'éditeur. Plié : panneau de projet par-dessus l'éditeur, fermé au toucher de l'éditeur même quand l'éditeur a déjà le focus, et à l'ouverture du terminal. |
-| 20. Liste des fils par-dessus l'espace de travail | `c0cbcf0` | Déplié paysage : panneau de projet ouvert, puis liste des fils par-dessus l'espace de travail, le panneau reste en place, le retour ferme la liste puis le panneau. Plié : liste par-dessus l'espace de travail, fermée au toucher de l'éditeur. |
-| 21. Boutons révélés au survol, visibles au toucher | `179fc05` | Déplié paysage et plié : « + » et « … » visibles sur chaque en-tête de projet de la liste des fils, et un toucher simple sur « … » ouvre le menu du projet. Liste passée à droite en plié : elle reste visible, par-dessus l'espace de travail. |
-| Correctif : tailles des docks conservées | `fa1b915` | Déplié paysage sans projet : panneau de projet à 240 points après des ouvertures de la liste des fils en plié, liste à gauche puis à droite par-dessus l'espace de travail, panneau en place, retours dans l'ordre, sans panique dans la console. Plié sans projet (version précédant le correctif) : panneau de projet, liste des fils, passage à droite et retour. |
+| 19. Panels | `c9944b7` | In unfolded landscape, the project panel stayed beside the editor. Agent floated and closed on an editor tap. Folded, the project panel floated and closed on an editor tap even with focus already there, or when Terminal opened. |
+| 20. Thread list | `c0cbcf0` | In unfolded landscape, the list floated above the workspace without moving the project panel. Back closed the list and then the panel. Folded, tapping the editor dismissed the floating list. |
+| 21. Hover controls | `179fc05` | In unfolded landscape and folded mode, every project header showed “+” and “…”. Tapping “…” opened the menu. Moving the list to the right while folded kept it visible. |
+| Dock sizes | `fa1b915` | In unfolded landscape without a project, the project panel retained 240 points after opening the list while folded. The list floated on either side. Back closed panels in order and the console showed no panic. The folded case also ran before the fix with the panel, list, side change and Back. |
