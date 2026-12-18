@@ -5,6 +5,8 @@ These commits identify the main adaptations. To review a fork's complete changes
 | Behavior | Starting points | Regression checks |
 | --- | --- | --- |
 | Zed for iOS and Duo layout | Zed `crates/zed/src/zed/ios`, `38803e1`, `1c6f3b4` | Build both targets. Open a project, fold and unfold the Duo, then check docks and keyboard insets. |
+| SSH shutdown | Zed `f01b078` from [zed#68347](https://github.com/zed-industries/zed/pull/68347) | Run `test_quit_disconnects_released_project`. Check that quitting releases the SSH connection even after the project has been dropped. |
+| SSH uploads | Zed `b43872e` from [zed#68137](https://github.com/zed-industries/zed/pull/68137) | Test file and directory uploads, invalid paths, quoting and the fallback for long OpenSSH batches. Exercise the native iOS SFTP client against a test SSH server. |
 | SSH terminals and tasks | Zed `3d4b92d` and `e485e7e` | Start a terminal and a task over a `russh` PTY. Check `RemoteConnection::start_staged_pty`, `StagedLaunch`, `StagedProcess`, `ExternalPty`, `PtySender` and `LaunchShell`. Resize, interrupt and reconnect using the matching server. |
 | Software keyboard in terminals | Zed `171aa0b` and GPUI `dcf116b9` | Tap the terminal, type and delete. Verify that Delete in an empty input sends Backspace to the PTY. |
 | Terminal accessory keys | GPUI `3a06b9f7` and Zed `d411801` | Check `TextInputConfiguration.accessory_keys`, `AccessoryKey::Key` and `AccessoryKey::Modifiers`. Verify Escape, Control, Tab and arrows in the UIKit toolbar. Check that Control applies to the next key and then releases. |
@@ -17,6 +19,12 @@ Retain adaptations required by iOS. Submit general GPUI and Zed improvements ups
 
 ## Merge baseline
 
-The terminal and SSH keyboard were confirmed on the Duo. The accessory toolbar was installed and still needs user verification on hardware. The first 1.35.0 candidate predates `3a06b9f7` and `d411801`. Integrate both and repeat validation before promoting it. Future merges must retain the commits listed above in their ancestry.
+The 1.35.0 integration includes the keyboard toolbar from GPUI `3a06b9f7` and Zed `d411801`. GPUI `fd47454a` exports `AccessoryKey` for Zed and UIKit. Zed `68046f5` keeps the upstream upload checks in the OpenSSH adapter. The iOS transport passes paths directly to the SFTP library. Preserve these commits when merging subsequent updates.
 
 The separate `codex/markdown-preview-limits` worktree is experimental. Its additional rendering changes and benchmarks are outside the published iOS baseline.
+
+## Zed iOS 1.35.0 validation
+
+The release pairs Zed `68046f5` with GPUI `fd47454a` on top of upstream Zed `b43872e` and its GPUI pin `ae352876`. Both iOS targets, the macOS check, workspace Clippy, GPUI tests, UIKit simulator tests and the SSH transport, shutdown and PTY regressions passed.
+
+On the unfolded physical Duo in landscape, the signed build connected to an existing SSH profile with an explicit username, uploaded its matching macOS server and opened the test project. The terminal displayed Escape, Control, Tab and four arrows. Touch tests verified modifier selection and release, Ctrl+C, cursor movement, deletion and tab completion in the remote shell. The folded Duo simulator also passed the launch check.
