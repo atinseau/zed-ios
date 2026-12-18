@@ -16,6 +16,7 @@ gpui_platform_web = { path = "gpui/crates/gpui_platform_web" }
 gpui_platform_windows = { path = "gpui/crates/gpui_platform_windows" }
 gpui_refineable = { path = "gpui/crates/refineable" }
 gpui_renderer_d3d11 = { path = "gpui/crates/gpui_renderer_d3d11" }
+gpui_renderer_metal = { path = "gpui/crates/gpui_renderer_metal" }
 gpui_renderer_wgpu = { path = "gpui/crates/gpui_renderer_wgpu" }
 gpui_scheduler = { path = "gpui/crates/gpui_scheduler" }
 gpui_shared_string = { path = "gpui/crates/gpui_shared_string" }
