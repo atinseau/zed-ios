@@ -43,6 +43,8 @@
 | iPhone | iOS 17 or later, a Mac with Xcode and your own signing identity | [Unsigned IPA](https://github.com/atinseau/zed-ios/releases/latest/download/Zed-iOS.ipa) |
 | iOS Simulator | Apple silicon, Xcode and a compatible iOS simulator runtime | [Simulator ZIP](https://github.com/atinseau/zed-ios/releases/latest/download/Zed-iOS-simulator.zip) |
 
+**First launch on iPhone Duo** · Unfold the Duo to choose a theme and keymap, then tap **Finish Setup**. Some keymap and agent names are clipped on the smaller outer display.
+
 ### Try it on your Mac
 
 The installer downloads the latest build, checks its SHA-256 digest and launches **Zed Dev**. This checkout only needs the small workspace repository.
