@@ -1,0 +1,74 @@
+#!/bin/bash
+# Install a local build or a GitHub Release without building Rust.
+set -euo pipefail
+unset CDPATH
+tools=$(cd "$(dirname "$0")" && pwd)
+usage() {
+    cat <<'HELP'
+Usage: tools/install [--from DIRECTORY | --tag ios-vX.Y.Z-N] simulator [UDID]
+       tools/install [--from DIRECTORY | --tag ios-vX.Y.Z-N] device UDID
+       tools/install devices
+
+The default is the latest public release. Simulator installs use the workspace
+Duo unless given another simulator ID. Device installs use a matching local
+Apple Development identity and provisioning profile.
+HELP
+}
+dir=
+url=https://github.com/atinseau/zed-ios/releases
+case "${1:-}" in
+    --from) dir=$(cd "${2:?Missing release directory}" && pwd); shift 2 ;;
+    --tag)
+        [[ ${2:-} =~ ^ios-v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || { usage >&2; exit 2; }
+        url="$url/download/$2"
+        shift 2 ;;
+    *) url="$url/latest/download" ;;
+esac
+kind=${1:-}
+device=${2:-}
+case "$kind" in
+    --help|-h) usage; exit 0 ;;
+    devices) exec xcrun devicectl list devices ;;
+    simulator) asset=Zed-iOS-simulator.zip; platform=iphonesimulator ;;
+    device)
+        [[ -n $device ]] || { usage >&2; exit 2; }
+        asset=Zed-iOS.ipa
+        platform=iphoneos ;;
+    *) usage >&2; exit 2 ;;
+esac
+[[ $# -le 2 ]] || { usage >&2; exit 2; }
+umask 077
+temp=$(mktemp -d)
+trap 'rm -r "$temp"' EXIT
+if [[ -z $dir ]]; then
+    dir="$temp"
+    for file in SHA256SUMS "$asset"; do
+        curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            -o "$temp/$file" "$url/$file"
+    done
+fi
+expected=$(awk -v file="$asset" '$2 == file {print $1}' "$dir/SHA256SUMS")
+actual=$(shasum -a 256 "$dir/$asset" | cut -d' ' -f1)
+[[ $actual == "$expected" ]] || { echo "Checksum mismatch for $asset" >&2; exit 1; }
+ditto -x -k "$dir/$asset" "$temp/unpacked"
+app="$temp/unpacked/Zed.app"
+if [[ $kind == device ]]; then app="$temp/unpacked/Payload/Zed.app"; fi
+[[ $(plutil -extract DTPlatformName raw "$app/Info.plist") == "$platform" ]]
+[[ $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") == dev.zed.Zed-Dev ]]
+version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+if [[ $kind == simulator ]]; then
+    codesign --verify --deep --strict "$app"
+    if [[ -z $device ]]; then device=$("$tools/duo.sh" create duo); fi
+    xcrun simctl bootstatus "$device" -b
+    xcrun simctl install "$device" "$app"
+    xcrun simctl launch --terminate-running-process "$device" dev.zed.Zed-Dev
+else
+    uv run --managed-python --python '>=3.11' python "$tools/sign-development.py" \
+        --udid "$device" --source "$app" --output "$temp/local.ipa"
+    ditto -x -k "$temp/local.ipa" "$temp/signed"
+    app="$temp/signed/Payload/Zed.app"
+    codesign --verify --deep --strict "$app"
+    xcrun devicectl device install app --device "$device" "$app"
+    xcrun devicectl device process launch --device "$device" dev.zed.Zed-Dev
+fi
+echo "Launched Zed Dev $version"

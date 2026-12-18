@@ -45,3 +45,9 @@ lives in the `upstreams/zed/` fork.
   `cargo check -p zed` and `./script/clippy` for macOS.
 - This Mac has no Linux or Windows cross-compiler. Test common code on macOS
   and verify platform-specific code on its target platform.
+
+## Releases
+
+When the user asks for `/release`, follow the [release skill](.agents/skills/release/SKILL.md).
+Run builds and tests locally. Publish only the unsigned iPhone IPA, simulator ZIP,
+source manifest and checksums. Keep personal development IPAs on the Mac.

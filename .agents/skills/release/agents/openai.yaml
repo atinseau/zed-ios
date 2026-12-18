@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zed iOS Release"
+  short_description: "Build, verify and publish Zed iOS from a Mac"
+  default_prompt: "Use $release to prepare the next Zed iOS release locally and show me the changes."

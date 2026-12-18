@@ -33,7 +33,7 @@ Full validation checks ancestry and dependencies, runs GPUI tests on macOS, chec
 
 Push the candidate branches of both forks to their respective `origin` remotes. In the root candidate worktree, stage just `upstreams/zed`, `upstreams/gpui` and `.cargo/config.toml`. Verify the hashes, commit the pair and push the root branch for review. The permanent branches remain available during testing.
 
-After approval, verify that each permanent branch is still an ancestor of its tested candidate. If any branch has advanced independently, integrate its changes and repeat validation. Fast-forward `origin/ios/native-views` and `origin/ios/target` first, then `origin/master`. Stop if any push fails. Never force-push or overwrite a tag. Create an annotated tag named `ios-v<Zed version>-<build number>` on the approved root commit.
+After approval, verify that each permanent branch is still an ancestor of its tested candidate. If any branch has advanced independently, integrate its changes and repeat validation. Fast-forward `origin/ios/native-views` and `origin/ios/target` first, then `origin/master`. Stop if any push fails. Never force-push or overwrite a tag. Use the [local release workflow](../docs/releases.md) to prepare the changelog and publish an annotated tag with verified downloads.
 
 ## Restore the first release
 
@@ -44,4 +44,4 @@ git clone --branch ios-v1.34.0-1 --recurse-submodules git@github.com:atinseau/ze
 cd zed-ios-1.34
 ```
 
-The tag predates the tools directory rename. Follow its README to install the toolchain and run `script/check-ios` from the Zed submodule. The tag records source and GPUI paths. Certificates, downloaded tools and IPAs remain local. To roll back the stable branch, create a new root commit restoring both submodule references and the Cargo configuration from the tag, then repeat validation.
+The tag predates the tools directory rename. Follow its README to install the toolchain and run `script/check-ios` from the Zed submodule. Certificates, downloaded tools and signed development IPAs remain local. To roll back the stable branch, create a new root commit restoring both submodule references and the matching GPUI overrides for the current layout, then repeat validation.
