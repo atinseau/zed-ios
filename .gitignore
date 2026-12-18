@@ -1,5 +1,6 @@
 # Chaînes d’outils locales et artefacts. zed/ et gpui/ sont des sous-modules.
-/.cargo/
+/.cargo/*
+!/.cargo/config.toml
 /.rustup/
 /artefacts/
 .DS_Store
