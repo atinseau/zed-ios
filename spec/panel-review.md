@@ -1,116 +1,92 @@
-# Revue des panneaux, de la barre des fils et des modales sur iOS
+# Panels, thread sidebar and modals on iOS
 
-Revue du 17 décembre 2026, faite sur le build `c292786` dans le simulateur « Zed – Duo QA » (iOS 27.1). Les configurations testées sont le Duo déplié en paysage (951 × 669 points, environ 870 points utiles à gauche de la barre verticale) et le Duo plié en portrait (466 × 678 points, environ 380 points utiles). Les captures et l’enregistrement sont dans `artefacts/captures/panneaux/`.
+The December 17, 2026 review used build `c292786` on Zed – Duo QA running iOS 27.1. In unfolded landscape, the window measured 951 × 669 points with roughly 870 points available to the left of the vertical bar. Folded portrait measured 466 × 678 points with about 380 points available. The recording and screenshots are in `artifacts/captures/panneaux/`.
 
-Les captures sont des images successives de `bascules.mov`, avec leur instant :
+The following sequences show consecutive timestamped frames from `bascules.mov`.
 
-1. `1-fils-par-dessus-projet.png` : le projet ancré à gauche, l’image intermédiaire, puis la barre des fils par-dessus le projet.
-2. `2-fermeture-projet.png` : la fermeture du projet caché, quatre dispositions en 50 ms.
-3. `3-reouverture-projet.png` : la réouverture du projet, l’éditeur écrasé, puis le projet flottant.
-4. `4-fermeture-fils.png` : la fermeture de la barre des fils, l’Agent gardant un instant sa largeur réduite.
+1. `1-fils-par-dessus-projet.png` shows Project docked on the left, the intermediate frame and the thread sidebar covering Project.
+2. `2-fermeture-projet.png` shows four layouts in 50 ms while the hidden Project panel closes.
+3. `3-reouverture-projet.png` shows Project reopening, the compressed editor and Project floating.
+4. `4-fermeture-fils.png` shows the sidebar closing while Agent briefly retains its reduced width.
 
-## 1. Le modèle de Zed sur le bureau
+## 1. Desktop layout
 
-- **La fenêtre** (`MultiWorkspace`) a une barre des fils sur un bord, à gauche par défaut (`agent.threads_sidebar.position`). Elle est hors de l’espace de travail et prend toute la hauteur de la fenêtre.
-- **L’espace de travail** a une barre de titre, un centre (les volets et leurs onglets), trois docks et une barre d’état. Un dock contient plusieurs panneaux et n’en montre qu’un à la fois.
-- **Positions par défaut des panneaux.** Agent à gauche. Projet, Structure, Git et Collaboration à droite. Terminal et Débogueur en bas.
-- **Couches au-dessus.**
-  - Un panneau zoomé couvre le centre.
-  - Une seule modale à la fois (palette, ouverture rapide, sélecteurs), centrée en haut de la fenêtre.
-  - Les menus contextuels, les menus déroulants et les notifications.
-  - Des fenêtres séparées : Réglages, À propos, etc.
-- **Fenêtre étroite.** Les docks rétrécissent avec la fenêtre (`clamp_panel_size`) et le centre aussi. Rien ne flotte.
+- The window (`MultiWorkspace`) contains a full-height thread sidebar outside the workspace. Its default side is left (`agent.threads_sidebar.position`).
+- The workspace contains a title bar, a center with panes and tabs, three docks and a status bar. Each dock holds several panels and displays one at a time.
+- By default Agent is on the left, Project, Outline, Git and Collaboration are on the right, and Terminal and Debugger are at the bottom.
+- A zoomed panel covers the center. One modal at a time appears at the top center, including the command palette, Quick Open and pickers. Context menus, dropdowns and notifications use overlay layers. Settings and About open separate windows.
+- Narrow windows shrink docks through `clamp_panel_size` and also shrink the center. All panels stay docked.
 
-## 2. Ce que notre fork change sur iOS
+## 2. Changes in the iOS fork
 
-- **Taille minimale du centre** : 60 colonnes sur 8 lignes de la police du tampon, soit environ 540 points de large avec la police par défaut (`crates/zed/src/zed/ios/layout.rs`).
-- **Panneaux flottants** (`Workspace::fit_docks_to_min_center_size`, commits `c9944b7`, `c0cbcf0` et `fa1b915`).
-  - Les panneaux ouverts se placent à côté du centre, dans l’ordre où ils ont été ouverts, tant que le centre garde sa taille minimale.
-  - Les autres flottent par-dessus le centre, contre leur bord, avec une ombre.
-- **Fermetures automatiques.**
-  - Un panneau flottant se ferme quand on touche le centre, quand un volet prend le focus ou quand un autre dock s’ouvre.
-  - Ouvrir la barre des fils ferme les docks flottants.
-- **Boutons natifs.** Les boutons des panneaux et de la barre des fils passent dans la barre de navigation native. La barre d’état et le rail ne les montrent plus. Le bouton retour ferme le dernier panneau ouvert.
+- The minimum center size is 60 columns by 8 lines in the buffer font, about 540 points wide by default (`crates/zed/src/zed/ios/layout.rs`).
+- `Workspace::fit_docks_to_min_center_size` initially placed panels beside the center in opening order while preserving its minimum. Remaining panels floated along their edge with a shadow (`c9944b7`, `c0cbcf0`, `fa1b915`).
+- Tapping the center, focusing a pane or opening another dock closed a floating panel. Opening the thread sidebar closed floating docks.
+- The native navigation bar took over panel and sidebar buttons from the status bar and rail. Back closed the most recently opened panel.
 
-Le bureau ne fixe pas de taille minimale au centre : tout ce qui suit ne le concerne pas.
+Desktop workspaces have no minimum center size and retain their existing behavior.
 
-## 3. Combinaisons observées
+## 3. Observed combinations
 
-| Configuration | Ouverture, dans l’ordre | Résultat |
+| Posture | Opening order | Result |
 | --- | --- | --- |
-| Déplié paysage | Projet (240 points) | Ancré. |
-| Déplié paysage | Barre des fils (300 points) | Ancrée. |
-| Déplié paysage | Agent | Il flotte toujours. Largeur flexible : la moitié de l’espace de travail, moins que les 540 points du centre. |
-| Déplié paysage | Fils, puis projet | Fils ancrée, projet flottant par-dessus l’éditeur, à côté d’elle. |
-| Déplié paysage | Projet à gauche, puis fils | La barre des fils flotte par-dessus le panneau de projet et le cache. Capture 1. |
-| Déplié paysage | Agent ancré à gauche, puis fils | Même chose, avec la partie droite de l’Agent visible. Capture de l’utilisateur du 17 décembre. |
-| Déplié paysage | Agent (flottant), puis fils | L’Agent se ferme, la barre des fils s’ancre. |
-| Déplié paysage | Fils, puis Agent | L’Agent flotte, réduit de 430 à 280 points. |
-| Plié portrait | Projet, puis fils, puis terminal | Chaque panneau latéral flotte, et chaque ouverture ferme le panneau flottant précédent. Le terminal, en bas, s’ancre. |
+| Unfolded landscape | Project (240 points) | Docked. |
+| Unfolded landscape | Thread sidebar (300 points) | Docked. |
+| Unfolded landscape | Agent | Always floated. Its flexible width took half the workspace and left fewer than 540 points for the center. |
+| Unfolded landscape | Threads, then Project | Threads stayed docked. Project floated beside it over the editor. |
+| Unfolded landscape | Project on the left, then Threads | Threads floated over Project and hid it. See sequence 1. |
+| Unfolded landscape | Agent docked on the left, then Threads | The sidebar covered Agent except for its right edge. See the December 17 user screenshot. |
+| Unfolded landscape | Floating Agent, then Threads | Agent closed and Threads docked. |
+| Unfolded landscape | Threads, then Agent | Agent floated at 280 points instead of 430. |
+| Folded portrait | Project, Threads, Terminal | Each side panel floated and replaced the previous floating panel. Terminal docked at the bottom. |
 
-## 4. Constats
+## 4. Findings
 
-| N° | Constat | Preuve | Cause |
+| ID | Observation | Evidence | Cause |
 | --- | --- | --- | --- |
-| C1 | Un panneau flottant passe par-dessus un panneau ancré du même bord. La barre des fils couvre le dock gauche, qui reste ouvert et sélectionné dans la barre native. On voit son bord qui dépasse, ou rien du tout. Toucher son bouton le ferme au lieu de le montrer. Le titre de la fenêtre passe aussi sous la barre des fils. | Capture 1, capture de l’utilisateur | La barre des fils flotte contre le bord de la fenêtre, sans tenir compte des docks de ce bord. |
-| C2 | Le même ensemble de panneaux donne des dispositions différentes selon l’ordre d’ouverture. Fermer un panneau en déplace un autre : fermer le projet ancre la barre des fils, et tout l’espace de travail glisse de 300 points. | Captures 1, 2 et 3 | La règle « l’ordre d’ouverture décide qui s’ancre ». |
-| C3 | Un toucher change deux panneaux. Ouvrir la barre des fils ferme l’Agent flottant. Ouvrir un dock ferme la barre des fils flottante. | Simulateur, déplié et plié | Fermetures automatiques de la section 2. |
-| C4 | Chaque bascule passe par une image intermédiaire, puis la disposition saute. À l’ouverture de la barre des fils, l’éditeur est d’abord écrasé à quelques colonnes. Une autre bascule montre un éditeur décalé, une autre un Agent à l’ancienne largeur. Chaque image dure de 25 à 80 ms dans un build de développement. | `bascules.mov` à 9,212 s, 11,890 s, 14,595 s et 19,408 s ; captures 1 à 4 | `fit_docks_to_min_center_size` s’exécute après la mise en page, à partir des bornes de l’image qui vient d’être dessinée. La décision ne s’applique qu’à l’image suivante. |
-| C5 | Sous un panneau flottant, le centre reste visible en bande étroite, coupé en plein mot : 80 à 140 points en plié, la moitié d’un onglet en déplié. Aucun voile n’indique que le panneau est par-dessus, ni qu’un toucher sur le centre le fermera. | Simulateur | Seule une ombre distingue le panneau flottant. |
-| C6 | La largeur d’un panneau flottant change selon le contexte : l’Agent passe de 430 à 280 points quand la barre des fils s’ouvre, puis revient à 430. | Capture 4 | La largeur flottante est la part flexible de la largeur actuelle de l’espace de travail. |
-| C7 | Les réglages de placement n’ont plus de raccourci au toucher. Sur le bureau, le clic droit sur un bouton de panneau propose Dock Left, Right et Bottom, Flex Width ou Fixed Width, et Hide Button. Le clic droit sur le bouton de la barre des fils propose Left ou Right. Les boutons natifs n’ont pas de menu : l’appui long n’affiche que leur titre. | Code de `PanelButtons` (`dock.rs`) et de `sidebar_side_context_menu` | `NavigationBarItem` ne porte qu’une action. |
-| C8 | Les modales (palette, ouverture rapide) s’affichent au-dessus de tout, centrées, sans décalage. Les Réglages s’ouvrent dans une fenêtre séparée qui couvre tout l’écran, ce qui est le sujet des fenêtres annexes encore ouvert. | Simulateur | Aucun défaut propre aux modales n’a été observé. |
+| C1 | Threads covered an open, selected left dock and the window title. Tapping the dock button closed the hidden panel. | Sequence 1 and user screenshot | The sidebar used the window edge without accounting for docks on that edge. |
+| C2 | Layout depended on opening order. Closing Project docked Threads and shifted the workspace 300 points. | Sequences 1–3 | Opening order determined docking priority. |
+| C3 | One tap affected two panels. Opening Threads closed floating Agent and opening a dock closed floating Threads. | Both simulator postures | Automatic dismissal rules in section 2. |
+| C4 | Toggles produced an intermediate frame with a compressed or offset editor or stale Agent width. Each lasted 25–80 ms in a development build. | `bascules.mov` at 9.212, 11.890, 14.595 and 19.408 seconds, sequences 1–4 | `fit_docks_to_min_center_size` ran after layout using the last rendered bounds. Decisions took effect one frame later. |
+| C5 | A strip of the center remained visible, often mid-word. It measured 80–140 points folded or half a tab unfolded. There was no indication that a tap would dismiss the panel. | Simulator | Only the shadow distinguished a floating panel. |
+| C6 | Opening Threads changed Agent from 430 to 280 points. Closing Threads restored 430. | Sequence 4 | Floating width depended on a fraction of current workspace width. |
+| C7 | Long presses on native buttons showed only the title. Desktop context menus also offered docking, width, button visibility and sidebar side. | `PanelButtons` in `dock.rs` and `sidebar_side_context_menu` | `NavigationBarItem` carried a single action. |
+| C8 | The palette and Quick Open stayed centered above all content. Settings covered the display in its own window. | Simulator | Modal positioning worked. Auxiliary windows remain a separate issue. |
 
-## 5. Fonctions du bureau sur iOS
+## 5. Desktop features available on iOS at review time
 
-| Fonction | Sur iOS aujourd’hui |
+| Feature | Access |
 | --- | --- |
-| Ouvrir et fermer chaque panneau | Barre native. Quatre boutons visibles en déplié paysage, les autres dans « … ». |
-| Changer le dock d’un panneau | Pas de menu sur le bouton. Possible dans Réglages › Panels (« Project Panel Dock », etc.), par « workspace: move focused panel to next position » dans la palette, ou dans `settings.json`. Vérifié : le panneau de projet passe à gauche. |
-| Largeur flexible ou fixe | Pas de menu. Possible dans les Réglages (`agent.flexible`, `terminal.flexible`). |
-| Masquer un bouton de panneau | Pas de menu. Possible dans les Réglages (`button: false`). |
-| Côté de la barre des fils | Le bouton de la barre d’état est remplacé par le bouton natif. Le menu Left ou Right reste sur le bouton ◧ en bas de la barre des fils, par appui long (lu dans le code ; le simulateur ne permet pas de faire un appui long). Possible aussi dans Réglages › AI › Threads Sidebar Position. |
-| Redimensionner un dock ou la barre des fils | Poignées au doigt, et actions « increase/decrease dock size ». |
-| Zoomer un panneau | Bouton ⤢ dans l’en-tête du panneau. |
-| Raccourcis (⌘B, ⌘R, ⌘J…) et menu View | Clavier matériel, et « … › View ». |
-| Infobulles avec raccourci | Remplacées par le titre affiché à l’appui long. |
+| Toggle panels | Four native buttons in unfolded landscape, with the others under “…” |
+| Move a panel | Settings › Panels, “workspace: move focused panel to next position” or `settings.json`. Moving Project left worked. |
+| Flexible or fixed width | Settings via `agent.flexible` and `terminal.flexible` |
+| Hide panel button | Settings via `button: false` |
+| Thread sidebar side | Long press ◧ at the bottom of the sidebar for Left or Right, or use Settings › AI › Threads Sidebar Position. The long press was verified in code only. |
+| Resize a dock or the sidebar | Touch handles or the increase/decrease dock size actions |
+| Zoom a panel | ⤢ in the header |
+| Shortcuts such as ⌘B, ⌘R and ⌘J | Hardware keyboard or … › View |
+| Shortcut tooltips | Long press for the title |
 
-Aucune fonction n’est perdue. Celles du menu contextuel sont devenues difficiles à trouver : il faut passer par « … › Zed › Settings › Open Settings › Panels ».
+All functions remained available. Finding the old context menu settings required navigating through … › Zed › Settings › Open Settings › Panels.
 
-## 6. Propositions
+## 6. Proposals
 
-1. **Décider de la disposition avant de dessiner (C4).**
-   - Calculer quels panneaux flottent au moment où un panneau s’ouvre ou se ferme, et quand la fenêtre change de taille.
-   - Partir des tailles connues à cet instant : la fenêtre, ses marges, la barre des fils et les docks. Ne plus partir des bornes de l’image précédente.
-   - Il n’y a alors plus d’image intermédiaire. Changement dans `workspace`, avec des tests GPUI qui vérifient la première image après chaque bascule.
-2. **Ne jamais faire flotter un panneau par-dessus un panneau ancré (C1, C2, C3).**
-   - À un même bord, les panneaux se rangent du bord vers le centre : la barre des fils, puis le dock.
-   - Quand la place manque, c’est le panneau le plus proche du centre qui flotte. Il flotte à côté des panneaux ancrés de son bord.
-   - Exemple : avec l’Agent ancré à gauche, ouvrir la barre des fils l’ancre contre le bord. L’Agent flotte alors à côté d’elle, par-dessus l’éditeur, et les deux restent visibles.
-   - Un seul panneau flotte à la fois. Ouvrir la barre des fils ne ferme plus un dock qui peut flotter à côté d’elle.
-3. **Voile sur le centre (C5).** Tant qu’un panneau flotte, un voile léger couvre la partie visible du centre, comme sous les barres latérales d’iPadOS. Il signale que le centre est en dessous, et le toucher ferme le panneau, comme aujourd’hui. Un glissement à l’ouverture est possible en plus.
-4. **Largeur stable (C6).** Un panneau flottant garde sa largeur propre (sa taille enregistrée ou sa taille par défaut), limitée à la largeur de l’espace de travail. Elle ne dépend plus d’une part flexible.
-5. **Menu à l’appui long sur les boutons natifs (C7).**
-   - `NavigationBarItem` de `gpui_platform_ios` reçoit un menu facultatif, que UIKit affiche à l’appui long (`UIBarButtonItem.menu`).
-   - `navigation_bar.rs` y met les entrées du clic droit du bureau : Dock Left, Right et Bottom ; Flex Width ou Fixed Width ; Hide Button. Pour la barre des fils : Left ou Right.
+1. **Compute layout before drawing (C4).** On each toggle or resize, use current window dimensions, insets, sidebar and dock sizes. Test the first frame in `workspace` with GPUI.
+2. **Keep panels on the same edge visible (C1–C3).** Place the sidebar closest to the window edge, then the dock. When space runs out, float the panel nearest the center beside the docked panel. For example, opening Threads next to a docked Agent should dock Threads and float Agent beside it. Allow one floating panel at a time.
+3. **Dim the exposed center (C5).** Add a light scrim, following iPadOS sidebars. A tap dismisses the floating panel. A slide animation was optional.
+4. **Keep floating widths stable (C6).** Use each panel's saved or default width, capped at the workspace width.
+5. **Add native long-press menus (C7).** Give `gpui_platform_ios`'s `NavigationBarItem` an optional menu through `UIBarButtonItem.menu`. In `navigation_bar.rs`, reuse the desktop Dock Left, Right, Bottom, Flex Width, Fixed Width and Hide Button actions, plus Left and Right for Threads.
 
-## 7. Décisions à prendre
+## 7. Decisions considered
 
-1. **Règle pour deux panneaux du même bord quand la place manque.**
-   - a. Le panneau le plus proche du centre flotte à côté de l’autre (recommandé, proposition 2).
-   - b. Le dernier ouvert remplace l’autre sur ce bord.
-   - c. Garder l’ordre d’ouverture, mais faire flotter le nouveau panneau à côté du panneau ancré plutôt que par-dessus.
-2. **Fermetures automatiques.** Les garder quand deux panneaux flottants se chevaucheraient, les retirer sinon ?
-3. **Voile et glissement.** Les ajouter ?
-4. **Menu natif.** Les entrées proposées, ou seulement le choix du dock ?
+The alternatives on a shared edge were to float the inner panel beside the outer panel, replace the previous panel or retain opening order while preventing overlap. The review also considered limiting automatic dismissal to overlapping floating panels, adding a scrim and slide animation, and limiting the native menu to docking.
 
-## 8. Suite donnée
+## 8. Outcome
 
-Décision du 17 décembre : les cinq propositions, avec la règle 1.a, le voile et le menu à l’appui long, sans glissement animé.
+On December 17 the team adopted all five proposals with the inner panel floating beside the outer one, a scrim and a full native long-press menu. The transition has no slide animation.
 
-- `cf1a037` (`workspace`) : placement avant le dessin, barre des fils avant le dock de son bord, panneau flottant à côté et jamais par-dessus, largeur flottante stable, voile sur le centre. Ouvrir la barre des fils garde le dock de son bord.
-- `b04750ff` (`gpui_platform_ios`) : `NavigationBarItem::menu`, menu natif à l’appui long.
-- `0c274b2` (`workspace`, iOS) : `PanelButton::menu` et `SidebarButton::menu`, partagés avec le clic droit de la barre d’état, et menus de la barre native.
+- `cf1a037` in `workspace` computes placement before drawing, prioritizes Threads at the edge, preserves the adjacent dock, stabilizes floating width and dims the center.
+- `b04750ff` in `gpui_platform_ios` adds `NavigationBarItem::menu`.
+- `0c274b2` shares `PanelButton::menu` and `SidebarButton::menu` between desktop status bar context menus and the native iOS bar.
 
-Vérifié dans le simulateur : plus d’image intermédiaire à l’ouverture et à la fermeture des panneaux (`artefacts/captures/panneaux/`), menus Dock Left, Right et Bottom, Flex et Fixed Width, Hide Button, et Left ou Right pour la barre des fils.
-
+Simulator checks confirmed that opening and closing panels no longer produced an intermediate frame. Dock Left, Right, Bottom, Flex Width, Fixed Width, Hide Button and both sidebar positions were available. See `artifacts/captures/panneaux/`.
