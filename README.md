@@ -103,7 +103,7 @@ Connect to an SSH host to work in a repository that already has its dependencies
 <p align="center">
   <a href="docs/images/ssh-terminal.png"><img src="docs/images/ssh-terminal.png" width="100%" alt="Zed SSH terminal on an unfolded iPhone Duo in landscape, with a colorful Zed logo and Git revisions above the compact Esc, Ctrl, Tab and arrow keys"></a>
   <br>
-  <sub>Captured on a physical iPhone Duo in landscape. A custom shell script on the Mac draws the Zed logo and shows the two fork revisions.</sub>
+  <sub>Captured on a physical iPhone Duo in landscape. The Mac is running <a href="tools/overview"><code>tools/overview</code></a> over SSH.</sub>
 </p>
 
 1. Open the command palette and search for **Open Remote**.
@@ -111,6 +111,18 @@ Connect to an SSH host to work in a repository that already has its dependencies
 3. Open **Terminal** and tap the prompt. Tap **ctrl**, then **C** to interrupt a command. **Tab** completes paths and the arrows navigate shell history.
 
 The download bundles the matching remote server for **macOS on Apple silicon**.
+
+### Try the terminal demo
+
+Run this from the root of your `zed-ios` clone, in a local terminal or over SSH.
+
+```bash
+tools/overview
+```
+
+The script draws the Zed logo and shows the host, shell, release, current branch and pinned Zed and GPUI revisions. It works offline with Bash and Git, even in the [shallow installer checkout](#try-it-on-your-mac). If the checkout has no release tags, it reads the latest version from the changelog.
+
+Use a UTF-8 terminal with true color for the full gradient, or run `NO_COLOR=1 tools/overview` for plain text.
 
 <details>
 <summary><strong>What works locally and what needs a host?</strong></summary>

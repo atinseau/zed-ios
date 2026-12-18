@@ -4,6 +4,10 @@ Each build pairs a Zed version with an iOS build number. The corresponding tag i
 
 ## Unreleased
 
+### Added
+
+- Run `tools/overview` to see the Zed logo, host details and pinned fork revisions in a local or SSH terminal.
+
 ## 1.35.0-2 - 2026-12-18
 
 ### New

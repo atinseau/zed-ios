@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Show the host and the fork revisions recorded in this Zed iOS checkout.
+set -euo pipefail
+unset CDPATH
+cd "$(dirname "$0")/.."
+
+if [[ ! -e .git ]] || ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+    echo "Run tools/overview from a Git clone of zed-ios." >&2
+    exit 1
+fi
+
+# Never print a raw remote URL. It can contain credentials.
+repo=${PWD##*/}
+origin=$(git remote get-url origin 2>/dev/null || true)
+if [[ ${origin%.git} =~ github\.com[:/]([[:alnum:]_.-]+/[[:alnum:]_.-]+)$ ]]; then
+    repo=${BASH_REMATCH[1]}
+fi
+branch=$(git symbolic-ref --short -q HEAD || echo "detached HEAD")
+revision=$(git rev-parse --short HEAD)
+tag=$(git describe --tags --match 'ios-v*' --abbrev=0 2>/dev/null || true)
+if [[ -z $tag ]]; then
+    # The installer uses a shallow clone without the release history.
+    tag=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+-[0-9]+ - / {print "ios-v" $2; exit}' CHANGELOG.md)
+fi
+
+if [[ $(uname -s) == Darwin ]]; then
+    os="macOS $(sw_vers -productVersion)"
+else
+    os=$(uname -s)
+fi
+shell=${SHELL:-bash}
+shell=${shell##*/}
+case "$shell" in
+    zsh) if command -v zsh >/dev/null; then shell=$(zsh --version | awk '{print $1, $2}'); fi ;;
+    bash) shell="bash ${BASH_VERSION%%(*}" ;;
+esac
+width=${COLUMNS:-80}
+size=
+if [[ -t 1 && -t 0 ]] && read -r rows cols < <(stty size 2>/dev/null); then
+    if (( cols > 0 && rows > 0 )); then
+        width=$cols
+        size="   ·   $cols × $rows"
+    fi
+fi
+
+logo=(
+    '██▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀███ '
+    '██  ▄▄▄▄▄▄▄▄▄▄▄▄▄██▀  '
+    '██  █         ▄██▀  ██'
+    '██  █   ▄▄▄▄▄██▀    ██'
+    '██  █   ▀ ▄██▀   █  ██'
+    '██  █   ▄██▀ ▄   █  ██'
+    '██    ▄██▀▀▀▀▀   █  ██'
+    '██  ▄██▀         █  ██'
+    '  ▄██▀▀▀▀▀▀▀▀▀▀▀▀▀  ██'
+    ' ███▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄██'
+)
+gradient=('94;230;202' '95;220;218' '99;208;236' '101;193;249' '111;176;255'
+          '128;163;255' '145;150;255' '167;145;255' '184;141;248' '202;148;248')
+reset='' white='' blue='' mint='' lilac='' amber='' dim='' palette=''
+if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
+    reset=$'\033[0m'
+    white=$'\033[1;38;2;232;238;255m'
+    blue=$'\033[1;38;2;115;192;255m'
+    mint=$'\033[1;38;2;115;225;191m'
+    lilac=$'\033[1;38;2;196;155;255m'
+    amber=$'\033[38;2;252;187;112m'
+    dim=$'\033[38;2;124;145;176m'
+    for i in "${!logo[@]}"; do
+        logo[i]=$'\033[38;2;'"${gradient[i]}m${logo[i]}$reset"
+    done
+    for color in '244;118;142' '255;160;110' '237;208;124' '151;214;140' \
+                 '94;220;202' '112;182;255' '155;159;255' '201;151;249'; do
+        printf -v palette '%s\033[38;2;%sm███' "$palette" "$color"
+    done
+fi
+
+label() { printf '%s%-11s%s%s%s' "$blue" "$1" "$reset" "$2" "$reset"; }
+fork_row() {
+    local path pin tracking
+    path=$(git config --file .gitmodules --get "submodule.$1.path")
+    tracking=$(git config --file .gitmodules --get "submodule.$1.branch")
+    pin=$(git rev-parse --short=8 "HEAD:$path")
+    label "$2" "$amber$pin    $lilac$tracking"
+}
+lines=(
+    "$white$repo$reset    ${mint}●  ${tag:-untagged}$reset"
+    "${dim}─────────────────────────────────────────────$reset"
+    "$(label Host "$os   ${dim}·$reset   $(uname -m)")"
+    "$(label Shell "$shell$dim$size")"
+    ""
+    "$(label Branch "$amber$revision     $mint$branch")"
+    "$(fork_row zed Zed)"
+    "$(fork_row gpui GPUI)"
+    ""
+    "$palette$reset"
+)
+
+if (( width < 78 )); then
+    printf '  %s\n' "${logo[@]}"
+    printf '\n%s\n' "${lines[0]}"
+    printf '%s\n' "${lines[@]:2}"
+else
+    printf '\n'
+    for i in "${!logo[@]}"; do
+        printf '     %s      %s\n' "${logo[i]}" "${lines[i]}"
+    done
+    printf '\n'
+fi
